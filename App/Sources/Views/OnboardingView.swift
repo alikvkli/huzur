@@ -316,7 +316,18 @@ struct OnboardingView: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(atmosphere.bottom.opacity(0.001))
+        // Büyük yazı boyutunda kaydırılan metin düğmelerin arkasından görünmesin.
+        .background {
+            LinearGradient(
+                stops: [
+                    .init(color: atmosphere.bottom.opacity(0), location: 0),
+                    .init(color: atmosphere.bottom, location: 0.25)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     @ViewBuilder
