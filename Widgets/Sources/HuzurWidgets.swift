@@ -5,6 +5,7 @@ import WidgetKit
 struct HuzurWidgetBundle: WidgetBundle {
     var body: some Widget {
         NextPrayerWidget()
+        DayTimesWidget()
         DailyVerseWidget()
         PrayerLiveActivity()
     }

@@ -22,7 +22,7 @@ struct CityPickerView: View {
                         }
                     }
 
-                    Section("Tüm İller (81)") {
+                    Section("Tüm iller") {
                         ForEach(TurkishCities.sortedAlphabetically) { city in
                             cityRow(city)
                         }
@@ -37,12 +37,14 @@ struct CityPickerView: View {
                     }
                 }
             }
-            .navigationTitle("Şehir Seç")
+            .listStyle(.plain)
+            .tint(.primary)
+            .navigationTitle("Şehir seçin")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Şehir veya plaka ara"
+                prompt: "Şehir ya da plaka"
             )
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -60,25 +62,30 @@ struct CityPickerView: View {
             onSelect(city)
             dismiss()
         } label: {
-            HStack {
-                Text(String(format: "%02d", city.plateCode))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28, alignment: .leading)
-
+            HStack(spacing: 12) {
                 Text(city.name)
+                    .font(.body.weight(isSelected ? .semibold : .regular))
                     .foregroundStyle(.primary)
 
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.primary)
                         .accessibilityHidden(true)
                 }
+
+                Text(String(format: "%02d", city.plateCode))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                    .frame(minWidth: 22, alignment: .trailing)
             }
+            .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
+        // Liste satırları vurgu rengini (yeşil) almasın; metin her zaman birincil renkte kalır.
+        .buttonStyle(.plain)
         .accessibilityLabel("\(city.name), plaka \(city.plateCode)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

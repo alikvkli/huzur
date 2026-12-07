@@ -2,7 +2,7 @@ import HuzurKit
 import SwiftUI
 import WidgetKit
 
-/// Kilit ekranı (inline, circular, rectangular) ve ana ekran (small) sonraki vakit widget'ı. (T-030, T-031, FR-040…FR-042)
+/// Kilit ekranı (inline, circular, rectangular) ve ana ekran (small) sıradaki vakit widget'ı. (UX-FR-011, UX-FR-030, UX-FR-031, UX-FR-034, UX-FR-044)
 struct NextPrayerWidget: Widget {
     let kind = "NextPrayerWidget"
 
@@ -10,8 +10,8 @@ struct NextPrayerWidget: Widget {
         StaticConfiguration(kind: kind, provider: PrayerTimelineProvider()) { entry in
             NextPrayerWidgetView(entry: entry)
         }
-        .configurationDisplayName("Sonraki Vakit")
-        .description("Sonraki namaz vaktini ve canlı geri sayımı gösterir.")
+        .configurationDisplayName("Sıradaki vakit")
+        .description("Sıradaki namaz vaktini ve ne kadar kaldığını gösterir.")
         .supportedFamilies([
             .accessoryInline,
             .accessoryCircular,
@@ -23,104 +23,134 @@ struct NextPrayerWidget: Widget {
 
 private struct NextPrayerWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: PrayerTimelineEntry
 
+    private var atmosphere: Atmosphere {
+        entry.hasLocation
+            ? Atmosphere.forPrayer(entry.currentPrayer, colorScheme: colorScheme)
+            : .onboarding
+    }
+
     var body: some View {
-        switch family {
-        case .accessoryInline:
-            inlineView
-        case .accessoryCircular:
-            circularView
-                .containerBackground(.fill.tertiary, for: .widget)
-        case .accessoryRectangular:
-            rectangularView
-                .containerBackground(.fill.tertiary, for: .widget)
-        default:
-            smallView
-                .containerBackground(.fill.tertiary, for: .widget)
+        Group {
+            switch family {
+            case .accessoryInline:
+                inlineView
+            case .accessoryCircular:
+                circularView
+            case .accessoryRectangular:
+                rectangularView
+            default:
+                smallView
+            }
+        }
+        .widgetURL(WidgetDeepLink.nextPrayer)
+        .containerBackground(for: .widget) {
+            if family == .systemSmall {
+                atmosphere.background
+            } else {
+                Color.clear
+            }
         }
     }
 
     @ViewBuilder
     private var inlineView: some View {
-        if let nextPrayer = entry.nextPrayer, let nextDate = entry.nextPrayerDate {
+        if entry.hasLocation,
+           let nextPrayer = entry.nextPrayer,
+           let nextDate = entry.nextPrayerDate {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
-            ViewThatFits {
-                Label {
-                    Text("\(nextPrayer.displayName) \(clock) · \(nextDate, style: .timer)")
-                } icon: {
-                    Image(systemName: nextPrayer.symbolName)
-                }
-                Label("\(nextPrayer.displayName) \(clock)", systemImage: nextPrayer.symbolName)
-            }
+            Text("\(nextPrayer.displayName) \(clock)")
         } else {
-            Label("Huzur · Konum Seçin", systemImage: "moon.stars.fill")
+            Text(WidgetCopy.emptyLocationInline)
         }
     }
 
     @ViewBuilder
     private var circularView: some View {
-        if let nextPrayer = entry.nextPrayer, let nextDate = entry.nextPrayerDate {
-            ZStack {
-                AccessoryWidgetBackground()
-                VStack(spacing: 1) {
-                    Image(systemName: nextPrayer.symbolName)
-                        .font(.caption2)
+        if entry.hasLocation,
+           let nextPrayer = entry.nextPrayer,
+           let nextDate = entry.nextPrayerDate {
+            if let currentDate = entry.currentPrayerDate, currentDate < nextDate {
+                ProgressView(
+                    timerInterval: currentDate...nextDate,
+                    countsDown: false
+                ) {
+                    EmptyView()
+                } currentValueLabel: {
                     Text(nextPrayer.displayName)
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(.caption2, weight: .semibold))
                         .lineLimit(1)
-                    Text(nextDate, style: .timer)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.6)
                 }
-                .padding(4)
+                .progressViewStyle(.circular)
+                .widgetAccentable()
+            } else {
+                let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
+                ZStack {
+                    AccessoryWidgetBackground()
+                    VStack(spacing: 1) {
+                        Text(nextPrayer.displayName)
+                            .font(.system(.caption2, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(clock)
+                            .font(.caption2.weight(.light).monospacedDigit())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .padding(4)
+                }
             }
         } else {
             ZStack {
                 AccessoryWidgetBackground()
-                VStack(spacing: 2) {
-                    Image(systemName: "moon.stars.fill")
-                        .font(.caption)
-                    Text("Huzur")
-                        .font(.caption2.bold())
-                }
+                Text(WidgetCopy.emptyLocationShort)
+                    .font(.caption2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .padding(4)
             }
+            .accessibilityLabel(WidgetCopy.emptyLocation)
         }
     }
 
     @ViewBuilder
     private var rectangularView: some View {
-        if let nextPrayer = entry.nextPrayer, let nextDate = entry.nextPrayerDate {
+        if entry.hasLocation,
+           let nextPrayer = entry.nextPrayer,
+           let nextDate = entry.nextPrayerDate,
+           let locationName = entry.locationName {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Image(systemName: nextPrayer.symbolName)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(nextPrayer.displayName)
-                        .fontWeight(.bold)
-                    Spacer(minLength: 4)
+                        .font(.system(.headline))
+                        .widgetAccentable()
+                        .lineLimit(1)
                     Text(clock)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-                .font(.subheadline)
-
-                Text(nextDate, style: .timer)
-                    .font(.system(.headline, design: .rounded).monospacedDigit().bold())
-
-                if let locationName = entry.locationName {
-                    Text(locationName)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .font(.headline.weight(.light).monospacedDigit())
                         .lineLimit(1)
                 }
+
+                WidgetRemainingText.view(to: nextDate)
+                    .font(.caption)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+
+                Text(locationName)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(alignment: .leading, spacing: 2) {
-                Label("Huzur", systemImage: "moon.stars.fill")
-                    .font(.subheadline.bold())
-                Text("Konum seçmek için uygulamayı açın.")
+                Text(WidgetCopy.appName)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .widgetAccentable()
+                Text(WidgetCopy.emptyLocation)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -130,51 +160,51 @@ private struct NextPrayerWidgetView: View {
 
     @ViewBuilder
     private var smallView: some View {
-        if let nextPrayer = entry.nextPrayer,
+        if entry.hasLocation,
+           let nextPrayer = entry.nextPrayer,
            let nextDate = entry.nextPrayerDate,
            let locationName = entry.locationName {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 4) {
-                    Image(systemName: "location.fill")
-                        .font(.caption2)
-                    Text(locationName)
-                        .font(.caption.weight(.medium))
-                        .lineLimit(1)
-                }
-                .foregroundStyle(.secondary)
-
-                Spacer(minLength: 2)
-
-                HStack(spacing: 5) {
-                    Image(systemName: nextPrayer.symbolName)
-                        .foregroundStyle(Color.accentColor)
-                    Text(nextPrayer.displayName)
-                        .font(.headline)
-                        .lineLimit(1)
-                }
-
-                Text(clock)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
-
-                Text(nextDate, style: .timer)
-                    .font(.system(.title3, design: .rounded).monospacedDigit().bold())
-                    .foregroundStyle(Color.accentColor)
-                    .minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(locationName)
+                    .font(.caption)
+                    .foregroundStyle(atmosphere.inkSecondary)
                     .lineLimit(1)
+
+                Spacer(minLength: 4)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(nextPrayer.displayName)
+                        .font(.system(.title3))
+                        .foregroundStyle(atmosphere.ink)
+                        .lineLimit(1)
+
+                    Text(clock)
+                        .font(.system(size: 40, weight: .light).monospacedDigit())
+                        .foregroundStyle(atmosphere.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+
+                    WidgetRemainingText.view(to: nextDate)
+                        .font(.caption)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .padding(.top, 2)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "moon.stars.fill")
-                    .font(.title2)
-                    .foregroundStyle(Color.accentColor)
-                Text("Huzur")
-                    .font(.headline)
-                Text("Vakitler için şehir seçin.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(WidgetCopy.appName)
+                    .font(.system(.caption))
+                    .foregroundStyle(atmosphere.inkSecondary)
+
+                Spacer(minLength: 4)
+
+                Text(WidgetCopy.emptyLocation)
+                    .font(.subheadline)
+                    .foregroundStyle(atmosphere.ink)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }

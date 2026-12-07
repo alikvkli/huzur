@@ -82,20 +82,23 @@ public struct NotificationPlanner: Sendable {
         dayKey.dateFormat = "yyyyMMdd"
         dayKey.timeZone = timeZone
 
+        let trimmedLocationName = settings.location?.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let locationName = (trimmedLocationName?.isEmpty == false) ? trimmedLocationName : nil
+
         var candidates: [PlannedNotification] = []
         for day in days {
             let key = dayKey.string(from: day.day)
             for (prayer, date) in day.ordered {
                 let pref = settings.preference(for: prayer)
                 guard pref.enabled else { continue }
+                let clock = time.string(from: date)
+                let place = if let locationName { "\(locationName) · \(clock)" } else { clock }
                 candidates.append(PlannedNotification(
                     id: "prayer-\(prayer.rawValue)-\(key)",
                     kind: .prayer,
                     fireDate: date,
-                    title: "\(prayer.displayName) Vakti",
-                    body: prayer == .gunes
-                        ? "Güneş doğdu (\(time.string(from: date))). Kerahat vakti başladı."
-                        : "\(prayer.displayName) vakti girdi (\(time.string(from: date))).",
+                    title: prayer == .gunes ? "Güneş doğdu" : "\(prayer.displayName) vakti",
+                    body: prayer == .gunes ? "\(place) · Kerahat vakti başladı." : place,
                     sound: pref.sound,
                     isTimeSensitive: true,
                     prayer: prayer
@@ -105,8 +108,8 @@ public struct NotificationPlanner: Sendable {
                         id: "reminder-\(prayer.rawValue)-\(key)",
                         kind: .reminder,
                         fireDate: date.addingTimeInterval(-Double(pref.reminderMinutes) * 60),
-                        title: "\(prayer.displayName) yaklaşıyor",
-                        body: "\(prayer.displayName) vaktine \(pref.reminderMinutes) dakika kaldı (\(time.string(from: date))).",
+                        title: "\(prayer.displayName) vaktine \(pref.reminderMinutes) dakika kaldı",
+                        body: place,
                         sound: pref.sound == .silent ? .silent : .system,
                         isTimeSensitive: true,
                         prayer: prayer
@@ -144,8 +147,8 @@ public struct NotificationPlanner: Sendable {
             id: "fallback",
             kind: .fallback,
             fireDate: last.fireDate.addingTimeInterval(60),
-            title: "Vakit bildirimleri durmak üzere",
-            body: "Ezan bildirimlerinin devam etmesi için Huzur'u bir kez açın.",
+            title: "Bildirimler yakında duracak",
+            body: "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın.",
             sound: .system,
             isTimeSensitive: true,
             prayer: nil

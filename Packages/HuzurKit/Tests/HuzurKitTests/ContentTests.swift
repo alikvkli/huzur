@@ -154,4 +154,23 @@ struct ContentTests {
         }
         #expect(seenIDs.count == 30)
     }
+
+    // MARK: - AC-3 / UX-FR-033: DailyItem.fits(maxCharacters:)
+
+    @Test("AC-3 / UX-FR-033: DailyItem.fits(maxCharacters:) checks character count without truncating")
+    func ac3_uxFr033_dailyItemFitsMaxCharacters() {
+        let exact70 = String(repeating: "ş", count: 70)
+        let item70 = DailyItem(id: "a70", kind: .ayet, text: exact70, reference: "İnşirah 94:5", reviewed: true)
+
+        #expect(item70.fits(maxCharacters: 70))
+        #expect(item70.fits(maxCharacters: 150))
+        #expect(!item70.fits(maxCharacters: 69))
+
+        let exact150 = String(repeating: "ğ", count: 150)
+        let item150 = DailyItem(id: "a150", kind: .ayet, text: exact150, reference: "Bakara 2:286", reviewed: true)
+
+        #expect(!item150.fits(maxCharacters: 70))
+        #expect(item150.fits(maxCharacters: 150))
+        #expect(!item150.fits(maxCharacters: 149))
+    }
 }

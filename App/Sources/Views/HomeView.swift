@@ -4,296 +4,373 @@ import SwiftUI
 struct HomeView: View {
     let model: AppModel
 
+    @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize
+
     @State private var showingSettings = false
     @State private var showingCityPicker = false
 
+    private var hasLocation: Bool {
+        model.settings.location != nil && model.todayTimes != nil && model.nextPrayer != nil
+    }
+
+    private var currentPrayer: Prayer? {
+        model.currentPrayer?.prayer
+    }
+
+    private var atmosphere: Atmosphere {
+        guard hasLocation else { return .onboarding }
+        return Atmosphere.forPrayer(currentPrayer, colorScheme: systemColorScheme)
+    }
+
+    private var effectiveColorScheme: ColorScheme {
+        guard hasLocation else { return .dark }
+        if systemColorScheme == .dark { return .dark }
+        switch currentPrayer ?? .yatsi {
+        case .imsak, .aksam, .yatsi:
+            return .dark
+        case .gunes, .ogle, .ikindi:
+            return .light
+        }
+    }
+
+    private var atmosphereTransitionKey: String {
+        guard hasLocation else { return "empty" }
+        return currentPrayer?.rawValue ?? "none"
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
-                    nextPrayerCard
-                    prayerTimesCard
+            TimelineView(.everyMinute) { context in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        topBar
 
-                    if let verse = model.todayVerse {
-                        DailyContentCard(item: verse)
-                    }
-
-                    if let hadith = model.todayHadith {
-                        DailyContentCard(item: hadith)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("Huzur")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingCityPicker = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "location.fill")
-                                .font(.caption)
-                            Text(model.settings.location?.name ?? "Şehir Seç")
-                                .font(.subheadline.weight(.medium))
+                        if hasLocation {
+                            populatedContent(now: context.date)
+                        } else {
+                            emptyStateContent
                         }
                     }
-                    .accessibilityLabel("Konum: \(model.settings.location?.name ?? "Seçilmedi"). Değiştirmek için dokunun.")
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 40)
                 }
-
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape.fill")
-                    }
-                    .accessibilityLabel("Ayarlar")
+                .onChange(of: context.date) { _, newDate in
+                    model.refreshDerivedState(now: newDate)
                 }
             }
-            .sheet(isPresented: $showingSettings) {
-                NavigationStack {
-                    SettingsView(model: model)
-                }
+            .atmosphereBackground(atmosphere)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: atmosphereTransitionKey)
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+        }
+        .environment(\.colorScheme, effectiveColorScheme)
+        .sheet(isPresented: $showingSettings) {
+            NavigationStack {
+                SettingsView(model: model)
             }
-            .sheet(isPresented: $showingCityPicker) {
-                CityPickerView(selectedLocationName: model.settings.location?.name) { city in
-                    model.selectCity(city)
-                }
+            .environment(\.colorScheme, systemColorScheme)
+        }
+        .sheet(isPresented: $showingCityPicker) {
+            CityPickerView(selectedLocationName: model.settings.location?.name) { city in
+                model.selectCity(city)
             }
-            .task {
-                // Ön plandayken vakit geçişlerinde aktif satırı ve geri sayım hedefini taze tut.
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(20))
-                    guard !Task.isCancelled else { break }
-                    model.refreshDerivedState(now: .now)
-                }
+            .environment(\.colorScheme, systemColorScheme)
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(20))
+                guard !Task.isCancelled else { break }
+                model.refreshDerivedState(now: .now)
             }
         }
     }
 
-    @ViewBuilder
-    private var nextPrayerCard: some View {
-        if let next = model.nextPrayer {
-            let clockText = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Label(model.settings.location?.name ?? "Konum", systemImage: "mappin.and.ellipse")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(shortMethodName(model.settings.method))
-                        .font(.caption.weight(.medium))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.accentColor.opacity(0.15), in: Capsule())
-                        .foregroundStyle(Color.accentColor)
-                }
-
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Sonraki Vakit")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        HStack(spacing: 8) {
-                            Image(systemName: next.prayer.symbolName)
-                                .foregroundStyle(Color.accentColor)
-                            Text(next.prayer.displayName)
-                                .font(.title2.bold())
-                            Text("· \(clockText)")
-                                .font(.title3.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: 12) {
+            if let cityName = model.settings.location?.name {
+                Button {
+                    showingCityPicker = true
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(cityName)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.semibold))
+                            .accessibilityHidden(true)
                     }
-                    Spacer()
+                    .foregroundStyle(atmosphere.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Şehir: \(cityName)")
+                .accessibilityHint("Şehri değiştirmek için dokunun")
+            }
+
+            Spacer(minLength: 8)
+
+            Button {
+                showingSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.ink)
+                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ayarlar")
+        }
+    }
+
+    @ViewBuilder
+    private func populatedContent(now: Date) -> some View {
+        if let next = model.nextPrayer {
+            heroSection(next: next, now: now)
+                .padding(.top, 32)
+        }
+
+        if let today = model.todayTimes {
+            prayerListSection(today: today, now: now)
+                .padding(.top, 36)
+        }
+
+        if let verse = model.todayVerse {
+            DailyTextSection(item: verse, atmosphere: atmosphere)
+                .padding(.top, 40)
+        }
+
+        if let hadith = model.todayHadith {
+            if model.todayVerse != nil {
+                Rectangle()
+                    .fill(atmosphere.separator)
+                    .frame(height: 0.5)
+                    .padding(.top, 32)
+                    .accessibilityHidden(true)
+            }
+
+            DailyTextSection(item: hadith, atmosphere: atmosphere)
+                .padding(.top, model.todayVerse != nil ? 32 : 40)
+        }
+    }
+
+    private func heroSection(next: (prayer: Prayer, date: Date), now: Date) -> some View {
+        let clockText = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
+        let remainingText = RemainingTimeFormatter.string(from: now, to: next.date)
+
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Sıradaki vakit")
+                .font(HuzurFont.heroLabel)
+                .foregroundStyle(atmosphere.inkSecondary)
+
+            Text(next.prayer.displayName)
+                .font(HuzurFont.heroName)
+                .foregroundStyle(atmosphere.ink)
+
+            Text(clockText)
+                .font(HuzurFont.heroClock(size: heroClockSize))
+                .foregroundStyle(atmosphere.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Text(remainingText)
+                .font(HuzurFont.remaining)
+                .foregroundStyle(atmosphere.inkSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(remainingText)")
+    }
+
+    private func prayerListSection(today: DayPrayerTimes, now: Date) -> some View {
+        let current = currentPrayer
+
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(formattedDateLine(for: now))
+                .font(.footnote)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .padding(.bottom, 10)
+
+            Rectangle()
+                .fill(atmosphere.separator)
+                .frame(height: 0.5)
+                .accessibilityHidden(true)
+
+            ForEach(today.ordered, id: \.prayer) { entry in
+                let isCurrent = (current == entry.prayer)
+                let isPast = (entry.date < now) && !isCurrent
+                let timeString = PrayerTimeFormat.clockString(for: entry.date, timeZone: model.activeTimeZone)
+
+                prayerRow(
+                    prayer: entry.prayer,
+                    timeString: timeString,
+                    isCurrent: isCurrent,
+                    isPast: isPast
+                )
+
+                Rectangle()
+                    .fill(atmosphere.separator)
+                    .frame(height: 0.5)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func prayerRow(
+        prayer: Prayer,
+        timeString: String,
+        isCurrent: Bool,
+        isPast: Bool
+    ) -> some View {
+        HStack(spacing: 10) {
+            if isCurrent {
+                Rectangle()
+                    .fill(atmosphere.accent)
+                    .frame(width: 3)
+                    .padding(.vertical, 8)
+                    .accessibilityHidden(true)
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(prayer.displayName)
+                        .font(HuzurFont.rowName)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(atmosphere.ink)
+
+                    Spacer(minLength: 16)
+
+                    Text(timeString)
+                        .font(HuzurFont.rowTime)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(atmosphere.ink)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Kalan Süre")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(next.date, style: .timer)
-                        .font(.system(.largeTitle, design: .rounded).monospacedDigit().bold())
-                        .foregroundStyle(Color.accentColor)
-                        .contentTransition(.numericText())
+                    Text(prayer.displayName)
+                        .font(HuzurFont.rowName)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(atmosphere.ink)
+
+                    Text(timeString)
+                        .font(HuzurFont.rowTime)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(atmosphere.ink)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.22), lineWidth: 1)
-            )
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Sonraki vakit \(next.prayer.displayName), saat \(clockText)")
-        } else {
-            ContentUnavailableView(
-                "Konum Seçilmedi",
-                systemImage: "location.slash",
-                description: Text("Namaz vakitlerini görmek için şehir seçin veya konum izni verin.")
-            )
+            .padding(.vertical, 10)
         }
+        .frame(minHeight: 44)
+        .opacity(isPast ? 0.5 : 1.0)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(prayer.displayName), saat \(timeString)\(isCurrent ? ", şu anki vakit" : (isPast ? ", geçti" : ""))"
+        )
     }
 
-    @ViewBuilder
-    private var prayerTimesCard: some View {
-        if let today = model.todayTimes {
-            let current = model.currentPrayer?.prayer
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("Bugünün Vakitleri")
-                        .font(.headline)
-                    Spacer()
-                    Text(formattedTodayDate)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 4)
-                .padding(.bottom, 4)
+    private var emptyStateContent: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Şehrinizi seçin")
+                .font(HuzurFont.heroName)
+                .foregroundStyle(atmosphere.ink)
+                .fixedSize(horizontal: false, vertical: true)
 
-                VStack(spacing: 6) {
-                    ForEach(today.ordered, id: \.prayer) { entry in
-                        let isCurrent = current == entry.prayer
-                        let pref = model.settings.preference(for: entry.prayer)
-                        let timeString = PrayerTimeFormat.clockString(for: entry.date, timeZone: model.activeTimeZone)
+            Text("Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin.")
+                .font(.body)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
 
-                        HStack(spacing: 12) {
-                            Image(systemName: entry.prayer.symbolName)
-                                .font(.body)
-                                .foregroundStyle(isCurrent ? Color.accentColor : .secondary)
-                                .frame(width: 24)
-
-                            Text(entry.prayer.displayName)
-                                .font(isCurrent ? .body.bold() : .body)
-
-                            if isCurrent {
-                                Text("Şu an")
-                                    .font(.caption2.weight(.semibold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 2)
-                                    .background(Color.accentColor, in: Capsule())
-                                    .foregroundStyle(.white)
-                            }
-
-                            Spacer()
-
-                            notificationBadge(for: pref)
-
-                            Text(timeString)
-                                .font((isCurrent ? Font.body.bold() : Font.body).monospacedDigit())
-                                .foregroundStyle(isCurrent ? Color.accentColor : .primary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 11)
-                        .background(
-                            isCurrent
-                                ? Color.accentColor.opacity(0.14)
-                                : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        )
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(
-                            "\(entry.prayer.displayName), saat \(timeString)\(isCurrent ? ", şu anki vakit" : ""), bildirim \(pref.enabled ? "açık" : "kapalı")"
-                        )
-                    }
-                }
+            Button {
+                showingCityPicker = true
+            } label: {
+                Text("Şehir seçin")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(atmosphere.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .padding(.horizontal, 16)
+                    .background(
+                        atmosphere.accent,
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    )
             }
-            .padding(16)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .buttonStyle(.plain)
+            .padding(.top, 8)
         }
+        .padding(.top, 48)
     }
 
-    @ViewBuilder
-    private func notificationBadge(for pref: PrayerPreference) -> some View {
-        if !pref.enabled {
-            Image(systemName: "bell.slash")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
-        } else if pref.sound == .silent {
-            Image(systemName: "bell.and.waves.left.and.right")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-        } else {
-            HStack(spacing: 3) {
-                if pref.reminderMinutes > 0 {
-                    Text("-\(pref.reminderMinutes)dk")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                Image(systemName: "bell.fill")
-                    .font(.caption)
-                    .foregroundStyle(Color.accentColor.opacity(0.8))
-            }
-            .accessibilityHidden(true)
-        }
-    }
-
-    private var formattedTodayDate: String {
-        var style = Date.FormatStyle(date: .long, time: .omitted)
-        style.locale = Locale(identifier: "tr_TR")
-        style.timeZone = model.activeTimeZone
-        return Date.now.formatted(style)
-    }
-
-    private func shortMethodName(_ method: CalculationMethod) -> String {
-        switch method {
-        case .diyanet: "Diyanet"
-        case .muslimWorldLeague: "MWL"
-        case .isna: "ISNA"
-        case .ummAlQura: "Ümmü'l-Kurâ"
-        case .egypt: "Mısır"
-        }
+    private func formattedDateLine(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.timeZone = model.activeTimeZone
+        formatter.dateFormat = "d MMMM EEEE"
+        return formatter.string(from: date)
     }
 }
 
-private struct DailyContentCard: View {
+private struct DailyTextSection: View {
     let item: DailyItem
+    let atmosphere: Atmosphere
+
+    private var sectionLabel: String {
+        item.kind == .ayet ? "Günün ayeti" : "Günün hadisi"
+    }
 
     private var sharePayload: String {
-        "“\(item.text)”\n— \(item.reference)\n\nHuzur"
+        "“\(item.text)”\n\(item.reference)"
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label(
-                    item.title,
-                    systemImage: item.kind == .ayet ? "book.closed.fill" : "quote.opening"
-                )
-                .font(.headline)
-                .foregroundStyle(Color.accentColor)
-
-                Spacer()
-
-                ShareLink(
-                    item: sharePayload,
-                    subject: Text(item.title),
-                    message: Text(item.reference)
-                ) {
-                    Label("Paylaş", systemImage: "square.and.arrow.up")
-                        .labelStyle(.iconOnly)
-                        .font(.subheadline.weight(.semibold))
-                        .padding(8)
-                        .background(Color.accentColor.opacity(0.12), in: Circle())
-                }
-                .accessibilityLabel("\(item.title) paylaş")
-            }
+            Text(sectionLabel)
+                .font(HuzurFont.sectionLabel)
+                .foregroundStyle(atmosphere.inkSecondary)
 
             Text(item.text)
-                .font(.body)
+                .font(HuzurFont.verse)
+                .foregroundStyle(atmosphere.ink)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("— \(item.reference)")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    referenceText
+                    Spacer(minLength: 12)
+                    shareButton
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    referenceText
+                    shareButton
+                }
+            }
+            .padding(.top, 2)
         }
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .contain)
+    }
+
+    private var referenceText: some View {
+        Text(item.reference)
+            .font(HuzurFont.reference)
+            .foregroundStyle(atmosphere.inkSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var shareButton: some View {
+        ShareLink(item: sharePayload) {
+            Text("Paylaş")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(atmosphere.ink)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(sectionLabel) metnini paylaş")
     }
 }
