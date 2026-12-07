@@ -70,7 +70,7 @@ struct NotificationsTests {
         // FR-025: Prayer & reminder notifications are timeSensitive; content notifications are not
         for item in nonFallback {
             switch item.kind {
-            case .prayer, .reminder:
+            case .prayer, .sahur, .reminder:
                 #expect(item.isTimeSensitive)
             case .ayet, .hadis:
                 #expect(!item.isTimeSensitive)
