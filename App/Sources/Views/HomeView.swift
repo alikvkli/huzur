@@ -271,6 +271,7 @@ struct HomeView: View {
         .accessibilityLabel(
             "\(prayer.displayName), saat \(timeString)\(isCurrent ? ", şu anki vakit" : (isPast ? ", geçti" : ""))"
         )
+        .accessibilityIdentifier("home.prayerRow.\(prayer.rawValue)")
     }
 
     private var emptyStateContent: some View {

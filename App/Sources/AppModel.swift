@@ -16,6 +16,8 @@ public final class AppModel {
     public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
     public private(set) var plannedNotificationsCount: Int = 0
     public private(set) var isRescheduling = false
+    /// Tamamlanan yeniden planlama sayısı; UI testleri yeniden planlamayı gözlemlemek için kullanır (#25).
+    public private(set) var rescheduleCount: Int = 0
 
     public let locationService: LocationService
 
@@ -139,5 +141,6 @@ public final class AppModel {
         WidgetCenter.shared.reloadAllTimelines()
         await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse)
         BackgroundRefresh.scheduleNext(now: now)
+        rescheduleCount += 1
     }
 }
