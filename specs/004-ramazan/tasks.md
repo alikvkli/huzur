@@ -7,7 +7,7 @@
 - [ ] RM-T02 Ramazan metinlerini ve `ramadan_tr.json` tarihlerini (Diyanet resmi imsakiyesinden) #39'a ekle, onay al — RM-FR-050, RM-FR-002
 
 ## Faz A — HuzurKit çekirdeği
-- [ ] RM-T10 [T] `RamadanCalendar`: gömülü kayıt, Ümmü'l-Kura yedeği, kaydırma, yurt dışı yöntem kuralı — RM-FR-001…003, AC-1, AC-2
+- [ ] RM-T10 [T] `RamadanCalendar`: gömülü kayıt, Ümmü'l-Kura yedeği, kaydırma, yönteme göre kaynak seçimi — RM-FR-001…003, AC-1, AC-2
 - [ ] RM-T11 [T] Sapma raporu testi (Ümmü'l-Kura / tabular / gömülü, 1448–1452) — AC-3
 - [ ] RM-T12 [T] `RamadanState.target(at:)`: gün sınırları, son gün ve ilk gün öncesi — RM-FR-004, RM-FR-020, AC-4, AC-5
 - [ ] RM-T13 [T] `Imsakiye`: 29/30 satır, `PrayerSchedule` ile birebir eşleşme, < 50 ms — RM-FR-010, RM-NFR-003, RM-NFR-004, AC-6

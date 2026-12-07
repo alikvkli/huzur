@@ -6,7 +6,7 @@
 - **`Ramadan/RamadanCalendar.swift`**
   - `struct RamadanPeriod: Sendable, Hashable { hijriYear: Int; start: DateComponents; end: DateComponents; source: Source; isEstimated: Bool }`. `Source` değerleri `.bundled` ve `.ummAlQura`.
   - `struct RamadanCalendar { init(bundled: [RamadanPeriod], offsetDays: Int) ; func period(containing date: Date, timeZone: TimeZone) -> RamadanPeriod?; func nextPeriod(after:) -> RamadanPeriod? ; func dayNumber(for date: Date, ...) -> Int? }`
-  - Gömülü kayıt bulunamazsa `Calendar(identifier: .islamicUmmAlQura)` ile `month == 9` aralığı bulunur. Tarihler kullanıcının saat dilimine göre yerel gün olarak ele alınır. Gece yarısı sınırı RM-FR-004'e göre belirlenir. Yurt dışında yöntem Diyanet değilse doğrudan Ümmü'l-Kura kullanılır (Kararlar 8).
+  - Gömülü kayıt bulunamazsa `Calendar(identifier: .islamicUmmAlQura)` ile `month == 9` aralığı bulunur. Tarihler kullanıcının saat dilimine göre yerel gün olarak ele alınır. Gece yarısı sınırı RM-FR-004'e göre belirlenir. Yöntem Diyanet değilse (ülkeden bağımsız) doğrudan Ümmü'l-Kura kullanılır (Kararlar 8).
 - **`Ramadan/RamadanState.swift`**
   - `enum RamadanTarget { case sahurEnds(Date), iftar(Date) }`
   - `func target(at: Date, schedule: PrayerSchedule, period: RamadanPeriod) -> RamadanTarget?` (AC-4, AC-5)

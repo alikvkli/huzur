@@ -24,7 +24,7 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 - **RM-FR-002** Kaynak önceliği:
   1. **Gömülü takvim** `ramadan_tr.json`: Diyanet'in ilan ettiği başlangıç ve bitiş tarihleri, en az 5 yıl için (1448–1452 H). Her kayıt `source` ve `reviewed: true` taşır. Tarihler Diyanet'in resmi imsakiyesinden girilir; yıllık güncelleme uygulama sürümüyle gelir (Kararlar 7).
   2. Gömülü kayıt yoksa **`Calendar(identifier: .islamicUmmAlQura)`** ile hesaplanır. Bu durumda tarih "tahmini" olarak işaretlenir ve arayüzde belirtilir.
-  `islamicTabular` kullanılmaz; yalnızca testlerde karşılaştırma için kullanılır. Yurt dışında (Türkiye dışı şehir) yöntem Diyanet ise gömülü Diyanet tarihleri, değilse doğrudan Ümmü'l-Kura kullanılır (Kararlar 8).
+  `islamicTabular` kullanılmaz; yalnızca testlerde karşılaştırma için kullanılır. Kaynak ülkeye göre değil hesaplama yöntemine göre seçilir: yöntem Diyanet ise gömülü Diyanet tarihleri, değilse doğrudan Ümmü'l-Kura kullanılır; ülke tespiti gerekmez (Kararlar 8).
 - **RM-FR-003** **1 gün sapma riski.** Diyanet'in tarihi, Ümmü'l-Kura'dan ±1 gün sapabilir. Bunun için:
   - Gömülü takvim her zaman hesaplamanın önüne geçer.
   - Kullanıcı Ayarlar'da başlangıcı **−1 / 0 / +1 gün** kaydırabilir. Bu ayar yalnızca o yılın Ramazan'ı için geçerlidir.
