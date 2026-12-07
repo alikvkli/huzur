@@ -22,7 +22,7 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
   `θ = atan2(sin Δλ, cos φ₁·tan φ₂ − sin φ₁·cos Δλ)`.
 - **K-FR-002** Hesap, HuzurKit'te UI ve CoreLocation'dan bağımsız saf bir fonksiyondur. Aynı girdi her zaman aynı çıktıyı verir.
 - **K-FR-003** Kâbe'ye 1 km'den yakın konumda pusula yerine "Kâbe'nin yakınındasınız" mesajı gösterilir; bu mesafede açı anlamsızdır.
-- **K-FR-004** Konum kaynağı öncelik sırası: (1) güncel cihaz konumu (izin varsa), (2) kayıtlı `SavedLocation` (seçili şehir). Hangisinin kullanıldığı ekranda küçük bir satırla yazılır ("İstanbul'a göre").
+- **K-FR-004** Konum kaynağı öncelik sırası: (1) son bilinen cihaz konumu (izin varsa ve uygulama bunu daha önce almışsa), (2) kayıtlı `SavedLocation` (seçili şehir). Kıble ekranı açılınca yeni konum isteği yapılmaz (Q4 kararı). Hangisinin kullanıldığı ekranda küçük bir satırla yazılır ("İstanbul'a göre").
 
 ### Yön ve doğruluk
 - **K-FR-010** Cihaz yönü `CLLocationManager` başlık güncellemelerinden alınır. Konum biliniyorsa **gerçek kuzey** (`trueHeading`), değilse veya `trueHeading < 0` ise manyetik kuzey (`magneticHeading`) kullanılır ve "Manyetik kuzeye göre" notu gösterilir.
@@ -34,12 +34,12 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
 
 ### Hizalama ve haptik
 - **K-FR-020** |kıble − başlık| ≤ 5° ise "hizalı" durumdur. Çıkış eşiği 8°'dir (histerezis, titreme önlenir).
-- **K-FR-021** Hizalı duruma girişte bir kez hafif haptik (`.sensoryFeedback(.alignment)` veya eşdeğeri) çalınır. Hizalı kalındıkça tekrar edilmez; çıkıştan sonra yeni girişte tekrar edilir.
+- **K-FR-021** Hizalı duruma girişte bir kez hafif haptik (`.sensoryFeedback(.alignment)` veya eşdeğeri) çalınır. Hizalı kalındıkça tekrar edilmez; çıkıştan sonra yeni girişte tekrar edilir. Ayrı bir haptik ayarı yoktur; iOS sistem haptik ayarına uyulur (Q3 kararı).
 - **K-FR-022** Doğruluk "güvenilmez" iken haptik çalınmaz ve hizalı durum gösterilmez.
 
 ### Kullanılamayan durumlar
 - **K-FR-030** `CLLocationManager.headingAvailable() == false` (pusulasız cihaz, simülatör): ekran oku göstermez; kıble açısını sayı olarak ve tarif olarak gösterir ("Kıble, kuzeyden saat yönünde 152°"). Simülatör bu yolu kullanır; ayrıca DEBUG derlemede sahte başlık sağlayıcısıyla ok ekranı önizlenebilir.
-- **K-FR-031** Konum izni yok ve şehir de seçilmemişse: "Kıbleyi bulmak için şehrinizi seçin" + "Şehir seçin" eylemi (mevcut şehir seçici açılır).
+- **K-FR-031** Konum yok (izin yok ya da son konum bilinmiyor) ve şehir de seçilmemişse: "Kıbleyi bulmak için şehrinizi seçin" + "Şehir seçin" eylemi (mevcut şehir seçici açılır).
 - **K-FR-032** Konum izni reddedilmişse kayıtlı şehir kullanılır (K-FR-004); izin tekrar istenmez. Konum isteği yalnızca izin `notDetermined` iken ve kullanıcı ekranda "Konumumu kullan" dediğinde yapılır.
 - **K-FR-033** Pusula izni ayrı bir izin değildir; ek izin metni gerekmez.
 
@@ -50,8 +50,8 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
 
 ### Ekran ve yerleşim
 - **K-FR-050** Giriş noktası: ana ekran üst çubuğunda, ayarlar dişlisinin solunda pusula simgesi (UX-FR-004 kapsamında anlamı tek başına taşıyan ikon). Dokununca tam ekran sayfa (`sheet`, büyük detent) açılır.
-- **K-FR-051** Görsel: zemin şu anki vaktin atmosferi (UX-FR-001). Ortada ince çizgili bir kadran (yalnızca K işareti ve 30°'lik çentikler, ink 0.12), kıble oku ink renginde. Hizalı durumda ok ve kadran halkası accent rengine geçer (UX-FR-002'ye eklenen üçüncü vurgu kullanımı; bkz. Açık sorular). Altında açı ("152°", hafif ağırlık, `monospacedDigit`), konum satırı ve doğruluk satırı. Kart, rozet, Kâbe illüstrasyonu yok; sistem yazı tipi (UX-FR-005).
-- **K-FR-052** Metinler String Catalog'dadır, cümle düzenindedir, hitap "siz"dir (UX-FR-040).
+- **K-FR-051** Görsel: zemin şu anki vaktin atmosferi (UX-FR-001). Ortada ince çizgili bir kadran (yalnızca K işareti ve 30°'lik çentikler, ink 0.12), kıble oku ink renginde. Hizalı durumda yalnızca ok, o anki vaktin vurgu (accent) rengine geçer; kadran halkası değişmez (UX-FR-002'deki "kıble hizalaması" vurgu kullanımı, Q2 kararı). Altında açı ("152°", hafif ağırlık, `monospacedDigit`), konum satırı ve doğruluk satırı. Kart, rozet, Kâbe illüstrasyonu yok; sistem yazı tipi (UX-FR-005).
+- **K-FR-052** Metinler String Catalog'dadır, cümle düzenindedir, hitap "siz"dir (UX-FR-040). Dini ifadeler ("cihet-i kıble" vb.) #39 ilmi incelemesinden onay almadan hiçbir ekranda gösterilmez; ilk sürümde yön yalnızca "Kıble" ve derece/tarif olarak anlatılır (Q5 kararı).
 
 ### Gizlilik
 - **K-FR-060** Konum ve başlık verisi cihazda işlenir, saklanmaz (kayıtlı şehir hariç), ağa gönderilmez. Yeni SDK veya ağ erişimi eklenmez (Anayasa I, VI).
@@ -71,9 +71,9 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
 ## Kapsam dışı
 Harita üzerinde kıble çizgisi, AR/kamera görünümü, güneş/ay ile kıble tayini, Apple Watch, widget.
 
-## Açık sorular
-- [ ] **Q1 Giriş noktası:** Ana ekran üst çubuğunda pusula ikonu mu (önerilen), yoksa ana ekranın altında "Kıble" metin satırı mı? Üst çubuk ikonu UX-FR-004'teki ikon listesine eklenmeyi gerektirir.
-- [ ] **Q2 Vurgu rengi:** Hizalı durumda accent kullanımı UX-FR-002'ye üçüncü kullanım olarak eklensin mi, yoksa hizalama yalnızca ok kalınlığı + haptik ile mi anlatılsın?
-- [ ] **Q3 Haptik ayarı:** Haptik her zaman açık mı, yoksa Ayarlar'da kapatılabilir mi? (Öneri: sistem "Sistem haptikleri" ayarına uyulur, ayrı ayar yok.)
-- [ ] **Q4 Konum tazeliği:** Kıble ekranı açılınca cihaz konumu tek seferlik yeniden istensin mi, yoksa son bilinen konum/seçili şehir yeterli mi? (Şehir merkezinde ±1° fark önemsiz; öneri: son bilinen.)
-- [ ] **Q5 Hizalama eşiği:** ±5° yeterli mi? Diyanet'in yön sapmasına toleransı (yaklaşık ±45° "cihet-i kıble") metinde anılsın mı? İlmi ifade #39 incelemesinden geçmeli.
+## Kararlar (2026-12-07)
+- **Q1 Giriş noktası:** Ana ekran üst çubuğunda, ayarlar dişlisinin solunda pusula ikonu. Ana ekranın altına metin satırı eklenmez. UX-FR-004'teki izinli ikon listesine pusula ikonu eklendi (K-FR-050).
+- **Q2 Vurgu rengi:** Hizalı durumda ok, o anki vaktin accent rengini alır ve bir kez haptik verilir. UX-FR-002'ye "kıble hizalaması" üçüncü vurgu kullanımı olarak eklendi (K-FR-021, K-FR-051).
+- **Q3 Haptik ayarı:** Ayrı haptik ayarı yok; iOS sistem haptik ayarı geçerlidir (K-FR-021).
+- **Q4 Konum tazeliği:** Kıble ekranı açılınca konum yeniden istenmez. Son bilinen cihaz konumu ya da seçili şehir kullanılır (K-FR-004, K-FR-031, K-FR-032).
+- **Q5 Hizalama eşiği:** Hizalama eşiği ±5°. "Cihet-i kıble" gibi dini ifadeler #39 ilmi incelemesine bağlıdır; onay gelmeden metin gösterilmez (K-FR-052).

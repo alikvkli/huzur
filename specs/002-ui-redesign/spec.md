@@ -16,9 +16,9 @@ Mockup yapılmayacak; doğrudan SwiftUI ile uygulanacak (kullanıcı kararı, 20
 
 ### Görsel dil
 - **UX-FR-001** Altı vaktin her biri için bir "atmosfer" tanımlanır: zemin (2 duraklı, düşük kontrastlı dikey geçiş), mürekkep (birincil metin), ikincil mürekkep ve vurgu rengi. Gündüz vakitlerinin (güneş, öğle, ikindi) koyu mod karşılığı vardır.
-- **UX-FR-002** Vurgu rengi yalnızca iki yerde kullanılır: "şu anki vakit" göstergesi ve birincil eylem düğmesi.
+- **UX-FR-002** Vurgu rengi yalnızca üç yerde kullanılır: "şu anki vakit" göstergesi, birincil eylem düğmesi ve kıble hizalaması (003, K-FR-051: hizalıdayken ok vaktin vurgu rengini alır).
 - **UX-FR-003** Kart (yuvarlatılmış zeminli kutu), kapsül çip ve rozet kullanılmaz. Gruplama boşluk, hizalama ve ince ayırıcı çizgilerle yapılır. İstisna: sistem `Form` / `List` kullanan Ayarlar ve şehir seçici.
-- **UX-FR-004** Metin etiketlerinin başına dekoratif SF Symbol konmaz. İkon yalnızca anlamı tek başına taşıdığı yerde kullanılır: ayarlar dişlisi, konum oku, Dynamic Island minimal görünümü.
+- **UX-FR-004** Metin etiketlerinin başına dekoratif SF Symbol konmaz. İkon yalnızca anlamı tek başına taşıdığı yerde kullanılır: ayarlar dişlisi, konum oku, kıble pusulası (003, K-FR-050), Dynamic Island minimal görünümü.
 - **UX-FR-005** Yazı tipi her yerde sistem yazı tipidir (SF Pro; kullanıcı kararı 2026-12-07, serif kaldırıldı). Saatler hafif ağırlıklı ve `monospacedDigit`. `design: .rounded` ve `design: .serif` kullanılmaz.
 
 ### Zaman gösterimi
