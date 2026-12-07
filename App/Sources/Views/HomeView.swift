@@ -97,7 +97,9 @@ struct HomeView: View {
                     HStack(spacing: 5) {
                         Text(cityName)
                             .font(.subheadline.weight(.medium))
-                            .lineLimit(1)
+                            // Erişilebilirlik boyutlarında uzun şehir adı kesilmek yerine ikinci satıra geçer.
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.down")
                             .font(.caption2.weight(.semibold))
                             .accessibilityHidden(true)
@@ -268,10 +270,18 @@ struct HomeView: View {
         .frame(minHeight: 44)
         .opacity(isPast ? 0.5 : 1.0)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            "\(prayer.displayName), saat \(timeString)\(isCurrent ? ", şu anki vakit" : (isPast ? ", geçti" : ""))"
-        )
+        .accessibilityLabel(rowAccessibilityLabel(prayer: prayer, timeString: timeString, isCurrent: isCurrent, isPast: isPast))
         .accessibilityIdentifier("home.prayerRow.\(prayer.rawValue)")
+    }
+
+    private func rowAccessibilityLabel(prayer: Prayer, timeString: String, isCurrent: Bool, isPast: Bool) -> String {
+        if isCurrent {
+            return String(localized: "\(prayer.displayName), saat \(timeString), şu anki vakit")
+        }
+        if isPast {
+            return String(localized: "\(prayer.displayName), saat \(timeString), geçti")
+        }
+        return String(localized: "\(prayer.displayName), saat \(timeString)")
     }
 
     private var emptyStateContent: some View {
@@ -319,7 +329,7 @@ private struct DailyTextSection: View {
     let atmosphere: Atmosphere
 
     private var sectionLabel: String {
-        item.kind == .ayet ? "Günün ayeti" : "Günün hadisi"
+        item.kind == .ayet ? String(localized: "Günün ayeti") : String(localized: "Günün hadisi")
     }
 
     private var sharePayload: String {
@@ -331,6 +341,7 @@ private struct DailyTextSection: View {
             Text(sectionLabel)
                 .font(HuzurFont.sectionLabel)
                 .foregroundStyle(atmosphere.inkSecondary)
+                .accessibilityAddTraits(.isHeader)
 
             Text(item.text)
                 .font(HuzurFont.verse)

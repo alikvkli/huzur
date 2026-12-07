@@ -68,9 +68,12 @@ struct WidgetGalleryView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("Görünüm", selection: $scheme) {
-                Text("Koyu").tag(ColorScheme.dark)
-                Text("Açık").tag(ColorScheme.light)
+            // Yalnızca Debug geliştirici aracı; metinleri String Catalog'a girmez.
+            Picker(selection: $scheme) {
+                Text(verbatim: "Koyu").tag(ColorScheme.dark)
+                Text(verbatim: "Açık").tag(ColorScheme.light)
+            } label: {
+                Text(verbatim: "Görünüm")
             }
             .pickerStyle(.segmented)
 

@@ -56,17 +56,17 @@ struct NotificationHealthView: View {
 
     private var detailsSection: some View {
         Section {
-            detailRow(title: "İzin", value: authorizationStatusText)
+            detailRow(title: String(localized: "İzin"), value: authorizationStatusText)
             detailRow(
-                title: "Zamana Duyarlı",
-                value: model.healthSnapshot.timeSensitiveEnabled ? "Açık" : "Kapalı"
+                title: String(localized: "Zamana Duyarlı"),
+                value: model.healthSnapshot.timeSensitiveEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
             )
             detailRow(
-                title: "Planlı bildirim",
+                title: String(localized: "Planlı bildirim"),
                 value: "\(model.healthSnapshot.pendingCount) / \(NotificationPlanner.systemLimit)"
             )
-            detailRow(title: "Son planlanan", value: lastDateText)
-            detailRow(title: "Arka planda yenileme", value: backgroundRefreshText)
+            detailRow(title: String(localized: "Son planlanan"), value: lastDateText)
+            detailRow(title: String(localized: "Arka planda yenileme"), value: backgroundRefreshText)
         } header: {
             Text("Ayrıntılar")
         } footer: {
@@ -96,22 +96,22 @@ struct NotificationHealthView: View {
     static func summarySentence(model: AppModel) -> String {
         switch model.healthSnapshot.authorizationStatus {
         case .denied:
-            return "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin."
+            return String(localized: "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin.")
         case .notDetermined:
-            return "Bildirim izni henüz verilmedi."
+            return String(localized: "Bildirim izni henüz verilmedi.")
         case .authorized, .provisional, .ephemeral:
             if let lastDate = model.healthSnapshot.lastFireDate {
-                return "Bildirimler \(formattedDayMonth(lastDate, timeZone: model.activeTimeZone)) tarihine kadar planlı."
+                return String(localized: "Bildirimler \(formattedDayMonth(lastDate, timeZone: model.activeTimeZone)) tarihine kadar planlı.")
             }
             let anyEnabled = Prayer.allCases.contains { model.settings.preference(for: $0).enabled }
                 || model.settings.verseEnabled
                 || model.settings.hadithEnabled
             if !anyEnabled {
-                return "Tüm bildirimler uygulama ayarlarından kapatılmış."
+                return String(localized: "Tüm bildirimler uygulama ayarlarından kapatılmış.")
             }
-            return "Henüz planlanmış bildirim bulunmuyor."
+            return String(localized: "Henüz planlanmış bildirim bulunmuyor.")
         @unknown default:
-            return "Bildirim durumu belirlenemedi."
+            return String(localized: "Bildirim durumu belirlenemedi.")
         }
     }
 
@@ -121,28 +121,28 @@ struct NotificationHealthView: View {
 
     private var authorizationStatusText: String {
         switch model.healthSnapshot.authorizationStatus {
-        case .authorized: "Açık"
-        case .denied: "Kapalı"
-        case .notDetermined: "Henüz sorulmadı"
-        case .provisional: "Geçici izin"
-        case .ephemeral: "Kısa süreli izin"
-        @unknown default: "Bilinmiyor"
+        case .authorized: String(localized: "Açık")
+        case .denied: String(localized: "Kapalı")
+        case .notDetermined: String(localized: "Henüz sorulmadı")
+        case .provisional: String(localized: "Geçici izin")
+        case .ephemeral: String(localized: "Kısa süreli izin")
+        @unknown default: String(localized: "Bilinmiyor")
         }
     }
 
     private var lastDateText: String {
         guard let date = model.healthSnapshot.lastFireDate else {
-            return "Henüz planlanmadı"
+            return String(localized: "Henüz planlanmadı")
         }
         return PrayerTimeFormat.dateTimeString(for: date, timeZone: model.activeTimeZone)
     }
 
     private var backgroundRefreshText: String {
         switch UIApplication.shared.backgroundRefreshStatus {
-        case .available: "Açık"
-        case .denied: "Kapalı"
-        case .restricted: "Kısıtlı"
-        @unknown default: "Bilinmiyor"
+        case .available: String(localized: "Açık")
+        case .denied: String(localized: "Kapalı")
+        case .restricted: String(localized: "Kısıtlı")
+        @unknown default: String(localized: "Bilinmiyor")
         }
     }
 
@@ -155,15 +155,26 @@ struct NotificationHealthView: View {
     }
 
     private func detailRow(title: String, value: String) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-            Spacer()
-            Text(value)
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
+        // Erişilebilirlik boyutlarında başlık ve değer yan yana sığmazsa alt alta dizilir.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(title)
+                Spacer()
+                Text(value)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(value)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value)")
+        .accessibilityLabel(Text(verbatim: "\(title): \(value)"))
     }
 }

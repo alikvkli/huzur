@@ -1,0 +1,18 @@
+{
+  "sourceLanguage": "tr",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "Widget galerisinde görünen uzantı adı.",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huzur"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

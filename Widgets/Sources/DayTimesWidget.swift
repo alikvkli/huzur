@@ -92,6 +92,7 @@ struct DayTimesWidgetView: View {
                     .padding(.top, 1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
 
             Rectangle()
                 .fill(atmosphere.separator)
@@ -126,7 +127,7 @@ struct DayTimesWidgetView: View {
                     .opacity(isPast ? 0.5 : 1.0)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        "\(item.prayer.displayName), \(rowClock)\(isCurrent ? ", sıradaki vakit" : (isPast ? ", geçti" : ""))"
+                        WidgetCopy.rowAccessibilityLabel(prayer: item.prayer, clock: rowClock, isNext: isCurrent, isPast: isPast)
                     )
                 }
             }
@@ -148,5 +149,6 @@ struct DayTimesWidgetView: View {
                 .foregroundStyle(atmosphere.ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }

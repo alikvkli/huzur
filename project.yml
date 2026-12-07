@@ -14,6 +14,9 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
+    # Kullanıcıya görünen metinler String Catalog'lardan gelir (NFR-005).
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 packages:
   HuzurKit:
     path: Packages/HuzurKit
@@ -69,6 +72,7 @@ targets:
     deploymentTarget: "18.0"
     sources:
       - path: Widgets/Sources
+      - path: Widgets/Resources
       - path: Shared
     settings:
       base:

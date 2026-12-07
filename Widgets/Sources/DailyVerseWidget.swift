@@ -80,6 +80,7 @@ struct DailyVerseWidgetView: View {
                         .foregroundStyle(atmosphere.inkSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(WidgetCopy.dailyVerseTitle)
@@ -98,6 +99,7 @@ struct DailyVerseWidgetView: View {
                         .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {
@@ -112,6 +114,7 @@ struct DailyVerseWidgetView: View {
                     .foregroundStyle(atmosphere.ink)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -130,6 +133,7 @@ struct DailyVerseWidgetView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(WidgetCopy.dailyVerseTitle)
@@ -146,6 +150,7 @@ struct DailyVerseWidgetView: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
         } else {
             VStack(alignment: .leading, spacing: 2) {
@@ -158,6 +163,7 @@ struct DailyVerseWidgetView: View {
                     .foregroundStyle(.primary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 }

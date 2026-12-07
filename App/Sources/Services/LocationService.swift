@@ -68,7 +68,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
         case .denied, .restricted:
             isRequestingLocation = false
             forceNextEmission = false
-            lastErrorMessage = "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz."
+            lastErrorMessage = String(localized: "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz.")
         @unknown default:
             isRequestingLocation = false
             forceNextEmission = false
@@ -93,7 +93,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
                 pendingAuthorizationLocationRequest = false
                 isRequestingLocation = false
                 forceNextEmission = false
-                lastErrorMessage = "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz."
+                lastErrorMessage = String(localized: "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz.")
             }
         default:
             break
@@ -134,7 +134,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
         }
         isRequestingLocation = false
         forceNextEmission = false
-        lastErrorMessage = "Konum alınamadı. Şehir seçerek devam edebilirsiniz."
+        lastErrorMessage = String(localized: "Konum alınamadı. Şehir seçerek devam edebilirsiniz.")
     }
 
     public static func shouldEmit(

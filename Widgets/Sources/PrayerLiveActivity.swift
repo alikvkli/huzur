@@ -30,6 +30,7 @@ struct PrayerLiveActivity: Widget {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
+                    .accessibilityElement(children: .combine)
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
@@ -80,9 +81,11 @@ struct PrayerLiveActivity: Widget {
                     )
                     .progressViewStyle(.circular)
                     .tint(atmosphere.accent)
+                    .accessibilityLabel(Text(verbatim: context.state.nextPrayer.displayName))
                 } else {
-                    Text(String(context.state.nextPrayer.displayName.prefix(1)))
+                    Text(verbatim: String(context.state.nextPrayer.displayName.prefix(1)))
                         .font(.system(.caption2, weight: .semibold))
+                        .accessibilityLabel(Text(verbatim: context.state.nextPrayer.displayName))
                 }
             }
         }
@@ -142,6 +145,7 @@ struct LockScreenLiveActivityView: View {
                 .padding(.top, 2)
             }
         }
+        .accessibilityElement(children: .combine)
         .padding(16)
     }
 }

@@ -34,7 +34,7 @@ struct SettingsView: View {
                     SettingsRootRow(
                         title: "Kilit ekranı",
                         systemImage: "lock",
-                        value: model.settings.liveActivityEnabled ? "Açık" : "Kapalı"
+                        value: model.settings.liveActivityEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
                     )
                 }
             }
@@ -75,22 +75,22 @@ struct SettingsView: View {
     }
 
     private var locationSummary: String {
-        model.settings.location?.name ?? "Seçilmedi"
+        model.settings.location?.name ?? String(localized: "Seçilmedi")
     }
 
     private var notificationsSummary: String {
         if model.healthSnapshot.authorizationStatus == .denied {
-            return "İzin kapalı"
+            return String(localized: "İzin kapalı")
         }
         let count = Prayer.allCases.filter { model.settings.preference(for: $0).enabled }.count
-        return count == 0 ? "Kapalı" : "\(count) vakit açık"
+        return count == 0 ? String(localized: "Kapalı") : String(localized: "\(count) vakit açık")
     }
 
     private var dailyContentSummary: String {
         var times: [String] = []
         if model.settings.verseEnabled { times.append(model.settings.verseTime.settingsText) }
         if model.settings.hadithEnabled { times.append(model.settings.hadithTime.settingsText) }
-        return times.isEmpty ? "Kapalı" : times.joined(separator: " · ")
+        return times.isEmpty ? String(localized: "Kapalı") : times.joined(separator: " · ")
     }
 
     private var appVersion: String {
@@ -100,7 +100,7 @@ struct SettingsView: View {
 
 /// Kök ekran satırı: tek renkli küçük simge, başlık ve sağda ikincil özet.
 private struct SettingsRootRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let value: String
 

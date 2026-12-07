@@ -51,7 +51,7 @@ struct CalculationSettingsView: View {
 
     private var adjustmentSummary: String {
         let count = model.settings.adjustments.values.filter { $0 != 0 }.count
-        return count == 0 ? "Yok" : "\(count) vakit"
+        return count == 0 ? String(localized: "Yok") : String(localized: "\(count) vakit")
     }
 }
 
@@ -107,14 +107,14 @@ struct PrayerAdjustmentsView: View {
     }
 
     private func formattedOffset(_ minutes: Int) -> String {
-        if minutes > 0 { return "+\(minutes) dk" }
-        if minutes < 0 { return "\u{2212}\(abs(minutes)) dk" }
+        if minutes > 0 { return String(localized: "+\(minutes) dk") }
+        if minutes < 0 { return String(localized: "\u{2212}\(abs(minutes)) dk") }
         return "0"
     }
 
     private func accessibilityOffset(_ minutes: Int) -> String {
-        if minutes > 0 { return "artı \(minutes) dakika" }
-        if minutes < 0 { return "eksi \(abs(minutes)) dakika" }
-        return "0 dakika"
+        if minutes > 0 { return String(localized: "artı \(minutes) dakika") }
+        if minutes < 0 { return String(localized: "eksi \(abs(minutes)) dakika") }
+        return String(localized: "0 dakika")
     }
 }

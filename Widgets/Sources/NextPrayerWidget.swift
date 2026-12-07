@@ -64,7 +64,7 @@ struct NextPrayerWidgetView: View {
            let nextPrayer = entry.nextPrayer,
            let nextDate = entry.nextPrayerDate {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
-            Text("\(nextPrayer.displayName) \(clock)")
+            Text(verbatim: "\(nextPrayer.displayName) \(clock)")
         } else {
             Text(WidgetCopy.emptyLocationInline)
         }
@@ -89,6 +89,10 @@ struct NextPrayerWidgetView: View {
                 }
                 .progressViewStyle(.circular)
                 .widgetAccentable()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    Text(verbatim: "\(nextPrayer.displayName), \(PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone))")
+                )
             } else {
                 let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
                 ZStack {
@@ -105,6 +109,7 @@ struct NextPrayerWidgetView: View {
                     }
                     .padding(4)
                 }
+                .accessibilityElement(children: .combine)
             }
         } else {
             ZStack {
@@ -115,6 +120,7 @@ struct NextPrayerWidgetView: View {
                     .minimumScaleFactor(0.7)
                     .padding(4)
             }
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(WidgetCopy.emptyLocation)
         }
     }
@@ -148,6 +154,7 @@ struct NextPrayerWidgetView: View {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 Text(WidgetCopy.appName)
@@ -158,6 +165,7 @@ struct NextPrayerWidgetView: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -197,6 +205,7 @@ struct NextPrayerWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text(WidgetCopy.appName)
@@ -210,6 +219,7 @@ struct NextPrayerWidgetView: View {
                     .foregroundStyle(atmosphere.ink)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 }
