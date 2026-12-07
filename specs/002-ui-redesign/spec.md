@@ -32,17 +32,15 @@ Mockup yapılmayacak; doğrudan SwiftUI ile uygulanacak (kullanıcı kararı, 20
   - satırlarda bildirim rozeti olmaz.
 
   Daha altta "Günün ayeti" ve "Günün hadisi" tipografik bölümler olarak yer alır. Konum üst çubukta bir kez gösterilir ve dokunulunca şehir seçici açılır. Konum seçilmemişse boş durumda doğrudan bir "Şehir seçin" eylemi bulunur.
-- **UX-FR-021 Onboarding.** İki adımdan oluşur:
-  1. Değer önerisi ve gizlilik, ardından konum: "Bulunduğum yeri kullan" ya da "Şehir listesinden seçin".
-  2. Seçilen şehirde sıradaki vaktin önizlemesi, ardından bildirim izni: "Bildirimlere izin ver" ya da "Şimdi değil".
-
-  İzin reddedilmişse "Ayarlar'da aç" eylemi gösterilir. "Başla" düğmesi izni yeniden istemez.
-- **UX-FR-022 Ayarlar.** Bölümler kullanıcı diliyle şu sırada olur:
-  1. Konum
-  2. Vakit bildirimleri (vakit başına ayarlar ve "Bildirimler çalışıyor mu?" durumu)
-  3. Günün ayeti ve hadisi
-  4. Kilit ekranı (Canlı Etkinlik)
-  5. Gelişmiş: hesaplama yöntemi, ikindi hesabı, vakitlere dakika ekleme/çıkarma
+- **UX-FR-021 Onboarding (rev. 2026-12-07).** Üç adımlı, ilerleme göstergeli akış: üstte 3 parçalı ilerleme çubuğu ve 2. adımdan itibaren geri düğmesi; eylemler alta sabitlenir (başparmak bölgesi).
+  1. **Hoş geldiniz:** "Huzur" yazı markası, tek cümlelik değer önerisi, ikonlu 3 madde (Diyanet hesabıyla vakitler · Vakit girince bildirim · Her gün bir ayet ve hadis), gizlilik notu. Eylem: "Başlayalım".
+  2. **Konum:** "Vakitleri nereye göre hesaplayalım?" Eylemler: "Bulunduğum yeri kullan" / "Şehir listesinden seçin". Şehir seçilince aynı ekranda onay bloğu gösterilir: şehir adı + bugünün 6 vakti (kompakt) + "Değiştir"; birincil eylem "Devam et" olur.
+  3. **Bildirimler:** Gerçek bir bildirimin önizlemesi (sistem bildirimi görünümünde: "Öğle vakti · İstanbul · 13:00") ile izin istenir. Eylemler: "Bildirimlere izin ver" / "Şimdi değil". Reddedilmişse "Ayarlar'da aç" + "Başla". İzin ikinci kez istenmez.
+- **UX-FR-022 Ayarlar (rev. 2026-12-07).** Kademeli açılım (progressive disclosure): kök ekranda yalnızca gezinme satırları ve her satırda mevcut değerin özeti bulunur; tek ekranda düzenleme kontrolü olmaz.
+  - Bölüm 1: **Konum** (özet: şehir) · **Bildirimler** (özet: "5 vakit açık" / "Kapalı") · **Günün ayeti ve hadisi** (özet: "08:00 · 20:00" / "Kapalı") · **Kilit ekranı** (özet: "Açık"/"Kapalı").
+  - Bölüm 2: **Vakit hesaplama** (özet: "Diyanet"); alt bilgi: "Çoğu kullanıcının bunları değiştirmesi gerekmez."
+  - Alt bilgi olarak uygulama sürümü ve gizlilik cümlesi.
+  - Seçimler menü (pop-up) picker yerine onay işaretli listelerle yapılır; uzun seçenek adları satır içinde sıkışmaz, her seçeneğin altında kısa açıklama olabilir.
 - **UX-FR-023 Bildirim durumu ekranı.** Ekranın başında tek cümlelik bir özet yer alır: "Bildirimler 14 Aralık'a kadar planlı" ya da sorunu ve eylemini söyleyen bir cümle. Teknik ayrıntılar (bekleyen sayısı / 64) altta "Ayrıntılar" bölümünde durur.
 
 ### Widget ve Live Activity
