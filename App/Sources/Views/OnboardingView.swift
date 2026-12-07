@@ -14,10 +14,9 @@ struct OnboardingView: View {
     @State private var goingBack = false
     @State private var showingCityPicker = false
     @State private var isRequestingNotifications = false
-    @State private var welcomeAppeared = false
 
     private let atmosphere = Atmosphere.onboarding
-    private let totalSteps = 3
+    private let totalSteps = 2
 
     var body: some View {
         VStack(spacing: 0) {
@@ -105,8 +104,7 @@ struct OnboardingView: View {
     @ViewBuilder
     private var stepContent: some View {
         switch step {
-        case 1: welcomeStep
-        case 2: locationStep
+        case 1: locationStep
         default: notificationStep
         }
     }
@@ -123,7 +121,7 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 16)
             hero()
-            Spacer(minLength: 24)
+            // Görsel ile metin tek blok olarak ortalanır; aralarında esnek boşluk açılmaz.
             VStack(spacing: 8) {
                 Text(title)
                     .font(.title.bold())
@@ -138,6 +136,7 @@ struct OnboardingView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: 330)
+            .padding(.top, 36)
             .accessibilityElement(children: .combine)
             extra()
             Spacer(minLength: 16)
@@ -145,92 +144,12 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Step 1
-
-    private var welcomeStep: some View {
-        stepLayout(
-            title: "Huzur'a hoş geldiniz",
-            body: "Vakitleriniz, sakin ve reklamsız."
-        ) {
-            welcomeHero
-        } extra: {
-            VStack(alignment: .leading, spacing: 16) {
-                featureRow(
-                    symbol: "clock",
-                    title: "Diyanet hesabıyla vakitler",
-                    detail: "Bulunduğunuz yer için, cihazınızda ve çevrimdışı hesaplanır."
-                )
-                featureRow(
-                    symbol: "bell",
-                    title: "Vakit girince bildirim",
-                    detail: "Her vakit için sesi ve hatırlatmayı siz seçersiniz."
-                )
-                featureRow(
-                    symbol: "book",
-                    title: "Her gün bir ayet ve hadis",
-                    detail: "Meali ve künyesiyle, sade bir okuma."
-                )
-            }
-            .frame(maxWidth: 330, alignment: .leading)
-            .padding(.top, 32)
-        }
-    }
-
-    private var welcomeHero: some View {
-        ZStack {
-            RadialGradient(
-                colors: [atmosphere.accent.opacity(0.28), .clear],
-                center: .center,
-                startRadius: 0,
-                endRadius: 110
-            )
-            .frame(width: 220, height: 220)
-
-            ForEach([112.0, 160.0, 208.0], id: \.self) { diameter in
-                Circle()
-                    .stroke(atmosphere.ink.opacity(0.06), lineWidth: 0.75)
-                    .frame(width: diameter, height: diameter)
-            }
-
-            CrescentMark(color: atmosphere.accent, size: 72)
-        }
-        .frame(width: 208, height: 144)
-        .scaleEffect(welcomeAppeared || reduceMotion ? 1 : 0.92)
-        .opacity(welcomeAppeared || reduceMotion ? 1 : 0)
-        .onAppear {
-            guard !welcomeAppeared else { return }
-            withAnimation(.easeOut(duration: 0.8)) { welcomeAppeared = true }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func featureRow(symbol: String, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 24))
-                .foregroundStyle(atmosphere.accent)
-                .frame(width: 40)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(atmosphere.ink)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(atmosphere.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: - Step 2
+    // MARK: - Step 1: Konum
 
     private var locationStep: some View {
         stepLayout(
-            title: "Vakitleri nereye göre hesaplayalım?",
-            body: "Namaz vakitleri bulunduğunuz yere göre değişir. Konumunuz yalnızca bu cihazda kullanılır."
+            title: model.settings.location == nil ? "Hangi şehirdesiniz?" : "Vakitleriniz hazır",
+            body: locationBody
         ) {
             VStack(spacing: 8) {
                 cityPill
@@ -254,6 +173,13 @@ struct OnboardingView: View {
         }
     }
 
+    private var locationBody: String {
+        if let location = model.settings.location {
+            return "Bugünün vakitleri \(location.name) için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz."
+        }
+        return "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez."
+    }
+
     private var arcClocks: [Prayer: String]? {
         guard model.settings.location != nil, let times = model.todayTimes else { return nil }
         var result: [Prayer: String] = [:]
@@ -274,6 +200,8 @@ struct OnboardingView: View {
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                 }
+                // Etiket sıkıştırılıp "A…" gibi kesilmesin; doğal genişliğini korusun.
+                .fixedSize()
                 .foregroundStyle(atmosphere.ink)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
@@ -298,12 +226,12 @@ struct OnboardingView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: model.settings.location != nil)
     }
 
-    // MARK: - Step 3
+    // MARK: - Step 2: Bildirim
 
     private var notificationStep: some View {
         stepLayout(
             title: "Vakit girince haber verelim mi?",
-            body: "Vakit bildirimleri Odak modundayken de gelir. İstediğiniz zaman Ayarlar'dan değiştirebilirsiniz."
+            body: "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz."
         ) {
             LockScreenPreview(
                 atmosphere: atmosphere,
@@ -316,7 +244,7 @@ struct OnboardingView: View {
             )
         } extra: {
             if isDenied {
-                Text("Bildirimler kapalı. İsterseniz Ayarlar'dan açabilirsiniz.")
+                Text("Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz.")
                     .font(.footnote)
                     .foregroundStyle(atmosphere.inkSecondary)
                     .multilineTextAlignment(.center)
@@ -346,23 +274,9 @@ struct OnboardingView: View {
         VStack(spacing: 4) {
             switch step {
             case 1:
-                HStack(spacing: 8) {
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .accessibilityHidden(true)
-                    Text("Reklam yok, takip yok. Konumunuz telefonunuzdan çıkmaz.")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(atmosphere.inkSecondary)
-                .accessibilityElement(children: .combine)
-                .padding(.bottom, 8)
-                primaryButton(title: "Başlayalım") { go(to: 2) }
-            case 2:
                 if model.settings.location == nil {
                     primaryButton(
-                        title: "Bulunduğum yeri kullan",
+                        title: "Konumumu kullan",
                         isLoading: model.locationService.isRequestingLocation
                     ) {
                         model.locationService.requestCurrentLocation(forceEmit: true)
@@ -370,12 +284,12 @@ struct OnboardingView: View {
                     .disabled(model.locationService.isRequestingLocation)
                     .accessibilityHint("Cihazınızın konumunu kullanarak vakitleri hesaplar")
 
-                    secondaryButton(title: "Şehir listesinden seçin") {
+                    secondaryButton(title: "Şehri listeden seç") {
                         showingCityPicker = true
                     }
                     .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
                 } else {
-                    primaryButton(title: "Devam et") { go(to: 3) }
+                    primaryButton(title: "Devam et") { go(to: 2) }
                 }
             default:
                 notificationActions
@@ -393,7 +307,7 @@ struct OnboardingView: View {
             primaryButton(title: "Başla") { model.completeOnboarding() }
         } else if isDenied {
             primaryButton(title: "Başla") { model.completeOnboarding() }
-            secondaryButton(title: "Ayarlar'da aç") {
+            secondaryButton(title: "Ayarlar'ı aç") {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     openURL(url)
                 }

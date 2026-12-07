@@ -75,7 +75,7 @@ struct LockScreenPreview: View {
             if reduceMotion {
                 withAnimation(.easeOut(duration: 0.3).delay(0.2)) { appeared = true }
             } else {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.35)) { appeared = true }
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.75).delay(0.7)) { appeared = true }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -118,7 +118,8 @@ struct LockScreenPreview: View {
                 .offset(y: 10)
                 .opacity(0.55)
         }
-        .offset(y: appeared || reduceMotion ? 0 : -24)
+        .offset(y: appeared || reduceMotion ? 0 : -40)
+        .scaleEffect(appeared || reduceMotion ? 1 : 0.94)
         .opacity(appeared ? 1 : 0)
     }
 }

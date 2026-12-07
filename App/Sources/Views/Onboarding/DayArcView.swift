@@ -11,6 +11,12 @@ struct DayArcView: View {
     let reduceMotion: Bool
 
     @State private var measuredWidth: CGFloat = 327
+    /// Adım ekrana geldiğinde yay soldan sağa çizilir, işaretler güneşin yolunu izleyerek belirir.
+    @State private var revealed = false
+
+    /// Adım geçişi (0,35 sn) bittikten sonra başlar ki animasyon görünsün.
+    private let revealDelay: Double = 0.4
+    private let drawDuration: Double = 1.1
 
     /// Sağ ufuktan ölçülen açılar (derece).
     private static let angles: [(prayer: Prayer, degrees: Double)] = [
@@ -34,7 +40,9 @@ struct DayArcView: View {
 
             ZStack(alignment: .topLeading) {
                 arcPath(cx: cx, base: base, r: r)
+                    .trim(from: 0, to: revealed ? 1 : 0)
                     .stroke(atmosphere.ink.opacity(0.22), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: drawDuration).delay(revealDelay), value: revealed)
                     .accessibilityHidden(true)
 
                 Path { path in
@@ -46,13 +54,27 @@ struct DayArcView: View {
 
                 ForEach(Array(Self.angles.enumerated()), id: \.offset) { index, item in
                     let dot = point(degrees: item.degrees, cx: cx, base: base, r: r)
+                    let delay = markerDelay(degrees: item.degrees)
                     marker(item.prayer, at: dot)
+                        .scaleEffect(revealed ? 1 : 0.2)
+                        .opacity(revealed ? 1 : 0)
+                        .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6).delay(delay), value: revealed)
+                        .position(dot)
                     label(item.prayer, index: index, dot: dot, width: width, base: base)
+                        .opacity(revealed ? 1 : 0)
+                        .offset(y: revealed ? 0 : 6)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(delay + 0.05), value: revealed)
                 }
             }
         }
         .frame(height: totalHeight)
+        .onAppear { revealed = true }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measuredWidth = $0 }
+    }
+
+    /// İşaret, yayın çizgisi o noktaya ulaştığında belirir (yay 180°'den 0°'ye çizilir).
+    private func markerDelay(degrees: Double) -> Double {
+        revealDelay + drawDuration * (180 - degrees) / 180
     }
 
     // MARK: - Geometry
@@ -79,6 +101,7 @@ struct DayArcView: View {
     private func marker(_ prayer: Prayer, at dot: CGPoint) -> some View {
         if prayer == next && clocks != nil {
             ZStack {
+                PulseRing(color: atmosphere.accent, reduceMotion: reduceMotion)
                 Circle()
                     .fill(atmosphere.accent.opacity(0.45))
                     .frame(width: 12, height: 12)
@@ -87,13 +110,12 @@ struct DayArcView: View {
                     .fill(atmosphere.accent)
                     .frame(width: 12, height: 12)
             }
-            .position(dot)
+            .frame(width: 12, height: 12)
             .accessibilityHidden(true)
         } else {
             Circle()
                 .fill(atmosphere.ink.opacity(0.5))
                 .frame(width: 7, height: 7)
-                .position(dot)
                 .accessibilityHidden(true)
         }
     }
@@ -142,5 +164,25 @@ struct DayArcView: View {
         .position(center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(prayer.displayName) \(clock ?? "henüz hesaplanmadı")")
+    }
+}
+
+/// Sıradaki vaktin işaretinden yayılan sakin bir halka.
+private struct PulseRing: View {
+    let color: Color
+    let reduceMotion: Bool
+    @State private var pulsing = false
+
+    var body: some View {
+        Circle()
+            .stroke(color, lineWidth: 1.5)
+            .frame(width: 12, height: 12)
+            .scaleEffect(pulsing ? 2.8 : 1)
+            .opacity(reduceMotion ? 0 : (pulsing ? 0 : 0.8))
+            .animation(
+                reduceMotion ? nil : .easeOut(duration: 2).repeatForever(autoreverses: false),
+                value: pulsing
+            )
+            .onAppear { if !reduceMotion { pulsing = true } }
     }
 }

@@ -99,3 +99,18 @@ Tek tek ekranlar hatalı değil, ama hepsi aynı kalıptan çıkmış gibi duruy
 4. **Kutsal metne saygı:** Serif yazı tipi, kesilmeyen metin, künye ve meal kaynağı her zaman görünür olmalı.
 5. **Kart yerine boşluk ve tipografi:** Gruplama, kutularla değil aralık ve hizalamayla yapılmalı.
 6. **Sentence case ve tek ses:** Sakin, saygılı ve kısa olmalı.
+
+## Onboarding metinleri — CX değerlendirmesi (2026-12-07, rev. 2)
+
+Hoş geldiniz ekranı kaldırıldı. Kullanıcı uygulamayı zaten indirmiş olduğu için değer önerisi tekrarına gerek yok; ilk ekran doğrudan bir sonuç üretiyor (vakitler). Akış artık iki adım: konum ve bildirim.
+
+| Eski | Sorun | Yeni |
+|---|---|---|
+| "Vakitleri nereye göre hesaplayalım?" | Soyut; kullanıcıdan ne istendiği belli değil | "Hangi şehirdesiniz?" |
+| "Konumunuz yalnızca bu cihazda kullanılır." | "Cihazda kullanılır" teknik bir ifade; asıl kaygı olan "bir yere gidiyor mu?" sorusunu yanıtlamıyor | "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." |
+| (şehir seçilince değişmiyordu) | Seçimin işe yaradığına dair geri bildirim yok | Başlık "Vakitleriniz hazır"; gövde "Bugünün vakitleri Ankara için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz." |
+| "Bulunduğum yeri kullan" / "Şehir listesinden seçin" | İki düğmede farklı kip ve hitap | "Konumumu kullan" / "Şehri listeden seç" |
+| "Vakit bildirimleri Odak modundayken de gelir." | Kullanıcıların çoğu "Odak" adını bilmiyor; bildirimin ne olduğu söylenmiyor | "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz." |
+| "Bildirimler kapalı. İsterseniz Ayarlar'dan açabilirsiniz." | Hangi "Ayarlar" kastediliyor (uygulama mı, telefon mu)? | "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz." / düğme "Ayarlar'ı aç" |
+
+Kaldırılan ekrandaki jargon ("çevrimdışı", "meali ve künyesiyle") artık onboarding'de yer almıyor. Bu kavramlar gerekirse ilgili ekranlarda bağlamıyla anlatılmalı.
