@@ -1,0 +1,94 @@
+name: Huzur
+options:
+  bundleIdPrefix: com.huzur
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: tr
+  knownRegions:
+    - tr
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  HuzurKit:
+    path: Packages/HuzurKit
+targets:
+  Huzur:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app
+        INFOPLIST_KEY_CFBundleDisplayName: Huzur
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Huzur
+        CFBundleDevelopmentRegion: tr
+        NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
+        NSSupportsLiveActivities: true
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.huzur.app.refresh
+        UIBackgroundModes:
+          - fetch
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    entitlements:
+      path: App/Huzur.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.huzur.app
+        com.apple.developer.usernotifications.time-sensitive: true
+    dependencies:
+      - package: HuzurKit
+      - target: HuzurWidgets
+        embed: true
+  HuzurWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Widgets/Sources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.widgets
+        INFOPLIST_KEY_CFBundleDisplayName: Huzur
+        SKIP_INSTALL: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Huzur
+        CFBundleDevelopmentRegion: tr
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widgets/HuzurWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.huzur.app
+    dependencies:
+      - package: HuzurKit
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+schemes:
+  Huzur:
+    build:
+      targets:
+        Huzur: all
+        HuzurWidgets: all
+    run:
+      config: Debug

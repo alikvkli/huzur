@@ -1,0 +1,52 @@
+import SwiftUI
+import UIKit
+
+@main
+struct HuzurApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var model = AppModel()
+
+    init() {
+        BackgroundRefresh.register {
+            await BackgroundRefresh.performHeadlessRefresh()
+        }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootContentView(model: model)
+                .task {
+                    await model.reschedule()
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    if newPhase == .active {
+                        Task {
+                            await model.reschedule()
+                        }
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+                    Task {
+                        await model.reschedule()
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                    Task {
+                        await model.reschedule()
+                    }
+                }
+        }
+    }
+}
+
+private struct RootContentView: View {
+    let model: AppModel
+
+    var body: some View {
+        if model.needsOnboarding {
+            OnboardingView(model: model)
+        } else {
+            HomeView(model: model)
+        }
+    }
+}

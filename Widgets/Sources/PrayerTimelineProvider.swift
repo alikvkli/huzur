@@ -1,0 +1,158 @@
+import Foundation
+import HuzurKit
+import WidgetKit
+
+struct PrayerTimelineEntry: TimelineEntry {
+    let date: Date
+    let locationName: String?
+    let timeZone: TimeZone
+    let dayTimes: DayPrayerTimes?
+    let currentPrayer: Prayer?
+    let currentPrayerDate: Date?
+    let nextPrayer: Prayer?
+    let nextPrayerDate: Date?
+    let verse: DailyItem?
+
+    var hasLocation: Bool {
+        locationName != nil && nextPrayer != nil && nextPrayerDate != nil
+    }
+
+    static func sample(at now: Date = .now) -> PrayerTimelineEntry {
+        let timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
+        let calc = PrayerTimeCalculator(
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            parameters: CalculationMethod.diyanet.parameters,
+            asrMethod: .standard,
+            timeZone: timeZone
+        )
+        let schedule = PrayerSchedule(calculator: calc)
+        let dayTimes = schedule.day(now)
+        let current = schedule.current(at: now)
+        let next = schedule.next(after: now)
+        let selector = DailyContentSelector(seed: 42, timeZone: timeZone)
+        let verse = selector.item(.ayet, on: now) ?? DailyItem(
+            id: "a003",
+            kind: .ayet,
+            text: "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.",
+            reference: "Ra'd 13:28",
+            reviewed: true
+        )
+        return PrayerTimelineEntry(
+            date: now,
+            locationName: "İstanbul",
+            timeZone: timeZone,
+            dayTimes: dayTimes,
+            currentPrayer: current.prayer,
+            currentPrayerDate: current.date,
+            nextPrayer: next.prayer,
+            nextPrayerDate: next.date,
+            verse: verse
+        )
+    }
+}
+
+struct PrayerTimelineProvider: TimelineProvider {
+    func placeholder(in context: Context) -> PrayerTimelineEntry {
+        .sample()
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (PrayerTimelineEntry) -> Void) {
+        let settings = SettingsStore().load()
+        if context.isPreview && settings.location == nil {
+            completion(.sample())
+            return
+        }
+        completion(Self.makeEntry(at: .now, settings: settings))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerTimelineEntry>) -> Void) {
+        let now = Date.now
+        let settings = SettingsStore().load()
+
+        guard let location = settings.location,
+              let schedule = settings.safeSchedule()
+        else {
+            let entry = Self.makeEntry(at: now, settings: settings)
+            let retryDate = now.addingTimeInterval(3600)
+            completion(Timeline(entries: [entry], policy: .after(retryDate)))
+            return
+        }
+
+        let timeZone = location.timeZone
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+
+        // Bugün + yarının vakit geçişlerini ve gece yarısını zaman çizelgesine ekle. (FR-042)
+        var transitionDates: Set<Date> = [now]
+        for day in schedule.days(from: now, count: 2) {
+            for (_, prayerDate) in day.ordered where prayerDate > now {
+                transitionDates.insert(prayerDate)
+            }
+        }
+        if let tomorrowStart = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)),
+           tomorrowStart > now {
+            transitionDates.insert(tomorrowStart)
+        }
+
+        let sortedDates = transitionDates.sorted()
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+
+        let entries: [PrayerTimelineEntry] = sortedDates.map { entryDate in
+            let dayTimes = schedule.day(entryDate)
+            let current = schedule.current(at: entryDate)
+            let next = schedule.next(after: entryDate)
+            let verse = selector.item(.ayet, on: entryDate)
+            return PrayerTimelineEntry(
+                date: entryDate,
+                locationName: location.name,
+                timeZone: timeZone,
+                dayTimes: dayTimes,
+                currentPrayer: current.prayer,
+                currentPrayerDate: current.date,
+                nextPrayer: next.prayer,
+                nextPrayerDate: next.date,
+                verse: verse
+            )
+        }
+
+        let lastDate = entries.last?.date ?? now.addingTimeInterval(3600)
+        completion(Timeline(entries: entries, policy: .after(lastDate)))
+    }
+
+    private static func makeEntry(at date: Date, settings: UserSettings) -> PrayerTimelineEntry {
+        let timeZone = settings.location?.timeZone ?? .current
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+        let verse = selector.item(.ayet, on: date)
+
+        guard let location = settings.location,
+              let schedule = settings.safeSchedule()
+        else {
+            return PrayerTimelineEntry(
+                date: date,
+                locationName: nil,
+                timeZone: timeZone,
+                dayTimes: nil,
+                currentPrayer: nil,
+                currentPrayerDate: nil,
+                nextPrayer: nil,
+                nextPrayerDate: nil,
+                verse: verse
+            )
+        }
+
+        let dayTimes = schedule.day(date)
+        let current = schedule.current(at: date)
+        let next = schedule.next(after: date)
+        return PrayerTimelineEntry(
+            date: date,
+            locationName: location.name,
+            timeZone: timeZone,
+            dayTimes: dayTimes,
+            currentPrayer: current.prayer,
+            currentPrayerDate: current.date,
+            nextPrayer: next.prayer,
+            nextPrayerDate: next.date,
+            verse: verse
+        )
+    }
+}

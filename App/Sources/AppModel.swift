@@ -1,0 +1,143 @@
+import Foundation
+import HuzurKit
+import Observation
+import UIKit
+import WidgetKit
+
+@MainActor
+@Observable
+public final class AppModel {
+    public private(set) var settings: UserSettings
+    public private(set) var todayTimes: DayPrayerTimes?
+    public private(set) var currentPrayer: (prayer: Prayer, date: Date)?
+    public private(set) var nextPrayer: (prayer: Prayer, date: Date)?
+    public private(set) var todayVerse: DailyItem?
+    public private(set) var todayHadith: DailyItem?
+    public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
+    public private(set) var plannedNotificationsCount: Int = 0
+    public private(set) var isRescheduling = false
+
+    public let locationService: LocationService
+
+    @ObservationIgnored
+    private let store: SettingsStore
+    @ObservationIgnored
+    private let scheduler: NotificationScheduler
+    @ObservationIgnored
+    private var coalescedRescheduleTask: Task<Void, Never>?
+
+    public init(
+        store: SettingsStore = SettingsStore(),
+        scheduler: NotificationScheduler = .shared,
+        locationService: LocationService? = nil
+    ) {
+        self.store = store
+        self.scheduler = scheduler
+        let loaded = store.load()
+        // İlk açılışta üretilen rastgele `contentSeed`'i kalıcılaştır ki App ve Widget aynı içeriği seçsin.
+        store.save(loaded)
+        self.settings = loaded
+
+        let locService = locationService ?? LocationService()
+        locService.setBaseline(loaded.location?.coordinates)
+        self.locationService = locService
+
+        refreshDerivedState(now: .now)
+
+        locService.onLocationEmitted = { [weak self] newLocation in
+            guard let self else { return }
+            self.updateSettings { settings in
+                settings.location = newLocation
+            }
+        }
+    }
+
+    public var activeTimeZone: TimeZone {
+        settings.location?.timeZone ?? .current
+    }
+
+    public var needsOnboarding: Bool {
+        !settings.onboardingCompleted || settings.location == nil
+    }
+
+    public func refreshDerivedState(now: Date = .now) {
+        let timeZone = activeTimeZone
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+        todayVerse = selector.item(.ayet, on: now)
+        todayHadith = selector.item(.hadis, on: now)
+
+        if let schedule = settings.safeSchedule() {
+            todayTimes = schedule.day(now)
+            currentPrayer = schedule.current(at: now)
+            nextPrayer = schedule.next(after: now)
+        } else {
+            todayTimes = nil
+            currentPrayer = nil
+            nextPrayer = nil
+        }
+    }
+
+    public func updateSettings(_ mutate: (inout UserSettings) -> Void) {
+        var copy = settings
+        mutate(&copy)
+        guard copy != settings else { return }
+        settings = copy
+        store.save(copy)
+        locationService.setBaseline(copy.location?.coordinates)
+        refreshDerivedState(now: .now)
+        scheduleCoalescedReschedule()
+    }
+
+    public func selectCity(_ city: TurkishCity) {
+        updateSettings { settings in
+            settings.location = city.savedLocation
+        }
+    }
+
+    public func completeOnboarding() {
+        updateSettings { settings in
+            settings.onboardingCompleted = true
+        }
+    }
+
+    @discardableResult
+    public func requestNotificationPermission() async -> Bool {
+        let granted = await scheduler.requestAuthorization()
+        await reschedule()
+        return granted
+    }
+
+    public func refreshHealthOnly() async {
+        healthSnapshot = await scheduler.fetchHealthSnapshot()
+    }
+
+    private func scheduleCoalescedReschedule() {
+        coalescedRescheduleTask?.cancel()
+        coalescedRescheduleTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled, let self else { return }
+            await self.reschedule()
+        }
+    }
+
+    /// Bildirimleri yeniden planlar, widget zaman çizelgelerini ve Live Activity durumunu günceller. (FR-024)
+    public func reschedule(now: Date = .now) async {
+        coalescedRescheduleTask?.cancel()
+        isRescheduling = true
+        defer { isRescheduling = false }
+
+        refreshDerivedState(now: now)
+        locationService.resumeMonitoringIfAuthorized()
+
+        let currentSettings = settings
+        let timeZone = activeTimeZone
+        let selector = DailyContentSelector(seed: currentSettings.contentSeed, timeZone: timeZone)
+        let planned = NotificationPlanner().plan(now: now, settings: currentSettings, content: selector)
+        plannedNotificationsCount = planned.count
+
+        healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone)
+        WidgetCenter.shared.reloadAllTimelines()
+        await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse)
+        BackgroundRefresh.scheduleNext(now: now)
+    }
+}

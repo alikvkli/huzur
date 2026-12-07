@@ -1,0 +1,20 @@
+# Generated Xcode project
+Huzur.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+
+# Build artifacts
+.build/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+Packages/HuzurKit/.build/
+Packages/HuzurKit/.swiftpm/
+
+# macOS
+.DS_Store

@@ -1,0 +1,232 @@
+import Foundation
+import HuzurKit
+import Testing
+
+@Suite("NotificationPlanner Tests")
+struct NotificationsTests {
+    private static func istanbulLocation() -> SavedLocation {
+        SavedLocation(
+            name: "İstanbul",
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            timeZoneIdentifier: "Europe/Istanbul"
+        )
+    }
+
+    private static func makeDate(
+        year: Int,
+        month: Int,
+        day: Int,
+        hour: Int,
+        minute: Int,
+        timeZone: TimeZone
+    ) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        return cal.date(
+            from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: 0)
+        )!
+    }
+
+    // MARK: - AC-2 / FR-022: 64-notification budget, fallback placement, unique IDs, future fireDates
+
+    @Test("AC-2 / FR-022: 6 prayers enabled + 15 min reminders + verse/hadith over 30 days yields 64 notifications ending with fallback")
+    func ac2_fr022_sixtyFourLimitAndFallbackAtEnd() throws {
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        var settings = UserSettings()
+        settings.location = Self.istanbulLocation()
+        settings.verseEnabled = true
+        settings.hadithEnabled = true
+        settings.prayerPreferences = Dictionary(
+            uniqueKeysWithValues: Prayer.allCases.map {
+                ($0, PrayerPreference(enabled: true, reminderMinutes: 15, sound: .adhan))
+            }
+        )
+
+        let repo = try ContentRepository.bundled()
+        let selector = DailyContentSelector(repository: repo, seed: settings.contentSeed, timeZone: tz)
+        let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
+
+        let planner = NotificationPlanner(budget: 64, horizonDays: 30)
+        let planned = planner.plan(now: now, settings: settings, content: selector)
+
+        #expect(planned.count == 64)
+
+        let last = try #require(planned.last)
+        #expect(last.kind == .fallback)
+
+        let nonFallback = planned.dropLast()
+        #expect(nonFallback.allSatisfy { $0.kind != .fallback })
+        #expect(nonFallback.allSatisfy { last.fireDate > $0.fireDate })
+
+        // All IDs unique and all fireDates strictly after `now`
+        #expect(Set(planned.map(\.id)).count == planned.count)
+        #expect(planned.allSatisfy { $0.fireDate > now })
+
+        // Non-fallback notifications are in chronological order
+        for i in 0..<(nonFallback.count - 1) {
+            #expect(nonFallback[i].fireDate <= nonFallback[i + 1].fireDate)
+        }
+
+        // FR-025: Prayer & reminder notifications are timeSensitive; content notifications are not
+        for item in nonFallback {
+            switch item.kind {
+            case .prayer, .reminder:
+                #expect(item.isTimeSensitive)
+            case .ayet, .hadis:
+                #expect(!item.isTimeSensitive)
+            case .fallback:
+                Issue.record("Unexpected fallback before last slot")
+            }
+        }
+    }
+
+    // MARK: - AC-3 / FR-023: Chronological priority truncation and tie-breaking prayer < reminder < content
+
+    @Test("AC-3 / FR-023: Budget 10 selects earliest candidates and breaks fireDate ties as prayer < reminder < content")
+    func ac3_fr023_budgetTenSelectsEarliestAndTieOrder() throws {
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        var settings = UserSettings()
+        settings.location = Self.istanbulLocation()
+        settings.verseEnabled = true
+        settings.hadithEnabled = true
+        settings.prayerPreferences = Dictionary(
+            uniqueKeysWithValues: Prayer.allCases.map {
+                ($0, PrayerPreference(enabled: true, reminderMinutes: 15, sound: .adhan))
+            }
+        )
+
+        let repo = try ContentRepository.bundled()
+        let selector = DailyContentSelector(repository: repo, seed: 99, timeZone: tz)
+        let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
+
+        // Compute full candidate set with a large budget
+        var fullPlanner = NotificationPlanner(horizonDays: 14)
+        fullPlanner.budget = 1_000
+        let fullPlan = fullPlanner.plan(now: now, settings: settings, content: selector)
+        let allCandidates = Array(fullPlan.filter { $0.kind != .fallback })
+        #expect(allCandidates.count > 64)
+
+        // Compute budget-10 plan (9 candidates + 1 fallback)
+        let smallPlanner = NotificationPlanner(budget: 10, horizonDays: 14)
+        let smallPlan = smallPlanner.plan(now: now, settings: settings, content: selector)
+        #expect(smallPlan.count == 10)
+        #expect(smallPlan.last?.kind == .fallback)
+
+        let selected = Array(smallPlan.dropLast())
+        let selectedIDs = Set(selected.map(\.id))
+        let notSelected = allCandidates.filter { !selectedIDs.contains($0.id) }
+
+        #expect(selected.count == 9)
+        #expect(!notSelected.isEmpty)
+
+        let maxSelectedDate = try #require(selected.map(\.fireDate).max())
+        let minNotSelectedDate = try #require(notSelected.map(\.fireDate).min())
+        #expect(maxSelectedDate <= minNotSelectedDate)
+
+        // Tie ordering verification: craft a day where prayer, reminder, and content collide at exact 08:00
+        let tieDayStart = Self.makeDate(year: 2026, month: 6, day: 21, hour: 0, minute: 0, timeZone: tz)
+        let tieTime = Self.makeDate(year: 2026, month: 6, day: 21, hour: 8, minute: 0, timeZone: tz)
+        let syntheticTimes: [Prayer: Date] = [
+            .imsak: Self.makeDate(year: 2026, month: 6, day: 21, hour: 3, minute: 30, timeZone: tz),
+            .gunes: tieTime, // prayer at 08:00
+            .ogle: tieTime.addingTimeInterval(15 * 60), // 15-min reminder also lands at 08:00
+            .ikindi: Self.makeDate(year: 2026, month: 6, day: 21, hour: 17, minute: 0, timeZone: tz),
+            .aksam: Self.makeDate(year: 2026, month: 6, day: 21, hour: 20, minute: 45, timeZone: tz),
+            .yatsi: Self.makeDate(year: 2026, month: 6, day: 21, hour: 22, minute: 30, timeZone: tz),
+        ]
+        // Construct DayPrayerTimes via calculator and adjust or align verse/hadith times to a real prayer collision:
+        let schedule = try #require(settings.schedule())
+        let realDay = schedule.day(tieDayStart)
+        let collisionDate = realDay[.ogle]
+
+        // Make ikindi's reminder land on ogle's exact fireDate, and set verseTime & hadithTime to ogle's exact HH:mm
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        let ogleHM = cal.dateComponents([.hour, .minute], from: collisionDate)
+        let diffMinutes = Int(realDay[.ikindi].timeIntervalSince(collisionDate) / 60)
+
+        var tieSettings = settings
+        tieSettings.verseTime = TimeOfDay(hour: ogleHM.hour!, minute: ogleHM.minute!)
+        tieSettings.hadithTime = TimeOfDay(hour: ogleHM.hour!, minute: ogleHM.minute!)
+        tieSettings.prayerPreferences[.ogle] = PrayerPreference(enabled: true, reminderMinutes: 0, sound: .adhan)
+        tieSettings.prayerPreferences[.ikindi] = PrayerPreference(enabled: true, reminderMinutes: diffMinutes, sound: .adhan)
+
+        let justBeforeCollision = collisionDate.addingTimeInterval(-30)
+
+        // All 4 colliding candidates occur at `collisionDate`:
+        // 1. prayer (ogle)
+        // 2. reminder (ikindi)
+        // 3. content (ayet)
+        // 4. content (hadis)
+        let tieFull = fullPlanner.plan(
+            now: justBeforeCollision,
+            days: [realDay],
+            settings: tieSettings,
+            timeZone: tz,
+            content: { kind, date in selector.item(kind, on: date) }
+        )
+        let colliding = tieFull.filter { $0.fireDate == collisionDate }
+        #expect(colliding.count == 4)
+        #expect(colliding[0].kind == .prayer)
+        #expect(colliding[1].kind == .reminder)
+        #expect(colliding[2].kind == .ayet || colliding[2].kind == .hadis)
+        #expect(colliding[3].kind == .ayet || colliding[3].kind == .hadis)
+
+        // Also check strict budget cutoff right inside the tie:
+        // budget = 2 -> 1 selected + fallback -> only `.prayer` wins
+        let tieBudget2 = NotificationPlanner(budget: 2, horizonDays: 1).plan(
+            now: justBeforeCollision,
+            days: [realDay],
+            settings: tieSettings,
+            timeZone: tz,
+            content: { kind, date in selector.item(kind, on: date) }
+        )
+        #expect(tieBudget2.dropLast().map(\.kind) == [.prayer])
+
+        // budget = 3 -> 2 selected + fallback -> `.prayer`, `.reminder`
+        let tieBudget3 = NotificationPlanner(budget: 3, horizonDays: 1).plan(
+            now: justBeforeCollision,
+            days: [realDay],
+            settings: tieSettings,
+            timeZone: tz,
+            content: { kind, date in selector.item(kind, on: date) }
+        )
+        #expect(tieBudget3.dropLast().map(\.kind) == [.prayer, .reminder])
+        _ = syntheticTimes
+    }
+
+    // MARK: - FR-020 / FR-021: Disabled prayer produces no notifications & gunes disabled by default
+
+    @Test("FR-020 / FR-021: gunes is disabled by default, and disabled prayers emit neither prayer nor reminder notifications")
+    func fr020_fr021_disabledPrayersAndDefaultGunes() throws {
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        var settings = UserSettings()
+
+        // Default gunes is disabled; the 5 obligatory prayers are enabled
+        #expect(!settings.preference(for: .gunes).enabled)
+        for prayer in [Prayer.imsak, .ogle, .ikindi, .aksam, .yatsi] {
+            #expect(settings.preference(for: prayer).enabled)
+        }
+
+        settings.location = Self.istanbulLocation()
+        // Explicitly disable ikindi even with reminderMinutes > 0
+        settings.prayerPreferences[.ikindi] = PrayerPreference(enabled: false, reminderMinutes: 15, sound: .adhan)
+        settings.prayerPreferences[.ogle] = PrayerPreference(enabled: true, reminderMinutes: 10, sound: .adhan)
+
+        let repo = try ContentRepository.bundled()
+        let selector = DailyContentSelector(repository: repo, seed: 1, timeZone: tz)
+        let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
+
+        let planned = NotificationPlanner(budget: 64, horizonDays: 5).plan(
+            now: now,
+            settings: settings,
+            content: selector
+        )
+
+        #expect(!planned.isEmpty)
+        #expect(planned.allSatisfy { $0.prayer != .gunes })
+        #expect(planned.allSatisfy { $0.prayer != .ikindi })
+        #expect(planned.contains { $0.prayer == .ogle && $0.kind == .prayer })
+        #expect(planned.contains { $0.prayer == .ogle && $0.kind == .reminder })
+    }
+}

@@ -1,0 +1,139 @@
+import Foundation
+
+public struct SavedLocation: Codable, Sendable, Hashable {
+    public var name: String
+    public var coordinates: Coordinates
+    public var timeZoneIdentifier: String
+
+    public init(name: String, coordinates: Coordinates, timeZoneIdentifier: String) {
+        self.name = name
+        self.coordinates = coordinates
+        self.timeZoneIdentifier = timeZoneIdentifier
+    }
+
+    public var timeZone: TimeZone { TimeZone(identifier: timeZoneIdentifier) ?? .current }
+}
+
+public enum NotificationSound: String, Codable, CaseIterable, Sendable {
+    case adhan, system, silent
+
+    public var displayName: String {
+        switch self {
+        case .adhan: "Ezan (kısa)"
+        case .system: "Sistem sesi"
+        case .silent: "Sessiz"
+        }
+    }
+}
+
+/// Vakit başına bildirim tercihi. (FR-021)
+public struct PrayerPreference: Codable, Sendable, Hashable {
+    public var enabled: Bool
+    /// 0 = ön hatırlatma kapalı.
+    public var reminderMinutes: Int
+    public var sound: NotificationSound
+
+    public static let reminderOptions = [0, 5, 10, 15, 30, 45]
+
+    public init(enabled: Bool = true, reminderMinutes: Int = 0, sound: NotificationSound = .adhan) {
+        self.enabled = enabled
+        self.reminderMinutes = reminderMinutes
+        self.sound = sound
+    }
+}
+
+public struct TimeOfDay: Codable, Sendable, Hashable {
+    public var hour: Int
+    public var minute: Int
+    public init(hour: Int, minute: Int) { self.hour = hour; self.minute = minute }
+}
+
+/// Kalıcı kullanıcı ayarları. Yeni alanlar eklendiğinde eski veriler varsayılanla açılır.
+public struct UserSettings: Codable, Sendable, Hashable {
+    public var location: SavedLocation?
+    public var method: CalculationMethod = .diyanet
+    public var asrMethod: AsrMethod = .standard
+    public var adjustments: [Prayer: Int] = [:]
+    public var prayerPreferences: [Prayer: PrayerPreference] = Dictionary(
+        uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: $0.isObligatoryPrayer)) }
+    )
+    public var verseEnabled = true
+    public var verseTime = TimeOfDay(hour: 8, minute: 0)
+    public var hadithEnabled = true
+    public var hadithTime = TimeOfDay(hour: 20, minute: 0)
+    public var liveActivityEnabled = false
+    public var contentSeed = Int.random(in: 0..<10_000)
+    public var onboardingCompleted = false
+
+    public init() {}
+
+    public func preference(for prayer: Prayer) -> PrayerPreference {
+        prayerPreferences[prayer] ?? PrayerPreference(enabled: prayer.isObligatoryPrayer)
+    }
+
+    public func calculator() -> PrayerTimeCalculator? {
+        guard let location else { return nil }
+        return PrayerTimeCalculator(
+            coordinates: location.coordinates,
+            parameters: method.parameters,
+            asrMethod: asrMethod,
+            adjustments: adjustments.mapValues { max(-30, min(30, $0)) },
+            timeZone: location.timeZone
+        )
+    }
+
+    public func schedule() -> PrayerSchedule? { calculator().map(PrayerSchedule.init) }
+
+    // MARK: Codable — eksik alanlar için varsayılan
+
+    private enum CodingKeys: String, CodingKey {
+        case location, method, asrMethod, adjustments, prayerPreferences, verseEnabled, verseTime
+        case hadithEnabled, hadithTime, liveActivityEnabled, contentSeed, onboardingCompleted
+    }
+
+    public init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        location = try c.decodeIfPresent(SavedLocation.self, forKey: .location)
+        method = try c.decodeIfPresent(CalculationMethod.self, forKey: .method) ?? method
+        asrMethod = try c.decodeIfPresent(AsrMethod.self, forKey: .asrMethod) ?? asrMethod
+        adjustments = try c.decodeIfPresent([Prayer: Int].self, forKey: .adjustments) ?? adjustments
+        prayerPreferences = try c.decodeIfPresent([Prayer: PrayerPreference].self, forKey: .prayerPreferences) ?? prayerPreferences
+        verseEnabled = try c.decodeIfPresent(Bool.self, forKey: .verseEnabled) ?? verseEnabled
+        verseTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .verseTime) ?? verseTime
+        hadithEnabled = try c.decodeIfPresent(Bool.self, forKey: .hadithEnabled) ?? hadithEnabled
+        hadithTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .hadithTime) ?? hadithTime
+        liveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .liveActivityEnabled) ?? liveActivityEnabled
+        contentSeed = try c.decodeIfPresent(Int.self, forKey: .contentSeed) ?? contentSeed
+        onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? onboardingCompleted
+    }
+}
+
+/// App, widget ve Live Activity arasında App Group üzerinden paylaşılan ayar deposu.
+public struct SettingsStore: @unchecked Sendable {
+    public static let appGroup = "group.com.huzur.app"
+    private static let key = "huzur.settings.v1"
+    private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults? = UserDefaults(suiteName: SettingsStore.appGroup)) {
+        self.defaults = defaults ?? .standard
+    }
+
+    public func load() -> UserSettings {
+        guard let data = defaults.data(forKey: Self.key),
+              let settings = try? JSONDecoder().decode(UserSettings.self, from: data)
+        else {
+            // İlk açılış: rastgele contentSeed'i hemen kalıcı yap ki app ve widget aynı içeriği görsün.
+            let fresh = UserSettings()
+            save(fresh)
+            return fresh
+        }
+        return settings
+    }
+
+    public func save(_ settings: UserSettings) {
+        if let data = try? JSONEncoder().encode(settings) {
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+}
