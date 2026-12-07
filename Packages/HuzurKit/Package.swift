@@ -8,6 +8,6 @@ let package = Package(
     products: [.library(name: "HuzurKit", targets: ["HuzurKit"])],
     targets: [
         .target(name: "HuzurKit", resources: [.process("Resources")]),
-        .testTarget(name: "HuzurKitTests", dependencies: ["HuzurKit"]),
+        .testTarget(name: "HuzurKitTests", dependencies: ["HuzurKit"], exclude: ["Fixtures"]),
     ]
 )

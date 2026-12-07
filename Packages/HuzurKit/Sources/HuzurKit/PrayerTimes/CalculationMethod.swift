@@ -26,6 +26,16 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// Güneş konumunun (deklinasyon δ, zaman denklemi EqT) hangi anda hesaplandığı.
+public enum SolarEphemeris: String, Codable, Sendable, Hashable {
+    /// Her vakit için δ/EqT o vaktin kendi anında hesaplanır (astronomik olarak en doğru).
+    case perPrayer
+    /// δ/EqT günde bir kez, tarihin 0h UT anında hesaplanır ve tüm vakitlerde kullanılır.
+    /// Diyanet takvimi bu yaklaşımla örtüşür: 81 il × 365 gün regresyonunda birebir eşleşme
+    /// %67,5'ten %93,7'ye çıkar, en büyük sapma 2 dk'dan 1 dk'ya iner (T-040, NFR-002).
+    case dailyAtMidnightUT
+}
+
 /// Hesaplama parametreleri. Açılar derece, temkinler dakikadır.
 public struct CalculationParameters: Codable, Sendable, Hashable {
     public var fajrAngle: Double
@@ -34,12 +44,20 @@ public struct CalculationParameters: Codable, Sendable, Hashable {
     public var ishaInterval: Int?
     /// Diyanet "temkin" dakikaları / yöntem sabit düzeltmeleri.
     public var temkin: [Prayer: Int]
+    public var solarEphemeris: SolarEphemeris
 
-    public init(fajrAngle: Double, ishaAngle: Double, ishaInterval: Int? = nil, temkin: [Prayer: Int] = [:]) {
+    public init(
+        fajrAngle: Double,
+        ishaAngle: Double,
+        ishaInterval: Int? = nil,
+        temkin: [Prayer: Int] = [:],
+        solarEphemeris: SolarEphemeris = .perPrayer
+    ) {
         self.fajrAngle = fajrAngle
         self.ishaAngle = ishaAngle
         self.ishaInterval = ishaInterval
         self.temkin = temkin
+        self.solarEphemeris = solarEphemeris
     }
 
     /// Temkinsiz, astronomik değerler (test ve karşılaştırma için).
@@ -70,9 +88,11 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
         switch self {
         case .diyanet:
             // İmsak 18°, Yatsı 17°; temkin: Güneş −7, Öğle +5, İkindi +4, Akşam +7.
+            // Güneş konumu günde bir kez (0h UT) — Diyanet resmi takvimiyle doğrulandı (T-040).
             CalculationParameters(
                 fajrAngle: 18, ishaAngle: 17,
-                temkin: [.gunes: -7, .ogle: 5, .ikindi: 4, .aksam: 7]
+                temkin: [.gunes: -7, .ogle: 5, .ikindi: 4, .aksam: 7],
+                solarEphemeris: .dailyAtMidnightUT
             )
         case .muslimWorldLeague:
             CalculationParameters(fajrAngle: 18, ishaAngle: 17, temkin: [.ogle: 1])

@@ -72,7 +72,7 @@ public enum TurkishCities {
         TurkishCity(plateCode: 66, name: "Yozgat", latitude: 39.8181, longitude: 34.8147, isFeatured: false),
         TurkishCity(plateCode: 22, name: "Edirne", latitude: 41.6818, longitude: 26.5623, isFeatured: false),
         TurkishCity(plateCode: 81, name: "Düzce", latitude: 40.8438, longitude: 31.1565, isFeatured: false),
-        TurkishCity(plateCode: 49, name: "Muş", latitude: 38.9462, longitude: 41.7539, isFeatured: false),
+        TurkishCity(plateCode: 49, name: "Muş", latitude: 38.7432, longitude: 41.5064, isFeatured: false),
         TurkishCity(plateCode: 37, name: "Kastamonu", latitude: 41.3887, longitude: 33.7827, isFeatured: false),
         TurkishCity(plateCode: 39, name: "Kırklareli", latitude: 41.7333, longitude: 27.2167, isFeatured: false),
         TurkishCity(plateCode: 64, name: "Uşak", latitude: 38.6823, longitude: 29.4082, isFeatured: false),

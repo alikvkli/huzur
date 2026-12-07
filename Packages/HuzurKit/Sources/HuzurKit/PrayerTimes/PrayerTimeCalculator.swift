@@ -120,14 +120,20 @@ public struct PrayerTimeCalculator: Sendable {
     // MARK: - Astronomi (yerel güneş saati, saat cinsinden)
 
     private func solarHours(year: Int, month: Int, day: Int, latitude lat: Double, elevation: Double) -> [Prayer: Double] {
-        let jDate = SolarPosition.julianDay(year: year, month: month, day: day) - coordinates.longitude / (15 * 24)
+        let jdMidnightUT = SolarPosition.julianDay(year: year, month: month, day: day)
+        let jDate = jdMidnightUT - coordinates.longitude / (15 * 24)
         let riseAngle = 0.833 + 0.0347 * max(0, elevation).squareRoot()
+        let dailySun = parameters.solarEphemeris == .dailyAtMidnightUT ? SolarPosition(julianDay: jdMidnightUT) : nil
 
+        /// `t`: yerel güneş saatine göre gün kesri.
+        func sun(_ t: Double) -> SolarPosition {
+            dailySun ?? SolarPosition(julianDay: jDate + t)
+        }
         func midDay(_ t: Double) -> Double {
-            Angle.normalizeHour(12 - SolarPosition(julianDay: jDate + t).equationOfTime)
+            Angle.normalizeHour(12 - sun(t).equationOfTime)
         }
         func angleTime(_ angle: Double, _ t: Double, beforeNoon: Bool) -> Double? {
-            let decl = SolarPosition(julianDay: jDate + t).declination
+            let decl = sun(t).declination
             let x = (-Angle.sin(angle) - Angle.sin(decl) * Angle.sin(lat)) / (Angle.cos(decl) * Angle.cos(lat))
             guard abs(x) <= 1 else { return nil }
             let h = Angle.acos(x) / 15
@@ -135,7 +141,7 @@ public struct PrayerTimeCalculator: Sendable {
             return beforeNoon ? noon - h : noon + h
         }
         func asrTime(_ t: Double) -> Double? {
-            let decl = SolarPosition(julianDay: jDate + t).declination
+            let decl = sun(t).declination
             let angle = -Angle.acot(asrMethod.shadowFactor + Angle.tan(abs(lat - decl)))
             return angleTime(angle, t, beforeNoon: false)
         }
