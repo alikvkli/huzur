@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Huzur tipografi ölçeği: vakit adları ve ayet/hadis serif, saatler hafif ve sabit genişlikli rakam. (UX-FR-005)
+/// Huzur tipografi ölçeği: her yerde sistem yazı tipi (SF Pro); saatler hafif ve sabit genişlikli rakam. (UX-FR-005)
 public enum HuzurFont {
     public static var heroLabel: Font {
         .footnote
     }
 
     public static var heroName: Font {
-        .system(.largeTitle, design: .serif, weight: .regular)
+        .system(.largeTitle, weight: .semibold)
     }
 
     /// Kahraman saat için temel punto. Çağıran görünümler Dynamic Type uyumu için
@@ -23,7 +23,7 @@ public enum HuzurFont {
     }
 
     public static var rowName: Font {
-        .system(.body, design: .serif)
+        .system(.body)
     }
 
     public static var rowTime: Font {
@@ -31,7 +31,7 @@ public enum HuzurFont {
     }
 
     public static var verse: Font {
-        .system(.title3, design: .serif)
+        .system(.title3)
     }
 
     public static var reference: Font {

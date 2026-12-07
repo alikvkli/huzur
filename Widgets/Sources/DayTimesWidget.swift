@@ -73,7 +73,7 @@ private struct DayTimesWidgetView: View {
                     .foregroundStyle(atmosphere.inkSecondary)
 
                 Text(nextPrayer.displayName)
-                    .font(.system(.title3, design: .serif))
+                    .font(.system(.title3))
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
                     .padding(.top, 1)
@@ -111,7 +111,7 @@ private struct DayTimesWidgetView: View {
                             .accessibilityHidden(true)
 
                         Text(item.prayer.displayName)
-                            .font(.system(size: 12.5, weight: isCurrent ? .semibold : .regular, design: .serif))
+                            .font(.system(size: 12.5, weight: isCurrent ? .semibold : .regular))
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
 
@@ -137,7 +137,7 @@ private struct DayTimesWidgetView: View {
     private var emptyView: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(WidgetCopy.appName)
-                .font(.system(.caption, design: .serif))
+                .font(.system(.caption))
                 .foregroundStyle(atmosphere.inkSecondary)
 
             Spacer(minLength: 4)

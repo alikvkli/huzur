@@ -80,7 +80,7 @@ private struct NextPrayerWidgetView: View {
                     EmptyView()
                 } currentValueLabel: {
                     Text(nextPrayer.displayName)
-                        .font(.system(.caption2, design: .serif, weight: .semibold))
+                        .font(.system(.caption2, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
@@ -92,7 +92,7 @@ private struct NextPrayerWidgetView: View {
                     AccessoryWidgetBackground()
                     VStack(spacing: 1) {
                         Text(nextPrayer.displayName)
-                            .font(.system(.caption2, design: .serif, weight: .semibold))
+                            .font(.system(.caption2, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                         Text(clock)
@@ -126,7 +126,7 @@ private struct NextPrayerWidgetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(nextPrayer.displayName)
-                        .font(.system(.headline, design: .serif))
+                        .font(.system(.headline))
                         .widgetAccentable()
                         .lineLimit(1)
                     Text(clock)
@@ -148,7 +148,7 @@ private struct NextPrayerWidgetView: View {
         } else {
             VStack(alignment: .leading, spacing: 2) {
                 Text(WidgetCopy.appName)
-                    .font(.system(.subheadline, design: .serif, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .widgetAccentable()
                 Text(WidgetCopy.emptyLocation)
                     .font(.caption2)
@@ -175,7 +175,7 @@ private struct NextPrayerWidgetView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     Text(nextPrayer.displayName)
-                        .font(.system(.title3, design: .serif))
+                        .font(.system(.title3))
                         .foregroundStyle(atmosphere.ink)
                         .lineLimit(1)
 
@@ -197,7 +197,7 @@ private struct NextPrayerWidgetView: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Text(WidgetCopy.appName)
-                    .font(.system(.caption, design: .serif))
+                    .font(.system(.caption))
                     .foregroundStyle(atmosphere.inkSecondary)
 
                 Spacer(minLength: 4)

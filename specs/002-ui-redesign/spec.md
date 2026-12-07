@@ -19,7 +19,7 @@ Mockup yapılmayacak; doğrudan SwiftUI ile uygulanacak (kullanıcı kararı, 20
 - **UX-FR-002** Vurgu rengi yalnızca iki yerde kullanılır: "şu anki vakit" göstergesi ve birincil eylem düğmesi.
 - **UX-FR-003** Kart (yuvarlatılmış zeminli kutu), kapsül çip ve rozet kullanılmaz. Gruplama boşluk, hizalama ve ince ayırıcı çizgilerle yapılır. İstisna: sistem `Form` / `List` kullanan Ayarlar ve şehir seçici.
 - **UX-FR-004** Metin etiketlerinin başına dekoratif SF Symbol konmaz. İkon yalnızca anlamı tek başına taşıdığı yerde kullanılır: ayarlar dişlisi, konum oku, Dynamic Island minimal görünümü.
-- **UX-FR-005** Yazı tipleri: vakit adları ve ayet/hadis metinleri serif (`design: .serif`), saatler hafif ağırlıklı ve `monospacedDigit`, diğer metinler sistem yazı tipi. `design: .rounded` kullanılmaz.
+- **UX-FR-005** Yazı tipi her yerde sistem yazı tipidir (SF Pro; kullanıcı kararı 2026-12-07, serif kaldırıldı). Saatler hafif ağırlıklı ve `monospacedDigit`. `design: .rounded` ve `design: .serif` kullanılmaz.
 
 ### Zaman gösterimi
 - **UX-FR-010** Kalan süre varsayılan olarak saniyesiz ve göreli gösterilir: "1 sa 12 dk sonra", "12 dk sonra", "1 dakikadan az". Uygulama içinde dakikada bir güncellenir.

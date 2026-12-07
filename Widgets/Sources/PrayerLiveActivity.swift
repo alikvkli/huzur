@@ -22,7 +22,7 @@ struct PrayerLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.state.nextPrayer.displayName)
-                            .font(.system(.headline, design: .serif))
+                            .font(.system(.headline))
                             .lineLimit(1)
 
                         Text(context.state.locationName)
@@ -63,7 +63,7 @@ struct PrayerLiveActivity: Widget {
                 }
             } compactLeading: {
                 Text(context.state.nextPrayer.displayName)
-                    .font(.system(.caption, design: .serif, weight: .semibold))
+                    .font(.system(.caption, weight: .semibold))
                     .lineLimit(1)
             } compactTrailing: {
                 Text(clock)
@@ -82,7 +82,7 @@ struct PrayerLiveActivity: Widget {
                     .tint(atmosphere.accent)
                 } else {
                     Text(String(context.state.nextPrayer.displayName.prefix(1)))
-                        .font(.system(.caption2, design: .serif, weight: .semibold))
+                        .font(.system(.caption2, weight: .semibold))
                 }
             }
         }
@@ -111,7 +111,7 @@ private struct LockScreenLiveActivityView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(state.nextPrayer.displayName)
-                    .font(.system(.title2, design: .serif))
+                    .font(.system(.title2))
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
 

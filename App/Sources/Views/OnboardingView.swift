@@ -105,7 +105,32 @@ struct OnboardingView: View {
     private func notificationStep(for location: SavedLocation) -> some View {
         VStack(alignment: .leading, spacing: 36) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(location.name) için sıradaki vakit")
+                // Seçilen şehir belirgin gösterilir; kullanıcı seçiminin alındığını hemen görür.
+                HStack(alignment: .firstTextBaseline) {
+                    Text(location.name)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(atmosphere.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+
+                    Spacer(minLength: 12)
+
+                    Button {
+                        showingCityPicker = true
+                    } label: {
+                        Text("Değiştir")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(atmosphere.inkSecondary)
+                            .padding(.vertical, 6)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Şehri değiştir")
+                }
+                .accessibilityElement(children: .contain)
+                .padding(.bottom, 12)
+
+                Text("Sıradaki vakit")
                     .font(HuzurFont.heroLabel)
                     .foregroundStyle(atmosphere.inkSecondary)
 
@@ -114,7 +139,7 @@ struct OnboardingView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(next.prayer.displayName)
-                            .font(.system(.title, design: .serif, weight: .regular))
+                            .font(.title.weight(.semibold))
                             .foregroundStyle(atmosphere.ink)
 
                         Text(clockText)
@@ -126,18 +151,6 @@ struct OnboardingView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(location.name) için sıradaki vakit \(next.prayer.displayName), saat \(clockText)")
                 }
-
-                Button {
-                    showingCityPicker = true
-                } label: {
-                    Text("Şehri değiştir")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(atmosphere.inkSecondary)
-                        .padding(.vertical, 6)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 2)
             }
 
             Rectangle()
@@ -184,7 +197,7 @@ struct OnboardingView: View {
         } else {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Vakit girince haber verelim mi?")
-                    .font(.system(.title3, design: .serif, weight: .regular))
+                    .font(.system(.title3, weight: .regular))
                     .foregroundStyle(atmosphere.ink)
                     .fixedSize(horizontal: false, vertical: true)
 

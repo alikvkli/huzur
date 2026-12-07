@@ -65,7 +65,7 @@ private struct DailyVerseWidgetView: View {
                     Spacer(minLength: 0)
 
                     Text(verse.text)
-                        .font(.system(.subheadline, design: .serif))
+                        .font(.system(.subheadline))
                         .foregroundStyle(atmosphere.ink)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -86,7 +86,7 @@ private struct DailyVerseWidgetView: View {
                     Spacer(minLength: 4)
 
                     Text(verse.reference)
-                        .font(.system(.title3, design: .serif))
+                        .font(.system(.title3))
                         .foregroundStyle(atmosphere.ink)
 
                     Text(WidgetCopy.dailyVerseReadMore)
@@ -118,7 +118,7 @@ private struct DailyVerseWidgetView: View {
             if verse.fits(maxCharacters: Self.rectangularMaxCharacters) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verse.text)
-                        .font(.system(.caption2, design: .serif))
+                        .font(.system(.caption2))
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -134,7 +134,7 @@ private struct DailyVerseWidgetView: View {
                         .foregroundStyle(.secondary)
 
                     Text(verse.reference)
-                        .font(.system(.subheadline, design: .serif, weight: .semibold))
+                        .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(.primary)
                         .widgetAccentable()
 
