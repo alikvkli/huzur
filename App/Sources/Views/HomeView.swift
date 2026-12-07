@@ -10,6 +10,7 @@ struct HomeView: View {
 
     @State private var showingSettings = false
     @State private var showingCityPicker = false
+    @State private var showingQibla = QiblaDebug.openOnLaunch
 
     private var hasLocation: Bool {
         model.settings.location != nil && model.todayTimes != nil && model.nextPrayer != nil
@@ -79,6 +80,11 @@ struct HomeView: View {
             }
             .environment(\.colorScheme, systemColorScheme)
         }
+        .sheet(isPresented: $showingQibla) {
+            QiblaView(model: model)
+                .presentationDetents([.large])
+                .environment(\.colorScheme, systemColorScheme)
+        }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(20))
@@ -114,6 +120,19 @@ struct HomeView: View {
             }
 
             Spacer(minLength: 8)
+
+            Button {
+                showingQibla = true
+            } label: {
+                Image(systemName: "location.north.line")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Kıble")
+            .accessibilityIdentifier("home.qibla")
 
             Button {
                 showingSettings = true
