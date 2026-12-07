@@ -36,8 +36,10 @@ extension UserSettings {
 
 public enum PrayerTimeFormat {
     public static func clockString(for date: Date, timeZone: TimeZone) -> String {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.timeZone = timeZone
+        // Türkiye'de vakit tabloları "06:20" biçimindedir; baştaki sıfır korunur.
+        var style = Date.FormatStyle(timeZone: timeZone)
+            .hour(.twoDigits(amPM: .omitted))
+            .minute(.twoDigits)
         style.locale = Locale(identifier: "tr_TR")
         return date.formatted(style)
     }

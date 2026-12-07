@@ -22,19 +22,23 @@ struct OnboardingView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    if let location = model.settings.location {
-                        notificationStep(for: location)
-                            .transition(.opacity)
-                    } else {
-                        locationStep
-                            .transition(.opacity)
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 32) {
+                        if let location = model.settings.location {
+                            notificationStep(for: location)
+                                .transition(.opacity)
+                        } else {
+                            locationStep
+                                .transition(.opacity)
+                        }
                     }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 56)
+                    .padding(.bottom, 40)
+                    // İçerik alta yaslanır: eylemler başparmak bölgesinde kalır; büyük yazı tipinde kaydırılabilir.
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .bottomLeading)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 56)
-                .padding(.bottom, 40)
             }
             .atmosphereBackground(atmosphere)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: isLocationStepComplete)
