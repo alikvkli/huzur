@@ -9,43 +9,35 @@ struct OnboardingView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
-    @ScaledMetric(relativeTo: .title) private var previewClockSize: CGFloat = 48
 
+    @State private var step = 1
+    @State private var goingBack = false
     @State private var showingCityPicker = false
     @State private var isRequestingNotifications = false
 
     private let atmosphere = Atmosphere.onboarding
-
-    private var isLocationStepComplete: Bool {
-        model.settings.location != nil
-    }
+    private let totalSteps = 3
 
     var body: some View {
-        NavigationStack {
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 32) {
-                        if let location = model.settings.location {
-                            notificationStep(for: location)
-                                .transition(.opacity)
-                        } else {
-                            locationStep
-                                .transition(.opacity)
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 56)
-                    .padding(.bottom, 40)
-                    // İçerik alta yaslanır: eylemler başparmak bölgesinde kalır; büyük yazı tipinde kaydırılabilir.
-                    .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .bottomLeading)
-                }
+        VStack(spacing: 0) {
+            topBar
+
+            ScrollView {
+                stepContent
+                    .id(step)
+                    .transition(stepTransition)
+                    .padding(24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .atmosphereBackground(atmosphere)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: isLocationStepComplete)
-            .toolbar(.hidden, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .atmosphereBackground(atmosphere)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            actionBar
         }
         .environment(\.colorScheme, .dark)
+        .sensoryFeedback(.selection, trigger: step)
         .sheet(isPresented: $showingCityPicker) {
             CityPickerView(selectedLocationName: model.settings.location?.name) { city in
                 model.selectCity(city)
@@ -57,24 +49,156 @@ struct OnboardingView: View {
         }
     }
 
-    private var locationStep: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Vakitleriniz, sakin ve reklamsız.")
-                    .font(HuzurFont.heroName)
-                    .foregroundStyle(atmosphere.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+    // MARK: - Shell
 
-                Text("Diyanet hesabıyla namaz vakitleri, vakit girince bildirim ve her gün bir ayet ile hadis.")
-                    .font(.body)
-                    .foregroundStyle(atmosphere.inkSecondary)
+    private var stepTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        let edge: Edge = goingBack ? .leading : .trailing
+        return .move(edge: edge).combined(with: .opacity)
+    }
+
+    private func go(to newStep: Int) {
+        goingBack = newStep < step
+        withAnimation(.easeInOut(duration: 0.35)) {
+            step = newStep
+        }
+    }
+
+    private var topBar: some View {
+        ZStack {
+            HStack(spacing: 6) {
+                ForEach(1...totalSteps, id: \.self) { index in
+                    Capsule()
+                        .fill(index <= step ? atmosphere.ink : atmosphere.ink.opacity(0.2))
+                        .frame(width: 28, height: 4)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Adım \(step) / \(totalSteps)")
+
+            HStack {
+                Button {
+                    go(to: step - 1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(atmosphere.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Geri")
+                .opacity(step > 1 ? 1 : 0)
+                .disabled(step == 1)
+                .accessibilityHidden(step == 1)
+
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 52)
+    }
+
+    @ViewBuilder
+    private var stepContent: some View {
+        switch step {
+        case 1: welcomeStep
+        case 2: locationStep
+        default: notificationStep
+        }
+    }
+
+    // MARK: - Step 1
+
+    private var welcomeStep: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    CrescentMark(color: atmosphere.accent, size: 40)
+                    Text("Huzur")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(atmosphere.ink)
+                }
+                .accessibilityElement(children: .combine)
+
+                Text("Vakitleriniz, sakin ve reklamsız.")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(atmosphere.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text("Reklam yok, takip yok. Konumunuz telefonunuzdan çıkmaz.")
-                .font(.footnote)
+            VStack(alignment: .leading, spacing: 20) {
+                featureRow(
+                    symbol: "clock",
+                    title: "Diyanet hesabıyla vakitler",
+                    detail: "Bulunduğunuz yer için, cihazınızda ve çevrimdışı hesaplanır."
+                )
+                featureRow(
+                    symbol: "bell",
+                    title: "Vakit girince bildirim",
+                    detail: "Her vakit için sesi ve hatırlatmayı siz seçersiniz."
+                )
+                featureRow(
+                    symbol: "book",
+                    title: "Her gün bir ayet ve hadis",
+                    detail: "Meali ve künyesiyle, sade bir okuma."
+                )
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "lock")
+                    .font(.footnote)
+                    .accessibilityHidden(true)
+                Text("Reklam yok, takip yok. Konumunuz telefonunuzdan çıkmaz.")
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(atmosphere.inkSecondary)
+        }
+    }
+
+    private func featureRow(symbol: String, title: String, detail: String) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            Circle()
+                .fill(atmosphere.ink.opacity(0.08))
+                .frame(width: 36, height: 36)
+                .overlay {
+                    Image(systemName: symbol)
+                        .font(.subheadline)
+                        .foregroundStyle(atmosphere.ink)
+                }
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(atmosphere.ink)
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Step 2
+
+    private var locationStep: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Vakitleri nereye göre hesaplayalım?")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(atmosphere.ink)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Namaz vakitleri bulunduğunuz yere göre değişir. Konumunuz yalnızca bu cihazda kullanılır.")
+                .font(.body)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if let location = model.settings.location {
+                locationConfirmation(location)
+            }
 
             if let error = model.locationService.lastErrorMessage {
                 Text(error)
@@ -82,150 +206,200 @@ struct OnboardingView: View {
                     .foregroundStyle(atmosphere.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-
-            VStack(spacing: 12) {
-                primaryButton(
-                    title: "Bulunduğum yeri kullan",
-                    isLoading: model.locationService.isRequestingLocation
-                ) {
-                    model.locationService.requestCurrentLocation(forceEmit: true)
-                }
-                .disabled(model.locationService.isRequestingLocation)
-                .accessibilityHint("Cihazınızın konumunu kullanarak vakitleri hesaplar")
-
-                secondaryButton(title: "Şehir listesinden seçin") {
-                    showingCityPicker = true
-                }
-                .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
-            }
-            .padding(.top, 8)
         }
     }
 
-    private func notificationStep(for location: SavedLocation) -> some View {
-        VStack(alignment: .leading, spacing: 36) {
-            VStack(alignment: .leading, spacing: 8) {
-                // Seçilen şehir belirgin gösterilir; kullanıcı seçiminin alındığını hemen görür.
-                HStack(alignment: .firstTextBaseline) {
-                    Text(location.name)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(atmosphere.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+    private func locationConfirmation(_ location: SavedLocation) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            hairline
 
-                    Spacer(minLength: 12)
+            HStack(spacing: 10) {
+                Image(systemName: "location.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(atmosphere.ink)
+                    .accessibilityHidden(true)
+                Text(location.name)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(atmosphere.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
-                    Button {
-                        showingCityPicker = true
-                    } label: {
-                        Text("Değiştir")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(atmosphere.inkSecondary)
-                            .padding(.vertical, 6)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Şehri değiştir")
+                Spacer(minLength: 12)
+
+                Button {
+                    showingCityPicker = true
+                } label: {
+                    Text("Değiştir")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                .accessibilityElement(children: .contain)
-                .padding(.bottom, 12)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Şehri değiştir")
+            }
 
-                Text("Sıradaki vakit")
-                    .font(HuzurFont.heroLabel)
-                    .foregroundStyle(atmosphere.inkSecondary)
-
-                if let next = model.nextPrayer {
-                    let clockText = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(next.prayer.displayName)
-                            .font(.title.weight(.semibold))
-                            .foregroundStyle(atmosphere.ink)
-
-                        Text(clockText)
-                            .font(HuzurFont.heroClock(size: previewClockSize))
-                            .foregroundStyle(atmosphere.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+            if let times = model.todayTimes {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(times.ordered.enumerated()), id: \.offset) { _, entry in
+                        timeCell(prayer: entry.prayer, date: entry.date)
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(location.name) için sıradaki vakit \(next.prayer.displayName), saat \(clockText)")
                 }
             }
 
-            Rectangle()
-                .fill(atmosphere.separator)
-                .frame(height: 0.5)
-                .accessibilityHidden(true)
-
-            notificationPromptSection
+            hairline
         }
+    }
+
+    private func timeCell(prayer: Prayer, date: Date) -> some View {
+        let isNext = model.nextPrayer?.prayer == prayer
+        let clock = PrayerTimeFormat.clockString(for: date, timeZone: model.activeTimeZone)
+        return VStack(spacing: 4) {
+            Text(prayer.displayName)
+                .font(.caption2)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(clock)
+                .font(.footnote.monospacedDigit().weight(isNext ? .semibold : .regular))
+                .foregroundStyle(atmosphere.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Circle()
+                .fill(isNext ? atmosphere.accent : Color.clear)
+                .frame(width: 5, height: 5)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(atmosphere.separator)
+            .frame(height: 0.5)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - Step 3
+
+    private var notificationStep: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text("Vakit girince haber verelim mi?")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(atmosphere.ink)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Vakit bildirimleri Odak modundayken de gelir. İstediğiniz zaman Ayarlar'dan değiştirebilirsiniz.")
+                .font(.body)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            NotificationPreviewCard(
+                atmosphere: atmosphere,
+                prayerName: model.nextPrayer?.prayer.displayName ?? "Öğle",
+                detail: previewDetail,
+                reduceMotion: reduceMotion
+            )
+            .padding(.top, 4)
+
+            if isDenied {
+                Text("Bildirimler kapalı. İsterseniz Ayarlar'dan açabilirsiniz.")
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var previewDetail: String {
+        if let next = model.nextPrayer, let location = model.settings.location {
+            let clock = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
+            return "\(location.name) · \(clock)"
+        }
+        return "İstanbul · 13:00"
+    }
+
+    private var isDenied: Bool {
+        model.healthSnapshot.authorizationStatus == .denied
+    }
+
+    // MARK: - Actions
+
+    @ViewBuilder
+    private var actionBar: some View {
+        VStack(spacing: 4) {
+            switch step {
+            case 1:
+                primaryButton(title: "Başlayalım") { go(to: 2) }
+            case 2:
+                if model.settings.location == nil {
+                    primaryButton(
+                        title: "Bulunduğum yeri kullan",
+                        isLoading: model.locationService.isRequestingLocation
+                    ) {
+                        model.locationService.requestCurrentLocation(forceEmit: true)
+                    }
+                    .disabled(model.locationService.isRequestingLocation)
+                    .accessibilityHint("Cihazınızın konumunu kullanarak vakitleri hesaplar")
+
+                    secondaryButton(title: "Şehir listesinden seçin") {
+                        showingCityPicker = true
+                    }
+                    .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
+                } else {
+                    primaryButton(title: "Devam et") { go(to: 3) }
+                }
+            default:
+                notificationActions
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
+        .background(atmosphere.bottom.opacity(0.001))
     }
 
     @ViewBuilder
-    private var notificationPromptSection: some View {
+    private var notificationActions: some View {
         if model.healthSnapshot.isAuthorized {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Bildirimler açık. Vakit girince haber vereceğiz.")
-                    .font(.body)
-                    .foregroundStyle(atmosphere.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                primaryButton(title: "Başla", isLoading: false) {
-                    model.completeOnboarding()
-                }
-            }
-        } else if model.healthSnapshot.authorizationStatus == .denied {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Bildirimler kapalı. İsterseniz Ayarlar'dan açabilirsiniz.")
-                    .font(.body)
-                    .foregroundStyle(atmosphere.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                VStack(spacing: 12) {
-                    primaryButton(title: "Başla", isLoading: false) {
-                        model.completeOnboarding()
-                    }
-
-                    secondaryButton(title: "Ayarlar'da aç") {
-                        if let url = URL(string: UIApplication.openSettingsURLString) {
-                            openURL(url)
-                        }
-                    }
+            primaryButton(title: "Başla") { model.completeOnboarding() }
+        } else if isDenied {
+            primaryButton(title: "Başla") { model.completeOnboarding() }
+            secondaryButton(title: "Ayarlar'da aç") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: 20) {
-                Text("Vakit girince haber verelim mi?")
-                    .font(.system(.title3, weight: .regular))
-                    .foregroundStyle(atmosphere.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            primaryButton(
+                title: "Bildirimlere izin ver",
+                isLoading: isRequestingNotifications
+            ) {
+                requestNotifications()
+            }
+            .disabled(isRequestingNotifications)
 
-                VStack(spacing: 12) {
-                    primaryButton(
-                        title: "Bildirimlere izin ver",
-                        isLoading: isRequestingNotifications
-                    ) {
-                        Task {
-                            isRequestingNotifications = true
-                            _ = await model.requestNotificationPermission()
-                            isRequestingNotifications = false
-                        }
-                    }
-                    .disabled(isRequestingNotifications)
+            secondaryButton(title: "Şimdi değil") { model.completeOnboarding() }
+                .disabled(isRequestingNotifications)
+        }
+    }
 
-                    secondaryButton(title: "Şimdi değil") {
-                        model.completeOnboarding()
-                    }
-                    .disabled(isRequestingNotifications)
-                }
+    private func requestNotifications() {
+        guard !isRequestingNotifications else { return }
+        isRequestingNotifications = true
+        Task {
+            let granted = await model.requestNotificationPermission()
+            await model.refreshHealthOnly()
+            isRequestingNotifications = false
+            if granted {
+                model.completeOnboarding()
             }
         }
     }
 
     private func primaryButton(
         title: String,
-        isLoading: Bool,
+        isLoading: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -235,30 +409,25 @@ struct OnboardingView: View {
                         .tint(atmosphere.onAccent)
                 }
                 Text(title)
-                    .font(.body.weight(.semibold))
+                    .font(.headline)
                     .foregroundStyle(atmosphere.onAccent)
             }
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .background(
                 atmosphere.accent,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 
-    private func secondaryButton(
-        title: String,
-        action: @escaping () -> Void
-    ) -> some View {
+    private func secondaryButton(title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.body.weight(.medium))
                 .foregroundStyle(atmosphere.ink)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .padding(.horizontal, 12)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

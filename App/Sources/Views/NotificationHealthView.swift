@@ -15,7 +15,7 @@ struct NotificationHealthView: View {
             detailsSection
             refreshSection
         }
-        .navigationTitle("Bildirimler")
+        .navigationTitle("Sorun giderme")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.refreshHealthOnly()
@@ -25,7 +25,7 @@ struct NotificationHealthView: View {
     private var summarySection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text(primarySummarySentence)
+                Text(Self.summarySentence(model: model))
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -93,7 +93,7 @@ struct NotificationHealthView: View {
         }
     }
 
-    private var primarySummarySentence: String {
+    static func summarySentence(model: AppModel) -> String {
         switch model.healthSnapshot.authorizationStatus {
         case .denied:
             return "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin."
@@ -101,7 +101,7 @@ struct NotificationHealthView: View {
             return "Bildirim izni henüz verilmedi."
         case .authorized, .provisional, .ephemeral:
             if let lastDate = model.healthSnapshot.lastFireDate {
-                return "Bildirimler \(formattedDayMonth(lastDate)) tarihine kadar planlı."
+                return "Bildirimler \(formattedDayMonth(lastDate, timeZone: model.activeTimeZone)) tarihine kadar planlı."
             }
             let anyEnabled = Prayer.allCases.contains { model.settings.preference(for: $0).enabled }
                 || model.settings.verseEnabled
@@ -146,10 +146,10 @@ struct NotificationHealthView: View {
         }
     }
 
-    private func formattedDayMonth(_ date: Date) -> String {
+    private static func formattedDayMonth(_ date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "tr_TR")
-        formatter.timeZone = model.activeTimeZone
+        formatter.timeZone = timeZone
         formatter.dateFormat = "d MMMM"
         return formatter.string(from: date)
     }
