@@ -25,7 +25,7 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Bulunduğunuz yerin namaz vakitlerini cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez.</string>
+	<string>Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

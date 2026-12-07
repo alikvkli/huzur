@@ -155,6 +155,9 @@
     "Bilinmiyor" : {
 
     },
+    "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
+
+    },
     "Bugünün vakitleri" : {
 
     },
@@ -162,6 +165,9 @@
 
     },
     "Bulunduğum yeri kullan" : {
+
+    },
+    "Bulunduğunuz konuma göre" : {
 
     },
     "Büyükşehirler" : {
@@ -257,6 +263,9 @@
     "Huzur · Şehir seçin" : {
 
     },
+    "K" : {
+      "comment" : "Kıble pusulası kadranındaki kuzey işareti."
+    },
     "Kapalı" : {
 
     },
@@ -284,6 +293,36 @@
     "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {
 
     },
+    "Kâbe'nin yakınındasınız" : {
+
+    },
+    "Kıble" : {
+
+    },
+    "Kıble arkanızda" : {
+
+    },
+    "Kıble açısı %lld derece" : {
+
+    },
+    "Kıble pusulası" : {
+
+    },
+    "Kıble sağınızda, %lld derece" : {
+
+    },
+    "Kıble solunuzda, %lld derece" : {
+
+    },
+    "Kıble, kuzeyden saat yönünde %lld°" : {
+
+    },
+    "Kıbleye dönüksünüz" : {
+
+    },
+    "Kıbleyi bulmak için şehrinizi seçin" : {
+
+    },
     "Kısa Süreli İzin" : {
 
     },
@@ -291,6 +330,9 @@
 
     },
     "Kısıtlı" : {
+
+    },
+    "Manyetik kuzeye göre" : {
 
     },
     "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
@@ -308,6 +350,18 @@
     "Planı şimdi yenile" : {
 
     },
+    "Pusula doğruluğu güvenilmez" : {
+
+    },
+    "Pusula doğruluğu iyi" : {
+
+    },
+    "Pusula doğruluğu zayıf" : {
+
+    },
+    "Pusula hazırlanıyor" : {
+
+    },
     "Reddedildi" : {
 
     },
@@ -318,6 +372,9 @@
 
     },
     "Sessiz" : {
+
+    },
+    "Seçili şehir: %@" : {
 
     },
     "Seçilmedi" : {
@@ -361,6 +418,9 @@
 
     },
     "Tamam" : {
+
+    },
+    "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
 
     },
     "Tüm bildirimler uygulama ayarlarından kapatılmış." : {

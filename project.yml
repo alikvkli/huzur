@@ -47,7 +47,7 @@ targets:
       properties:
         CFBundleDisplayName: Huzur
         CFBundleDevelopmentRegion: tr
-        NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
+        NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
         NSSupportsLiveActivities: true
         BGTaskSchedulerPermittedIdentifiers:
           - com.huzur.app.refresh
