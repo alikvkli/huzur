@@ -19,11 +19,14 @@ struct DailyVerseWidget: Widget {
     }
 }
 
-private struct DailyVerseWidgetView: View {
+struct DailyVerseWidgetView: View {
     private static let mediumMaxCharacters = 150
     private static let rectangularMaxCharacters = 70
 
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var environmentFamily
+    /// Geliştirme önizleme galerisi için; widget içinde her zaman `nil`.
+    var familyOverride: WidgetFamily? = nil
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
     @Environment(\.colorScheme) private var colorScheme
     let entry: PrayerTimelineEntry
 

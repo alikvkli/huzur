@@ -21,8 +21,11 @@ struct NextPrayerWidget: Widget {
     }
 }
 
-private struct NextPrayerWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+struct NextPrayerWidgetView: View {
+    @Environment(\.widgetFamily) private var environmentFamily
+    /// Geliştirme önizleme galerisi için; widget içinde her zaman `nil`.
+    var familyOverride: WidgetFamily? = nil
+    private var family: WidgetFamily { familyOverride ?? environmentFamily }
     @Environment(\.colorScheme) private var colorScheme
     let entry: PrayerTimelineEntry
 

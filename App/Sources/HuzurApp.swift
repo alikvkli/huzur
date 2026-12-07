@@ -43,6 +43,19 @@ private struct RootContentView: View {
     let model: AppModel
 
     var body: some View {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-widgetGallery") {
+            WidgetGalleryView()
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if model.needsOnboarding {
             OnboardingView(model: model)
         } else {

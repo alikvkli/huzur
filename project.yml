@@ -26,7 +26,14 @@ targets:
       - path: App/Sources
       - path: App/Resources
       - path: Shared
+      # Yalnızca Debug: widget görünümleri geliştirme önizleme galerisinde çizilir (#41).
+      - path: Widgets/Sources
+        excludes:
+          - HuzurWidgets.swift
     settings:
+      configs:
+        Release:
+          EXCLUDED_SOURCE_FILE_NAMES: "NextPrayerWidget.swift DayTimesWidget.swift DailyVerseWidget.swift PrayerLiveActivity.swift PrayerTimelineProvider.swift WidgetFormatting.swift WidgetGalleryView.swift"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app
         INFOPLIST_KEY_CFBundleDisplayName: Huzur
