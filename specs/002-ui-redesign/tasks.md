@@ -1,11 +1,11 @@
 # Görevler: 002 — Arayüz yeniden tasarımı (#38)
 
 ## Faz A — Çekirdek ve tasarım sistemi
-- [ ] UX-T01 [T] `RemainingTimeFormatter` — UX-FR-010, AC-1
-- [ ] UX-T02 [T] `DailyItem.fits(maxCharacters:)` — UX-FR-033, AC-3
-- [ ] UX-T03 [T] `NotificationPlanner` metinleri — UX-FR-043, AC-2
-- [ ] UX-T04 `AsrMethod.displayName` — UX-FR-042
-- [ ] UX-T05 `Shared/Atmosphere.swift` + `Shared/Typography.swift` — UX-FR-001, UX-FR-005, UX-NFR-001
+- [x] UX-T01 [T] `RemainingTimeFormatter` — UX-FR-010, AC-1
+- [x] UX-T02 [T] `DailyItem.fits(maxCharacters:)` — UX-FR-033, AC-3
+- [x] UX-T03 [T] `NotificationPlanner` metinleri — UX-FR-043, AC-2
+- [x] UX-T04 `AsrMethod.displayName` — UX-FR-042
+- [x] UX-T05 `Shared/Atmosphere.swift` + `Shared/Typography.swift` — UX-FR-001, UX-FR-005, UX-NFR-001
 
 ## Faz B — Uygulama ekranları [P]
 - [ ] UX-T10 Ana ekran — UX-FR-020, UX-FR-010
