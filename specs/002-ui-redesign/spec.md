@@ -45,7 +45,7 @@ Mockup yapılmayacak; doğrudan SwiftUI ile uygulanacak (kullanıcı kararı, 20
 ### Widget ve Live Activity
 - **UX-FR-030** Sistem widget'ları (small, medium) zemin olarak şu anki vaktin atmosferini kullanır.
 - **UX-FR-031** Küçük widget'ta konum, vakit adı, büyük saat ve kalan süre olur.
-- **UX-FR-032** Orta "Bugünün vakitleri" widget'ının solunda kahraman alanı, sağında 6 vakitlik kompakt liste olur. Ayet içermez.
+- **UX-FR-032** Orta "Bugünün vakitleri" widget'ının solunda kahraman alanı, sağında 6 vakitlik kompakt liste olur. Listede vurgulanan satır, kahraman alanındaki "Sıradaki" vakittir; geçmiş vakitler soluk gösterilir. Ayet içermez.
 - **UX-FR-033** "Günün ayeti" widget'ı (medium ve accessoryRectangular) ayeti **asla kesmez**:
   - Metin alana sığmıyorsa yalnızca künye ve "Okumak için dokunun" gösterilir.
   - Sınırlar: medium ≤ 150 karakter, rectangular ≤ 70 karakter.

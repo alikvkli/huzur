@@ -18,7 +18,7 @@ struct DayTimesWidget: Widget {
     }
 }
 
-private struct DayTimesWidgetView: View {
+struct DayTimesWidgetView: View {
     @Environment(\.colorScheme) private var colorScheme
     let entry: PrayerTimelineEntry
 
@@ -100,8 +100,9 @@ private struct DayTimesWidgetView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(dayTimes.ordered, id: \.prayer) { item in
-                    let isCurrent = entry.currentPrayer == item.prayer
-                    let isPast = item.date < entry.date && !isCurrent
+                    // Vurgu, soldaki "Sıradaki" başlığıyla aynı vakitte olmalı; içinde bulunulan vakit geçmiş sayılır.
+                    let isCurrent = entry.nextPrayer == item.prayer
+                    let isPast = item.date <= entry.date && !isCurrent
                     let rowClock = PrayerTimeFormat.clockString(for: item.date, timeZone: entry.timeZone)
 
                     HStack(spacing: 6) {
@@ -125,7 +126,7 @@ private struct DayTimesWidgetView: View {
                     .opacity(isPast ? 0.5 : 1.0)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        "\(item.prayer.displayName), \(rowClock)\(isCurrent ? ", şu anki vakit" : (isPast ? ", geçti" : ""))"
+                        "\(item.prayer.displayName), \(rowClock)\(isCurrent ? ", sıradaki vakit" : (isPast ? ", geçti" : ""))"
                     )
                 }
             }

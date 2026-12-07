@@ -88,7 +88,7 @@ struct PrayerLiveActivity: Widget {
         }
     }
 
-    private static func lockScreenAtmosphere(
+    static func lockScreenAtmosphere(
         for state: PrayerActivityAttributes.ContentState
     ) -> Atmosphere {
         let activePrayer = state.currentPrayer ?? state.nextPrayer.predecessor
@@ -96,7 +96,7 @@ struct PrayerLiveActivity: Widget {
     }
 }
 
-private struct LockScreenLiveActivityView: View {
+struct LockScreenLiveActivityView: View {
     let state: PrayerActivityAttributes.ContentState
     let atmosphere: Atmosphere
 
