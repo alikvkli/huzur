@@ -21,6 +21,11 @@ public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
     }
 
     public var title: String { kind == .ayet ? "Günün Ayeti" : "Günün Hadisi" }
+
+    /// Metnin verilen karakter sınırına kesilmeden sığıp sığmadığını döner. (UX-FR-033)
+    public func fits(maxCharacters: Int) -> Bool {
+        text.count <= maxCharacters
+    }
 }
 
 /// İçerik kaynağı. Yalnızca onaylı ve künyesi dolu öğeleri sunar.

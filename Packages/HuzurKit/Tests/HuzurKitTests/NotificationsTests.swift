@@ -229,4 +229,114 @@ struct NotificationsTests {
         #expect(planned.contains { $0.prayer == .ogle && $0.kind == .prayer })
         #expect(planned.contains { $0.prayer == .ogle && $0.kind == .reminder })
     }
+
+    // MARK: - AC-2 / UX-FR-043: Notification copy with and without location name
+
+    @Test("AC-2 / UX-FR-043: Notification copy uses updated sentence-case titles and location · HH:mm bodies")
+    func ac2_uxFr043_notificationCopyWithAndWithoutLocation() throws {
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        var settings = UserSettings()
+        settings.location = Self.istanbulLocation()
+        settings.verseEnabled = true
+        settings.hadithEnabled = true
+        settings.verseTime = TimeOfDay(hour: 9, minute: 0)
+        settings.hadithTime = TimeOfDay(hour: 21, minute: 0)
+        settings.prayerPreferences = Dictionary(
+            uniqueKeysWithValues: Prayer.allCases.map {
+                ($0, PrayerPreference(enabled: true, reminderMinutes: 15, sound: .adhan))
+            }
+        )
+
+        let schedule = try #require(settings.schedule())
+        let dayDate = Self.makeDate(year: 2026, month: 6, day: 21, hour: 12, minute: 0, timeZone: tz)
+        let dayTimes = schedule.day(dayDate)
+        let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 0, minute: 1, timeZone: tz)
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = tz
+            return cal
+        }()
+        formatter.timeZone = tz
+        formatter.dateFormat = "HH:mm"
+
+        let sampleVerse = DailyItem(
+            id: "v1",
+            kind: .ayet,
+            text: "Şüphesiz güçlükle beraber bir kolaylık vardır.",
+            reference: "İnşirah 94:5",
+            reviewed: true
+        )
+        let sampleHadith = DailyItem(
+            id: "h1",
+            kind: .hadis,
+            text: "Kolaylaştırınız, zorlaştırmayınız.",
+            reference: "Buhârî, İlim 11",
+            reviewed: true
+        )
+
+        let planner = NotificationPlanner(budget: 64, horizonDays: 1)
+        let withLocation = planner.plan(
+            now: now,
+            days: [dayTimes],
+            settings: settings,
+            timeZone: tz,
+            content: { kind, _ in kind == .ayet ? sampleVerse : sampleHadith }
+        )
+
+        let ogleTime = formatter.string(from: dayTimes[.ogle])
+        let gunesTime = formatter.string(from: dayTimes[.gunes])
+
+        let oglePrayer = try #require(withLocation.first { $0.kind == .prayer && $0.prayer == .ogle })
+        #expect(oglePrayer.title == "Öğle vakti")
+        #expect(oglePrayer.body == "İstanbul · \(ogleTime)")
+
+        let gunesPrayer = try #require(withLocation.first { $0.kind == .prayer && $0.prayer == .gunes })
+        #expect(gunesPrayer.title == "Güneş doğdu")
+        #expect(gunesPrayer.body == "İstanbul · \(gunesTime) · Kerahat vakti başladı.")
+
+        let ogleReminder = try #require(withLocation.first { $0.kind == .reminder && $0.prayer == .ogle })
+        #expect(ogleReminder.title == "Öğle vaktine 15 dakika kaldı")
+        #expect(ogleReminder.body == "İstanbul · \(ogleTime)")
+
+        let fallback = try #require(withLocation.last)
+        #expect(fallback.kind == .fallback)
+        #expect(fallback.title == "Bildirimler yakında duracak")
+        #expect(fallback.body == "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın.")
+
+        // Ayet & hadis notifications remain unchanged
+        let ayetNotif = try #require(withLocation.first { $0.kind == .ayet })
+        #expect(ayetNotif.title == "Günün Ayeti")
+        #expect(ayetNotif.body == "\(sampleVerse.text)\n— \(sampleVerse.reference)")
+
+        let hadisNotif = try #require(withLocation.first { $0.kind == .hadis })
+        #expect(hadisNotif.title == "Günün Hadisi")
+        #expect(hadisNotif.body == "\(sampleHadith.text)\n— \(sampleHadith.reference)")
+
+        // Without location name -> body omits city prefix and separator
+        var namelessSettings = settings
+        namelessSettings.location = nil
+
+        let withoutLocation = planner.plan(
+            now: now,
+            days: [dayTimes],
+            settings: namelessSettings,
+            timeZone: tz,
+            content: { kind, _ in kind == .ayet ? sampleVerse : sampleHadith }
+        )
+
+        let namelessOgle = try #require(withoutLocation.first { $0.kind == .prayer && $0.prayer == .ogle })
+        #expect(namelessOgle.title == "Öğle vakti")
+        #expect(namelessOgle.body == ogleTime)
+
+        let namelessGunes = try #require(withoutLocation.first { $0.kind == .prayer && $0.prayer == .gunes })
+        #expect(namelessGunes.title == "Güneş doğdu")
+        #expect(namelessGunes.body == "\(gunesTime) · Kerahat vakti başladı.")
+
+        let namelessReminder = try #require(withoutLocation.first { $0.kind == .reminder && $0.prayer == .ogle })
+        #expect(namelessReminder.title == "Öğle vaktine 15 dakika kaldı")
+        #expect(namelessReminder.body == ogleTime)
+    }
 }

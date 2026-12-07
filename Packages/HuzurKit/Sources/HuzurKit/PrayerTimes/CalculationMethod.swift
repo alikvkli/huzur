@@ -9,7 +9,21 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
 
     public var shadowFactor: Double { self == .standard ? 1 : 2 }
 
-    public var displayName: String { self == .standard ? "Standart (Asr-ı evvel)" : "Hanefi (Asr-ı sani)" }
+    public var displayName: String {
+        switch self {
+        case .standard: "Asr-ı evvel (Diyanet)"
+        case .hanafi: "Asr-ı sânî"
+        }
+    }
+
+    public var caption: String {
+        switch self {
+        case .standard:
+            "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır."
+        case .hanafi:
+            "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar."
+        }
+    }
 }
 
 /// Hesaplama parametreleri. Açılar derece, temkinler dakikadır.

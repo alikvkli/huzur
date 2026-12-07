@@ -389,4 +389,20 @@ struct PrayerTimesTests {
             #expect(belowSeaTimes.ordered[i].date < belowSeaTimes.ordered[i + 1].date)
         }
     }
+
+    // MARK: - UX-FR-042: AsrMethod displayName & caption
+
+    @Test("UX-FR-042: AsrMethod exposes updated Turkish displayName and explanatory caption")
+    func uxFr042_asrMethodDisplayNameAndCaption() {
+        #expect(AsrMethod.standard.displayName == "Asr-ı evvel (Diyanet)")
+        #expect(AsrMethod.hanafi.displayName == "Asr-ı sânî")
+        #expect(
+            AsrMethod.standard.caption
+                == "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır."
+        )
+        #expect(
+            AsrMethod.hanafi.caption
+                == "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar."
+        )
+    }
 }
