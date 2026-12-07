@@ -4,9 +4,13 @@ import UIKit
 @main
 struct HuzurApp: App {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var model = AppModel()
+    @State private var model: AppModel
 
     init() {
+        #if DEBUG
+        UITestSupport.resetIfRequested()
+        #endif
+        _model = State(initialValue: AppModel())
         BackgroundRefresh.register {
             await BackgroundRefresh.performHeadlessRefresh()
         }
@@ -56,10 +60,19 @@ private struct RootContentView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.needsOnboarding {
-            OnboardingView(model: model)
-        } else {
-            HomeView(model: model)
+        Group {
+            if model.needsOnboarding {
+                OnboardingView(model: model)
+            } else {
+                HomeView(model: model)
+            }
         }
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            if UITestSupport.isActive {
+                UITestSupport.RescheduleProbe(model: model)
+            }
+        }
+        #endif
     }
 }
