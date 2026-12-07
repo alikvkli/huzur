@@ -3,22 +3,28 @@ import HuzurKit
 import SwiftUI
 import WidgetKit
 
-/// Kilit ekranı ve Dynamic Island için sonraki vakit + günün ayeti Canlı Etkinliği. (T-032, FR-043)
+/// Kilit ekranı ve Dynamic Island için sadeleştirilmiş, ayetsiz sıradaki vakit Canlı Etkinliği. (UX-FR-011, UX-FR-035)
 struct PrayerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PrayerActivityAttributes.self) { context in
-            LockScreenLiveActivityView(state: context.state)
-                .activityBackgroundTint(Color(.secondarySystemBackground))
+            let atmosphere = Self.lockScreenAtmosphere(for: context.state)
+            LockScreenLiveActivityView(state: context.state, atmosphere: atmosphere)
+                .activityBackgroundTint(atmosphere.top)
+                .activitySystemActionForegroundColor(atmosphere.ink)
         } dynamicIsland: { context in
-            DynamicIsland {
+            let atmosphere = Self.lockScreenAtmosphere(for: context.state)
+            let clock = PrayerTimeFormat.clockString(
+                for: context.state.nextPrayerDate,
+                timeZone: .current
+            )
+
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 5) {
-                            Image(systemName: context.state.nextPrayer.symbolName)
-                                .foregroundStyle(Color.accentColor)
-                            Text(context.state.nextPrayer.displayName)
-                                .font(.headline)
-                        }
+                        Text(context.state.nextPrayer.displayName)
+                            .font(.system(.headline, design: .serif))
+                            .lineLimit(1)
+
                         Text(context.state.locationName)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
@@ -27,85 +33,101 @@ struct PrayerLiveActivity: Widget {
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(context.state.nextPrayerDate, style: .timer)
-                            .font(.system(.headline, design: .rounded).monospacedDigit().bold())
-                            .foregroundStyle(Color.accentColor)
-                            .multilineTextAlignment(.trailing)
-                        Text(PrayerTimeFormat.clockString(for: context.state.nextPrayerDate, timeZone: .current))
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
+                    Text(clock)
+                        .font(.system(.title2, weight: .light).monospacedDigit())
+                        .lineLimit(1)
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    if !context.state.verseSnippet.isEmpty {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(context.state.verseSnippet)
-                                .font(.caption2)
-                                .lineLimit(2)
-                            if !context.state.verseReference.isEmpty {
-                                Text("— \(context.state.verseReference)")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                            }
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let start = context.state.currentPrayerDate,
+                           start < context.state.nextPrayerDate {
+                            ProgressView(
+                                timerInterval: start...context.state.nextPrayerDate,
+                                countsDown: false,
+                                label: { EmptyView() },
+                                currentValueLabel: { EmptyView() }
+                            )
+                            .progressViewStyle(.linear)
+                            .controlSize(.mini)
+                            .tint(atmosphere.accent)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 4)
+
+                        WidgetRemainingText.view(to: context.state.nextPrayerDate)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 4)
                 }
             } compactLeading: {
-                HStack(spacing: 4) {
-                    Image(systemName: context.state.nextPrayer.symbolName)
-                        .foregroundStyle(Color.accentColor)
-                    Text(context.state.nextPrayer.displayName)
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
-                }
+                Text(context.state.nextPrayer.displayName)
+                    .font(.system(.caption, design: .serif, weight: .semibold))
+                    .lineLimit(1)
             } compactTrailing: {
-                Text(context.state.nextPrayerDate, style: .timer)
-                    .font(.caption.monospacedDigit().weight(.semibold))
-                    .frame(maxWidth: 56)
-                    .multilineTextAlignment(.trailing)
+                Text(clock)
+                    .font(.caption.weight(.light).monospacedDigit())
+                    .lineLimit(1)
             } minimal: {
-                Image(systemName: context.state.nextPrayer.symbolName)
-                    .foregroundStyle(Color.accentColor)
+                if let start = context.state.currentPrayerDate,
+                   start < context.state.nextPrayerDate {
+                    ProgressView(
+                        timerInterval: start...context.state.nextPrayerDate,
+                        countsDown: false,
+                        label: { EmptyView() },
+                        currentValueLabel: { EmptyView() }
+                    )
+                    .progressViewStyle(.circular)
+                    .tint(atmosphere.accent)
+                } else {
+                    Text(String(context.state.nextPrayer.displayName.prefix(1)))
+                        .font(.system(.caption2, design: .serif, weight: .semibold))
+                }
             }
         }
+    }
+
+    private static func lockScreenAtmosphere(
+        for state: PrayerActivityAttributes.ContentState
+    ) -> Atmosphere {
+        let activePrayer = state.currentPrayer ?? state.nextPrayer.predecessor
+        return Atmosphere.forPrayer(activePrayer, colorScheme: .dark)
     }
 }
 
 private struct LockScreenLiveActivityView: View {
     let state: PrayerActivityAttributes.ContentState
+    let atmosphere: Atmosphere
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label(state.locationName, systemImage: "location.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("Saat \(PrayerTimeFormat.clockString(for: state.nextPrayerDate, timeZone: .current))")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+        let clock = PrayerTimeFormat.clockString(for: state.nextPrayerDate, timeZone: .current)
+
+        VStack(alignment: .leading, spacing: 6) {
+            Text(state.locationName)
+                .font(.caption)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .lineLimit(1)
+
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(state.nextPrayer.displayName)
+                    .font(.system(.title2, design: .serif))
+                    .foregroundStyle(atmosphere.ink)
+                    .lineLimit(1)
+
+                Spacer(minLength: 8)
+
+                Text(clock)
+                    .font(.system(size: 34, weight: .light).monospacedDigit())
+                    .foregroundStyle(atmosphere.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
 
-            HStack(alignment: .firstTextBaseline) {
-                HStack(spacing: 8) {
-                    Image(systemName: state.nextPrayer.symbolName)
-                        .font(.title3)
-                        .foregroundStyle(Color.accentColor)
-                    Text(state.nextPrayer.displayName)
-                        .font(.title3.bold())
-                }
-
-                Spacer()
-
-                Text(state.nextPrayerDate, style: .timer)
-                    .font(.system(.title2, design: .rounded).monospacedDigit().bold())
-                    .foregroundStyle(Color.accentColor)
-                    .multilineTextAlignment(.trailing)
-            }
+            WidgetRemainingText.view(to: state.nextPrayerDate)
+                .font(.caption)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .lineLimit(1)
 
             if let start = state.currentPrayerDate, start < state.nextPrayerDate {
                 ProgressView(
@@ -114,20 +136,10 @@ private struct LockScreenLiveActivityView: View {
                     label: { EmptyView() },
                     currentValueLabel: { EmptyView() }
                 )
-                .tint(Color.accentColor)
-            }
-
-            if !state.verseSnippet.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.verseSnippet)
-                        .font(.caption)
-                        .lineLimit(2)
-                    if !state.verseReference.isEmpty {
-                        Text("— \(state.verseReference)")
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                .progressViewStyle(.linear)
+                .controlSize(.mini)
+                .tint(atmosphere.accent)
+                .padding(.top, 2)
             }
         }
         .padding(16)

@@ -22,7 +22,7 @@ struct CityPickerView: View {
                         }
                     }
 
-                    Section("Tüm İller (81)") {
+                    Section("Tüm iller") {
                         ForEach(TurkishCities.sortedAlphabetically) { city in
                             cityRow(city)
                         }
@@ -37,12 +37,12 @@ struct CityPickerView: View {
                     }
                 }
             }
-            .navigationTitle("Şehir Seç")
+            .navigationTitle("Şehir seçin")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Şehir veya plaka ara"
+                prompt: "Şehir ya da plaka"
             )
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -72,8 +72,9 @@ struct CityPickerView: View {
                 Spacer()
 
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                 }
             }

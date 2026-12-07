@@ -1,196 +1,249 @@
 import CoreLocation
 import HuzurKit
 import SwiftUI
+import UIKit
 
 struct OnboardingView: View {
     let model: AppModel
 
+    @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
+    @ScaledMetric(relativeTo: .title) private var previewClockSize: CGFloat = 48
+
     @State private var showingCityPicker = false
     @State private var isRequestingNotifications = false
+
+    private let atmosphere = Atmosphere.onboarding
+
+    private var isLocationStepComplete: Bool {
+        model.settings.location != nil
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    headerSection
-                    privacyCard
-                    locationSection
-                    notificationSection
-                    continueButton
-                }
-                .padding(20)
-            }
-            .background(Color(.systemGroupedBackground))
-            .sheet(isPresented: $showingCityPicker) {
-                CityPickerView(selectedLocationName: model.settings.location?.name) { city in
-                    model.selectCity(city)
-                }
-            }
-            .task {
-                await model.refreshHealthOnly()
-            }
-        }
-    }
-
-    private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: "moon.stars.fill")
-                .font(.system(size: 44))
-                .foregroundStyle(Color.accentColor)
-                .accessibilityHidden(true)
-
-            Text("Huzur'a Hoş Geldiniz")
-                .font(.largeTitle.bold())
-
-            Text("Diyanet uyumlu namaz vakitleri, kaçmayan ezan bildirimleri ve her gün doğrulanmış bir ayet ile hadis.")
-                .font(.body)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.top, 12)
-    }
-
-    private var privacyCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "lock.shield.fill")
-                .font(.title3)
-                .foregroundStyle(Color.accentColor)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Reklamsız ve Takipsiz")
-                    .font(.headline)
-                Text("Konumunuz hiçbir sunucuya gönderilmez. Vakit hesabı tamamen cihazınızda ve çevrimdışı yapılır.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var locationSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("1. Konumunuzu Belirleyin", systemImage: "location.circle.fill")
-                .font(.headline)
-
-            if let location = model.settings.location {
-                HStack {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(Color.accentColor)
-                    Text("Seçilen konum: **\(location.name)**")
-                        .font(.subheadline)
-                    Spacer()
-                }
-                .padding(12)
-                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Seçilen konum \(location.name)")
-            }
-
-            Button {
-                model.locationService.requestCurrentLocation(forceEmit: true)
-            } label: {
-                HStack {
-                    if model.locationService.isRequestingLocation {
-                        ProgressView()
-                            .padding(.trailing, 4)
+                VStack(alignment: .leading, spacing: 32) {
+                    if let location = model.settings.location {
+                        notificationStep(for: location)
+                            .transition(.opacity)
                     } else {
-                        Image(systemName: "location.fill")
+                        locationStep
+                            .transition(.opacity)
                     }
-                    Text("Konumumu Kullan")
-                        .fontWeight(.semibold)
-                    Spacer()
                 }
-                .padding(14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.horizontal, 24)
+                .padding(.top, 56)
+                .padding(.bottom, 40)
             }
-            .buttonStyle(.plain)
-            .disabled(model.locationService.isRequestingLocation)
-            .accessibilityHint("Cihazınızın GPS konumunu kullanarak vakitleri hesaplar")
+            .atmosphereBackground(atmosphere)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: isLocationStepComplete)
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .environment(\.colorScheme, .dark)
+        .sheet(isPresented: $showingCityPicker) {
+            CityPickerView(selectedLocationName: model.settings.location?.name) { city in
+                model.selectCity(city)
+            }
+            .environment(\.colorScheme, systemColorScheme)
+        }
+        .task {
+            await model.refreshHealthOnly()
+        }
+    }
 
-            Button {
-                showingCityPicker = true
-            } label: {
-                HStack {
-                    Image(systemName: "building.2.fill")
-                    Text("Şehir Seç (Konum İzni Olmadan)")
-                        .fontWeight(.semibold)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    private var locationStep: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Vakitleriniz, sakin ve reklamsız.")
+                    .font(HuzurFont.heroName)
+                    .foregroundStyle(atmosphere.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Diyanet hesabıyla namaz vakitleri, vakit girince bildirim ve her gün bir ayet ile hadis.")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
+
+            Text("Reklam yok, takip yok. Konumunuz telefonunuzdan çıkmaz.")
+                .font(.footnote)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             if let error = model.locationService.lastErrorMessage {
                 Text(error)
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(spacing: 12) {
+                primaryButton(
+                    title: "Bulunduğum yeri kullan",
+                    isLoading: model.locationService.isRequestingLocation
+                ) {
+                    model.locationService.requestCurrentLocation(forceEmit: true)
+                }
+                .disabled(model.locationService.isRequestingLocation)
+                .accessibilityHint("Cihazınızın konumunu kullanarak vakitleri hesaplar")
+
+                secondaryButton(title: "Şehir listesinden seçin") {
+                    showingCityPicker = true
+                }
+                .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
+            }
+            .padding(.top, 8)
+        }
+    }
+
+    private func notificationStep(for location: SavedLocation) -> some View {
+        VStack(alignment: .leading, spacing: 36) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("\(location.name) için sıradaki vakit")
+                    .font(HuzurFont.heroLabel)
+                    .foregroundStyle(atmosphere.inkSecondary)
+
+                if let next = model.nextPrayer {
+                    let clockText = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(next.prayer.displayName)
+                            .font(.system(.title, design: .serif, weight: .regular))
+                            .foregroundStyle(atmosphere.ink)
+
+                        Text(clockText)
+                            .font(HuzurFont.heroClock(size: previewClockSize))
+                            .foregroundStyle(atmosphere.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(location.name) için sıradaki vakit \(next.prayer.displayName), saat \(clockText)")
+                }
+
+                Button {
+                    showingCityPicker = true
+                } label: {
+                    Text("Şehri değiştir")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 2)
+            }
+
+            Rectangle()
+                .fill(atmosphere.separator)
+                .frame(height: 0.5)
+                .accessibilityHidden(true)
+
+            notificationPromptSection
+        }
+    }
+
+    @ViewBuilder
+    private var notificationPromptSection: some View {
+        if model.healthSnapshot.isAuthorized {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Bildirimler açık. Vakit girince haber vereceğiz.")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                primaryButton(title: "Başla", isLoading: false) {
+                    model.completeOnboarding()
+                }
+            }
+        } else if model.healthSnapshot.authorizationStatus == .denied {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Bildirimler kapalı. İsterseniz Ayarlar'dan açabilirsiniz.")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(spacing: 12) {
+                    primaryButton(title: "Başla", isLoading: false) {
+                        model.completeOnboarding()
+                    }
+
+                    secondaryButton(title: "Ayarlar'da aç") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(url)
+                        }
+                    }
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Vakit girince haber verelim mi?")
+                    .font(.system(.title3, design: .serif, weight: .regular))
+                    .foregroundStyle(atmosphere.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(spacing: 12) {
+                    primaryButton(
+                        title: "Bildirimlere izin ver",
+                        isLoading: isRequestingNotifications
+                    ) {
+                        Task {
+                            isRequestingNotifications = true
+                            _ = await model.requestNotificationPermission()
+                            isRequestingNotifications = false
+                        }
+                    }
+                    .disabled(isRequestingNotifications)
+
+                    secondaryButton(title: "Şimdi değil") {
+                        model.completeOnboarding()
+                    }
+                    .disabled(isRequestingNotifications)
+                }
             }
         }
     }
 
-    private var notificationSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("2. Vakit ve Günlük İçerik Bildirimleri", systemImage: "bell.badge.fill")
-                .font(.headline)
-
-            Text("Vakit girişlerini ve seçtiğiniz saatlerde günün ayeti ile hadisini bildirim panelinde görmek için izin verin.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            Button {
-                Task {
-                    isRequestingNotifications = true
-                    _ = await model.requestNotificationPermission()
-                    isRequestingNotifications = false
+    private func primaryButton(
+        title: String,
+        isLoading: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                if isLoading {
+                    ProgressView()
+                        .tint(atmosphere.onAccent)
                 }
-            } label: {
-                HStack {
-                    Image(systemName: model.healthSnapshot.isAuthorized ? "checkmark.circle.fill" : "bell.fill")
-                        .foregroundStyle(model.healthSnapshot.isAuthorized ? .green : Color.accentColor)
-                    Text(
-                        model.healthSnapshot.isAuthorized
-                            ? "Bildirim İzni Verildi"
-                            : (model.healthSnapshot.authorizationStatus == .denied
-                                ? "Bildirim İzni Kapalı (Ayarlar'dan Açılabilir)"
-                                : "Bildirimlere İzin Ver")
-                    )
-                    .fontWeight(.semibold)
-                    Spacer()
-                }
-                .padding(14)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(atmosphere.onAccent)
             }
-            .buttonStyle(.plain)
-            .disabled(isRequestingNotifications || model.healthSnapshot.isAuthorized)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(
+                atmosphere.accent,
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
         }
+        .buttonStyle(.plain)
     }
 
-    private var continueButton: some View {
-        Button {
-            Task {
-                if model.healthSnapshot.authorizationStatus == .notDetermined {
-                    _ = await model.requestNotificationPermission()
-                }
-                model.completeOnboarding()
-            }
-        } label: {
-            Text("Devam Et")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+    private func secondaryButton(
+        title: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.body.weight(.medium))
+                .foregroundStyle(atmosphere.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, 12)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .disabled(model.settings.location == nil)
-        .padding(.top, 8)
-        .accessibilityHint(model.settings.location == nil ? "Önce bir konum veya şehir seçin" : "Ana ekrana geçer")
+        .buttonStyle(.plain)
     }
 }

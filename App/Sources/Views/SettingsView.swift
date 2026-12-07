@@ -10,12 +10,10 @@ struct SettingsView: View {
     var body: some View {
         Form {
             locationSection
-            calculationSection
             prayerNotificationsSection
-            adjustmentsSection
             dailyContentSection
-            liveActivitySection
-            diagnosticsSection
+            lockScreenSection
+            advancedSection
         }
         .navigationTitle("Ayarlar")
         .navigationBarTitleDisplayMode(.inline)
@@ -31,12 +29,15 @@ struct SettingsView: View {
                 model.selectCity(city)
             }
         }
+        .task {
+            await model.refreshHealthOnly()
+        }
     }
 
     private var locationSection: some View {
         Section {
             HStack {
-                Text("Seçili Konum")
+                Text("Şehir")
                 Spacer()
                 Text(model.settings.location?.name ?? "Seçilmedi")
                     .foregroundStyle(.secondary)
@@ -46,7 +47,7 @@ struct SettingsView: View {
                 model.locationService.requestCurrentLocation(forceEmit: true)
             } label: {
                 HStack {
-                    Label("Mevcut Konumumu Kullan", systemImage: "location.fill")
+                    Text("Bulunduğum yeri kullan")
                     Spacer()
                     if model.locationService.isRequestingLocation {
                         ProgressView()
@@ -55,22 +56,125 @@ struct SettingsView: View {
             }
             .disabled(model.locationService.isRequestingLocation)
 
-            Button {
+            Button("Şehir listesinden seçin") {
                 showingCityPicker = true
-            } label: {
-                Label("Şehir Seç", systemImage: "building.2.fill")
             }
         } header: {
             Text("Konum")
         } footer: {
-            Text("Konumunuz yalnızca cihazınızda saklanır; 5 km'den fazla yer değiştirdiğinizde vakitler otomatik güncellenir.")
+            Text("Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir.")
         }
     }
 
-    private var calculationSection: some View {
-        Section("Vakit Hesaplama") {
+    private var prayerNotificationsSection: some View {
+        Section {
+            ForEach(Prayer.allCases) { prayer in
+                NavigationLink {
+                    PrayerPreferenceDetailView(model: model, prayer: prayer)
+                } label: {
+                    let pref = model.settings.preference(for: prayer)
+                    HStack {
+                        Text(prayer.displayName)
+                        Spacer()
+                        Text(summaryText(for: pref))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            NavigationLink {
+                NotificationHealthView(model: model)
+            } label: {
+                HStack {
+                    Text("Bildirimler çalışıyor mu?")
+                    Spacer()
+                    Text(notificationHealthShortStatus)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Vakit bildirimleri")
+        } footer: {
+            Text("Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz.")
+        }
+    }
+
+    private var dailyContentSection: some View {
+        Section {
+            Toggle(
+                "Günün ayeti",
+                isOn: Binding(
+                    get: { model.settings.verseEnabled },
+                    set: { enabled in
+                        model.updateSettings { $0.verseEnabled = enabled }
+                    }
+                )
+            )
+
+            if model.settings.verseEnabled {
+                DatePicker(
+                    "Saat",
+                    selection: timeOfDayBinding(
+                        get: { model.settings.verseTime },
+                        set: { tod in model.updateSettings { $0.verseTime = tod } }
+                    ),
+                    displayedComponents: .hourAndMinute
+                )
+                .accessibilityLabel("Günün ayeti bildirim saati")
+            }
+
+            Toggle(
+                "Günün hadisi",
+                isOn: Binding(
+                    get: { model.settings.hadithEnabled },
+                    set: { enabled in
+                        model.updateSettings { $0.hadithEnabled = enabled }
+                    }
+                )
+            )
+
+            if model.settings.hadithEnabled {
+                DatePicker(
+                    "Saat",
+                    selection: timeOfDayBinding(
+                        get: { model.settings.hadithTime },
+                        set: { tod in model.updateSettings { $0.hadithTime = tod } }
+                    ),
+                    displayedComponents: .hourAndMinute
+                )
+                .accessibilityLabel("Günün hadisi bildirim saati")
+            }
+        } header: {
+            Text("Günün ayeti ve hadisi")
+        } footer: {
+            Text("Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir.")
+        }
+    }
+
+    private var lockScreenSection: some View {
+        Section {
+            Toggle(
+                "Canlı Etkinlik",
+                isOn: Binding(
+                    get: { model.settings.liveActivityEnabled },
+                    set: { enabled in
+                        model.updateSettings { $0.liveActivityEnabled = enabled }
+                    }
+                )
+            )
+        } header: {
+            Text("Kilit ekranı")
+        } footer: {
+            Text("Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür.")
+        }
+    }
+
+    private var advancedSection: some View {
+        Section {
             Picker(
-                "Hesaplama Yöntemi",
+                "Hesaplama yöntemi",
                 selection: Binding(
                     get: { model.settings.method },
                     set: { newMethod in
@@ -84,7 +188,7 @@ struct SettingsView: View {
             }
 
             Picker(
-                "İkindi Vakti (Mezhep)",
+                "İkindi hesabı",
                 selection: Binding(
                     get: { model.settings.asrMethod },
                     set: { newAsr in
@@ -96,138 +200,57 @@ struct SettingsView: View {
                     Text(asr.displayName).tag(asr)
                 }
             }
-        }
-    }
 
-    private var prayerNotificationsSection: some View {
-        Section {
-            ForEach(Prayer.allCases) { prayer in
-                NavigationLink {
-                    PrayerPreferenceDetailView(model: model, prayer: prayer)
-                } label: {
-                    let pref = model.settings.preference(for: prayer)
-                    HStack {
-                        Label(prayer.displayName, systemImage: prayer.symbolName)
-                        Spacer()
-                        Text(summaryText(for: pref))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        } header: {
-            Text("Vakit Bildirimleri")
-        } footer: {
-            Text("Her vakit için bildirimi, ön hatırlatma süresini ve bildirim sesini ayrı ayrı belirleyebilirsiniz.")
-        }
-    }
-
-    private var adjustmentsSection: some View {
-        Section {
             NavigationLink {
                 PrayerAdjustmentsView(model: model)
             } label: {
                 HStack {
-                    Label("Dakika Düzeltmeleri (±30 dk)", systemImage: "slider.horizontal.3")
+                    Text("Vakitlere dakika ekle/çıkar")
                     Spacer()
                     let activeCount = model.settings.adjustments.values.filter { $0 != 0 }.count
-                    Text(activeCount == 0 ? "Varsayılan" : "\(activeCount) vakit")
+                    Text(activeCount == 0 ? "Yok" : "\(activeCount) vakit")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Manuel Temkin / Düzeltme")
-        }
-    }
-
-    private var dailyContentSection: some View {
-        Section {
-            Toggle(
-                "Günün Ayeti Bildirimi",
-                isOn: Binding(
-                    get: { model.settings.verseEnabled },
-                    set: { enabled in
-                        model.updateSettings { $0.verseEnabled = enabled }
-                    }
-                )
-            )
-
-            if model.settings.verseEnabled {
-                DatePicker(
-                    "Ayet Bildirim Saati",
-                    selection: timeOfDayBinding(
-                        get: { model.settings.verseTime },
-                        set: { tod in model.updateSettings { $0.verseTime = tod } }
-                    ),
-                    displayedComponents: .hourAndMinute
-                )
-            }
-
-            Toggle(
-                "Günün Hadisi Bildirimi",
-                isOn: Binding(
-                    get: { model.settings.hadithEnabled },
-                    set: { enabled in
-                        model.updateSettings { $0.hadithEnabled = enabled }
-                    }
-                )
-            )
-
-            if model.settings.hadithEnabled {
-                DatePicker(
-                    "Hadis Bildirim Saati",
-                    selection: timeOfDayBinding(
-                        get: { model.settings.hadithTime },
-                        set: { tod in model.updateSettings { $0.hadithTime = tod } }
-                    ),
-                    displayedComponents: .hourAndMinute
-                )
-            }
-        } header: {
-            Text("Günlük Ayet ve Hadis")
+            Text("Gelişmiş")
         } footer: {
-            Text("Seçtiğiniz saatlerde her gün tekrarsız ve künyesi doğrulanmış bir ayet ile hadis bildirim panelinize düşer.")
+            Text(model.settings.asrMethod.caption)
         }
     }
 
-    private var liveActivitySection: some View {
-        Section {
-            Toggle(
-                "Canlı Etkinlik (Live Activity)",
-                isOn: Binding(
-                    get: { model.settings.liveActivityEnabled },
-                    set: { enabled in
-                        model.updateSettings { $0.liveActivityEnabled = enabled }
-                    }
-                )
-            )
-        } header: {
-            Text("Kilit Ekranı & Dynamic Island")
-        } footer: {
-            Text("Açıldığında sonraki vakte canlı geri sayım ve günün ayeti kilit ekranında ve Dynamic Island'da gösterilir.")
-        }
+    private var hasAnyEnabledNotification: Bool {
+        let anyPrayer = Prayer.allCases.contains { model.settings.preference(for: $0).enabled }
+        return anyPrayer || model.settings.verseEnabled || model.settings.hadithEnabled
     }
 
-    private var diagnosticsSection: some View {
-        Section("Sistem ve Güvenilirlik") {
-            NavigationLink {
-                NotificationHealthView(model: model)
-            } label: {
-                HStack {
-                    Label("Bildirim Sağlığı", systemImage: "heart.text.square.fill")
-                    Spacer()
-                    Text("\(model.healthSnapshot.pendingCount)/\(NotificationPlanner.systemLimit)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-            }
+    private var notificationHealthShortStatus: String {
+        guard model.healthSnapshot.isAuthorized, hasAnyEnabledNotification else {
+            return "Kapalı"
+        }
+        if model.healthSnapshot.pendingCount > 0,
+           let lastDate = model.healthSnapshot.lastFireDate,
+           lastDate > .now {
+            return "Planlı"
+        }
+        if model.settings.location == nil {
+            return "Kapalı"
+        }
+        return "Sorun var"
+    }
+
+    private func shortSoundName(_ sound: NotificationSound) -> String {
+        switch sound {
+        case .adhan: "Ezan"
+        case .system: "Sistem sesi"
+        case .silent: "Sessiz"
         }
     }
 
     private func summaryText(for pref: PrayerPreference) -> String {
         guard pref.enabled else { return "Kapalı" }
-        var parts = [pref.sound.displayName]
+        var parts = [shortSoundName(pref.sound)]
         if pref.reminderMinutes > 0 {
             parts.append("\(pref.reminderMinutes) dk önce")
         }
@@ -267,7 +290,7 @@ private struct PrayerPreferenceDetailView: View {
         Form {
             Section {
                 Toggle(
-                    "\(prayer.displayName) Bildirimi",
+                    "Bildirim",
                     isOn: Binding(
                         get: { preference.enabled },
                         set: { enabled in
@@ -277,7 +300,7 @@ private struct PrayerPreferenceDetailView: View {
                 )
 
                 Picker(
-                    "Ön Hatırlatma",
+                    "Hatırlatma",
                     selection: Binding(
                         get: { preference.reminderMinutes },
                         set: { minutes in
@@ -286,14 +309,14 @@ private struct PrayerPreferenceDetailView: View {
                     )
                 ) {
                     ForEach(PrayerPreference.reminderOptions, id: \.self) { option in
-                        Text(option == 0 ? "Kapalı" : "\(option) dakika önce")
+                        Text(option == 0 ? "Yok" : "\(option) dakika önce")
                             .tag(option)
                     }
                 }
                 .disabled(!preference.enabled)
 
                 Picker(
-                    "Bildirim Sesi",
+                    "Ses",
                     selection: Binding(
                         get: { preference.sound },
                         set: { sound in
@@ -307,7 +330,7 @@ private struct PrayerPreferenceDetailView: View {
                 }
                 .disabled(!preference.enabled)
             } footer: {
-                Text("Vakit bildirimleri Odak modunda da kaçırılmaması için Zaman Duyarlı (Time Sensitive) olarak gönderilir.")
+                Text("Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı).")
             }
         }
         .navigationTitle(prayer.displayName)
@@ -352,31 +375,37 @@ private struct PrayerAdjustmentsView: View {
                             Spacer()
                             Text(formattedOffset(value))
                                 .font(.body.monospacedDigit())
-                                .foregroundStyle(value == 0 ? Color.secondary : Color.accentColor)
+                                .foregroundStyle(value == 0 ? Color.secondary : Color.primary)
                         }
                     }
-                    .accessibilityLabel("\(prayer.displayName) dakika düzeltmesi")
-                    .accessibilityValue(formattedOffset(value))
+                    .accessibilityLabel("\(prayer.displayName) dakika ayarı")
+                    .accessibilityValue(accessibilityOffset(value))
                 }
             } footer: {
-                Text("Seçili hesaplama yönteminin üzerine her vakit için -30 ile +30 dakika arasında ince ayar ekleyebilirsiniz.")
+                Text("Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın.")
             }
 
             if model.settings.adjustments.values.contains(where: { $0 != 0 }) {
                 Section {
-                    Button("Tüm Düzeltmeleri Sıfırla", role: .destructive) {
+                    Button("Hepsini sıfırla", role: .destructive) {
                         model.updateSettings { $0.adjustments = [:] }
                     }
                 }
             }
         }
-        .navigationTitle("Dakika Düzeltmeleri")
+        .navigationTitle("Dakika ayarı")
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func formattedOffset(_ minutes: Int) -> String {
         if minutes > 0 { return "+\(minutes) dk" }
-        if minutes < 0 { return "\(minutes) dk" }
-        return "0 dk"
+        if minutes < 0 { return "\u{2212}\(abs(minutes)) dk" }
+        return "0"
+    }
+
+    private func accessibilityOffset(_ minutes: Int) -> String {
+        if minutes > 0 { return "artı \(minutes) dakika" }
+        if minutes < 0 { return "eksi \(abs(minutes)) dakika" }
+        return "0 dakika"
     }
 }
