@@ -41,17 +41,17 @@ struct NotificationSettingsView: View {
 
     private func shortSoundName(_ sound: NotificationSound) -> String {
         switch sound {
-        case .adhan: "Ezan"
-        case .system: "Sistem sesi"
-        case .silent: "Sessiz"
+        case .adhan: String(localized: "Ezan")
+        case .system: String(localized: "Sistem sesi")
+        case .silent: String(localized: "Sessiz")
         }
     }
 
     private func summaryText(for pref: PrayerPreference) -> String {
-        guard pref.enabled else { return "Kapalı" }
+        guard pref.enabled else { return String(localized: "Kapalı") }
         var parts = [shortSoundName(pref.sound)]
         if pref.reminderMinutes > 0 {
-            parts.append("\(pref.reminderMinutes) dk önce")
+            parts.append(String(localized: "\(pref.reminderMinutes) dk önce"))
         }
         return parts.joined(separator: " · ")
     }
@@ -88,7 +88,7 @@ private struct PrayerPreferenceDetailView: View {
                     )
                 ) {
                     ForEach(PrayerPreference.reminderOptions, id: \.self) { option in
-                        Text(option == 0 ? "Yok" : "\(option) dakika önce")
+                        reminderOptionText(option)
                             .tag(option)
                     }
                 }
@@ -121,6 +121,10 @@ private struct PrayerPreferenceDetailView: View {
         }
         .navigationTitle(prayer.displayName)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func reminderOptionText(_ option: Int) -> Text {
+        option == 0 ? Text("Yok") : Text("\(option) dakika önce")
     }
 
     private func updatePreference(_ mutate: (inout PrayerPreference) -> Void) {

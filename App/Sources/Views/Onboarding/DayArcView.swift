@@ -68,6 +68,9 @@ struct DayArcView: View {
             }
         }
         .frame(height: totalHeight)
+        // Saat etiketleri sabit çerçevelidir; çok büyük yazı boyutlarında üst üste binmesin. Bilgi VoiceOver etiketlerinde tamdır.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .contain)
         .onAppear { revealed = true }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measuredWidth = $0 }
     }
@@ -163,7 +166,9 @@ struct DayArcView: View {
         .frame(width: labelWidth, height: labelHeight)
         .position(center)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(prayer.displayName) \(clock ?? "henüz hesaplanmadı")")
+        .accessibilityLabel(clock.map { "\(prayer.displayName) \($0)" } ?? String(localized: "\(prayer.displayName) henüz hesaplanmadı"))
+        // Yay üzerindeki konumdan bağımsız olarak VoiceOver vakitleri gün sırasıyla okusun.
+        .accessibilitySortPriority(Double(Self.angles.count - index))
     }
 }
 

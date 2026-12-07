@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "tr",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Ana ekranda görünen uygulama adı.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huzur"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Konum izni sistem uyarısındaki açıklama.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulunduğunuz yerin namaz vakitlerini cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -9,7 +9,7 @@ struct LocationSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Şehir", value: model.settings.location?.name ?? "Seçilmedi")
+                LabeledContent("Şehir", value: model.settings.location?.name ?? String(localized: "Seçilmedi"))
             }
 
             Section {

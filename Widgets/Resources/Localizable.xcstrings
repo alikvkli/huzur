@@ -1,0 +1,65 @@
+{
+  "sourceLanguage" : "tr",
+  "strings" : {
+    "%@, %@, geçti" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, geçti"
+          }
+        }
+      }
+    },
+    "%@, %@, sıradaki vakit" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, sıradaki vakit"
+          }
+        }
+      }
+    },
+    "Bugünün vakitleri" : {
+
+    },
+    "Günün altı vaktini ve sıradakini gösterir." : {
+
+    },
+    "Günün ayeti" : {
+
+    },
+    "Günün ayeti için Huzur'u açın" : {
+
+    },
+    "Her gün bir ayet, meali ve künyesiyle." : {
+
+    },
+    "Huzur" : {
+
+    },
+    "Huzur · Şehir seçin" : {
+
+    },
+    "Okumak için dokunun" : {
+
+    },
+    "Sıradaki" : {
+
+    },
+    "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir." : {
+
+    },
+    "Sıradaki vakit" : {
+
+    },
+    "Şehir seçin" : {
+
+    },
+    "Şehrinizi seçmek için dokunun" : {
+
+    }
+  },
+  "version" : "1.0"
+}

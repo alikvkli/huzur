@@ -39,8 +39,8 @@ enum UITestSupport {
                 .frame(width: 1, height: 1)
                 .allowsHitTesting(false)
                 .accessibilityElement()
-                .accessibilityLabel("reschedule-probe")
-                .accessibilityValue("\(model.rescheduleCount)|\(model.plannedNotificationsCount)")
+                .accessibilityLabel(Text(verbatim: "reschedule-probe"))
+                .accessibilityValue(Text(verbatim: "\(model.rescheduleCount)|\(model.plannedNotificationsCount)"))
                 .accessibilityIdentifier("uitest.rescheduleProbe")
         }
     }

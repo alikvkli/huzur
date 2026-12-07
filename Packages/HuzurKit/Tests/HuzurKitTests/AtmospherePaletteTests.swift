@@ -60,7 +60,7 @@ struct AtmospherePaletteTests {
         #expect(AtmospherePalette.forPrayer(nil, appearance: .dark) == yatsiDark)
     }
 
-    @Test("UX-NFR-001: All 9 palettes achieve >= 4.5:1 primary ink contrast, >= 3:1 secondary ink contrast, and readable onAccent")
+    @Test("UX-NFR-001: All 9 palettes achieve >= 4.5:1 primary ink contrast, >= 4.5:1 secondary ink contrast, and readable onAccent")
     func uxNfr001_allNinePalettesMeetContrastThresholds() {
         let cases: [(name: String, palette: AtmospherePalette)] = [
             ("imsak", .forPrayer(.imsak, appearance: .light)),
@@ -102,12 +102,12 @@ struct AtmospherePaletteTests {
             )
 
             #expect(
-                secondaryVsTop >= 3.0,
-                "\(entry.name) inkSecondary vs top contrast \(secondaryVsTop) must be >= 3.0"
+                secondaryVsTop >= 4.5,
+                "\(entry.name) inkSecondary vs top contrast \(secondaryVsTop) must be >= 4.5"
             )
             #expect(
-                secondaryVsBottom >= 3.0,
-                "\(entry.name) inkSecondary vs bottom contrast \(secondaryVsBottom) must be >= 3.0"
+                secondaryVsBottom >= 4.5,
+                "\(entry.name) inkSecondary vs bottom contrast \(secondaryVsBottom) must be >= 4.5"
             )
 
             #expect(

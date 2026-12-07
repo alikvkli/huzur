@@ -3,16 +3,27 @@ import HuzurKit
 import SwiftUI
 
 enum WidgetCopy {
-    static let appName = "Huzur"
-    static let emptyLocation = "Şehrinizi seçmek için dokunun"
-    static let emptyLocationInline = "Huzur · Şehir seçin"
-    static let emptyLocationShort = "Şehir seçin"
+    static var appName: String { String(localized: "Huzur") }
+    static var emptyLocation: String { String(localized: "Şehrinizi seçmek için dokunun") }
+    static var emptyLocationInline: String { String(localized: "Huzur · Şehir seçin") }
+    static var emptyLocationShort: String { String(localized: "Şehir seçin") }
 
-    static let nextShortLabel = "Sıradaki"
+    static var nextShortLabel: String { String(localized: "Sıradaki") }
 
-    static let dailyVerseTitle = "Günün ayeti"
-    static let dailyVerseReadMore = "Okumak için dokunun"
-    static let dailyVerseEmpty = "Günün ayeti için Huzur'u açın"
+    static var dailyVerseTitle: String { String(localized: "Günün ayeti") }
+    static var dailyVerseReadMore: String { String(localized: "Okumak için dokunun") }
+    static var dailyVerseEmpty: String { String(localized: "Günün ayeti için Huzur'u açın") }
+
+    /// Bir vakit satırının VoiceOver etiketi: "Öğle, 13:05, sıradaki vakit".
+    static func rowAccessibilityLabel(prayer: Prayer, clock: String, isNext: Bool, isPast: Bool) -> String {
+        if isNext {
+            return String(localized: "\(prayer.displayName), \(clock), sıradaki vakit")
+        }
+        if isPast {
+            return String(localized: "\(prayer.displayName), \(clock), geçti")
+        }
+        return "\(prayer.displayName), \(clock)"
+    }
 }
 
 enum WidgetDeepLink {

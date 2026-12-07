@@ -113,8 +113,8 @@ struct OnboardingView: View {
 
     /// Hero + ortalı metin bloğu; boşluk esnek, Dynamic Type büyüdükçe kaydırılır.
     private func stepLayout<Hero: View, Extra: View>(
-        title: String,
-        body bodyText: String,
+        title: LocalizedStringKey,
+        body bodyText: LocalizedStringKey,
         @ViewBuilder hero: () -> Hero,
         @ViewBuilder extra: () -> Extra
     ) -> some View {
@@ -129,6 +129,7 @@ struct OnboardingView: View {
                     .foregroundStyle(atmosphere.ink)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 Text(bodyText)
                     .font(.body)
                     .foregroundStyle(atmosphere.inkSecondary)
@@ -137,7 +138,6 @@ struct OnboardingView: View {
             }
             .frame(maxWidth: 330)
             .padding(.top, 36)
-            .accessibilityElement(children: .combine)
             extra()
             Spacer(minLength: 16)
         }
@@ -173,7 +173,7 @@ struct OnboardingView: View {
         }
     }
 
-    private var locationBody: String {
+    private var locationBody: LocalizedStringKey {
         if let location = model.settings.location {
             return "Bugünün vakitleri \(location.name) için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz."
         }
@@ -190,40 +190,58 @@ struct OnboardingView: View {
     }
 
     private var cityPill: some View {
-        HStack(spacing: 8) {
+        Group {
             if let location = model.settings.location {
-                HStack(spacing: 6) {
-                    Image(systemName: "location.fill")
-                        .font(.subheadline)
-                        .accessibilityHidden(true)
-                    Text(location.name)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                }
-                // Etiket sıkıştırılıp "A…" gibi kesilmesin; doğal genişliğini korusun.
-                .fixedSize()
-                .foregroundStyle(atmosphere.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
-                .background(atmosphere.ink.opacity(0.08), in: Capsule())
-                .accessibilityElement(children: .combine)
+                // Erişilebilirlik boyutlarında yan yana sığmazsa alt alta dizilir; ekran dışına taşmaz.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        cityLabel(location.name)
+                            // Etiket sıkıştırılıp "A…" gibi kesilmesin; doğal genişliğini korusun.
+                            .fixedSize()
+                        changeCityButton
+                    }
 
-                Button {
-                    showingCityPicker = true
-                } label: {
-                    Text("Değiştir")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(atmosphere.inkSecondary)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                    VStack(spacing: 4) {
+                        cityLabel(location.name)
+                            .fixedSize(horizontal: false, vertical: true)
+                        changeCityButton
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Şehri değiştir")
             }
         }
         .frame(minHeight: 44)
         .transition(.opacity)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: model.settings.location != nil)
+    }
+
+    private func cityLabel(_ name: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "location.fill")
+                .font(.subheadline)
+                .accessibilityHidden(true)
+            Text(name)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(atmosphere.ink)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 36)
+        .background(atmosphere.ink.opacity(0.08), in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var changeCityButton: some View {
+        Button {
+            showingCityPicker = true
+        } label: {
+            Text("Değiştir")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(atmosphere.inkSecondary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Şehri değiştir")
     }
 
     // MARK: - Step 2: Bildirim
@@ -298,7 +316,18 @@ struct OnboardingView: View {
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(atmosphere.bottom.opacity(0.001))
+        // Büyük yazı boyutunda kaydırılan metin düğmelerin arkasından görünmesin.
+        .background {
+            LinearGradient(
+                stops: [
+                    .init(color: atmosphere.bottom.opacity(0), location: 0),
+                    .init(color: atmosphere.bottom, location: 0.25)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     @ViewBuilder
@@ -340,7 +369,7 @@ struct OnboardingView: View {
     }
 
     private func primaryButton(
-        title: String,
+        title: LocalizedStringKey,
         isLoading: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
@@ -364,7 +393,7 @@ struct OnboardingView: View {
         .buttonStyle(.plain)
     }
 
-    private func secondaryButton(title: String, action: @escaping () -> Void) -> some View {
+    private func secondaryButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.body.weight(.medium))

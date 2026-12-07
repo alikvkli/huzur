@@ -17,12 +17,12 @@ public struct NotificationHealthSnapshot: Sendable, Equatable {
 
     public var authorizationDescription: String {
         switch authorizationStatus {
-        case .authorized: "İzin Verildi"
-        case .denied: "Reddedildi"
-        case .notDetermined: "Henüz Sorulmadı"
-        case .provisional: "Geçici İzin"
-        case .ephemeral: "Kısa Süreli İzin"
-        @unknown default: "Bilinmiyor"
+        case .authorized: String(localized: "İzin Verildi")
+        case .denied: String(localized: "Reddedildi")
+        case .notDetermined: String(localized: "Henüz Sorulmadı")
+        case .provisional: String(localized: "Geçici İzin")
+        case .ephemeral: String(localized: "Kısa Süreli İzin")
+        @unknown default: String(localized: "Bilinmiyor")
         }
     }
 

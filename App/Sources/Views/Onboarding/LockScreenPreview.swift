@@ -58,6 +58,8 @@ struct LockScreenPreview: View {
             .padding(.top, 52)
         }
         .frame(width: phoneWidth, height: phoneHeight)
+        // Sabit boyutlu telefon çizimi; büyük yazı boyutlarında içerik taşmasın. Bilgi VoiceOver etiketinde tamdır.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .mask(
             LinearGradient(
                 stops: [
