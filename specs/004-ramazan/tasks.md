@@ -3,24 +3,24 @@
 `[T]` = önce test yazılır (Anayasa V). `[P]` = paralel çalışabilir (ayrık dosya kümeleri).
 
 ## Faz 0 — Kararlar ve içerik
-- [ ] RM-T01 Açık sorular 1–9 için kullanıcı kararlarını al ve spec'i güncelle
-- [ ] RM-T02 Ramazan metinlerini ve `ramadan_tr.json` tarihlerini #39'a ekle, onay al — RM-FR-050
+- [x] RM-T01 Açık sorular 1–9 için kullanıcı kararlarını al ve spec'i güncelle (kararlar 2026-12-07'de spec'e işlendi)
+- [ ] RM-T02 Ramazan metinlerini ve `ramadan_tr.json` tarihlerini (Diyanet resmi imsakiyesinden) #39'a ekle, onay al — RM-FR-050, RM-FR-002
 
 ## Faz A — HuzurKit çekirdeği
-- [ ] RM-T10 [T] `RamadanCalendar`: gömülü kayıt, Ümmü'l-Kura yedeği, kaydırma — RM-FR-001…003, AC-1, AC-2
+- [ ] RM-T10 [T] `RamadanCalendar`: gömülü kayıt, Ümmü'l-Kura yedeği, kaydırma, yurt dışı yöntem kuralı — RM-FR-001…003, AC-1, AC-2
 - [ ] RM-T11 [T] Sapma raporu testi (Ümmü'l-Kura / tabular / gömülü, 1448–1452) — AC-3
 - [ ] RM-T12 [T] `RamadanState.target(at:)`: gün sınırları, son gün ve ilk gün öncesi — RM-FR-004, RM-FR-020, AC-4, AC-5
 - [ ] RM-T13 [T] `Imsakiye`: 29/30 satır, `PrayerSchedule` ile birebir eşleşme, < 50 ms — RM-FR-010, RM-NFR-003, RM-NFR-004, AC-6
-- [ ] RM-T14 [T] `UserSettings` Ramazan alanları ve eski kayıtların Codable ile çözülmesi — RM-FR-005, RM-FR-032
+- [ ] RM-T14 [T] `UserSettings` Ramazan alanları (`sahurPromptShown` dahil) ve eski kayıtların Codable ile çözülmesi — RM-FR-005, RM-FR-032, RM-FR-036
 - [ ] RM-T15 [T] `RamadanCopy` ve `reviewed` yedek metinleri — RM-FR-050, RM-FR-051, AC-9
 - [ ] RM-T16 [T] `NotificationPlanner`: `sahur` türü, öncelik sırası, gün bazlı İftar/İmsak metinleri, ufuk sınırı — RM-FR-030…035, AC-7, AC-8
 - [ ] RM-T17 `ramadan_tr.json` kaynağı ve yükleyici (yalnızca `reviewed: true` kayıtlar) — RM-FR-002
 
 ## Faz B — Uygulama [P]
 - [ ] RM-T20 `AppModel` Ramazan durumu ve yeniden hesaplama tetikleyicileri — RM-FR-004, RM-FR-034
-- [ ] RM-T21 Ana ekran `RamadanHeroView`, gün satırı, İmsakiye bağlantısı — RM-FR-020, RM-FR-021, RM-FR-060
+- [ ] RM-T21 Ana ekran `RamadanHeroView`, gün satırı, özel gün bilgi satırı, İmsakiye bağlantısı, ilk Ramazan gününde bir kez sahur sorusu — RM-FR-020, RM-FR-021, RM-FR-036, RM-FR-040, RM-FR-060
 - [ ] RM-T22 `ImsakiyeView`: vurgu, bugüne kaydırma, dar düzen, paylaşım — RM-FR-010…014
-- [ ] RM-T23 `RamadanSettingsView` ve kök Ayarlar satırı — RM-FR-003, RM-FR-005, RM-FR-030, RM-FR-032
+- [ ] RM-T23 `RamadanSettingsView`, kök Ayarlar satırı ve İmsakiye satırı görünürlüğü (30 gün kala) — RM-FR-003, RM-FR-005, RM-FR-010, RM-FR-030, RM-FR-032
 - [ ] RM-T24 `NotificationScheduler` ve `BackgroundRefresh` entegrasyonu — RM-FR-033, RM-FR-034
 - [ ] RM-T25 Metinleri String Catalog'a ekle — RM-FR-051
 

@@ -12,32 +12,32 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 
 ## Kullanıcı senaryoları
 1. **Ayşe, ilk iftar.** Ramazan'ın ilk günü uygulamayı açıyor. Ana ekranın üstünde "İftara 2 sa 14 dk" yazıyor, iftar saati büyük puntoyla görünüyor. Kilit ekranındaki widget da aynı geri sayımı gösteriyor.
-2. **Mehmet, sahur.** Saat 03:30. Uygulama "Sahurun bitmesine 1 sa 12 dk" gösteriyor. İmsak'tan 45 dk önce sahur hatırlatması gelmesini ayarlamış.
+2. **Mehmet, sahur.** Saat 03:30. Uygulama "Sahurun bitmesine 1 sa 12 dk" gösteriyor. Ramazan'ın ilk günü sahur hatırlatmasını açmış; İmsak'tan 45 dk önce gelmesini ayarlamış.
 3. **Zeynep, plan.** Ayın 20. gününde arkadaşlarını iftara davet edecek. İmsakiye tablosundan o günün iftar saatine bakıyor.
-4. **Ali, Ramazan dışı.** Şevval'in ilk günü uygulamayı açıyor. Ana ekran, vakit odaklı normal haline dönmüş. İmsakiyeyi yine Ayarlar'dan açabiliyor (bkz. Açık soru 3).
-5. **Selin, oruç tutmuyor.** Ramazan modunu Ayarlar'dan kapatıyor. Uygulama normal davranışa dönüyor ve bir daha sormuyor.
+4. **Ali, Ramazan'a 30 gün kala.** Ayarlar'ı açınca "İmsakiye" satırını görüyor ve önümüzdeki Ramazan'ın tablosuna bakabiliyor (bkz. Kararlar 3). Ramazan dışındayken ana ekran vakit odaklı normal görünümdedir.
+5. **Selin, oruç tutmuyor.** Ramazan modunu Ayarlar'dan kapatıyor. Uygulama o yıl normal davranışa döner; ertesi Ramazan'da mod yeniden açılır (bkz. Kararlar 4).
 
 ## Gereksinimler
 
 ### Ramazan'ın tespiti
 - **RM-FR-001** Ramazan aralığı (1 Ramazan – 29/30 Ramazan, Gregoryen yerel tarihlerle) cihazda belirlenir. Ağ erişimi yoktur (NFR-001).
 - **RM-FR-002** Kaynak önceliği:
-  1. **Gömülü takvim** `ramadan_tr.json`: Diyanet'in ilan ettiği başlangıç ve bitiş tarihleri, en az 5 yıl için (1448–1452 H). Her kayıt `source` ve `reviewed: true` taşır.
+  1. **Gömülü takvim** `ramadan_tr.json`: Diyanet'in ilan ettiği başlangıç ve bitiş tarihleri, en az 5 yıl için (1448–1452 H). Her kayıt `source` ve `reviewed: true` taşır. Tarihler Diyanet'in resmi imsakiyesinden girilir; yıllık güncelleme uygulama sürümüyle gelir (Kararlar 7).
   2. Gömülü kayıt yoksa **`Calendar(identifier: .islamicUmmAlQura)`** ile hesaplanır. Bu durumda tarih "tahmini" olarak işaretlenir ve arayüzde belirtilir.
-  `islamicTabular` kullanılmaz; yalnızca testlerde karşılaştırma için kullanılır.
+  `islamicTabular` kullanılmaz; yalnızca testlerde karşılaştırma için kullanılır. Yurt dışında (Türkiye dışı şehir) yöntem Diyanet ise gömülü Diyanet tarihleri, değilse doğrudan Ümmü'l-Kura kullanılır (Kararlar 8).
 - **RM-FR-003** **1 gün sapma riski.** Diyanet'in tarihi, Ümmü'l-Kura'dan ±1 gün sapabilir. Bunun için:
   - Gömülü takvim her zaman hesaplamanın önüne geçer.
   - Kullanıcı Ayarlar'da başlangıcı **−1 / 0 / +1 gün** kaydırabilir. Bu ayar yalnızca o yılın Ramazan'ı için geçerlidir.
   - Tahmini tarih kullanılıyorsa ana ekranda ve imsakiyede "Tarihler tahminidir" notu gösterilir.
 - **RM-FR-004** Mod, aralığın ilk gününün **00:00**'ında açılır (ilk sahur bu gece). Son günün iftarından sonra, bayram arifesi gecesinde, geri sayımlar durur. Mod son günün 23:59'unda kapanır.
-- **RM-FR-005** Kullanıcı modu Ayarlar → "Ramazan" ekranından kapatabilir (varsayılan: açık). Kapatma kararı o yılın Ramazan'ı için geçerlidir; sonraki yıl mod yeniden açılır (bkz. Açık soru 4).
+- **RM-FR-005** Kullanıcı modu Ayarlar → "Ramazan" ekranından kapatabilir (varsayılan: açık). Kapatma kararı o yılın Ramazan'ı için geçerlidir; sonraki yıl mod yeniden açılır (bkz. Kararlar 4).
 
 ### İmsakiye
-- **RM-FR-010** İmsakiye ekranı ayın tüm günlerini (29 ya da 30) tek bir listede gösterir. Sütunlar: Ramazan günü (1–30), Gregoryen tarih ("12 Şub Cum"), İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı.
+- **RM-FR-010** İmsakiye ekranı ayın tüm günlerini (29 ya da 30) tek bir listede gösterir. Sütunlar: Ramazan günü (1–30), Gregoryen tarih ("12 Şub Cum"), İmsak, Güneş, Öğle, İkindi, Akşam, Yatsı. İmsakiye satırı Ayarlar'da yalnızca Ramazan'a 30 gün kala ve Ramazan sürerken görünür (Kararlar 3).
 - **RM-FR-011** **İmsak** ve **Akşam** sütunları vurgulanır (semibold + ink). Diğer sütunlar ikincil mürekkeple yazılır. Dar ekranda ve büyük Dynamic Type boyutlarında yalnızca gün, tarih, İmsak ve Akşam görünür; diğer vakitler satıra dokununca açılır.
 - **RM-FR-012** Bugünün satırı, şu anki vakit göstergesiyle aynı 3pt accent çubukla işaretlenir. Geçmiş günler soluk gösterilir (opaklık 0.5). Ekran açıldığında liste bugüne kaydırılır.
 - **RM-FR-013** Vakitler, kullanıcının yöntem ve ±dk düzeltme ayarlarıyla hesaplanır (FR-003). Tablonun altında yöntem ve şehir bir satırla yazılır: "Diyanet · İstanbul".
-- **RM-FR-014** İmsakiye paylaşılabilir. Paylaşılan içerik düz metin tablodur, görsel değildir (bkz. Açık soru 5).
+- **RM-FR-014** İmsakiye paylaşılabilir. İlk sürümde paylaşılan içerik düz metin tablodur; görsel (PNG) paylaşım sonraki sürümdedir (Kararlar 5).
 
 ### Sahur ve iftar geri sayımı
 - **RM-FR-020** Mod etkinken ana ekranın kahraman alanı (UX-FR-020) Ramazan hedefini gösterir:
@@ -54,13 +54,14 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 ### Bildirimler
 - **RM-FR-030** **İftar bildirimi** yeni bir bildirim değildir. Mod etkinken mevcut Akşam vakit bildiriminin metni değişir: başlık "İftar vakti", gövde "İstanbul · 18:42". Akşam bildirimi kapalıysa iftar bildirimi de gönderilmez; Ramazan ekranında bu durum bir satırla belirtilir.
 - **RM-FR-031** **İmsak bildirimi** de mevcut bildirimin metnini değiştirir: başlık "İmsak vakti", gövde "Sahur sona erdi · 05:12" (metin #39 onayına tabidir).
-- **RM-FR-032** **Sahur hatırlatması** yeni bir bildirim türüdür (`sahur`). İmsak'tan **30 / 45 / 60 / 90 dk** önce gelir (varsayılan: kapalı; bkz. Açık soru 2). Başlık "Sahur için 45 dakika kaldı", gövde "İmsak 05:12". `timeSensitive` düzeyindedir.
+- **RM-FR-032** **Sahur hatırlatması** yeni bir bildirim türüdür (`sahur`). İmsak'tan **30 / 45 / 60 / 90 dk** önce gelir (varsayılan: kapalı; ilk Ramazan gününde sorulur, bkz. RM-FR-036). AlarmKit sahur alarmı bu kapsamda değildir (Kararlar 2). Başlık "Sahur için 45 dakika kaldı", gövde "İmsak 05:12". `timeSensitive` düzeyindedir.
 - **RM-FR-033** **64 sınırı (FR-022, FR-023).** Bütçe ve yedek bildirim kuralı değişmez. Ramazan bildirimleri aynı bütçeden düşer. Aynı anda düşenlerde öncelik sırası: vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > ayet/hadis > yedek. Tarih önceliği her zaman önce gelir.
 - **RM-FR-034** Ramazan sınırları plan ufku içindeyse (ay başı ya da sonu ufka düşüyorsa) her bildirim **kendi gününe göre** Ramazan metnini alır ya da almaz. Ramazan aralığı ya da kaydırma ayarı değiştiğinde plan yeniden kurulur (FR-024'e ek tetikleyici).
 - **RM-FR-035** İmsak vaktinin kendi bildirimi varsayılan olarak kapalıdır (MVP'de İmsak isteğe bağlıdır). Sahur hatırlatması, İmsak bildiriminden bağımsız olarak açılabilir.
+- **RM-FR-036** İlk Ramazan gününde, mod etkinken ana ekranda bir kez "Sahur hatırlatması ister misiniz?" sorulur (`sahurPromptShown`). "Evet" sahur hatırlatmasını 45 dakika önce olacak şekilde açar; ayar Ayarlar'dan değiştirilebilir. "Hayır" ayarı kapalı bırakır. Soru bir daha sorulmaz (Kararlar 2).
 
 ### Özel günler
-- **RM-FR-040** Kadir Gecesi, arife ve bayram günleri bu spec'in **kapsamı dışındadır**. Tek istisna RM-FR-020'deki bayram tebrik satırıdır. Kapsam kararı Açık soru 1'dedir.
+- **RM-FR-040** Kadir Gecesi, arife ve bayram günleri yalnızca **bilgi satırı** olarak gösterilir: imsakiye tablosunda ve ana ekranda. **Bildirim gönderilmez.** Metinler #39 onayına bağlıdır; onaysız metin gösterilmez (RM-FR-050). Kadir Gecesi'nin 27. geceye sabitlenmesi de #39 incelemesinden geçer. Bayram tebrik satırı RM-FR-020'dedir (Kararlar 1).
 
 ### Metin ve dini içerik
 - **RM-FR-050** Dini hassasiyet taşıyan bütün metinler, kullanıcıya gösterilmeden önce `reviewed: true` onayı alır ve #39'a eklenir (Anayasa III). Bunlar şunlardır:
@@ -68,7 +69,7 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
   - bayram tebriği,
   - "Ramazan'ın N. günü" ifadesi,
   - `ramadan_tr.json` içindeki tarihler ve kaynakları,
-  - iftar/sahur duası eklenirse duanın metni, kaynağı ve meali.
+  - iftar/sahur duasının metni, kaynağı ve meali. Dua bu sürümde yoktur; #39 onayından sonra eklenir (Kararlar 6).
   Onaylanmamış metin yerine nötr metin gösterilir: "İmsak vakti", "Akşam vakti".
 - **RM-FR-051** Metinler UX-FR-040 tonundadır: sakin, cümle düzeninde, "siz" hitabıyla. Ünlem işareti ve emoji kullanılmaz. Tüm metinler String Catalog'dadır.
 
@@ -88,7 +89,7 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 - **RM-NFR-005** Yeni üçüncü parti bağımlılık eklenmez (Anayasa VI).
 
 ## Kabul kriterleri
-- **AC-1 (RM-FR-002):** *Given* gömülü takvimde 1448 Ramazan'ı 2027-02-08 … 2027-03-09; *When* 2027-02-08 03:00 (Europe/Istanbul) sorgulanır; *Then* mod etkindir, gün 1'dir ve kaynak "gömülü"dür.
+- **AC-1 (RM-FR-002):** *Given* gömülü takvimde 1448 Ramazan'ı 2027-02-08 … 2027-03-09 (örnek tarih; Diyanet resmi kaynağıyla doğrulanır); *When* 2027-02-08 03:00 (Europe/Istanbul) sorgulanır; *Then* mod etkindir, gün 1'dir ve kaynak "gömülü"dür.
 - **AC-2 (RM-FR-002, RM-FR-003):** *Given* gömülü kaydı olmayan bir yıl; *Then* aralık Ümmü'l-Kura'dan gelir ve `isEstimated == true` olur. *Given* +1 kaydırma; *Then* başlangıç ve bitiş birer gün ileri kayar.
 - **AC-3 (RM-FR-003):** 1448–1452 yılları için Ümmü'l-Kura ile gömülü takvim arasındaki fark 1 günden büyük değildir. Fark varsa test bunu raporlar ama başarısız olmaz.
 - **AC-4 (RM-FR-004):** Son günün Akşam'ından sonra hedef `nil` olur. Ertesi gün 00:00'da mod kapalıdır. İlk günden önceki akşam mod kapalıdır.
@@ -100,13 +101,13 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 - **AC-10:** `swift test` yeşil, `xcodebuild` BUILD SUCCEEDED (App + Widgets).
 - **AC-11 (RM-NFR-002):** Simülatörde AX5 ve VoiceOver ile ana ekran ve imsakiye kontrol edilir. Ekran görüntüleri orkestratör tarafından gözden geçirilir.
 
-## Açık sorular
-1. **Özel günler kapsamı.** Kadir Gecesi (27. gece), arife ve Ramazan bayramı bu sürüme girsin mi? Girecekse yalnızca bir bilgi satırı mı olsun, yoksa bildirim de gönderilsin mi? Kadir Gecesi'nin 27. geceye sabitlenmesi de ilmi inceleme gerektirir (#39).
-2. **Sahur hatırlatması varsayılanı.** Kapalı mı (öneri: kapalı, izinsiz gürültü yapmamak için) yoksa açık ve 45 dk mı olsun? AlarmKit (FR-026) ile sessiz modu delen bir "sahur alarmı" seçeneği bu sürümde olsun mu?
-3. **Ramazan dışında imsakiye.** Ramazan dışında imsakiye Ayarlar'dan erişilebilir kalsın mı (önümüzdeki Ramazan için önizleme), yoksa tamamen gizlensin mi? Öneri: Ramazan'a 30 gün kala görünür olsun.
-4. **Modu kapatmanın kalıcılığı.** Kapatma yalnızca o yıl için mi geçerli olsun, yoksa kalıcı mı?
-5. **İmsakiye paylaşımı.** Düz metin yeterli mi, yoksa görsel (PNG) imsakiye de istenir mi? Görsel ek tasarım işi getirir.
-6. **Duası metinleri.** İftar ve sahur duası gösterilsin mi? Gösterilecekse kaynağı ve meali #39'da onaylanmalıdır.
-7. **Gömülü takvimin kaynağı.** Diyanet'in ilan ettiği 1448–1452 tarihlerini kim, hangi resmi belgeden girecek ve onaylayacak? Yıllık güncelleme sürüm güncellemesine bağlıdır; bunu kabul ediyor muyuz?
-8. **Yurt dışı kullanıcılar.** Türkiye dışındaki şehirlerde de Diyanet tarihleri mi kullanılsın, yoksa Ümmü'l-Kura mı? Öneri: yöntem Diyanet ise Diyanet tarihleri, değilse Ümmü'l-Kura.
-9. **Issue kodu.** #33'ün başlığı "R-004", görev tanımında "R-003" geçiyor. Hangisi doğru?
+## Kararlar (2026-12-07)
+1. **Özel günler.** Kadir Gecesi, arife ve bayram yalnızca bilgi satırıdır (imsakiye ve ana ekran); bildirim gönderilmez. Metinler #39'a bağlıdır (RM-FR-040).
+2. **Sahur hatırlatması.** Varsayılan kapalı. İlk Ramazan gününde ana ekranda bir kez "Sahur hatırlatması ister misiniz?" sorulur (RM-FR-036). AlarmKit sahur alarmı kapsam dışıdır; #22'ye bırakıldı.
+3. **İmsakiye görünürlüğü.** Ayarlar'daki imsakiye satırı Ramazan'a 30 gün kala görünür olur (RM-FR-010).
+4. **Modu kapatma.** Kapatma yalnızca o yıl için geçerlidir (RM-FR-005).
+5. **Paylaşım.** İlk sürümde düz metin; PNG paylaşımı sonraki sürüme bırakıldı (RM-FR-014).
+6. **Dua.** İftar ve sahur duası bu sürümde yok; #39 onayından sonra eklenecek (RM-FR-050).
+7. **Gömülü takvim.** Tarihler Diyanet'in resmi imsakiyesinden girilir ve `reviewed: true` ile onaylanır. Yıllık güncelleme uygulama sürümüyle gelir (RM-FR-002).
+8. **Yurt dışı.** Hesaplama yöntemi Diyanet ise Diyanet tarihleri, değilse Ümmü'l-Kura (RM-FR-002).
+9. **Issue kodu.** Doğru kimlik R-004. Görev tanımındaki hatalı kimlik düzeltildi.

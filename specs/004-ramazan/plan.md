@@ -6,19 +6,20 @@
 - **`Ramadan/RamadanCalendar.swift`**
   - `struct RamadanPeriod: Sendable, Hashable { hijriYear: Int; start: DateComponents; end: DateComponents; source: Source; isEstimated: Bool }`. `Source` değerleri `.bundled` ve `.ummAlQura`.
   - `struct RamadanCalendar { init(bundled: [RamadanPeriod], offsetDays: Int) ; func period(containing date: Date, timeZone: TimeZone) -> RamadanPeriod?; func nextPeriod(after:) -> RamadanPeriod? ; func dayNumber(for date: Date, ...) -> Int? }`
-  - Gömülü kayıt bulunamazsa `Calendar(identifier: .islamicUmmAlQura)` ile `month == 9` aralığı bulunur. Tarihler kullanıcının saat dilimine göre yerel gün olarak ele alınır. Gece yarısı sınırı RM-FR-004'e göre belirlenir.
+  - Gömülü kayıt bulunamazsa `Calendar(identifier: .islamicUmmAlQura)` ile `month == 9` aralığı bulunur. Tarihler kullanıcının saat dilimine göre yerel gün olarak ele alınır. Gece yarısı sınırı RM-FR-004'e göre belirlenir. Yurt dışında yöntem Diyanet değilse doğrudan Ümmü'l-Kura kullanılır (Kararlar 8).
 - **`Ramadan/RamadanState.swift`**
   - `enum RamadanTarget { case sahurEnds(Date), iftar(Date) }`
   - `func target(at: Date, schedule: PrayerSchedule, period: RamadanPeriod) -> RamadanTarget?` (AC-4, AC-5)
 - **`Ramadan/Imsakiye.swift`**
   - `struct ImsakiyeRow { day: Int; date: Date; times: DayPrayerTimes }`
   - `func imsakiye(for: RamadanPeriod, schedule:) -> [ImsakiyeRow]`. `PrayerSchedule.days(from:count:)` yeniden kullanılır (RM-NFR-003).
-- **`Resources/ramadan_tr.json`**: `[{ "hijriYear": 1448, "start": "2027-02-08", "end": "2027-03-09", "source": "Diyanet, <belge>", "reviewed": false }]`. Tarihler örnektir; gerçek değerler #39 onayından sonra girilir. `reviewed == false` kayıtlar yüklenmez, onların yerine Ümmü'l-Kura tahmini kullanılır.
+- **`Resources/ramadan_tr.json`**: `[{ "hijriYear": 1448, "start": "2027-02-08", "end": "2027-03-09", "source": "Diyanet, <belge>", "reviewed": false }]`. Tarihler örnektir; gerçek değerler Diyanet'in resmi imsakiyesinden girilir ve #39 onayıyla `reviewed: true` olur (Kararlar 7). `reviewed == false` kayıtlar yüklenmez, onların yerine Ümmü'l-Kura tahmini kullanılır.
 - **`UserSettings`** (public API'ye ekleme; App ve Widgets derlemesi de doğrulanır):
   - `ramadanModeEnabled = true`
   - `ramadanOffset: [Int: Int]` (hicri yıl → −1…+1)
   - `ramadanModeDisabledYear: Int?`
   - `sahurReminderMinutes: Int = 0` (0 = kapalı)
+  - `sahurPromptShown: Bool = false` (RM-FR-036; soru bir kez gösterilir)
   - Codable geriye uyumlu olmalıdır: eksik anahtarlar varsayılan değeri alır.
 - **`NotificationPlanner`**
   - Yeni `Kind.sahur`, önceliği 1. `reminder` 2'ye, `ayet`/`hadis` 3'e, `fallback` 4'e kayar.
@@ -29,9 +30,9 @@
 
 ### App
 - `AppModel`: `ramadanCalendar` ve `currentTarget`. Gün değişiminde ve ayar değişiminde yeniden hesaplanır.
-- `HomeView`: mod etkinse kahraman alanı `RamadanHeroView`'e geçer. Altında gün satırı ve "İmsakiye" bağlantısı bulunur.
+- `HomeView`: mod etkinse kahraman alanı `RamadanHeroView`'e geçer. Altında gün satırı ve "İmsakiye" bağlantısı bulunur. İlk Ramazan gününde, `sahurPromptShown == false` iken bir kez sahur sorusu gösterilir (RM-FR-036).
 - `Views/Ramadan/ImsakiyeView.swift`: `List` kullanılmaz, `ScrollView` + `LazyVStack` kullanılır. `ScrollViewReader` ile bugüne kaydırılır. `@Environment(\.dynamicTypeSize)` ≥ `.accessibility1` olunca dar düzene geçer.
-- `Views/Settings/RamadanSettingsView.swift`: mod aç/kapa, başlangıç kaydırma (−1/0/+1, onay işaretli liste), sahur hatırlatması (Kapalı/30/45/60/90), "Akşam bildirimi kapalı" uyarı satırı. Kök Ayarlar'a özetli bir satır eklenir: "Ramazan · Açık".
+- `Views/Settings/RamadanSettingsView.swift`: mod aç/kapa, başlangıç kaydırma (−1/0/+1, onay işaretli liste), sahur hatırlatması (Kapalı/30/45/60/90), "Akşam bildirimi kapalı" uyarı satırı. Kök Ayarlar'a özetli bir satır eklenir: "Ramazan · Açık". Kök Ayarlar'daki "İmsakiye" satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür (RM-FR-010).
 - `NotificationScheduler`, `BackgroundRefresh`: plana Ramazan kapanışı geçirilir. Ramazan ayarı değişince plan yeniden kurulur.
 - `LiveActivityController`: mod etkinse `ContentState`'e Ramazan hedefi yazılır, `staleDate` hedef saattir.
 
