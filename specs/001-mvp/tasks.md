@@ -31,7 +31,7 @@ Kural: Her görev bir gereksinime bağlıdır. `[T]` = önce test yazılır. `[P
 - [x] T-032 Live Activity + Dynamic Island — FR-043
 
 ## Faz 4 — Yayın Öncesi (açık)
-- [ ] T-040 81 il merkezi için Diyanet resmi tablosuyla regresyon testi — NFR-002
+- [x] T-040 81 il merkezi için Diyanet resmi tablosuyla regresyon testi — NFR-002
 - [ ] T-041 İçerik havuzunu 365+ ayet / 365+ hadise genişlet, ilmi kontrol (reviewed) — FR-030, Anayasa III
 - [ ] T-042 Ezan ses kesitleri (≤30 sn, lisanslı) — FR-021
 - [ ] T-043 AlarmKit entegrasyonu (iOS 26+) — FR-026

@@ -71,6 +71,7 @@ Sonuç: 6 vakit + 6 hatırlatma + 2 içerik = günde 14 → ~4,5 gün garanti. `
 - Açı vakitleri: `H = acos((sin(α) − sin φ sin δ)/(cos φ cos δ))`; İmsak α=−18°, Yatsı α=−17°, gün doğ./bat. α=−0.833° (−0.0347·√h ile yükseklik düzeltmesi).
 - İkindi: `α = acot(k + tan|φ−δ|)`, k=1 (standart) / 2 (Hanefi).
 - Her vakit için δ ve EqT o vaktin yaklaşık saatinde yeniden hesaplanır (1 iterasyon) → ±1 dk doğruluk.
+- Diyanet yöntemi (`SolarEphemeris.dailyAtMidnightUT`): δ ve EqT günde bir kez, tarihin 0h UT anında hesaplanır. Diyanet resmi takvimi (81 il × 365 gün, `DiyanetRegressionTests`) bu yaklaşımla %93,7 birebir, en fazla ±1 dk örtüşür; vakit-anı efemerisinde %67,5 ve ±2 dk idi (T-040).
 - Yüksek enlem (FR-004):
   - Güneş doğmuyor/batmıyorsa (kutup günü/gecesi) 65° "en yakın enlem" ile yeniden hesaplanır.
   - İmsak/yatsı açısı tanımsızsa gece süresinin 1/7'si kullanılır.
