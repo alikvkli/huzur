@@ -11,8 +11,15 @@ public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
         public var currentPrayerDate: Date?
         public var verseSnippet: String
         public var verseReference: String
+        /// Ramazan modu etkinse hedef; opsiyoneldir, eski etkinlik durumları `nil` ile çözülür. (RM-FR-023)
+        public var ramadan: RamadanDisplay?
 
         public var nextPrayerName: String { nextPrayer.displayName }
+
+        /// Başlık: Ramazan'da "İftar"/"Sahur sonu", değilse vakit adı.
+        public var targetName: String { ramadan?.label ?? nextPrayer.displayName }
+        public var targetDate: Date { ramadan?.targetDate ?? nextPrayerDate }
+        public var progressStart: Date? { ramadan == nil ? currentPrayerDate : ramadan?.intervalStart }
 
         public init(
             locationName: String,
@@ -21,7 +28,8 @@ public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
             currentPrayer: Prayer? = nil,
             currentPrayerDate: Date? = nil,
             verseSnippet: String,
-            verseReference: String
+            verseReference: String,
+            ramadan: RamadanDisplay? = nil
         ) {
             self.locationName = locationName
             self.nextPrayer = nextPrayer
@@ -30,6 +38,7 @@ public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
             self.currentPrayerDate = currentPrayerDate
             self.verseSnippet = verseSnippet
             self.verseReference = verseReference
+            self.ramadan = ramadan
         }
     }
 

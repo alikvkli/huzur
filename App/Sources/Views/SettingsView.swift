@@ -39,6 +39,9 @@ struct SettingsView: View {
                 }
             }
 
+            // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.
+            RamadanSettingsSection(model: model)
+
             Section {
                 NavigationLink {
                     CalculationSettingsView(model: model)

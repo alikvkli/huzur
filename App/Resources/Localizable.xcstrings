@@ -53,6 +53,9 @@
         }
       }
     },
+    "%@, saat %@, %@" : {
+
+    },
     "%@, saat %@, geçti" : {
       "localizations" : {
         "tr" : {
@@ -101,6 +104,9 @@
         }
       }
     },
+    "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {
+
+    },
     "Arka planda yenileme" : {
 
     },
@@ -123,6 +129,12 @@
 
     },
     "Başla" : {
+
+    },
+    "Başlangıç" : {
+
+    },
+    "Başlangıç %lld gün kaydırıldı" : {
 
     },
     "Bildirim" : {
@@ -153,6 +165,15 @@
 
     },
     "Bilinmiyor" : {
+
+    },
+    "Bir gün sonra" : {
+
+    },
+    "Bir gün önce" : {
+
+    },
+    "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
 
     },
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
@@ -188,6 +209,12 @@
     "Değiştir" : {
 
     },
+    "Diyanet takvimi" : {
+
+    },
+    "Evet" : {
+
+    },
     "Ezan" : {
 
     },
@@ -198,6 +225,12 @@
 
     },
     "Geçici İzin" : {
+
+    },
+    "Gün" : {
+
+    },
+    "Gün %lld" : {
 
     },
     "Günün altı vaktini ve sıradakini gösterir." : {
@@ -227,6 +260,9 @@
     "Hatırlatma" : {
 
     },
+    "Hayır" : {
+
+    },
     "Henüz Sorulmadı" : {
 
     },
@@ -249,6 +285,9 @@
 
     },
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
+
+    },
+    "Hesaplanan tarih" : {
 
     },
     "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın." : {
@@ -362,10 +401,28 @@
     "Pusula hazırlanıyor" : {
 
     },
+    "Ramazan" : {
+
+    },
+    "Ramazan modu" : {
+
+    },
+    "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {
+
+    },
+    "Ramazan'ın tüm günlerinin vakitlerini gösterir" : {
+
+    },
     "Reddedildi" : {
 
     },
     "Saat" : {
+
+    },
+    "Sahur hatırlatması" : {
+
+    },
+    "Sahur hatırlatması ister misiniz?" : {
 
     },
     "Ses" : {
@@ -420,6 +477,15 @@
     "Tamam" : {
 
     },
+    "Tarih" : {
+
+    },
+    "Tarihler tahminidir" : {
+
+    },
+    "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
+
+    },
     "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
 
     },
@@ -465,6 +531,9 @@
     "artı %lld dakika" : {
 
     },
+    "bugün" : {
+
+    },
     "eksi %lld dakika" : {
 
     },
@@ -484,7 +553,22 @@
         }
       }
     },
+    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
+
+    },
     "İkindi hesabı" : {
+
+    },
+    "İmsak'tan %lld dk önce" : {
+
+    },
+    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz." : {
+
+    },
+    "İmsakiye" : {
+
+    },
+    "İmsakiye · %@" : {
 
     },
     "İzin" : {

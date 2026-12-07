@@ -46,6 +46,7 @@ public actor NotificationScheduler {
         let center = UNUserNotificationCenter.current()
         let categories: Set<UNNotificationCategory> = [
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .prayer), actions: [], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.categoryIdentifier(for: .sahur), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .reminder), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .ayet), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .hadis), actions: [], intentIdentifiers: []),

@@ -146,3 +146,99 @@ final class HuzurUITests: XCTestCase {
         return last
     }
 }
+
+/// Ramazan modu UI testleri; tarih `-uiTestNow` ile enjekte edilir, onboarding `-uiTestCity` ile atlanır (RM-T41).
+final class RamadanUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    override func tearDownWithError() throws {
+        app?.terminate()
+        app = nil
+    }
+
+    private func launch(at isoDate: String, city: String = "İstanbul") {
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-uiTestCity", city, "-uiTestNow", isoDate,
+        ]
+        app.launch()
+    }
+
+    private func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any)[id]
+    }
+
+    /// AC-5: Ramazan günü öğlen → "İftar" hedefi; gömülü kayıt onaysız olduğundan "Tarihler tahminidir" notu.
+    func testRamadanDayShowsIftarCountdown() throws {
+        launch(at: "2027-02-15T12:00:00+03:00")
+
+        let hero = element("home.ramadanHero")
+        XCTAssertTrue(hero.waitForExistence(timeout: 10), "Ramazan kahraman alanı görünmüyor")
+        XCTAssertTrue(hero.label.hasPrefix("İftar, saat "), "Beklenmeyen etiket: \(hero.label)")
+        XCTAssertTrue(hero.label.hasSuffix("sonra"), "Kalan süre yok: \(hero.label)")
+        XCTAssertTrue(element("home.ramadanEstimated").exists, "Tahmini tarih notu görünmüyor")
+        XCTAssertTrue(element("home.prayerRow.aksam").exists, "6 vakitlik liste yerinde kalmalı")
+
+        // RM-FR-036: sahur sorusu bir kez gösterilir; "Hayır" sonrası kaybolur.
+        let no = element("home.sahurPrompt.no")
+        XCTAssertTrue(no.waitForExistence(timeout: 5), "Sahur sorusu görünmüyor")
+        no.tap()
+        XCTAssertTrue(no.waitForNonExistence(timeout: 5), "Sahur sorusu kapanmadı")
+    }
+
+    /// AC-5: gece 03:00 → İmsak hedefi; "Sahur sonu" metni #39 onayı olmadan gösterilmez (AC-9).
+    func testRamadanNightShowsImsakTargetWithNeutralCopy() throws {
+        launch(at: "2027-02-15T03:00:00+03:00")
+
+        let hero = element("home.ramadanHero")
+        XCTAssertTrue(hero.waitForExistence(timeout: 10), "Ramazan kahraman alanı görünmüyor")
+        XCTAssertTrue(hero.label.hasPrefix("İmsak, saat "), "Beklenmeyen etiket: \(hero.label)")
+        XCTAssertFalse(app.staticTexts["Sahur sonu"].exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Ramazan'ın")).firstMatch.exists)
+    }
+
+    /// AC-6: imsakiye bugünün satırını işaretler ve VoiceOver etiketini taşır.
+    func testImsakiyeMarksToday() throws {
+        launch(at: "2027-02-15T12:00:00+03:00")
+
+        let link = element("home.imsakiyeLink")
+        XCTAssertTrue(link.waitForExistence(timeout: 10), "İmsakiye bağlantısı yok")
+        link.tap()
+
+        // Ümmü'l-Kura 1448: 2027-02-08 → 15 Şubat 8. gündür.
+        let today = element("imsakiye.row.8")
+        XCTAssertTrue(today.waitForExistence(timeout: 5), "Bugünün satırı yok")
+        XCTAssertTrue(today.label.contains("15 Şubat Pazartesi"), today.label)
+        XCTAssertTrue(today.label.contains("İmsak "), today.label)
+        XCTAssertTrue(today.label.contains("İftar "), today.label)
+        XCTAssertTrue(today.label.hasSuffix("bugün"), today.label)
+        XCTAssertFalse(element("imsakiye.row.7").label.contains("bugün"))
+        XCTAssertTrue(app.buttons["Paylaş"].exists, "Paylaş düğmesi yok")
+    }
+
+    /// RM-FR-010: Ramazan dışında normal görünüm; Ayarlar'da Ramazan satırı var, İmsakiye satırı yok (30 günden uzak).
+    func testOutsideRamadanShowsNormalHero() throws {
+        launch(at: "2026-12-07T12:00:00+03:00")
+
+        XCTAssertTrue(app.staticTexts["Sıradaki vakit"].waitForExistence(timeout: 10))
+        XCTAssertFalse(element("home.ramadanHero").exists)
+
+        app.buttons["Ayarlar"].tap()
+        XCTAssertTrue(element("settings.ramadan").waitForExistence(timeout: 5), "Ayarlar'da Ramazan satırı yok")
+        XCTAssertFalse(element("settings.imsakiye").exists, "İmsakiye satırı 30 gün kala görünmeli")
+    }
+
+    /// Kararlar 3: Ramazan'a 30 gün kala Ayarlar'da İmsakiye satırı görünür.
+    func testImsakiyeRowVisibleThirtyDaysBefore() throws {
+        launch(at: "2027-01-20T12:00:00+03:00")
+
+        XCTAssertTrue(app.buttons["Ayarlar"].waitForExistence(timeout: 10))
+        app.buttons["Ayarlar"].tap()
+        XCTAssertTrue(element("settings.imsakiye").waitForExistence(timeout: 5), "İmsakiye satırı görünmüyor")
+    }
+}
