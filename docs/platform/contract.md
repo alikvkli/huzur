@@ -105,14 +105,14 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 
 ### 7.3 Kimlik doğrulama ve oturum
 - TOTP üretimde zorunludur; `ADMIN_TOTP_SECRET` yoksa `prod` profili açılmaz. Parola doğru ama TOTP eksikse `401` + problem tipi `totp-required`.
-- Erişim JWT'si 15 dk (`HZ_ACCESS` cookie), yenileme token'ı 7 gün (`HZ_REFRESH` cookie, `Path=/admin/v1/auth`). İkisi de `HttpOnly; Secure; SameSite=Strict`. Yenileme token'ı her kullanımda döner; veritabanında yalnızca hash'i tutulur; çıkışta ve parola değişiminde iptal edilir.
+- Erişim JWT'si 15 dk (`HZ_ACCESS` cookie, `Path=/admin/v1`), yenileme token'ı 7 gün (`HZ_REFRESH` cookie, `Path=/admin/v1/auth`). İkisi de `HttpOnly; Secure; SameSite=Strict`. Yenileme token'ı her kullanımda döner; veritabanında yalnızca hash'i tutulur; çıkışta ve parola değişiminde iptal edilir.
 - Uçlar: `POST /admin/v1/auth/login`, `POST /admin/v1/auth/refresh`, `POST /admin/v1/auth/logout`, `GET /admin/v1/auth/me`.
 - CSRF: double-submit; cookie `XSRF-TOKEN` (HttpOnly değil), başlık `X-XSRF-TOKEN` (Spring Security varsayılanı). Tüm değiştiren isteklerde zorunlu.
 - Dağıtım: panel ve API **aynı kayıtlı alan adının** alt alan adlarındadır (örn. `admin.<alan>` ve `api.<alan>`), böylece `SameSite=Strict` çalışır. `CORS_ALLOWED_ORIGINS` yalnızca panel kökenini içerir, `allowCredentials=true`.
 - Başarısız girişte kilitleme: 5 hatada 15 dk (Redis).
 
 ### 7.4 Kaynaklar, onay ve okuma uçları
-- Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğe düzenlenirse `reviewed=false`'a döner ve yeniden onay ister. Onay geri çekme: `POST …/{id}/unapprove`.
+- Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğenin pakete giren herhangi bir alanı değişirse `reviewed=false`'a döner ve yeniden onay ister; yalnızca `reviewNote` değişikliği onayı bozmaz. Onay geri çekme: `POST …/{id}/unapprove`.
 - Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
 - Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`.
 - Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
@@ -125,7 +125,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - `STORAGE_PRIVATE_BUCKET` (`huzur-private`): lisans belgeleri ve her yayının arşiv kopyası (`releases/{id}/…`). Uygulama buraya hiç erişmez.
 
 ### 7.6 Metrik
-- `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-7, bugün]`; dışı `204` ile sessizce atılır.
+- `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-8, bugün+1]` (cihaz yerel günü UTC'nin önünde olabilir); dışı `204` ile sessizce atılır.
 - Hız sınırı Redis'tedir, dolayısıyla birden çok API örneğinde tutarlıdır. IP, Redis'te günlük rastgele tuzla (Redis'te, 24 saat TTL, kalıcı yazılmaz) hash'lenir; anahtar TTL'i 24 saattir.
 - `metrics_daily`, sayaç toplamlarının yanında `(day, appVersion, osMajor)` başına `reports` (gönderim sayısı) tutar.
 - Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
