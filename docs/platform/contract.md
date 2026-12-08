@@ -135,14 +135,25 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - `metrics_daily`, sayaç toplamlarının yanında `(day, appVersion, osMajor)` başına `reports` (gönderim sayısı) tutar.
 - Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
 
-### 7.7 Dağıtım adresleri (2026-12-08)
+### 7.7 Dağıtım adresleri ve adlandırma (2026-12-08, revize)
 
-Kayıtlı alan adı `kafakafaya.com.tr` (Cloudflare DNS, wildcard kayıt Dokploy sunucusuna; sertifika Dokploy/Let's Encrypt).
+Platform alan adı `cloudkit.com.tr` (Cloudflare DNS, yalnızca DNS — proxy kapalı; `*.cloudkit.com.tr` wildcard kaydı Dokploy sunucusuna). Sertifikalar Dokploy/Traefik üzerinden Let's Encrypt ile host başına alınır. Aynı alan adında başka projeler de çalışır.
+
+**Adlandırma kuralı:** `<rol>.<proje>.cloudkit.com.tr`
+- `<proje>`: kısa, küçük harf proje adı (`huzur`).
+- `<rol>`: `app` (son kullanıcı web), `admin` (yönetim paneli), `api` (HTTP API), `cdn` (statik/salt okunur dosyalar), `docs` (dokümantasyon), `status` (durum sayfası).
+- Ortam eki role eklenir, proje adına değil: `api-staging.huzur.cloudkit.com.tr`. Üretim eksizdir.
+- Platform ortak servisleri proje seviyesi almaz: `dokploy.cloudkit.com.tr` (yönetim), `s3.cloudkit.com.tr` (nesne depolama API'si, gerekirse).
+- Veritabanı, Redis gibi iç servisler hiçbir zaman alt alan adı almaz; yalnızca Docker ağı içinden erişilir.
 
 | Adres | Servis | Not |
 |---|---|---|
-| `https://huzur-admin.kafakafaya.com.tr` | `huzur-admin-web` (nginx) | `CORS_ALLOWED_ORIGINS` yalnızca bu köken |
-| `https://huzur-api.kafakafaya.com.tr` | `huzur-admin-api` | iOS `API_BASE_URL`; web `VITE_API_BASE_URL` |
-| `https://huzur-cdn.kafakafaya.com.tr` | `huzur-public` bucket'ın salt okunur önü | `PUBLIC_BASE_URL`; yalnızca `GET`/`HEAD`, `v1/` öneki |
+| `https://admin.huzur.cloudkit.com.tr` | `huzur-admin-web` (nginx) | `CORS_ALLOWED_ORIGINS` yalnızca bu köken |
+| `https://api.huzur.cloudkit.com.tr` | `huzur-admin-api` | iOS `API_BASE_URL`; web `VITE_API_BASE_URL` |
+| `https://cdn.huzur.cloudkit.com.tr` | `huzur-public` bucket'ın salt okunur önü | `PUBLIC_BASE_URL`; yalnızca `GET`/`HEAD`, `v1/` öneki |
 
-Panel ve API aynı kayıtlı alan adı altında olduğundan `SameSite=Strict` cookie'ler çalışır (§7.3). Cookie'lerde `Domain` özniteliği verilmez (yalnızca API host'u). Dokploy yönetim paneli de HTTPS bir alt alan adına taşınır; düz HTTP/3000 erişimi kapatılır.
+**Paylaşılan alan adı güvenliği:** `cloudkit.com.tr` altındaki tüm projeler tarayıcı açısından aynı sitedir. Bu yüzden `SameSite=Strict` başka projelerin alt alan adlarına karşı koruma sağlamaz ve bir alt alan adı `Domain=cloudkit.com.tr` cookie'si yazabilir (cookie tossing). Önlemler:
+- Tüm cookie'ler `__Host-` önekiyle yazılır (`__Host-HZ_ACCESS`, `__Host-HZ_REFRESH`, `__Host-XSRF-TOKEN`): `Secure`, `Path=/`, `Domain` yok. Bu, §7.3'teki adları ve path'leri geçersiz kılar; yenileme token'ının kapsamı path yerine sunucu tarafında yalnızca `/admin/v1/auth/refresh` ve `/logout` uçlarında okunarak sınırlandırılır.
+- CSRF token'ı her zaman `GET /admin/v1/auth/csrf` gövdesinden alınır ve başlıkla gönderilir (§7.3).
+- CORS köken listesi tam eşleşmedir; joker (`*.cloudkit.com.tr`) kullanılmaz.
+- Hiçbir proje `Domain=cloudkit.com.tr` cookie'si yazmaz (tüm projeler için platform kuralı).
