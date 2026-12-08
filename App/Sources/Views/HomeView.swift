@@ -38,7 +38,13 @@ struct HomeView: View {
 
     private var atmosphereTransitionKey: String {
         guard hasLocation else { return "empty" }
-        return currentPrayer?.rawValue ?? "none"
+        let prayerKey = currentPrayer?.rawValue ?? "none"
+        let ramadanKey: String = if let ramadan = model.ramadanSnapshot {
+            ramadan.target?.kind.rawValue ?? "active"
+        } else {
+            "off"
+        }
+        return "\(prayerKey)-\(ramadanKey)"
     }
 
     var body: some View {
@@ -49,7 +55,7 @@ struct HomeView: View {
                         topBar
 
                         if hasLocation {
-                            populatedContent(now: context.date)
+                            populatedContent(now: AppClock.adjust(context.date))
                         } else {
                             emptyStateContent
                         }
@@ -59,7 +65,7 @@ struct HomeView: View {
                     .padding(.bottom, 40)
                 }
                 .onChange(of: context.date) { _, newDate in
-                    model.refreshDerivedState(now: newDate)
+                    model.refreshDerivedState(now: AppClock.adjust(newDate))
                 }
             }
             .atmosphereBackground(atmosphere)
@@ -89,7 +95,7 @@ struct HomeView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(20))
                 guard !Task.isCancelled else { break }
-                model.refreshDerivedState(now: .now)
+                model.refreshDerivedState(now: AppClock.now)
             }
         }
     }
@@ -150,7 +156,13 @@ struct HomeView: View {
 
     @ViewBuilder
     private func populatedContent(now: Date) -> some View {
-        if let next = model.nextPrayer {
+        // RM-FR-020: Ramazan modu etkinse kahraman alanı Ramazan hedefini gösterir.
+        if let ramadan = model.ramadanSnapshot {
+            RamadanHomeSection(model: model, snapshot: ramadan, atmosphere: atmosphere, now: now)
+                .padding(.top, 32)
+        }
+
+        if model.ramadanSnapshot?.target == nil, let next = model.nextPrayer {
             heroSection(next: next, now: now)
                 .padding(.top, 32)
         }

@@ -3,15 +3,17 @@ import Foundation
 /// Platformdan bağımsız planlanmış bildirim. App katmanı bunu `UNNotificationRequest`'e çevirir.
 public struct PlannedNotification: Sendable, Hashable, Identifiable {
     public enum Kind: String, Sendable, Hashable {
-        case prayer, reminder, ayet, hadis, fallback
+        case prayer, sahur, reminder, ayet, hadis, fallback
 
-        /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023)
-        var priority: Int {
+        /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033)
+        /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > ayet/hadis > yedek.
+        public var priority: Int {
             switch self {
             case .prayer: 0
-            case .reminder: 1
-            case .ayet, .hadis: 2
-            case .fallback: 3
+            case .sahur: 1
+            case .reminder: 2
+            case .ayet, .hadis: 3
+            case .fallback: 4
             }
         }
     }
@@ -51,12 +53,14 @@ public struct NotificationPlanner: Sendable {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         let yesterday = cal.date(byAdding: DateComponents(day: -1, hour: 12), to: cal.startOfDay(for: now))!
+        let mode = RamadanMode(settings: settings)
         return plan(
             now: now,
             days: schedule.days(from: yesterday, count: horizonDays + 1),
             settings: settings,
             timeZone: tz,
-            content: { kind, date in content?.item(kind, on: date) }
+            content: { kind, date in content?.item(kind, on: date) },
+            ramadan: { day in mode.dayNumber(on: day, timeZone: tz) }
         )
     }
 
@@ -66,7 +70,9 @@ public struct NotificationPlanner: Sendable {
         days: [DayPrayerTimes],
         settings: UserSettings,
         timeZone: TimeZone,
-        content: (DailyItem.Kind, Date) -> DailyItem?
+        content: (DailyItem.Kind, Date) -> DailyItem?,
+        ramadan: (Date) -> Int? = { _ in nil },
+        copy: RamadanCopy = .shipped
     ) -> [PlannedNotification] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -88,17 +94,41 @@ public struct NotificationPlanner: Sendable {
         var candidates: [PlannedNotification] = []
         for day in days {
             let key = dayKey.string(from: day.day)
+            // RM-FR-034: Ramazan metni her bildirimin kendi gününe göre seçilir.
+            let isRamadanDay = ramadan(day.day) != nil
+            if isRamadanDay, settings.sahurReminderMinutes > 0 {
+                // RM-FR-032, RM-FR-035: sahur hatırlatması İmsak bildiriminden bağımsızdır.
+                let imsak = day[.imsak]
+                let text = copy.sahurReminder(minutes: settings.sahurReminderMinutes, clock: time.string(from: imsak))
+                candidates.append(PlannedNotification(
+                    id: "sahur-\(key)",
+                    kind: .sahur,
+                    fireDate: imsak.addingTimeInterval(-Double(settings.sahurReminderMinutes) * 60),
+                    title: text.title,
+                    body: text.body,
+                    sound: .system,
+                    isTimeSensitive: true,
+                    prayer: .imsak
+                ))
+            }
             for (prayer, date) in day.ordered {
                 let pref = settings.preference(for: prayer)
                 guard pref.enabled else { continue }
                 let clock = time.string(from: date)
                 let place = if let locationName { "\(locationName) · \(clock)" } else { clock }
+                var title = prayer == .gunes ? "Güneş doğdu" : "\(prayer.displayName) vakti"
+                var body = prayer == .gunes ? "\(place) · Kerahat vakti başladı." : place
+                if isRamadanDay, prayer == .aksam {
+                    (title, body) = copy.iftarNotification(place: place)
+                } else if isRamadanDay, prayer == .imsak {
+                    (title, body) = copy.imsakNotification(place: place, clock: clock)
+                }
                 candidates.append(PlannedNotification(
                     id: "prayer-\(prayer.rawValue)-\(key)",
                     kind: .prayer,
                     fireDate: date,
-                    title: prayer == .gunes ? "Güneş doğdu" : "\(prayer.displayName) vakti",
-                    body: prayer == .gunes ? "\(place) · Kerahat vakti başladı." : place,
+                    title: title,
+                    body: body,
                     sound: pref.sound,
                     isTimeSensitive: true,
                     prayer: prayer

@@ -19,6 +19,13 @@ public struct DayPrayerTimes: Sendable, Hashable {
     public let day: Date
     public let times: [Prayer: Date]
 
+    /// `times` altı vaktin hepsini içermelidir.
+    public init(day: Date, times: [Prayer: Date]) {
+        precondition(Prayer.allCases.allSatisfy { times[$0] != nil })
+        self.day = day
+        self.times = times
+    }
+
     public subscript(prayer: Prayer) -> Date { times[prayer]! }
 
     public var ordered: [(prayer: Prayer, date: Date)] {

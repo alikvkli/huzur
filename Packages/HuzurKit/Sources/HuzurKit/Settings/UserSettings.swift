@@ -65,6 +65,21 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var contentSeed = Int.random(in: 0..<10_000)
     public var onboardingCompleted = false
 
+    // MARK: Ramazan (RM-FR-003, RM-FR-005, RM-FR-032, RM-FR-036)
+
+    /// Ramazan modu açık mı? Kapatma yalnızca `ramadanModeDisabledYear` yılı için geçerlidir.
+    public var ramadanModeEnabled = true
+    /// Kullanıcının modu kapattığı hicri yıl; sonraki yıl mod yeniden açılır.
+    public var ramadanModeDisabledYear: Int?
+    /// Hicri yıl → başlangıç kaydırması (−1…+1 gün). Yalnızca o yılın Ramazan'ı için geçerlidir.
+    public var ramadanOffset: [Int: Int] = [:]
+    /// Sahur hatırlatması İmsak'tan kaç dakika önce; 0 = kapalı.
+    public var sahurReminderMinutes = 0
+    /// İlk Ramazan gününde sahur sorusu bir kez gösterildi mi?
+    public var sahurPromptShown = false
+
+    public static let sahurReminderOptions = [0, 30, 45, 60, 90]
+
     public init() {}
 
     public func preference(for prayer: Prayer) -> PrayerPreference {
@@ -89,6 +104,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case location, method, asrMethod, adjustments, prayerPreferences, verseEnabled, verseTime
         case hadithEnabled, hadithTime, liveActivityEnabled, contentSeed, onboardingCompleted
+        case ramadanModeEnabled, ramadanModeDisabledYear, ramadanOffset, sahurReminderMinutes, sahurPromptShown
     }
 
     public init(from decoder: Decoder) throws {
@@ -106,6 +122,11 @@ public struct UserSettings: Codable, Sendable, Hashable {
         liveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .liveActivityEnabled) ?? liveActivityEnabled
         contentSeed = try c.decodeIfPresent(Int.self, forKey: .contentSeed) ?? contentSeed
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? onboardingCompleted
+        ramadanModeEnabled = try c.decodeIfPresent(Bool.self, forKey: .ramadanModeEnabled) ?? ramadanModeEnabled
+        ramadanModeDisabledYear = try c.decodeIfPresent(Int.self, forKey: .ramadanModeDisabledYear)
+        ramadanOffset = try c.decodeIfPresent([Int: Int].self, forKey: .ramadanOffset) ?? ramadanOffset
+        sahurReminderMinutes = try c.decodeIfPresent(Int.self, forKey: .sahurReminderMinutes) ?? sahurReminderMinutes
+        sahurPromptShown = try c.decodeIfPresent(Bool.self, forKey: .sahurPromptShown) ?? sahurPromptShown
     }
 }
 

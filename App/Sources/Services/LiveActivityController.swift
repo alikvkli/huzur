@@ -21,6 +21,8 @@ public final class LiveActivityController {
 
         let next = schedule.next(after: now)
         let current = schedule.current(at: now)
+        // RM-FR-023: mod etkinse etkinlik Ramazan hedefini gösterir; hedef saat `staleDate` olur.
+        let ramadan = RamadanDisplay(snapshot: settings.ramadanMode().snapshot(at: now, schedule: schedule))
         let state = PrayerActivityAttributes.ContentState(
             locationName: location.name,
             nextPrayer: next.prayer,
@@ -28,9 +30,11 @@ public final class LiveActivityController {
             currentPrayer: current.prayer,
             currentPrayerDate: current.date,
             verseSnippet: PrayerTimeFormat.snippet(verse?.text ?? "", maxLength: 96),
-            verseReference: verse?.reference ?? ""
+            verseReference: verse?.reference ?? "",
+            ramadan: ramadan,
+            timeZoneIdentifier: location.timeZone.identifier
         )
-        let content = ActivityContent(state: state, staleDate: next.date)
+        let content = ActivityContent(state: state, staleDate: ramadan?.targetDate ?? next.date)
 
         let existing = Activity<PrayerActivityAttributes>.activities
         if let primary = existing.first {

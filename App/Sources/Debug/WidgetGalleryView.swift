@@ -62,6 +62,8 @@ struct WidgetGalleryView: View {
         }
         .background(Color(white: scheme == .dark ? 0.08 : 0.86))
         .environment(\.colorScheme, scheme)
+        .environment(\.widgetPreviewDate, entry.date)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     // MARK: - Controls
@@ -140,7 +142,23 @@ struct WidgetGalleryView: View {
         }
         let today = PrayerTimelineEntry.sample()
         guard let start = today.dayTimes?.ordered.first(where: { $0.prayer == prayer })?.date else { return today }
-        return PrayerTimelineEntry.sample(at: start.addingTimeInterval(10 * 60))
+        return withRamadanIfRequested(PrayerTimelineEntry.sample(at: start.addingTimeInterval(10 * 60)))
+    }
+
+    /// `-ramadan` verildiyse bugünü 8. gün sayan yapay bir Ramazan ile hedef eklenir (RM-T43).
+    private static func withRamadanIfRequested(_ entry: PrayerTimelineEntry) -> PrayerTimelineEntry {
+        guard ProcessInfo.processInfo.arguments.contains("-ramadan") else { return entry }
+        let calculator = PrayerTimeCalculator(
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            timeZone: entry.timeZone
+        )
+        let today = CivilDate(entry.date, timeZone: entry.timeZone)
+        let period = RamadanPeriod(hijriYear: 0, start: today.adding(days: -7), end: today.adding(days: 22), source: .ummAlQura)
+        var copy = entry
+        copy.ramadan = RamadanDisplay(
+            snapshot: RamadanState.snapshot(at: entry.date, schedule: PrayerSchedule(calculator: calculator), period: period)
+        )
+        return copy
     }
 
     static func liveState(for entry: PrayerTimelineEntry) -> PrayerActivityAttributes.ContentState? {
@@ -154,7 +172,9 @@ struct WidgetGalleryView: View {
             currentPrayer: entry.currentPrayer,
             currentPrayerDate: entry.currentPrayerDate,
             verseSnippet: "",
-            verseReference: ""
+            verseReference: "",
+            ramadan: entry.ramadan,
+            timeZoneIdentifier: entry.timeZone.identifier
         )
     }
 }

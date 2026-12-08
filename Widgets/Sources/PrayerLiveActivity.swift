@@ -14,16 +14,17 @@ struct PrayerLiveActivity: Widget {
         } dynamicIsland: { context in
             let atmosphere = Self.lockScreenAtmosphere(for: context.state)
             let clock = PrayerTimeFormat.clockString(
-                for: context.state.nextPrayerDate,
-                timeZone: .current
+                for: context.state.targetDate,
+                timeZone: context.state.timeZone
             )
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(context.state.nextPrayer.displayName)
+                        Text(context.state.targetName)
                             .font(.system(.headline))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.75)
 
                         Text(context.state.locationName)
                             .font(.caption2)
@@ -37,14 +38,15 @@ struct PrayerLiveActivity: Widget {
                     Text(clock)
                         .font(.system(.title2, weight: .light).monospacedDigit())
                         .lineLimit(1)
+                        .layoutPriority(1)
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
-                        if let start = context.state.currentPrayerDate,
-                           start < context.state.nextPrayerDate {
+                        if let start = context.state.progressStart,
+                           start < context.state.targetDate {
                             ProgressView(
-                                timerInterval: start...context.state.nextPrayerDate,
+                                timerInterval: start...context.state.targetDate,
                                 countsDown: false,
                                 label: { EmptyView() },
                                 currentValueLabel: { EmptyView() }
@@ -52,9 +54,10 @@ struct PrayerLiveActivity: Widget {
                             .progressViewStyle(.linear)
                             .controlSize(.mini)
                             .tint(atmosphere.accent)
+                            .accessibilityHidden(true)
                         }
 
-                        WidgetRemainingText.view(to: context.state.nextPrayerDate)
+                        WidgetRemainingText.view(to: context.state.targetDate)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -63,29 +66,30 @@ struct PrayerLiveActivity: Widget {
                     .padding(.top, 4)
                 }
             } compactLeading: {
-                Text(context.state.nextPrayer.displayName)
+                Text(context.state.targetName)
                     .font(.system(.caption, weight: .semibold))
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             } compactTrailing: {
                 Text(clock)
                     .font(.caption.weight(.light).monospacedDigit())
                     .lineLimit(1)
             } minimal: {
-                if let start = context.state.currentPrayerDate,
-                   start < context.state.nextPrayerDate {
+                if let start = context.state.progressStart,
+                   start < context.state.targetDate {
                     ProgressView(
-                        timerInterval: start...context.state.nextPrayerDate,
+                        timerInterval: start...context.state.targetDate,
                         countsDown: false,
                         label: { EmptyView() },
                         currentValueLabel: { EmptyView() }
                     )
                     .progressViewStyle(.circular)
                     .tint(atmosphere.accent)
-                    .accessibilityLabel(Text(verbatim: context.state.nextPrayer.displayName))
+                    .accessibilityLabel(Text(verbatim: context.state.targetName))
                 } else {
-                    Text(verbatim: String(context.state.nextPrayer.displayName.prefix(1)))
+                    Text(verbatim: String(context.state.targetName.prefix(1)))
                         .font(.system(.caption2, weight: .semibold))
-                        .accessibilityLabel(Text(verbatim: context.state.nextPrayer.displayName))
+                        .accessibilityLabel(Text(verbatim: context.state.targetName))
                 }
             }
         }
@@ -104,19 +108,22 @@ struct LockScreenLiveActivityView: View {
     let atmosphere: Atmosphere
 
     var body: some View {
-        let clock = PrayerTimeFormat.clockString(for: state.nextPrayerDate, timeZone: .current)
+        let clock = PrayerTimeFormat.clockString(for: state.targetDate, timeZone: state.timeZone)
 
         VStack(alignment: .leading, spacing: 6) {
-            Text(state.locationName)
+            // RM-FR-024: kilit ekranında yer olduğu için Ramazan günü gösterilir (metin #39 onayına bağlıdır).
+            Text(verbatim: [state.locationName, state.ramadan?.dayLine].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(state.nextPrayer.displayName)
+                Text(state.targetName)
                     .font(.system(.title2))
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
                 Spacer(minLength: 8)
 
@@ -125,24 +132,21 @@ struct LockScreenLiveActivityView: View {
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
             }
 
-            WidgetRemainingText.view(to: state.nextPrayerDate)
+            WidgetRemainingText.view(to: state.targetDate)
                 .font(.caption)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
 
-            if let start = state.currentPrayerDate, start < state.nextPrayerDate {
-                ProgressView(
-                    timerInterval: start...state.nextPrayerDate,
-                    countsDown: false,
-                    label: { EmptyView() },
-                    currentValueLabel: { EmptyView() }
-                )
-                .progressViewStyle(.linear)
-                .controlSize(.mini)
-                .tint(atmosphere.accent)
-                .padding(.top, 2)
+            if let start = state.progressStart, start < state.targetDate {
+                WidgetRemainingText.linearIntervalProgress(from: start, to: state.targetDate)
+                    .controlSize(.mini)
+                    .tint(atmosphere.accent)
+                    .padding(.top, 2)
+                    .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .combine)

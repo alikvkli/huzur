@@ -12,10 +12,18 @@ struct PrayerTimelineEntry: TimelineEntry {
     let nextPrayer: Prayer?
     let nextPrayerDate: Date?
     let verse: DailyItem?
+    /// Ramazan modu etkinse hedef. (RM-FR-022)
+    var ramadan: RamadanDisplay? = nil
 
     var hasLocation: Bool {
         locationName != nil && nextPrayer != nil && nextPrayerDate != nil
     }
+
+    /// Ramazan'da "İftar"/"Sahur sonu", değilse sıradaki vakit adı.
+    var targetName: String? { ramadan?.label ?? nextPrayer?.displayName }
+    var targetDate: Date? { ramadan?.targetDate ?? nextPrayerDate }
+    /// İlerleme başlangıcı: Ramazan'da İmsak→Akşam ya da Akşam→İmsak, değilse içinde bulunulan vakit.
+    var progressStart: Date? { ramadan == nil ? currentPrayerDate : ramadan?.intervalStart }
 
     static func sample(at now: Date = .now) -> PrayerTimelineEntry {
         let timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
@@ -83,6 +91,7 @@ struct PrayerTimelineProvider: TimelineProvider {
         calendar.timeZone = timeZone
 
         // Bugün + yarının vakit geçişlerini ve gece yarısını zaman çizelgesine ekle. (FR-042)
+        // RM-FR-022: İmsak ve Akşam zaten vakit geçişidir; gece yarısı girişi Ramazan'ın ilk ve son gün sınırını karşılar.
         var transitionDates: Set<Date> = [now]
         for day in schedule.days(from: now, count: 2) {
             for (_, prayerDate) in day.ordered where prayerDate > now {
@@ -97,6 +106,7 @@ struct PrayerTimelineProvider: TimelineProvider {
         let sortedDates = transitionDates.sorted()
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
 
+        let mode = settings.ramadanMode()
         let entries: [PrayerTimelineEntry] = sortedDates.map { entryDate in
             let dayTimes = schedule.day(entryDate)
             let current = schedule.current(at: entryDate)
@@ -111,7 +121,8 @@ struct PrayerTimelineProvider: TimelineProvider {
                 currentPrayerDate: current.date,
                 nextPrayer: next.prayer,
                 nextPrayerDate: next.date,
-                verse: verse
+                verse: verse,
+                ramadan: RamadanDisplay(snapshot: mode.snapshot(at: entryDate, schedule: schedule))
             )
         }
 
@@ -152,7 +163,8 @@ struct PrayerTimelineProvider: TimelineProvider {
             currentPrayerDate: current.date,
             nextPrayer: next.prayer,
             nextPrayerDate: next.date,
-            verse: verse
+            verse: verse,
+            ramadan: RamadanDisplay(snapshot: settings.ramadanMode().snapshot(at: date, schedule: schedule))
         )
     }
 }

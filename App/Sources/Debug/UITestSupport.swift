@@ -14,6 +14,23 @@ enum UITestSupport {
         ProcessInfo.processInfo.arguments.contains(resetArgument)
     }
 
+    /// `-uiTestNow 2027-02-15T12:00:00+03:00` verildiyse gerçek saatle enjekte edilen an arasındaki fark (RM-T41).
+    /// Saat akmaya devam eder; yalnızca başlangıç noktası kaydırılır.
+    static let clockOffset: TimeInterval? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-uiTestNow"), args.indices.contains(index + 1),
+              let injected = ISO8601DateFormatter().date(from: args[index + 1])
+        else { return nil }
+        return injected.timeIntervalSinceNow
+    }()
+
+    /// `-uiTestCity <ad>` verildiyse onboarding atlanır ve bu şehir seçilir (RM-T41).
+    static var injectedCityName: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-uiTestCity"), args.indices.contains(index + 1) else { return nil }
+        return args[index + 1]
+    }
+
     /// `-uiTestReset` verildiyse UserDefaults ve app group ayarlarını temizler; testler her açılışta sıfırdan başlar.
     static func resetIfRequested() {
         guard isActive else { return }
@@ -28,6 +45,14 @@ enum UITestSupport {
         }
         UserDefaults.standard.removeObject(forKey: settingsKey)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+
+        if let cityName = injectedCityName, let city = TurkishCities.all.first(where: { $0.name == cityName }) {
+            let store = SettingsStore()
+            var settings = store.load()
+            settings.location = city.savedLocation
+            settings.onboardingCompleted = true
+            store.save(settings)
+        }
     }
 
     /// Görünmez erişilebilirlik öğesi: yeniden planlama sayısını, planlanan bildirim adedini ve boşta/meşgul durumunu UI testlerine açar.

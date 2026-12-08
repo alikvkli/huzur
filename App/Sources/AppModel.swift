@@ -11,6 +11,10 @@ public final class AppModel {
     public private(set) var todayTimes: DayPrayerTimes?
     public private(set) var currentPrayer: (prayer: Prayer, date: Date)?
     public private(set) var nextPrayer: (prayer: Prayer, date: Date)?
+    /// Ramazan modu etkinse anlık durum; değilse `nil`. (RM-FR-004, RM-FR-020)
+    public private(set) var ramadanSnapshot: RamadanSnapshot?
+    /// İmsakiyesi gösterilebilecek Ramazan: süren ya da 30 gün içinde başlayan. (RM-FR-010)
+    public private(set) var imsakiyePeriod: RamadanPeriod?
     public private(set) var todayVerse: DailyItem?
     public private(set) var todayHadith: DailyItem?
     public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
@@ -48,7 +52,7 @@ public final class AppModel {
         locService.setBaseline(loaded.location?.coordinates)
         self.locationService = locService
 
-        refreshDerivedState(now: .now)
+        refreshDerivedState(now: AppClock.now)
 
         locService.onLocationEmitted = { [weak self] newLocation in
             guard let self else { return }
@@ -66,7 +70,7 @@ public final class AppModel {
         !settings.onboardingCompleted || settings.location == nil
     }
 
-    public func refreshDerivedState(now: Date = .now) {
+    public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
         todayVerse = selector.item(.ayet, on: now)
@@ -76,10 +80,15 @@ public final class AppModel {
             todayTimes = schedule.day(now)
             currentPrayer = schedule.current(at: now)
             nextPrayer = schedule.next(after: now)
+            let mode = settings.ramadanMode()
+            ramadanSnapshot = mode.snapshot(at: now, schedule: schedule)
+            imsakiyePeriod = mode.imsakiyePeriod(at: now, timeZone: timeZone)
         } else {
             todayTimes = nil
             currentPrayer = nil
             nextPrayer = nil
+            ramadanSnapshot = nil
+            imsakiyePeriod = nil
         }
     }
 
@@ -90,7 +99,7 @@ public final class AppModel {
         settings = copy
         store.save(copy)
         locationService.setBaseline(copy.location?.coordinates)
-        refreshDerivedState(now: .now)
+        refreshDerivedState(now: AppClock.now)
         scheduleCoalescedReschedule()
     }
 
@@ -133,7 +142,7 @@ public final class AppModel {
     }
 
     /// Bildirimleri yeniden planlar, widget zaman çizelgelerini ve Live Activity durumunu günceller. (FR-024)
-    public func reschedule(now: Date = .now) async {
+    public func reschedule(now: Date = AppClock.now) async {
         coalescedRescheduleTask?.cancel()
         #if DEBUG
         activeOrPendingRescheduleCount += 1

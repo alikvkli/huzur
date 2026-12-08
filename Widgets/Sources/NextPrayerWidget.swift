@@ -61,10 +61,10 @@ struct NextPrayerWidgetView: View {
     @ViewBuilder
     private var inlineView: some View {
         if entry.hasLocation,
-           let nextPrayer = entry.nextPrayer,
-           let nextDate = entry.nextPrayerDate {
+           let targetName = entry.targetName,
+           let nextDate = entry.targetDate {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
-            Text(verbatim: "\(nextPrayer.displayName) \(clock)")
+            Text(verbatim: "\(targetName) \(clock)")
         } else {
             Text(WidgetCopy.emptyLocationInline)
         }
@@ -73,32 +73,26 @@ struct NextPrayerWidgetView: View {
     @ViewBuilder
     private var circularView: some View {
         if entry.hasLocation,
-           let nextPrayer = entry.nextPrayer,
-           let nextDate = entry.nextPrayerDate {
-            if let currentDate = entry.currentPrayerDate, currentDate < nextDate {
-                ProgressView(
-                    timerInterval: currentDate...nextDate,
-                    countsDown: false
-                ) {
-                    EmptyView()
-                } currentValueLabel: {
-                    Text(nextPrayer.displayName)
+           let targetName = entry.targetName,
+           let nextDate = entry.targetDate {
+            if let currentDate = entry.progressStart, currentDate < nextDate {
+                WidgetRemainingText.circularIntervalProgress(from: currentDate, to: nextDate) {
+                    Text(targetName)
                         .font(.system(.caption2, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
-                .progressViewStyle(.circular)
                 .widgetAccentable()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
-                    Text(verbatim: "\(nextPrayer.displayName), \(PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone))")
+                    Text(verbatim: "\(targetName), \(PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone))")
                 )
             } else {
                 let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
                 ZStack {
                     AccessoryWidgetBackground()
                     VStack(spacing: 1) {
-                        Text(nextPrayer.displayName)
+                        Text(targetName)
                             .font(.system(.caption2, weight: .semibold))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -128,25 +122,28 @@ struct NextPrayerWidgetView: View {
     @ViewBuilder
     private var rectangularView: some View {
         if entry.hasLocation,
-           let nextPrayer = entry.nextPrayer,
-           let nextDate = entry.nextPrayerDate,
+           let targetName = entry.targetName,
+           let nextDate = entry.targetDate,
            let locationName = entry.locationName {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(nextPrayer.displayName)
+                    Text(targetName)
                         .font(.system(.headline))
                         .widgetAccentable()
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(clock)
                         .font(.headline.weight(.light).monospacedDigit())
                         .lineLimit(1)
+                        .layoutPriority(1)
                 }
 
                 WidgetRemainingText.view(to: nextDate)
                     .font(.caption)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
 
                 Text(locationName)
                     .font(.caption2)
@@ -172,8 +169,8 @@ struct NextPrayerWidgetView: View {
     @ViewBuilder
     private var smallView: some View {
         if entry.hasLocation,
-           let nextPrayer = entry.nextPrayer,
-           let nextDate = entry.nextPrayerDate,
+           let targetName = entry.targetName,
+           let nextDate = entry.targetDate,
            let locationName = entry.locationName {
             let clock = PrayerTimeFormat.clockString(for: nextDate, timeZone: entry.timeZone)
             VStack(alignment: .leading, spacing: 0) {
@@ -182,13 +179,23 @@ struct NextPrayerWidgetView: View {
                     .foregroundStyle(atmosphere.inkSecondary)
                     .lineLimit(1)
 
+                // RM-FR-024: "Ramazan'ın 12. günü" yalnızca yer olan görünümlerde; metin #39 onayına bağlıdır.
+                if let dayLine = entry.ramadan?.dayLine {
+                    Text(verbatim: dayLine)
+                        .font(.caption2)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+
                 Spacer(minLength: 4)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(nextPrayer.displayName)
+                    Text(targetName)
                         .font(.system(.title3))
                         .foregroundStyle(atmosphere.ink)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
 
                     Text(clock)
                         .font(.system(size: 40, weight: .light).monospacedDigit())
