@@ -24,4 +24,4 @@ Başka hiçbir tür işaretlenmez. Özellikle:
 - `NSPrivacyCollectedDataTypes`: `NSPrivacyCollectedDataTypeProductInteraction`, linked=false, tracking=false, purpose=`NSPrivacyCollectedDataTypePurposeAnalytics`.
 
 ## Gizlilik politikası adresi
-`docs/privacy/gizlilik-politikasi.md` metni yayımlanıp adresi App Store Connect'e girilir (#26).
+https://app.huzur.cloudkit.com.tr/gizlilik/ — kaynak `site/public/gizlilik/index.html` (Dokploy: Huzur → `site`). Metin değişirse `docs/privacy/gizlilik-politikasi.md` ile birlikte güncellenir.
