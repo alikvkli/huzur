@@ -44,7 +44,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 }
 ```
 
-- Canonical JSON: anahtarlar alfabetik sıralı, boşluksuz, UTF-8 (RFC 8785 JCS).
+- Canonical JSON: anahtarlar alfabetik sıralı, boşluksuz, UTF-8 (RFC 8785 JCS). Ortak test vektörü: `docs/platform/test-vectors/manifest-v1.json`.
 - Uygulama gömülü açık anahtar(lar)la `keyId` üzerinden doğrular. Anahtar rotasyonu için uygulamada en fazla 2 açık anahtar bulunur.
 - Paket dosyasının SHA-256'sı manifest'teki değerle eşleşmezse paket reddedilir.
 - `minAppVersion` uygulamanın sürümünden büyükse paket yok sayılır (o kind için önceki önbellek/gömülü varsayılan kullanılır).
