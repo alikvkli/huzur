@@ -25,12 +25,19 @@ Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı d�
 - [x] RC-T21 [T] `MetricsClient.flushIfDue` (günde 1, ayar kapalı, `flags.metrics`, Düşük Veri) — RC-FR-052…056, RC-AC-11
 
 ## Faz E — App entegrasyonu
-- [ ] RC-T30 `Info.plist`/xcconfig anahtarları (`HuzurRemoteBaseURL`, `API_BASE_URL`; değer yok) + `RemoteSync` (ön plan, 6 sa eşiği, geri çekilme) — RC-FR-001, 060, 064
-- [ ] RC-T31 `BackgroundRefresh`: plan önce, uzak tur sonra, iptal — RC-FR-060, 061
-- [ ] RC-T32 `AppModel` `RemoteValues` yayını, widget yenileme, şehir düzeltmesinde yeniden plan; widget salt okuma — RC-FR-025, 036, RC-NFR-003
-- [ ] RC-T33 Bayrak bağlama (kıble, Live Activity, Ramazan) + `UpdateNoteRow` + `AnnouncementRow` — RC-FR-030, 031, 035
-- [ ] RC-T34 Ayarlar "Anonim kullanım istatistiği" anahtarı + açıklama + sayaç listesi — RC-FR-054, 071
-- [ ] RC-T35 Sayaç noktaları (`app_open`, `notif_permission_on`, `ramadan_mode_on`, `widget_installed`, `qibla_open`) — RC-FR-050, 051
+- [x] RC-T30 `Info.plist`/xcconfig anahtarları (`HuzurRemoteBaseURL`, `API_BASE_URL`; değer yok) + `RemoteSync` (ön plan, 6 sa eşiği, geri çekilme) — RC-FR-001, 060, 064
+- [x] RC-T31 `BackgroundRefresh`: plan önce, uzak tur sonra, iptal — RC-FR-060, 061
+- [x] RC-T32 `AppModel` `RemoteValues` yayını, widget yenileme, şehir düzeltmesinde yeniden plan; widget salt okuma — RC-FR-025, 036, RC-NFR-003
+- [x] RC-T33 Bayrak bağlama (kıble, Live Activity, Ramazan) + `UpdateNoteRow` + `AnnouncementRow` — RC-FR-030, 031, 035
+- [x] RC-T34 Ayarlar "Anonim kullanım istatistiği" anahtarı + açıklama + sayaç listesi — RC-FR-054, 071
+- [x] RC-T35 Sayaç noktaları (`app_open`, `notif_permission_on`, `ramadan_mode_on`, `widget_installed`, `qibla_open`) — RC-FR-050, 051
+
+Faz E notları (#58):
+- Eşik/geri çekilme ve boş taban adres davranışı HuzurKit'te (`RemoteSyncSchedule`, `RemoteSync`) ve `swift test` ile test edilir; App yalnızca bağlar (`AppRemote`).
+- Taban adresler `Config/Remote.xcconfig`'te boştur; gerçek değer git'e girmeyen `Config/Remote.local.xcconfig`'ten gelir.
+- "Anonim kullanım istatistiği" anahtarı Açık soru 1 kapanana kadar varsayılan **kapalı**dır; gömülü `flags.metrics` de `false`.
+- Bu sürümden önce listeden seçilmiş şehir kaydına, ad ve koordinat listedekiyle birebir aynıysa plaka kodu eklenir.
+- Widget ve Live Activity'deki Ramazan etiketleri (`RamadanDisplay`) henüz gömülü `RamadanCopy.shipped` kapısını kullanır; uzak `copy` onayı ana ekran, İmsakiye ve bildirimlere uygulanır.
 
 ## Faz F — Gizlilik ve doğrulama
 - [ ] RC-T40 Gizlilik politikası metni ve App Privacy etiketi ("Data Not Linked to You" → Usage Data / Product Interaction) — RC-FR-070 — #26 ile birlikte

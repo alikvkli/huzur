@@ -107,6 +107,15 @@
     "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {
 
     },
+    "Ana ekranda Huzur widget'ı olup olmadığı" : {
+
+    },
+    "Anonim kullanım istatistiği" : {
+
+    },
+    "App Store'da açar" : {
+
+    },
     "Arka planda yenileme" : {
 
     },
@@ -128,6 +137,9 @@
     "Açık" : {
 
     },
+    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
+
+    },
     "Başla" : {
 
     },
@@ -147,6 +159,9 @@
 
     },
     "Bildirim izni henüz verilmedi." : {
+
+    },
+    "Bildirim izninin açık olup olmadığı" : {
 
     },
     "Bildirimler" : {
@@ -212,6 +227,9 @@
     "Diyanet takvimi" : {
 
     },
+    "Duyuruyu kapat" : {
+
+    },
     "Evet" : {
 
     },
@@ -233,6 +251,9 @@
     "Gün %lld" : {
 
     },
+    "Güncelleme notunu kapat" : {
+
+    },
     "Günün altı vaktini ve sıradakini gösterir." : {
 
     },
@@ -252,6 +273,9 @@
 
     },
     "Günün hadisi bildirim saati" : {
+
+    },
+    "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {
 
     },
     "Hangi şehirdesiniz?" : {
@@ -302,6 +326,9 @@
     "Huzur · Şehir seçin" : {
 
     },
+    "Huzur'un yeni bir sürümü var." : {
+
+    },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
     },
@@ -342,6 +369,9 @@
 
     },
     "Kıble açısı %lld derece" : {
+
+    },
+    "Kıble ekranının kaç kez açıldığı" : {
 
     },
     "Kıble pusulası" : {
@@ -405,6 +435,9 @@
 
     },
     "Ramazan modu" : {
+
+    },
+    "Ramazan modunun açık olup olmadığı" : {
 
     },
     "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {
@@ -499,6 +532,9 @@
 
     },
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
+
+    },
+    "Uygulamanın kaç kez açıldığı" : {
 
     },
     "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
