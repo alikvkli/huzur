@@ -27,3 +27,10 @@ xcodegen generate && xcodebuild -project Huzur.xcodeproj -scheme Huzur -destinat
 - Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı "Huzur Roadmap" panosunda.
 - Ortak sözleşme: `docs/platform/contract.md`. Değişiklik önce burada yapılır.
 - Gizli bilgiler yalnızca Dokploy ortam değişkenlerinde; repoya, spec'e, alt ajan talimatına yazılmaz.
+
+## Token tasarrufu (her ajan için)
+- Dosyayı bütün olarak `cat` etme. Önce `grep -n` ile yerini bul, sonra `sed -n 'a,bp'` / `Read offset+limit` ile yalnızca o aralığı oku. Spec'lerde yalnızca ilgili görev bölümünü oku.
+- Ekran görüntüsü, PNG ve HTML önizleme yalnızca görsel doğrulama istenmişse okunur, işte bir kez.
+- Uzun çıktıyı kırp: `swift test 2>&1 | tail -40`, `xcodebuild ... -quiet 2>&1 | tail -40`, CI'da `gh run view --log-failed | tail -120`. `git log` için `--oneline -15`.
+- Aynı dosyayı tekrar okuma; değiştirdiğini doğrulamak için yeniden okumaya gerek yok.
+- Talimatta yazan bağlamı yeniden keşfetme; görev dışına çıkma.
