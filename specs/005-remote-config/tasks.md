@@ -21,8 +21,8 @@ Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı d�
 - [ ] RC-T15 [T] `CitiesBundle` + `CityOverrides` aralık doğrulaması — RC-FR-036, RC-AC-10
 
 ## Faz D — Metrik [P]
-- [ ] RC-T20 [T] `MetricsCounter` izin listesi + `MetricsStore` (yerel gün `YYYY-MM-DD`, kırpma, yerel 7 gün penceresi) — RC-FR-050, 051, 053, 073
-- [ ] RC-T21 [T] `MetricsClient.flushIfDue` (günde 1, ayar kapalı, `flags.metrics`, Düşük Veri) — RC-FR-052…056, RC-AC-11
+- [x] RC-T20 [T] `MetricsCounter` izin listesi + `MetricsStore` (yerel gün `YYYY-MM-DD`, kırpma, yerel 7 gün penceresi) — RC-FR-050, 051, 053, 073
+- [x] RC-T21 [T] `MetricsClient.flushIfDue` (günde 1, ayar kapalı, `flags.metrics`, Düşük Veri) — RC-FR-052…056, RC-AC-11
 
 ## Faz E — App entegrasyonu
 - [ ] RC-T30 `Info.plist`/xcconfig anahtarları (`HuzurRemoteBaseURL`, `API_BASE_URL`; değer yok) + `RemoteSync` (ön plan, 6 sa eşiği, geri çekilme) — RC-FR-001, 060, 064
