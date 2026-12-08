@@ -25,6 +25,29 @@ public struct CivilDate: Sendable, Hashable, Comparable, Codable, CustomStringCo
         self.init(year: parts[0], month: parts[1], day: parts[2])
     }
 
+    /// Yalnızca `YYYY-MM-DD` (sıfır dolgulu, gerçek takvim günü) kabul eder. Uzak paket tarihleri için. (RC-FR-073)
+    public init?(strictISO string: String) {
+        let b = Array(string.utf8)
+        guard b.count == 10, b[4] == 0x2D, b[7] == 0x2D else { return nil }
+        func number(_ range: Range<Int>) -> Int? {
+            var value = 0
+            for i in range {
+                guard (0x30...0x39).contains(b[i]) else { return nil }
+                value = value * 10 + Int(b[i] - 0x30)
+            }
+            return value
+        }
+        guard let y = number(0..<4), let m = number(5..<7), let d = number(8..<10), y >= 1, (1...12).contains(m) else {
+            return nil
+        }
+        let utc = TimeZone(identifier: "UTC")!
+        let first = Self.gregorian(utc).date(from: DateComponents(year: y, month: m, day: 1, hour: 12))!
+        guard let length = Self.gregorian(utc).range(of: .day, in: .month, for: first)?.count,
+              (1...length).contains(d)
+        else { return nil }
+        self.init(year: y, month: m, day: d)
+    }
+
     public var description: String {
         String(format: "%04d-%02d-%02d", year, month, day)
     }
@@ -70,6 +93,8 @@ public struct RamadanPeriod: Sendable, Hashable {
         case bundled
         /// `Calendar(identifier: .islamicUmmAlQura)` hesabı; tahminidir.
         case ummAlQura
+        /// Uzak `ramadan` paketindeki onaylı kayıt (RC-FR-033).
+        case remote
     }
 
     public let hijriYear: Int
