@@ -15,7 +15,7 @@ Gizli bilgiler (DB, Redis, S3, imza özel anahtarı, admin parolası) **yalnızc
 
 ## 2. Ortam değişkenleri (adlar)
 
-`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `SIGNING_KEY_ID` (manifest `keyId`), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `SIGNING_KEY_ID` (manifest `keyId`), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `TRUSTED_PROXIES` (CIDR listesi; yalnızca bu adreslerden gelen `X-Forwarded-For` kabul edilir, §7.3).
 
 ## 3. Yayın paketleri (uygulamanın okuduğu tek şey)
 
