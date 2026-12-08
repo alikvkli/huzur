@@ -18,6 +18,10 @@ public final class AppModel {
     public private(set) var isRescheduling = false
     /// Tamamlanan yeniden planlama sayısı; UI testleri yeniden planlamayı gözlemlemek için kullanır (#25).
     public private(set) var rescheduleCount: Int = 0
+    #if DEBUG
+    /// Birleştirme penceresinde bekleyen ya da çalışmakta olan yeniden planlama görevlerinin sayısı.
+    var activeOrPendingRescheduleCount: Int = 0
+    #endif
 
     public let locationService: LocationService
 
@@ -115,7 +119,13 @@ public final class AppModel {
 
     private func scheduleCoalescedReschedule() {
         coalescedRescheduleTask?.cancel()
+        #if DEBUG
+        activeOrPendingRescheduleCount += 1
+        #endif
         coalescedRescheduleTask = Task { [weak self] in
+            #if DEBUG
+            defer { self?.activeOrPendingRescheduleCount -= 1 }
+            #endif
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled, let self else { return }
             await self.reschedule()
@@ -125,6 +135,10 @@ public final class AppModel {
     /// Bildirimleri yeniden planlar, widget zaman çizelgelerini ve Live Activity durumunu günceller. (FR-024)
     public func reschedule(now: Date = .now) async {
         coalescedRescheduleTask?.cancel()
+        #if DEBUG
+        activeOrPendingRescheduleCount += 1
+        defer { activeOrPendingRescheduleCount -= 1 }
+        #endif
         isRescheduling = true
         defer { isRescheduling = false }
 
