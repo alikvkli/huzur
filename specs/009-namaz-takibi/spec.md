@@ -27,7 +27,7 @@ Kullanıcı günün namazlarını kılıp kılmadığını ve geçmişten kalan 
 ### Kılındı işareti
 - **NT-FR-010** Özellik açıkken ana ekrandaki vakit listesinde beş vakit satırında işaret alanı görünür; dokunmak işareti açar/kapatır. Güneş satırında işaret yoktur.
 - **NT-FR-011** Henüz vakti girmemiş namaz işaretlenemez (işaret alanı pasif). Vakti çıkmış ya da süren namaz işaretlenebilir.
-- **NT-FR-012** Takip sayfasında geçmiş günler (en az son 30 gün) seçilip işaretlenebilir/işaret kaldırılabilir. Gelecek günler seçilemez.
+- **NT-FR-012** Takip sayfasında geçmiş günler (son 30 gün; bugün dahil) seçilip işaretlenebilir/işaret kaldırılabilir. Gelecek günler seçilemez.
 - **NT-FR-013** İşaretler cihazda kalıcıdır; konum/saat dilimi değişse de gün anahtarı (yerel `yyyy-MM-dd`) korunur.
 - **NT-FR-014** İşaretlenmemiş geçmiş vakitler kaza borcuna **otomatik eklenmez** (Açık soru 2).
 
@@ -72,7 +72,7 @@ Kullanıcı günün namazlarını kılıp kılmadığını ve geçmişten kalan 
 - Sünnet/nafile namazlar, cuma/bayram/teravih takibi.
 - Otomatik kaza hesaplama, buluğ yaşı/hayız gibi fıkhi hesaplar (Açık soru 1).
 - Hatırlatma/"namazını işaretle" bildirimleri.
-- Widget'tan işaretleme, Live Activity entegrasyonu (sonraki iş olabilir; Açık soru 5).
+- Widget'tan işaretleme, Live Activity entegrasyonu (bu sürümde yok; Açık soru 5).
 - Grafik, seri, rozet, oyunlaştırma, paylaşım, sıralama tablosu.
 - iCloud senkronu, hesap, dışa/içe aktarma.
 
@@ -81,5 +81,5 @@ Kullanıcı günün namazlarını kılıp kılmadığını ve geçmişten kalan 
 2. **İlmi inceleme gerekli:** İşaretlenmemiş geçmiş vakitler kullanıcıya kaza olarak önerilmeli mi? Öneri: hayır; kullanıcı unutmuş olabilir, hüküm verilmez.
 3. **İlmi inceleme gerekli:** "Vaktinde kılındı" ile "kaza olarak kılındı" ayrımı ve vaktin bitişi (ör. Yatsı'nın son vakti, İmsak'a kadar mı) gösterilmeli mi? Öneri: ayrım yok, tek işaret.
 4. Ana ekrandaki işaret alanı vakit satırının içinde mi, yoksa yalnızca takip sayfasında mı olsun? Görsel taslakla karara bağlanır.
-5. İleride widget'tan işaretleme isteniyor mu? (Zikirmatik'in App Intent altyapısı yeniden kullanılabilir.) Bu spec'te yok.
-6. Geçmiş günlerde işaretlenebilir aralık: 30 gün yeterli mi, sınırsız mı?
+5. ~~Widget'tan işaretleme~~ **Karar (2026-12-08):** bu sürümde yok; gerekirse ayrı issue.
+6. ~~İşaretlenebilir aralık~~ **Karar (2026-12-08):** son 30 gün (NT-FR-012).

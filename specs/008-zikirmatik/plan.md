@@ -3,9 +3,10 @@
 ## Mimari
 
 ### HuzurKit (SwiftUI'den bağımsız, `swift test` ile test edilir)
+- **Uzak bayrak** (`Remote/Bundles/ConfigBundle.swift`): `FeatureFlags.dhikr` ve `FlagOverrides.dhikr: Bool?`; `EffectiveRemoteConfig.fallbackFlags` içinde `true` (ZK-FR-042). Sözleşme: `docs/platform/contract.md` §3.2.
 - **`Dhikr/Dhikr.swift`** (yeni modül klasörü `Packages/HuzurKit/Sources/HuzurKit/Dhikr/`)
   - `struct Dhikr: Codable, Sendable, Hashable, Identifiable { id: UUID; name: String; target: Int?; count: Int; rounds: Int; builtInKey: String? }`
-  - `mutating func increment() -> DhikrEvent` (`.counted` / `.targetReached`), `decrement()`, `reset()`. Hedef davranışı Açık soru 3 kararına göre tek yerde (ZK-FR-024).
+  - `mutating func increment() -> DhikrEvent` (`.counted` / `.targetReached`), `decrement()`, `reset()`. Hedefte sayım 0'a döner, `rounds` 1 artar, `.targetReached` döner; tek yerde (ZK-FR-024).
   - Ad doğrulaması (boş değil, ≤ 40), hedef 1…9999 (ZK-FR-021).
 - **`Dhikr/DhikrStore.swift`**
   - `struct DhikrState: Codable { items: [Dhikr]; selectedID: UUID?; hapticsEnabled: Bool = true }` — eksik anahtarlar varsayılan alır (geri uyum).

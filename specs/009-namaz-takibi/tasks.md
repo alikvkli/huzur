@@ -3,7 +3,7 @@
 `[T]` = önce test yazılır (Anayasa V). `[P]` = paralel çalışabilir (ayrık dosya kümeleri).
 
 ## Faz 0 — Kararlar
-- [ ] NT-T01 Açık sorular 4–6 için kullanıcı kararını al, spec'i güncelle
+- [x] NT-T01 Açık sorular 5–6 için kullanıcı kararını al, spec'i güncelle (4 görsel taslakla NT-T03'te)
 - [ ] NT-T02 Açık sorular 1–3 (vitir, kaza hesaplama, vaktinde/kaza ayrımı) için ilmi inceleme (#39'a ekle), kararları spec'e işle
 - [ ] NT-T03 Görsel taslak (ana ekran işaret alanı, takip, kaza, ayarlar) — orkestratör hazırlar, kullanıcı onaylar
 

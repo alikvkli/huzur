@@ -3,13 +3,14 @@
 `[T]` = önce test yazılır (Anayasa V). `[P]` = paralel çalışabilir (ayrık dosya kümeleri).
 
 ## Faz 0 — Kararlar ve içerik
-- [ ] ZK-T01 Açık sorular 3–6 için kullanıcı kararını al, spec'i güncelle
+- [x] ZK-T01 Açık sorular 3, 5, 6 için kullanıcı kararını al, spec'i güncelle (4 görsel taslakla ZK-T03'te)
 - [ ] ZK-T02 Gömülü zikir listesi, yazımlar ve hedefler için ilmi inceleme (#39'a ekle), onay sonrası `reviewed: true` — ZK-FR-020, Açık soru 1–2
 - [ ] ZK-T03 Görsel taslak (sayaç, liste, düzenleme, widget, giriş noktası) — orkestratör hazırlar, kullanıcı onaylar
 
 ## Faz A — HuzurKit çekirdeği
 - [ ] ZK-T10 [T] `Dhikr`: artır/azalt/sıfırla, hedef ve tur, ad/hedef doğrulama — ZK-FR-002, 021, 024, AC-2, AC-3
 - [ ] ZK-T11 [T] `DhikrStore`: App Group anahtarı, Codable geri uyum, art arda `mutate` ile sayım kaybı yok — ZK-FR-004, 032, AC-1
+- [ ] ZK-T13 [T] `FeatureFlags.dhikr` / `FlagOverrides.dhikr`: eksikse `true`, `false` iken giriş/Ayarlar/widget gizli — ZK-FR-042
 - [ ] ZK-T12 [T] `DhikrCatalog` + `dhikr_tr.json`: yalnızca `reviewed: true`, varsayılanları geri yükleme — ZK-FR-020, 022, AC-5
 
 ## Faz B — Uygulama [P]
