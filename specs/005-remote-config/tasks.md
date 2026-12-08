@@ -8,9 +8,9 @@ Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı d�
 - [x] RC-T03 [T] `AppVersion` semver karşılaştırma — RC-FR-009, RC-AC-4
 
 ## Faz B — İstemci ve önbellek (HuzurKit)
-- [ ] RC-T04 [T] `StubURLProtocol` test altyapısı + `TestKeys` — RC-NFR-006
-- [ ] RC-T05 [T] `RemoteCache` (App Group, atomik yazım, okumada SHA) — RC-FR-020…022, RC-AC-6
-- [ ] RC-T06 [T] `RemoteConfigClient` (ETag/304, zaman aşımı, SHA küçük harf hex, minAppVersion, geri yürütme koruması, tur tekilleştirme, politika) + `RemoteValues`/`EmbeddedDefaults` — RC-FR-001…004, 008…012, 023, 062, 063, RC-AC-3…6, RC-AC-12, RC-AC-14
+- [x] RC-T04 [T] `StubURLProtocol` test altyapısı + `TestKeys` — RC-NFR-006
+- [x] RC-T05 [T] `RemoteCache` (App Group, atomik yazım, okumada SHA) — RC-FR-020…022, RC-AC-6
+- [x] RC-T06 [T] `RemoteConfigClient` (ETag/304, zaman aşımı, SHA küçük harf hex, minAppVersion, geri yürütme koruması, tur tekilleştirme, politika) + `RemoteValues`/`EmbeddedDefaults` — RC-FR-001…004, 008…012, 023, 062, 063, RC-AC-3…6, RC-AC-12, RC-AC-14
 
 ## Faz C — Paketler ve birleştiriciler [P]
 - [x] RC-T10 [T] `ConfigBundle` + bayraklar + `minSupportedAppVersion` — RC-FR-030, 031
