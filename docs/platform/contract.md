@@ -109,12 +109,17 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Uçlar: `POST /admin/v1/auth/login`, `POST /admin/v1/auth/refresh`, `POST /admin/v1/auth/logout`, `GET /admin/v1/auth/me`.
 - CSRF: double-submit; cookie `XSRF-TOKEN` (HttpOnly değil), başlık `X-XSRF-TOKEN` (Spring Security varsayılanı). Tüm değiştiren isteklerde zorunlu.
 - Dağıtım: panel ve API **aynı kayıtlı alan adının** alt alan adlarındadır (örn. `admin.<alan>` ve `api.<alan>`), böylece `SameSite=Strict` çalışır. `CORS_ALLOWED_ORIGINS` yalnızca panel kökenini içerir, `allowCredentials=true`.
-- Başarısız girişte kilitleme: 5 hatada 15 dk (Redis).
+- Başarısız girişte kilitleme: 5 hatada 15 dk; kilit `(kullanıcı adı, ipHash)` çiftine bağlıdır, böylece başka bir adresten saldırı yöneticiyi dışarıda bırakamaz. `ipHash` = günlük rastgele tuzla HMAC (tuz Redis'te, 24 saat TTL); ham IP hiçbir yere yazılmaz (Anayasa I). İstemci IP'si yalnızca güvenilen ters vekilin (Traefik) `X-Forwarded-For` başlığından alınır. Ek olarak tüm girişler için genel bir hız sınırı (token bucket) vardır. Redis anahtarlarında ham kullanıcı adı yerine `HMAC(sunucu sırrı, kullanıcı adı)` kullanılır. Acil durumda kilit, Redis'teki `login:lock:*` anahtarları silinerek kaldırılır.
+- CSRF token'ı panel tarafından cookie'den okunamaz (API ayrı host'tadır). Bu yüzden `GET /admin/v1/auth/csrf` → `{ "headerName": "X-XSRF-TOKEN", "token": "…" }` döner; panel bu değeri başlığa koyar, sunucu cookie ile karşılaştırır. `Domain` özniteliği kullanılmaz.
+- TOTP kodu yeniden kullanılamaz: kabul edilen son zaman adımı Redis'te tutulur, eşit ya da daha küçük adımlar reddedilir (RFC 6238 §5.2).
+- Yenileme token'ları bir aileye bağlıdır. İptal edilmiş bir token tekrar gelirse ailedeki bütün token'lar iptal edilir ve `audit_log`'a `refresh_reuse` yazılır. Oturumun mutlak ömrü 30 gündür. Her token kimlik bilgisi parmak izi (`HMAC(JWT_SECRET, ADMIN_PASSWORD_HASH ‖ ADMIN_TOTP_SECRET)`) taşır; parola ya da TOTP sırrı değişince eski token'lar geçersiz olur.
+- Kabul edilen riskler: `totp-required` yanıtı parolanın doğru olduğunu ele verir (iki adımlı giriş için bilinçli); çıkıştan sonra erişim JWT'si en çok 15 dk daha geçerlidir.
+- Prod'da `/v3/api-docs` kapalıdır; panel tipleri repodaki OpenAPI anlık görüntüsünden üretilir.
 
 ### 7.4 Kaynaklar, onay ve okuma uçları
 - Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğenin pakete giren herhangi bir alanı değişirse `reviewed=false`'a döner ve yeniden onay ister; yalnızca `reviewNote` değişikliği onayı bozmaz. Onay geri çekme: `POST …/{id}/unapprove`.
 - Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
-- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`.
+- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`, `refresh_reuse`.
 - Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
 - Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `totp-required`, `locked`, `conflict`, `not-found`).
