@@ -40,6 +40,6 @@ Faz E notları (#58):
 - Widget ve Live Activity'deki Ramazan etiketleri (`RamadanDisplay`) henüz gömülü `RamadanCopy.shipped` kapısını kullanır; uzak `copy` onayı ana ekran, İmsakiye ve bildirimlere uygulanır.
 
 ## Faz F — Gizlilik ve doğrulama
-- [ ] RC-T40 Gizlilik politikası metni ve App Privacy etiketi ("Data Not Linked to You" → Usage Data / Product Interaction) — RC-FR-070 — #26 ile birlikte
+- [x] RC-T40 Gizlilik politikası metni ve App Privacy etiketi ("Data Not Linked to You" → Usage Data / Product Interaction) — RC-FR-070 — #26 ile birlikte — metin: `docs/privacy/gizlilik-politikasi.md`, etiket: `docs/privacy/app-privacy-etiketi.md`, `PrivacyInfo.xcprivacy` (App + Widgets); App Store Connect girişi #26
 - [x] RC-T41 Bağımlılık taraması: `PrayerTimes/` ve `Notifications/` → `Remote/` import yok; `URLSession` yalnızca iki istemcide; yeni SDK yok — RC-FR-024, 072, RC-AC-7, RC-AC-13
 - [ ] RC-T42 `swift test` + `xcodebuild` (App + Widgets) + staging yayınına karşı uçtan uca manuel tur (imzalı manifest, çevrimdışı, Düşük Veri) — RC-AC-13
