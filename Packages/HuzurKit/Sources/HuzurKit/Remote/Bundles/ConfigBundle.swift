@@ -1,0 +1,97 @@
+import Foundation
+
+/// Uzaktan açılıp kapatılabilen özellikler. Bayrak yalnızca var olan bir özelliği gizler. (RC-FR-030)
+public struct FeatureFlags: Sendable, Hashable, Codable {
+    public var ramadanMode: Bool
+    public var liveActivity: Bool
+    public var qibla: Bool
+    public var metrics: Bool
+
+    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool) {
+        self.ramadanMode = ramadanMode
+        self.liveActivity = liveActivity
+        self.qibla = qibla
+        self.metrics = metrics
+    }
+}
+
+/// `config.flags`: pakette bulunan bayraklar. Eksik bayrak `nil`dır ve gömülü varsayılanı alır; bilinmeyen bayrak yok sayılır.
+public struct FlagOverrides: Sendable, Hashable, Decodable {
+    public let ramadanMode: Bool?
+    public let liveActivity: Bool?
+    public let qibla: Bool?
+    public let metrics: Bool?
+
+    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil) {
+        self.ramadanMode = ramadanMode
+        self.liveActivity = liveActivity
+        self.qibla = qibla
+        self.metrics = metrics
+    }
+
+    /// Paketteki bayrakları gömülü varsayılanların üzerine uygular.
+    public func resolved(over defaults: FeatureFlags) -> FeatureFlags {
+        FeatureFlags(
+            ramadanMode: ramadanMode ?? defaults.ramadanMode,
+            liveActivity: liveActivity ?? defaults.liveActivity,
+            qibla: qibla ?? defaults.qibla,
+            metrics: metrics ?? defaults.metrics
+        )
+    }
+}
+
+/// `config.updateMessage`. `url` yalnızca `https://apps.apple.com/` ile başlıyorsa tutulur. (RC-FR-031)
+public struct UpdateMessage: Sendable, Hashable, Decodable {
+    public static let allowedURLPrefix = "https://apps.apple.com/"
+
+    public let title: String
+    public let body: String
+    public let url: URL?
+
+    private enum CodingKeys: String, CodingKey { case title, body, url }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        title = try c.decodeNonBlankString(forKey: .title)
+        body = try c.decodeNonBlankString(forKey: .body)
+        let raw = (try? c.decodeIfPresent(String.self, forKey: .url)) ?? nil
+        if let raw, raw.hasPrefix(Self.allowedURLPrefix) {
+            url = URL(string: raw)
+        } else {
+            url = nil
+        }
+    }
+}
+
+/// Ana ekrandaki kapatılabilir güncelleme notu. `title`/`body` `nil` ise yerel nötr metin gösterilir. (RC-FR-031)
+public struct UpdateNotice: Sendable, Hashable {
+    public let title: String?
+    public let body: String?
+    public let url: URL?
+}
+
+/// `config` paketi (sözleşme §3.2). (RC-FR-030, 031)
+public struct ConfigBundle: RemoteBundle, Hashable {
+    public static let kind = BundleKind.config
+
+    public let flags: FlagOverrides
+    public let minSupportedAppVersion: AppVersion
+    /// Bozuk ya da eksik alanlı mesaj yok sayılır (`nil`); bayraklar yine uygulanır.
+    public let updateMessage: UpdateMessage?
+
+    private enum CodingKeys: String, CodingKey { case flags, minSupportedAppVersion, updateMessage }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        flags = try c.decode(FlagOverrides.self, forKey: .flags)
+        minSupportedAppVersion = try c.decode(AppVersion.self, forKey: .minSupportedAppVersion)
+        updateMessage = (try? c.decodeIfPresent(UpdateMessage.self, forKey: .updateMessage)) ?? nil
+    }
+
+    /// Uygulama sürümü `minSupportedAppVersion`'dan küçükse gösterilecek not; değilse `nil`.
+    /// Uygulama hiçbir koşulda kilitlenmez ya da işlevini kısıtlamaz.
+    public func updateNotice(for appVersion: AppVersion) -> UpdateNotice? {
+        guard appVersion < minSupportedAppVersion else { return nil }
+        return UpdateNotice(title: updateMessage?.title, body: updateMessage?.body, url: updateMessage?.url)
+    }
+}

@@ -13,12 +13,12 @@ Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı d�
 - [ ] RC-T06 [T] `RemoteConfigClient` (ETag/304, zaman aşımı, SHA küçük harf hex, minAppVersion, geri yürütme koruması, tur tekilleştirme, politika) + `RemoteValues`/`EmbeddedDefaults` — RC-FR-001…004, 008…012, 023, 062, 063, RC-AC-3…6, RC-AC-12, RC-AC-14
 
 ## Faz C — Paketler ve birleştiriciler [P]
-- [ ] RC-T10 [T] `ConfigBundle` + bayraklar + `minSupportedAppVersion` — RC-FR-030, 031
-- [ ] RC-T11 [T] `ContentBundle` + `ContentRepository.merged` (`reviewed` süzmesi) — RC-FR-013, 032, RC-AC-8
-- [ ] RC-T12 [T] `RamadanBundle` + takvim birleştirme (#33'e bağlı; `YYYY-MM-DD`) — RC-FR-033, RC-FR-073, RC-AC-9, RC-AC-15
-- [ ] RC-T13 [T] `CopyBundle` + `RamadanCopy` onay kapısı (#33'e bağlı) — RC-FR-034, RC-AC-9
-- [ ] RC-T14 [T] `AnnouncementsBundle` + `AnnouncementPicker` (RFC 3339 UTC `Z`) — RC-FR-035, RC-FR-073
-- [ ] RC-T15 [T] `CitiesBundle` + `CityOverrides` aralık doğrulaması — RC-FR-036, RC-AC-10
+- [x] RC-T10 [T] `ConfigBundle` + bayraklar + `minSupportedAppVersion` — RC-FR-030, 031
+- [x] RC-T11 [T] `ContentBundle` + `ContentRepository.merged` (`reviewed` süzmesi) — RC-FR-013, 032, RC-AC-8
+- [x] RC-T12 [T] `RamadanBundle` + takvim birleştirme (#33'e bağlı; `YYYY-MM-DD`) — RC-FR-033, RC-FR-073, RC-AC-9, RC-AC-15
+- [x] RC-T13 [T] `CopyBundle` + `RamadanCopy` onay kapısı (#33'e bağlı) — RC-FR-034, RC-AC-9
+- [x] RC-T14 [T] `AnnouncementsBundle` + `AnnouncementPicker` (RFC 3339 UTC `Z`) — RC-FR-035, RC-FR-073
+- [x] RC-T15 [T] `CitiesBundle` + `CityOverrides` aralık doğrulaması — RC-FR-036, RC-AC-10
 
 ## Faz D — Metrik [P]
 - [ ] RC-T20 [T] `MetricsCounter` izin listesi + `MetricsStore` (yerel gün `YYYY-MM-DD`, kırpma, yerel 7 gün penceresi) — RC-FR-050, 051, 053, 073
