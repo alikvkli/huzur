@@ -231,6 +231,7 @@ struct DependencyAuditTests {
         ]
         let allowedAppleAppImports: Set<String> = allowedHuzurKitImports.union([
             "ActivityKit",
+            "AlarmKit",
             "BackgroundTasks",
             "CoreLocation",
             "HuzurKit",

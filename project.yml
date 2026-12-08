@@ -43,6 +43,8 @@ targets:
           EXCLUDED_SOURCE_FILE_NAMES: "NextPrayerWidget.swift DayTimesWidget.swift DailyVerseWidget.swift PrayerLiveActivity.swift PrayerTimelineProvider.swift WidgetFormatting.swift WidgetGalleryView.swift"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app
+        # AlarmKit yalnızca iOS 26+; iOS 18–25'te açılışta yüklenmesin.
+        OTHER_LDFLAGS: "$(inherited) -weak_framework AlarmKit"
         INFOPLIST_KEY_CFBundleDisplayName: Huzur
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -53,6 +55,8 @@ targets:
         CFBundleDevelopmentRegion: tr
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
         NSSupportsLiveActivities: true
+        # AK-FR-003: iOS 26+ "Alarm olarak çal" izni.
+        NSAlarmKitUsageDescription: "Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir."
         BGTaskSchedulerPermittedIdentifiers:
           - com.huzur.app.refresh
         UIBackgroundModes:
