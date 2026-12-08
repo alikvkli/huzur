@@ -78,7 +78,7 @@ Content-Type: application/json
 - Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`.
 - Yayın: `POST /admin/v1/releases` (seçilen kind'lar için paket üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases`, `POST /admin/v1/releases/{id}/rollback`.
 - Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
-- Denetim kaydı: her yazma işlemi `audit_log` tablosuna (kim, ne, ne zaman, önce/sonra) yazılır.
+- Denetim kaydı tutulmaz (karar 2026-12-08, kullanıcı: panele tek yönetici girer). Ne zaman ne yayınlandığı `releases` kaydında, onaylar ilgili kaydın `reviewedAt`/`reviewNote` alanlarında görülür. Güvenlik olayları (`login_failed`, `locked`, `refresh_reuse`) yalnızca uygulama loguna, kişisel veri içermeden yazılır.
 - OpenAPI: `/v3/api-docs`; web istemcisi bu şemadan tip üretir.
 - `reviewed` alanı yalnızca açık bir "Onayla" eylemiyle `true` olur; onaylayan ve tarih kaydedilir. Dini içerikte onay tek yönetici tarafından verilir (karar 2026-12-08); ilmi inceleme kaydı `reviewNote` alanında tutulur.
 
@@ -111,14 +111,13 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Dağıtım: panel ve API **aynı kayıtlı alan adının** alt alan adlarındadır (örn. `admin.<alan>` ve `api.<alan>`), böylece `SameSite=Strict` çalışır. `CORS_ALLOWED_ORIGINS` yalnızca panel kökenini içerir, `allowCredentials=true`.
 - Başarısız girişte kilitleme: 5 hatada 15 dk; kilit `(kullanıcı adı, ipHash)` çiftine bağlıdır, böylece başka bir adresten saldırı yöneticiyi dışarıda bırakamaz. `ipHash` = günlük rastgele tuzla HMAC (tuz Redis'te, 24 saat TTL); ham IP hiçbir yere yazılmaz (Anayasa I). İstemci IP'si yalnızca güvenilen ters vekilin (Traefik) `X-Forwarded-For` başlığından alınır. Ek olarak tüm girişler için genel bir hız sınırı (token bucket) vardır. Redis anahtarlarında ham kullanıcı adı yerine `HMAC(sunucu sırrı, kullanıcı adı)` kullanılır. Acil durumda kilit, Redis'teki `login:lock:*` anahtarları silinerek kaldırılır.
 - CSRF token'ı panel tarafından cookie'den okunamaz (API ayrı host'tadır). Bu yüzden `GET /admin/v1/auth/csrf` → `{ "headerName": "X-XSRF-TOKEN", "token": "…" }` döner; panel bu değeri başlığa koyar, sunucu cookie ile karşılaştırır. `Domain` özniteliği kullanılmaz.
-- Yenileme token'ları bir aileye bağlıdır. İptal edilmiş bir token tekrar gelirse ailedeki bütün token'lar iptal edilir ve `audit_log`'a `refresh_reuse` yazılır. Oturumun mutlak ömrü 30 gündür. Her token kimlik bilgisi parmak izi (`HMAC(JWT_SECRET, ADMIN_PASSWORD_HASH)`) taşır; parola değişince eski token'lar geçersiz olur.
+- Yenileme token'ları bir aileye bağlıdır. İptal edilmiş bir token tekrar gelirse ailedeki bütün token'lar iptal edilir ve uygulama loguna `refresh_reuse` uyarısı yazılır. Oturumun mutlak ömrü 30 gündür. Her token kimlik bilgisi parmak izi (`HMAC(JWT_SECRET, ADMIN_PASSWORD_HASH)`) taşır; parola değişince eski token'lar geçersiz olur.
 - Kabul edilen riskler: hesap yalnızca parolayla korunur (TOTP yok); çıkıştan sonra erişim JWT'si en çok 15 dk daha geçerlidir.
 - Prod'da `/v3/api-docs` kapalıdır; panel tipleri repodaki OpenAPI anlık görüntüsünden üretilir.
 
 ### 7.4 Kaynaklar, onay ve okuma uçları
 - Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğenin pakete giren herhangi bir alanı değişirse `reviewed=false`'a döner ve yeniden onay ister; yalnızca `reviewNote` değişikliği onayı bozmaz. Onay geri çekme: `POST …/{id}/unapprove`.
 - Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
-- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`, `refresh_reuse`.
 - Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
 - Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `invalid-credentials`, `locked`, `conflict`, `not-found`).
