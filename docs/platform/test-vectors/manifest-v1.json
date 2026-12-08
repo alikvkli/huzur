@@ -1,0 +1,56 @@
+{
+  "_note": "TEST VEKTÖRÜ — RFC 8032 §7.1 TEST 1 anahtarı herkese açıktır. Üretimde ASLA kullanılmaz. Java (huzur-admin-api) ve Swift (HuzurKit) aynı baytları üretmeli/doğrulamalıdır.",
+  "keyId": "test-rfc8032-1",
+  "publicKeyRawBase64": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+  "privateKeyPkcs8Base64": "MC4CAQAwBQYDK2VwBCIEIJ1hsZ3v/VpguoRK9JLsLMREScVpezJpGXA7rAMcrn9g",
+  "configBundle": {
+    "json": {
+      "flags": {
+        "ramadanMode": true,
+        "liveActivity": true,
+        "qibla": false,
+        "metrics": true
+      },
+      "minSupportedAppVersion": "1.0.0",
+      "updateMessage": {
+        "title": "Yeni sürüm",
+        "body": "Kıble pusulası iyileştirildi — güncelleyin.",
+        "url": "https://example.com/guncelle"
+      }
+    },
+    "canonicalUtf8": "{\"flags\":{\"liveActivity\":true,\"metrics\":true,\"qibla\":false,\"ramadanMode\":true},\"minSupportedAppVersion\":\"1.0.0\",\"updateMessage\":{\"body\":\"Kıble pusulası iyileştirildi — güncelleyin.\",\"title\":\"Yeni sürüm\",\"url\":\"https://example.com/guncelle\"}}",
+    "sha256": "0d415c3fc636864da22ce70927f4f995b5b522ff6303b298cef2f815d36b99f7"
+  },
+  "manifestUnsigned": {
+    "schema": 1,
+    "publishedAt": "2026-12-08T10:00:00Z",
+    "bundles": {
+      "config": {
+        "version": 12,
+        "sha256": "0d415c3fc636864da22ce70927f4f995b5b522ff6303b298cef2f815d36b99f7",
+        "minAppVersion": "1.0.0"
+      }
+    },
+    "keyId": "test-rfc8032-1"
+  },
+  "manifestCanonicalUtf8": "{\"bundles\":{\"config\":{\"minAppVersion\":\"1.0.0\",\"sha256\":\"0d415c3fc636864da22ce70927f4f995b5b522ff6303b298cef2f815d36b99f7\",\"version\":12}},\"keyId\":\"test-rfc8032-1\",\"publishedAt\":\"2026-12-08T10:00:00Z\",\"schema\":1}",
+  "signatureBase64": "0fjhYEC0QkuPLtbXLB9J7iA/JXKURfOD5GEBdgwd3q/jGVtSjvnRVABZLO1zvMBYCNjm7XXopkhKeG4AWsGFAg==",
+  "manifestSigned": {
+    "schema": 1,
+    "publishedAt": "2026-12-08T10:00:00Z",
+    "bundles": {
+      "config": {
+        "version": 12,
+        "sha256": "0d415c3fc636864da22ce70927f4f995b5b522ff6303b298cef2f815d36b99f7",
+        "minAppVersion": "1.0.0"
+      }
+    },
+    "keyId": "test-rfc8032-1",
+    "signature": "0fjhYEC0QkuPLtbXLB9J7iA/JXKURfOD5GEBdgwd3q/jGVtSjvnRVABZLO1zvMBYCNjm7XXopkhKeG4AWsGFAg=="
+  },
+  "negative": {
+    "tamperedPayload": "{\"bundles\":{\"config\":{\"minAppVersion\":\"1.0.0\",\"sha256\":\"0d415c3fc636864da22ce70927f4f995b5b522ff6303b298cef2f815d36b99f7\",\"version\":13}},\"keyId\":\"test-rfc8032-1\",\"publishedAt\":\"2026-12-08T10:00:00Z\",\"schema\":1}",
+    "unpaddedSignature": "0fjhYEC0QkuPLtbXLB9J7iA/JXKURfOD5GEBdgwd3q/jGVtSjvnRVABZLO1zvMBYCNjm7XXopkhKeG4AWsGFAg",
+    "unknownKeyId": "2099-01"
+  }
+}
