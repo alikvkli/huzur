@@ -51,7 +51,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 
 ### 3.2 Paket içerikleri (özet şema)
 
-- **config:** `{ "flags": { "ramadanMode": true, "liveActivity": true, "qibla": true, "metrics": true }, "minSupportedAppVersion": "1.0.0", "updateMessage": null | { "title", "body", "url" } }`
+- **config:** `{ "flags": { "ramadanMode": true, "liveActivity": true, "qibla": true, "dhikr": true, "metrics": true }, "minSupportedAppVersion": "1.0.0", "updateMessage": null | { "title", "body", "url" } }`
 - **content:** `{ "items": [ { "id", "kind": "ayet"|"hadis", "text", "reference", "source", "reviewed": true, "reviewedAt" } ] }`. Yalnızca `reviewed: true` öğeler pakete girer.
 - **ramadan:** `{ "years": [ { "hijriYear": 1448, "start": "2027-02-08", "end": "2027-03-09", "specialDays": [ { "date", "key": "kadir"|"arife"|"bayram" } ], "reviewed": true } ] }`
 - **copy:** `{ "strings": { "<key>": { "tr": "…", "reviewed": true } } }`. Uygulamadaki onay kapısı (`RamadanCopy` vb.) yalnızca burada `reviewed: true` olan anahtarları açar.

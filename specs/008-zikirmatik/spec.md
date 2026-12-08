@@ -9,7 +9,7 @@ Kullanıcı tesbihatı ya da gün içindeki zikrini saymak için ayrı bir zikir
 - **Zikir**: Adı ve isteğe bağlı hedef sayısı olan bir sayaç (ör. "Sübhânallah · 33").
 - **Sayım**: Zikrin o anki değeri. Kullanıcı sıfırlayana kadar korunur.
 - **Hedef**: Ulaşıldığında haptik + görsel işaret verilen sayı. Hedef yoksa sayaç sınırsızdır.
-- **Tur**: Hedefe her ulaşmada sayım sıfırdan devam eder ve tur sayısı bir artar (bkz. Açık soru 3).
+- **Tur**: Hedefe her ulaşmada sayım sıfırdan devam eder ve tur sayısı bir artar (Karar: Açık soru 3).
 
 ## Kullanıcı senaryoları
 1. **Ayşe, namaz sonrası tesbihat.** Ana ekrandan Zikirmatik'i açıyor, ekranın herhangi bir yerine dokunarak sayıyor. 33'e gelince telefon belirgin titriyor; bakmadan bir sonraki zikre geçiyor.
@@ -36,7 +36,7 @@ Kullanıcı tesbihatı ya da gün içindeki zikrini saymak için ayrı bir zikir
 - **ZK-FR-021** Kullanıcı kendi zikrini ekleyebilir: ad (zorunlu, en fazla 40 karakter) ve hedef (isteğe bağlı, 1–9999).
 - **ZK-FR-022** Kullanıcı zikrin adını/hedefini düzenleyebilir, silebilir ve sırasını değiştirebilir. Gömülü zikirler silinebilir; "Varsayılanları geri yükle" ile geri gelir.
 - **ZK-FR-023** Seçili (son kullanılan) zikir hatırlanır; sayaç ekranı onunla açılır.
-- **ZK-FR-024** Hedefe ulaşıldığında sayım sıfırdan devam eder ve tur sayısı 1 artar (Açık soru 3 kararına göre değişebilir).
+- **ZK-FR-024** Hedefe ulaşıldığında sayım sıfırdan devam eder ve tur sayısı 1 artar; hedef anında güçlü haptik verilir (ZK-FR-011). Otomatik sonraki zikre geçiş yoktur.
 
 ### Widget
 - **ZK-FR-030** Seçili zikri gösteren widget: ad, sayım, varsa hedef ("12 / 33"). Aileler: `systemSmall`, `accessoryCircular`, `accessoryRectangular`.
@@ -47,6 +47,7 @@ Kullanıcı tesbihatı ya da gün içindeki zikrini saymak için ayrı bir zikir
 ### Giriş noktası
 - **ZK-FR-040** Ana ekrandan tek dokunuşla ulaşılır (Kıble ile aynı yaklaşım: ana ekrandaki bir satır/eylem → sayfa). Yeri görsel taslakla belirlenir.
 - **ZK-FR-041** Ayarlar'da "Zikirmatik" satırı: haptik aç/kapa, varsayılanları geri yükle.
+- **ZK-FR-042** Zikirmatik uzak bayrakla (`config.flags.dhikr`, gömülü varsayılan `true`) gizlenebilir; bayrak kapalıyken ana ekran girişi, Ayarlar satırı ve widget içeriği görünmez, kayıtlı sayımlar silinmez (Kıble ile aynı yaklaşım, RC-FR-030). Anonim metrik sayacı eklenmez.
 
 ### Kalite
 - **ZK-NFR-001** Ağ erişimi, yeni izin ya da SDK yoktur. Veri yalnızca App Group `UserDefaults`'ta tutulur; iCloud yedeği/senkronu yoktur (Anayasa I).
@@ -81,7 +82,7 @@ Kullanıcı tesbihatı ya da gün içindeki zikrini saymak için ayrı bir zikir
 ## Açık sorular
 1. **İlmi inceleme gerekli:** Gömülü zikir listesi hangi zikirlerden oluşmalı ve varsayılan hedefler (ör. 33/33/33/1 namaz sonrası tesbihat, 100 istiğfar) ne olmalı? Kaynak künyeleri (#39'a eklenecek).
 2. **İlmi inceleme gerekli:** Zikir adlarının yazımı (ör. "Sübhânallah" / "Sübhanallah") ve Arapça asıl metin ile anlam gösterilecek mi?
-3. Hedefe ulaşınca davranış: (a) sıfırla + tur say (varsayılan önerisi), (b) saymaya devam et (34, 35…), (c) sıradaki zikre geç (namaz sonrası tesbihat zinciri). Kullanıcı kararı.
+3. ~~Hedefe ulaşınca davranış~~ **Karar (2026-12-08):** sıfırla + tur say (ZK-FR-024).
 4. Giriş noktası: ana ekranda satır mı, Kıble ile birlikte bir eylem alanı mı? Görsel taslakla karara bağlanır.
-5. Zikirmatik, Kıble gibi bir uzak bayrakla (`remote.flags`) açılıp kapatılabilsin mi? Öneri: hayır (ağdan bağımsız, sade).
-6. Anonim metrik sayacı (`zikirmatik_open` gibi) eklensin mi? Anayasa I'e uygun ama gerekli değil; öneri: hayır.
+5. ~~Uzak bayrak~~ **Karar (2026-12-08):** evet, `config.flags.dhikr` (ZK-FR-042).
+6. ~~Anonim metrik sayacı~~ **Karar (2026-12-08):** hayır.
