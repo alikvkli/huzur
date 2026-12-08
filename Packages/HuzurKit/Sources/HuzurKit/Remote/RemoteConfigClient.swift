@@ -1,0 +1,527 @@
+import Foundation
+import os
+
+/// Yenileme turunun tümünü başarısız kılan hatalar. Kullanıcıya gösterilmez (RC-NFR-005).
+public enum RemoteConfigError: Error, Sendable, Equatable {
+    /// Ağ yok ya da sunucuya ulaşılamıyor.
+    case offline
+    /// Manifest ya da tur zaman aşımı (RC-FR-004).
+    case timeout
+    /// Tur iptal edildi (ör. arka plan görevinin süresi doldu, RC-FR-061).
+    case cancelled
+    /// Diğer `URLError` kodları.
+    case network(code: Int)
+    /// Manifest isteği `200`/`304` dışında yanıt aldı.
+    case httpStatus(Int)
+    /// Yanıt HTTP değil ya da beklenmeyen biçimde (ör. ETag gönderilmeden `304`).
+    case invalidResponse
+    /// Manifest imza/şema doğrulamasından geçmedi (RC-FR-005…007).
+    case manifest(SignatureVerificationError)
+    /// Önbelleğe yazılamadı.
+    case storage
+}
+
+/// Tek bir `kind`'ın reddedilme nedeni. Diğer `kind`'ları etkilemez (RC-FR-012).
+public enum BundleRejection: Sendable, Equatable {
+    /// `sha256` 64 karakter küçük harf hex değil (RC-FR-008, RC-FR-073).
+    case invalidSHA256Format
+    /// Sürüm önbellektekinden düşük (RC-FR-010, geri yürütme koruması).
+    case rollback(cachedVersion: Int, offeredVersion: Int)
+    /// Aynı sürüm numarası farklı `sha256` ile geldi (RC-FR-010).
+    case versionReuse(version: Int)
+    /// `minAppVersion` uygulama sürümünden büyük (RC-FR-009).
+    case requiresNewerApp(minAppVersion: String)
+    /// İndirilen baytların SHA-256'sı manifest'le uyuşmuyor (RC-FR-008).
+    case hashMismatch
+    /// Paket şeması çözülemedi (RC-FR-011).
+    case invalidContent
+}
+
+/// Etkin değerler değiştiğinde yayılan olay (RC-FR-025).
+public struct RemoteValuesChange: Sendable, Equatable {
+    public let kinds: Set<BundleKind>
+    public let values: RemoteValues
+}
+
+/// Varsayılan paket doğrulayıcıları. Tipli paket modelleri (Faz C, #56) kendi doğrulayıcılarını bağlar.
+public enum RemoteBundleValidation {
+    /// Gövde geçerli bir JSON nesnesiyse kabul eder (RC-FR-011'in asgari koşulu).
+    public static let isJSONObject: RemoteConfigClient.BundleValidator = { _, data in
+        guard let root = try? CanonicalJSON.parseRoot(from: data), case .object = root else { return false }
+        return true
+    }
+}
+
+/// İmzalı manifest ve paketleri `PUBLIC_BASE_URL` altından indiren, doğrulayan ve önbelleğe yazan istemci
+/// (sözleşme §3, RC-FR-001…012, 023, 062, 063).
+///
+/// - Yalnızca `URLSession` ve yalnızca `{baseURL}/v1/manifest.json` ile `{baseURL}/v1/bundles/{kind}/{version}.json`
+///   istenir; API çağrısı yoktur. İstekler anonimdir (RC-FR-002).
+/// - Tur önce ağ aşamasını (manifest + paketler, bellekte) tamamlar, sonra önbelleğe yazar. Zaman aşımı ya da
+///   iptal ağ aşamasında olursa hiçbir şey yazılmaz ve etkin değerler değişmez (RC-FR-004).
+/// - Aynı anda tek tur çalışır; eşzamanlı `refresh()` çağrıları süren turu bekler (RC-FR-063).
+/// - Vakit hesabı ve bildirim planlaması bu türü çağırmaz (RC-FR-024).
+public actor RemoteConfigClient {
+    public typealias BundleValidator = @Sendable (BundleKind, Data) -> Bool
+
+    /// İstek ve tur zaman aşımları (RC-FR-004).
+    public struct Timeouts: Sendable, Equatable {
+        public var manifest: TimeInterval
+        public var bundle: TimeInterval
+        public var round: TimeInterval
+
+        public init(manifest: TimeInterval, bundle: TimeInterval, round: TimeInterval) {
+            self.manifest = manifest
+            self.bundle = bundle
+            self.round = round
+        }
+
+        /// Manifest 10 sn, paket başına 15 sn, tüm tur 30 sn.
+        public static let standard = Timeouts(manifest: 10, bundle: 15, round: 30)
+    }
+
+    /// Tur kapsamı (RC-FR-062).
+    public enum RefreshPolicy: Sendable, Equatable {
+        /// Manifest ve değişen paketler.
+        case full
+        /// Yalnızca manifest denetlenir; paketler sonraki uygun tura ertelenir (Düşük Güç / Düşük Veri).
+        case manifestOnly
+
+        public init(isLowPowerMode: Bool, isConstrainedNetwork: Bool) {
+            self = (isLowPowerMode || isConstrainedNetwork) ? .manifestOnly : .full
+        }
+    }
+
+    /// Bir yenileme turunun sonucu.
+    public struct RefreshOutcome: Sendable, Equatable {
+        public enum Status: Sendable, Equatable {
+            /// Sunucu `304` döndü; önbellek güncel.
+            case notModified
+            /// Yeni manifest doğrulandı ve işlendi.
+            case checked
+            /// Tur başarısız; önbellek ve etkin değerler değişmedi.
+            case failed(RemoteConfigError)
+        }
+
+        public var status: Status
+        /// Kabul edilip önbelleğe yazılan `kind`'lar.
+        public var updated: Set<BundleKind>
+        /// Reddedilen `kind`'lar ve nedenleri.
+        public var rejected: [BundleKind: BundleRejection]
+        /// Bu turda indirilemeyen ya da politika gereği ertelenen `kind`'lar; sonraki turda yeniden denenir.
+        public var deferred: Set<BundleKind>
+
+        public init(
+            status: Status,
+            updated: Set<BundleKind> = [],
+            rejected: [BundleKind: BundleRejection] = [:],
+            deferred: Set<BundleKind> = []
+        ) {
+            self.status = status
+            self.updated = updated
+            self.rejected = rejected
+            self.deferred = deferred
+        }
+
+        public static func failed(_ error: RemoteConfigError) -> RefreshOutcome {
+            RefreshOutcome(status: .failed(error))
+        }
+
+        public var succeeded: Bool {
+            if case .failed = status { return false }
+            return true
+        }
+    }
+
+    private static let logger = Logger(subsystem: "com.huzur.app", category: "RemoteConfig")
+
+    private let baseURL: URL
+    private let cache: RemoteCache
+    private let verifier: SignatureVerifier
+    private let appVersion: AppVersion
+    private let session: URLSession
+    private let embedded: EmbeddedDefaults
+    private let timeouts: Timeouts
+    private let validator: BundleValidator
+    private let now: @Sendable () -> Date
+
+    private var currentRound: (id: UUID, task: Task<RefreshOutcome, Never>)?
+    private var subscribers: [UUID: AsyncStream<RemoteValuesChange>.Continuation] = [:]
+
+    /// - Parameters:
+    ///   - baseURL: `PUBLIC_BASE_URL` (xcconfig → `Info.plist`; RC-FR-001). Yalnızca `https`.
+    ///   - session: Verilmezse `makeSessionConfiguration(timeouts:)` ile anonim oturum kurulur.
+    ///   - validator: Paket şeması doğrulayıcısı (RC-FR-011); tipli modeller Faz C'de bağlanır.
+    public init(
+        baseURL: URL,
+        cache: RemoteCache,
+        verifier: SignatureVerifier,
+        appVersion: AppVersion,
+        session: URLSession? = nil,
+        embedded: EmbeddedDefaults = .standard,
+        timeouts: Timeouts = .standard,
+        validator: @escaping BundleValidator = RemoteBundleValidation.isJSONObject,
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        precondition(baseURL.scheme == "https", "Uzak yapılandırma yalnızca https üzerinden indirilir.")
+        self.baseURL = baseURL
+        self.cache = cache
+        self.verifier = verifier
+        self.appVersion = appVersion
+        self.session = session ?? URLSession(configuration: Self.makeSessionConfiguration(timeouts: timeouts))
+        self.embedded = embedded
+        self.timeouts = timeouts
+        self.validator = validator
+        self.now = now
+    }
+
+    /// Anonim oturum yapılandırması (RC-FR-002): ephemeral, çerez/kimlik deposu yok, HTTP önbelleği yok
+    /// (ETag'i istemci kendisi yönetir), ek başlık yok.
+    public static func makeSessionConfiguration(timeouts: Timeouts = .standard) -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.urlCredentialStorage = nil
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpAdditionalHeaders = nil
+        configuration.waitsForConnectivity = false
+        configuration.timeoutIntervalForRequest = max(timeouts.manifest, timeouts.bundle)
+        configuration.timeoutIntervalForResource = timeouts.round
+        return configuration
+    }
+
+    // MARK: - Genel API
+
+    /// Bir yenileme turu çalıştırır; süren bir tur varsa onu bekler (RC-FR-063).
+    ///
+    /// Çağıranın görevinin iptali turu iptal etmez (tur diğer bekleyenlerle paylaşılır); turu durdurmak için `cancel()`.
+    public func refresh(policy: RefreshPolicy = .full) async -> RefreshOutcome {
+        if let currentRound {
+            return await currentRound.task.value
+        }
+        let id = UUID()
+        let task = Task { () -> RefreshOutcome in
+            let outcome = await self.performRound(policy: policy)
+            self.finishRound(id)
+            return outcome
+        }
+        currentRound = (id, task)
+        return await task.value
+    }
+
+    /// Süren turu iptal eder; ağ aşamasındaysa hiçbir şey yazılmaz (RC-FR-061).
+    public func cancel() {
+        currentRound?.task.cancel()
+    }
+
+    /// Önbellekten (yoksa gömülü varsayılandan) etkin değerler; ağsız (RC-FR-023).
+    public func currentValues() -> RemoteValues {
+        RemoteValues.load(cache: cache, embedded: embedded)
+    }
+
+    /// Son başarılı manifest denetimi (`200` ya da `304`); ön plan eşiği/geri çekilme için (RC-FR-060, 064).
+    public func lastCheckedAt() -> Date? {
+        cache.loadIndex().lastCheckedAt
+    }
+
+    /// Etkin değerler her değiştiğinde olay yayan akış (RC-FR-025).
+    public func changes() -> AsyncStream<RemoteValuesChange> {
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: RemoteValuesChange.self,
+            bufferingPolicy: .bufferingNewest(1)
+        )
+        let id = UUID()
+        subscribers[id] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.removeSubscriber(id) }
+        }
+        return stream
+    }
+
+    // MARK: - Tur
+
+    private func finishRound(_ id: UUID) {
+        if currentRound?.id == id {
+            currentRound = nil
+        }
+    }
+
+    private func removeSubscriber(_ id: UUID) {
+        subscribers[id] = nil
+    }
+
+    private func performRound(policy: RefreshPolicy) async -> RefreshOutcome {
+        let index = cache.loadIndex()
+        // ETag yalnızca aynı uygulama sürümüyle tam işlenmiş bir manifest için gönderilir; sürüm değişince
+        // (yeni doğrulayıcı/minAppVersion) manifest yeniden değerlendirilir.
+        let etag = (index.appVersion == appVersion.description && cache.manifestData() != nil) ? cache.etag() : nil
+        let round = NetworkRound(
+            baseURL: baseURL,
+            session: session,
+            verifier: verifier,
+            appVersion: appVersion,
+            timeouts: timeouts,
+            validator: validator,
+            policy: policy,
+            index: index,
+            etag: etag
+        )
+
+        let result: NetworkRound.Result
+        do {
+            result = try await withTimeout(timeouts.round) { try await round.run() }
+            try Task.checkCancellation()
+        } catch {
+            let mapped = Self.map(error)
+            Self.logger.notice("Uzak yapılandırma turu başarısız: \(String(describing: mapped), privacy: .private)")
+            return .failed(mapped)
+        }
+        return commit(result, index: index)
+    }
+
+    /// Ağ aşaması bittikten sonra önbelleğe yazar: önce paketler, sonra dizin, en son manifest (RC-FR-021).
+    private func commit(_ result: NetworkRound.Result, index: RemoteCache.Index) -> RefreshOutcome {
+        var newIndex = index
+        newIndex.lastCheckedAt = now()
+
+        guard case .checked(let checked) = result else {
+            do { try cache.commit(newIndex) } catch { return .failed(.storage) }
+            return RefreshOutcome(status: .notModified)
+        }
+
+        var updated: Set<BundleKind> = []
+        var deferred = checked.deferred
+        for accepted in checked.accepted {
+            do {
+                try cache.storeBundle(accepted.data, kind: accepted.kind, entry: accepted.entry)
+                newIndex.bundles[accepted.kind] = accepted.entry
+                updated.insert(accepted.kind)
+            } catch {
+                deferred.insert(accepted.kind)
+            }
+        }
+        newIndex.appVersion = appVersion.description
+
+        do {
+            try cache.commit(newIndex)
+        } catch {
+            return .failed(.storage)
+        }
+        // Ertelenen kind varsa ETag saklanmaz; sonraki tur manifest'i yeniden alıp eksikleri indirir.
+        try? cache.storeManifest(checked.manifestData, etag: deferred.isEmpty ? checked.etag : nil)
+
+        for (kind, rejection) in checked.rejected {
+            Self.logger.notice(
+                "Paket reddedildi: \(kind.rawValue, privacy: .private) — \(String(describing: rejection), privacy: .private)"
+            )
+        }
+
+        if !updated.isEmpty {
+            let change = RemoteValuesChange(kinds: updated, values: currentValues())
+            for continuation in subscribers.values {
+                continuation.yield(change)
+            }
+        }
+
+        return RefreshOutcome(status: .checked, updated: updated, rejected: checked.rejected, deferred: deferred)
+    }
+
+    static func map(_ error: Error) -> RemoteConfigError {
+        if let error = error as? RemoteConfigError { return error }
+        if error is CancellationError { return .cancelled }
+        if let error = error as? URLError {
+            switch error.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff,
+                 .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed, .callIsActive:
+                return .offline
+            case .timedOut:
+                return .timeout
+            case .cancelled:
+                return .cancelled
+            default:
+                return .network(code: error.code.rawValue)
+            }
+        }
+        return .network(code: URLError.Code.unknown.rawValue)
+    }
+}
+
+// MARK: - Ağ aşaması
+
+/// Bir turun ağ aşaması: önbelleğe dokunmaz, sonuçları bellekte döner.
+private struct NetworkRound: Sendable {
+    struct Accepted: Sendable {
+        let kind: BundleKind
+        let entry: BundleEntry
+        let data: Data
+    }
+
+    struct Checked: Sendable {
+        let manifestData: Data
+        let etag: String?
+        let accepted: [Accepted]
+        let rejected: [BundleKind: BundleRejection]
+        let deferred: Set<BundleKind>
+    }
+
+    enum Result: Sendable {
+        case notModified
+        case checked(Checked)
+    }
+
+    private enum Download: Sendable {
+        case accepted(Data)
+        case rejected(BundleRejection)
+        case transientFailure
+    }
+
+    let baseURL: URL
+    let session: URLSession
+    let verifier: SignatureVerifier
+    let appVersion: AppVersion
+    let timeouts: RemoteConfigClient.Timeouts
+    let validator: RemoteConfigClient.BundleValidator
+    let policy: RemoteConfigClient.RefreshPolicy
+    let index: RemoteCache.Index
+    let etag: String?
+
+    func run() async throws -> Result {
+        var request = URLRequest(
+            url: baseURL.appending(path: "v1/manifest.json"),
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: timeouts.manifest
+        )
+        if let etag {
+            request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+        }
+        let (data, response) = try await fetch(request, timeout: timeouts.manifest)
+
+        switch response.statusCode {
+        case 304:
+            guard etag != nil else { throw RemoteConfigError.invalidResponse }
+            return .notModified
+        case 200:
+            break
+        default:
+            throw RemoteConfigError.httpStatus(response.statusCode)
+        }
+
+        let manifest: Manifest
+        do {
+            manifest = try verifier.verify(manifestData: data)
+        } catch let error as SignatureVerificationError {
+            throw RemoteConfigError.manifest(error)
+        }
+
+        var rejected: [BundleKind: BundleRejection] = [:]
+        var deferred: Set<BundleKind> = []
+        var pending: [(BundleKind, BundleEntry)] = []
+
+        for kind in BundleKind.allCases {
+            guard let entry = manifest.bundles[kind] else { continue }
+            guard entry.hasValidSHA256 else {
+                rejected[kind] = .invalidSHA256Format
+                continue
+            }
+            if let cached = index.bundles[kind] {
+                if entry.version < cached.version {
+                    rejected[kind] = .rollback(cachedVersion: cached.version, offeredVersion: entry.version)
+                    continue
+                }
+                if entry.version == cached.version {
+                    if entry.sha256 != cached.sha256 {
+                        rejected[kind] = .versionReuse(version: entry.version)
+                    }
+                    continue
+                }
+            }
+            guard entry.isCompatible(with: appVersion) else {
+                rejected[kind] = .requiresNewerApp(minAppVersion: entry.minAppVersion)
+                continue
+            }
+            pending.append((kind, entry))
+        }
+
+        if policy == .manifestOnly {
+            deferred.formUnion(pending.map(\.0))
+            pending = []
+        }
+
+        let downloads = await withTaskGroup(of: (BundleKind, BundleEntry, Download).self) { group in
+            for (kind, entry) in pending {
+                group.addTask { (kind, entry, await download(kind, entry)) }
+            }
+            var results: [(BundleKind, BundleEntry, Download)] = []
+            for await result in group {
+                results.append(result)
+            }
+            return results
+        }
+        try Task.checkCancellation()
+
+        var accepted: [Accepted] = []
+        for (kind, entry, download) in downloads {
+            switch download {
+            case .accepted(let data):
+                accepted.append(Accepted(kind: kind, entry: entry, data: data))
+            case .rejected(let rejection):
+                rejected[kind] = rejection
+            case .transientFailure:
+                deferred.insert(kind)
+            }
+        }
+
+        return .checked(Checked(
+            manifestData: data,
+            etag: response.value(forHTTPHeaderField: "ETag"),
+            accepted: accepted,
+            rejected: rejected,
+            deferred: deferred
+        ))
+    }
+
+    private func download(_ kind: BundleKind, _ entry: BundleEntry) async -> Download {
+        var request = URLRequest(
+            url: baseURL.appending(path: "v1/bundles/\(kind.rawValue)/\(entry.version).json"),
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: timeouts.bundle
+        )
+        // Düşük Veri Modu'nda paket indirilmez (RC-FR-062).
+        request.allowsConstrainedNetworkAccess = false
+        do {
+            let (data, response) = try await fetch(request, timeout: timeouts.bundle)
+            guard response.statusCode == 200 else { return .transientFailure }
+            guard SHA256Hex.matches(data, expectedHex: entry.sha256) else { return .rejected(.hashMismatch) }
+            guard validator(kind, data) else { return .rejected(.invalidContent) }
+            return .accepted(data)
+        } catch {
+            return .transientFailure
+        }
+    }
+
+    private func fetch(_ request: URLRequest, timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
+        let session = self.session
+        let (data, response) = try await withTimeout(timeout) { try await session.data(for: request) }
+        guard let http = response as? HTTPURLResponse else { throw RemoteConfigError.invalidResponse }
+        return (data, http)
+    }
+}
+
+/// İşlemi `seconds` içinde bitmezse `RemoteConfigError.timeout` ile iptal eder.
+private func withTimeout<T: Sendable>(
+    _ seconds: TimeInterval,
+    _ operation: @escaping @Sendable () async throws -> T
+) async throws -> T {
+    try await withThrowingTaskGroup(of: T.self) { group in
+        group.addTask { try await operation() }
+        group.addTask {
+            try await Task.sleep(for: .seconds(seconds))
+            throw RemoteConfigError.timeout
+        }
+        defer { group.cancelAll() }
+        guard let result = try await group.next() else { throw CancellationError() }
+        return result
+    }
+}
