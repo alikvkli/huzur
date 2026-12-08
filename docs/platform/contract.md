@@ -76,7 +76,7 @@ Content-Type: application/json
 
 - Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
 - Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`.
-- Yayın: `POST /admin/v1/releases` (seçilen kind'lar için paket üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases`, `POST /admin/v1/releases/{id}/rollback`.
+- Yayın: `GET /admin/v1/releases/status` (yayın öncesi durum), `POST /admin/v1/releases` (onaylı içerikten paketleri üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases` (son yayınlar listesi). Geri alma ve yayın farkı yoktur (karar 2026-12-08, kullanıcı; §7.2).
 - Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
 - Denetim kaydı tutulmaz (karar 2026-12-08, kullanıcı: panele tek yönetici girer). Ne zaman ne yayınlandığı `releases` kaydında, onaylar ilgili kaydın `reviewedAt`/`reviewNote` alanlarında görülür. Güvenlik olayları (`login_failed`, `locked`, `refresh_reuse`) yalnızca uygulama loguna, kişisel veri içermeden yazılır.
 - OpenAPI: `/v3/api-docs`; web istemcisi bu şemadan tip üretir.
@@ -96,11 +96,12 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Takvim tarihleri (`start`, `end`, `date`, metrik `day`): `YYYY-MM-DD`; anlamı Türkiye yerel takvim günüdür. Zaman damgaları (`publishedAt`, `startsAt`, `endsAt`, `reviewedAt`): RFC 3339, UTC, `Z` ekli.
 - `API_BASE_URL` sunucu ortam değişkeni değildir; iOS'ta xcconfig/Info.plist anahtarıdır. Sunucunun kendi dış adresini bilmesi gerekmez.
 
-### 7.2 Yayın, sürüm ve geri alma
+### 7.2 Yayın ve sürüm
+- Yayın tek düğmedir: `POST /admin/v1/releases` gövdesizdir; **tüm** kind'lar için onaylı içerikten paket üretir. Kanonik baytları son yayınlanan paketle aynı olan kind'ın sürümü artmaz, dosyası yeniden yazılmaz. Hiçbir kind değişmemişse yanıt `409 nothing-to-publish` olur ve manifest değişmez.
 - Her kind'ın `version` değeri tek yönlü artar. Uygulama, önbelleğindekinden **düşük** sürümlü bir paketi reddeder (geri yürütme koruması).
-- Bu yüzden geri alma (`POST /admin/v1/releases/{id}/rollback`) eski dosyayı yeniden işaret etmez: seçilen yayının içeriğini **yeni sürüm numarasıyla** yeniden yayınlar.
 - Yazım sırası: önce paketler (`putIfAbsent`, değişmez), en son manifest. Herhangi bir yazım hata verirse manifest değişmez. Eş zamanlı yayın veritabanı kilidiyle engellenir.
-- Önizleme: `GET /admin/v1/releases/preview?kinds=…` → kind başına pakete girecek öğe sayısı, onay bekleyen (girmeyecek) taslak sayısı ve son yayına göre eklenen/değişen/çıkan öğe kimlikleri. `GET /admin/v1/releases/{id}` aynı farkı geçmiş yayın için döner. Alan bazında fark için `GET /admin/v1/releases/{id}/diff?kind=…` (ve önizlemede `GET /admin/v1/releases/preview/diff?kind=…`) değişen her öğe için `{ id, change: added|changed|removed, before, after }` döner; `before`/`after` paketteki JSON nesnesidir, panel alan farkını istemcide hesaplar.
+- Yayın öncesi durum: `GET /admin/v1/releases/status` → kind başına pakete girecek öğe sayısı, onay bekleyen (girmeyecek) taslak sayısı, son yayından bu yana değişiklik olup olmadığı (`hasChanges`) ve son yayın zamanı.
+- **Geri alma, yayın farkı ve yayın arşivi yoktur** (karar 2026-12-08, kullanıcı: panelde gereksiz). Bir hatayı düzeltmek için içerik panelde düzeltilip yeniden yayınlanır; bu yeni sürüm numarası alır.
 - Anahtar rotasyonu: sunucuda aynı anda tek imza anahtarı vardır (`SIGNING_PRIVATE_KEY` + `SIGNING_KEY_ID`). Rotasyon: (1) yeni açık anahtar uygulamaya gömülüp mağazaya çıkar, (2) yeterli benimsemeden sonra Dokploy'da iki değişken değiştirilir, (3) eski açık anahtar sonraki uygulama sürümünde kaldırılır.
 
 ### 7.3 Kimlik doğrulama ve oturum
@@ -125,7 +126,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 ### 7.5 Ses dosyaları ve depolama
 - `audio-assets`: `POST /admin/v1/audio-assets` multipart; ses `audio/mp4` (m4a) en fazla 5 MB → public bucket `v1/audio/{sha256}.m4a`; lisans belgesi (PDF, en fazla 10 MB) zorunlu → private bucket.
 - v1'de ses dosyaları hiçbir pakete bağlı değildir (iOS tarafı sonraki faz). Bağlama v1.2'de `config.audio` alanıyla eklenecek.
-- `STORAGE_PRIVATE_BUCKET` (`huzur-private`): lisans belgeleri ve her yayının arşiv kopyası (`releases/{id}/…`). Uygulama buraya hiç erişmez.
+- `STORAGE_PRIVATE_BUCKET` (`huzur-private`): yalnızca lisans belgeleri. Yayın arşivi tutulmaz (§7.2). Uygulama buraya hiç erişmez.
 
 ### 7.6 Metrik
 - `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-8, bugün+1]` (cihaz yerel günü UTC'nin önünde olabilir); dışı `204` ile sessizce atılır.
