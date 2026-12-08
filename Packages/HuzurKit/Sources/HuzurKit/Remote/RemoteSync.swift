@@ -1,0 +1,260 @@
+import Foundation
+import os
+
+/// Ön plan yenileme eşiği ve ardışık başarısızlıkta geri çekilme (RC-FR-060, RC-FR-064).
+///
+/// - Başarılı denetimden sonra bir sonraki ön plan turu en erken 6 saat sonra.
+/// - Ardışık başarısızlıklarda son denemeden itibaren 6 sa → 12 sa → 24 sa (üst sınır).
+/// - Saat geriye alınmışsa (referans gelecekteyse) tur beklenmeden yapılır.
+public struct RemoteSyncSchedule: Codable, Sendable, Equatable {
+    public static let foregroundInterval: TimeInterval = 6 * 3600
+    public static let maxBackoff: TimeInterval = 24 * 3600
+
+    public var lastAttemptAt: Date?
+    public var lastSuccessAt: Date?
+    public var consecutiveFailures: Int
+
+    public init(lastAttemptAt: Date? = nil, lastSuccessAt: Date? = nil, consecutiveFailures: Int = 0) {
+        self.lastAttemptAt = lastAttemptAt
+        self.lastSuccessAt = lastSuccessAt
+        self.consecutiveFailures = consecutiveFailures
+    }
+
+    /// Ardışık başarısızlık sayısına göre bekleme: 0–1 → 6 sa, 2 → 12 sa, 3+ → 24 sa.
+    public var waitInterval: TimeInterval {
+        guard consecutiveFailures > 1 else { return Self.foregroundInterval }
+        let exponent = min(consecutiveFailures - 1, 8)
+        return min(Self.foregroundInterval * pow(2, Double(exponent)), Self.maxBackoff)
+    }
+
+    /// Sonraki ön plan turunun en erken zamanı; hiç tur yapılmadıysa `nil` (hemen).
+    public var nextEligibleDate: Date? {
+        let reference = consecutiveFailures > 0 ? lastAttemptAt : lastSuccessAt
+        return reference.map { $0.addingTimeInterval(waitInterval) }
+    }
+
+    public func isDue(at now: Date) -> Bool {
+        let reference = consecutiveFailures > 0 ? lastAttemptAt : lastSuccessAt
+        guard let reference, let next = nextEligibleDate else { return true }
+        if reference > now { return true }
+        return now >= next
+    }
+
+    public mutating func recordSuccess(at date: Date) {
+        lastAttemptAt = date
+        lastSuccessAt = date
+        consecutiveFailures = 0
+    }
+
+    public mutating func recordFailure(at date: Date) {
+        lastAttemptAt = date
+        consecutiveFailures += 1
+    }
+}
+
+/// `RemoteSyncSchedule`'ın kalıcı saklama yeri.
+public protocol RemoteSyncStateStore: Sendable {
+    func load() -> RemoteSyncSchedule
+    func save(_ schedule: RemoteSyncSchedule)
+}
+
+/// `UserDefaults` üzerinde JSON olarak saklama.
+public struct UserDefaultsRemoteSyncStateStore: RemoteSyncStateStore {
+    public static let defaultKey = "huzur.remoteSync.schedule.v1"
+
+    /// `UserDefaults` belgelenmiş olarak iş parçacığı güvenlidir.
+    nonisolated(unsafe) private let defaults: UserDefaults
+    private let key: String
+
+    public init(defaults: UserDefaults, key: String = Self.defaultKey) {
+        self.defaults = defaults
+        self.key = key
+    }
+
+    public func load() -> RemoteSyncSchedule {
+        guard let data = defaults.data(forKey: key),
+              let schedule = try? JSONDecoder().decode(RemoteSyncSchedule.self, from: data)
+        else { return RemoteSyncSchedule() }
+        return schedule
+    }
+
+    public func save(_ schedule: RemoteSyncSchedule) {
+        guard let data = try? JSONEncoder().encode(schedule) else { return }
+        defaults.set(data, forKey: key)
+    }
+}
+
+/// Uzak yapılandırma turunu ve metrik gönderimini çalışma zamanına bağlayan koordinatör (RC-FR-060…064).
+///
+/// - Taban adres boşsa ilgili istemci hiç kurulmaz: hiçbir istek yapılmaz, uygulama gömülü varsayılanlarla çalışır.
+/// - Ön plan tetiği 6 sa eşiğine ve geri çekilmeye uyar; arka plan görevi (≈12 sa) eşiksiz çalışır.
+/// - Metrik gönderimi yenileme turundan sonra denenir; `config.flags.metrics` ve kullanıcı ayarı ikisi de açık olmalıdır.
+/// - Çağıran görev iptal edilirse süren uzak tur iptal edilir (RC-FR-061).
+public actor RemoteSync {
+    public enum Trigger: Sendable, Equatable {
+        case foreground
+        case background
+    }
+
+    public enum RefreshResult: Sendable, Equatable {
+        /// `HuzurRemoteBaseURL` boş; istek yapılmadı.
+        case disabled
+        /// Ön plan eşiği/geri çekilme dolmadı.
+        case notDue(next: Date)
+        /// Başka bir tur sürüyor.
+        case alreadyRunning
+        /// Tur başlamadan çağıran iptal edildi.
+        case cancelled
+        case ran(RemoteConfigClient.RefreshOutcome)
+    }
+
+    private static let logger = Logger(subsystem: "com.huzur.app", category: "RemoteSync")
+
+    private let client: RemoteConfigClient?
+    private let metrics: MetricsClient?
+    private let cache: RemoteCache?
+    private let stateStore: any RemoteSyncStateStore
+    private let now: @Sendable () -> Date
+
+    private var schedule: RemoteSyncSchedule
+    private var flags: FeatureFlags
+    private var isRefreshing = false
+
+    /// - Parameters:
+    ///   - cache: App Group önbelleği; `nil` ise uzak yapılandırma kapalıdır.
+    ///   - configSession / metricsSession: Test için; verilmezse istemcilerin anonim oturumları kullanılır.
+    public init(
+        endpoints: RemoteEndpoints,
+        cache: RemoteCache?,
+        appVersion: AppVersion,
+        verifier: SignatureVerifier = TrustedKeys.production,
+        stateStore: any RemoteSyncStateStore,
+        metricsPersistence: any MetricsPersistence,
+        configSession: URLSession? = nil,
+        metricsSession: URLSession? = nil,
+        timeouts: RemoteConfigClient.Timeouts = .standard,
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        if let base = endpoints.configBaseURL, let cache {
+            client = RemoteConfigClient(
+                baseURL: base,
+                cache: cache,
+                verifier: verifier,
+                appVersion: appVersion,
+                session: configSession,
+                timeouts: timeouts,
+                validator: RemoteBundleValidation.typed,
+                now: now
+            )
+        } else {
+            client = nil
+        }
+        if let base = endpoints.metricsBaseURL {
+            metrics = MetricsClient(
+                apiBaseURL: base,
+                appVersion: appVersion,
+                session: metricsSession ?? MetricsClient.makeSession(),
+                persistence: metricsPersistence
+            )
+        } else {
+            metrics = nil
+        }
+        self.cache = cache
+        self.stateStore = stateStore
+        self.now = now
+        schedule = stateStore.load()
+        flags = EffectiveRemoteConfig.load(cache: cache).flags
+    }
+
+    /// Uzak yapılandırma kapısı açık mı (taban adres ve önbellek var).
+    public nonisolated var isConfigEnabled: Bool { client != nil }
+    /// Metrik kapısı açık mı (`API_BASE_URL` dolu).
+    public nonisolated var isMetricsEnabled: Bool { metrics != nil }
+
+    public var currentSchedule: RemoteSyncSchedule { schedule }
+
+    /// Etkin değerler değiştikçe olay yayan akış; uzak yapılandırma kapalıysa `nil` (RC-FR-025).
+    public func changes() async -> AsyncStream<RemoteValuesChange>? {
+        await client?.changes()
+    }
+
+    /// Bir tur: önce uzak yapılandırma (uygunsa), sonra metrik gönderimi (RC-FR-060).
+    @discardableResult
+    public func run(
+        trigger: Trigger,
+        policy: RemoteConfigClient.RefreshPolicy,
+        metricsEnabled: Bool
+    ) async -> RefreshResult {
+        let result = await refreshIfDue(trigger: trigger, policy: policy)
+        if !Task.isCancelled {
+            await flushMetrics(enabled: metricsEnabled, isConstrained: policy == .manifestOnly)
+        }
+        return result
+    }
+
+    /// Yalnızca uzak yapılandırma turu.
+    public func refreshIfDue(trigger: Trigger, policy: RemoteConfigClient.RefreshPolicy) async -> RefreshResult {
+        guard let client else { return .disabled }
+        let startedAt = now()
+        if trigger == .foreground, !schedule.isDue(at: startedAt) {
+            return .notDue(next: schedule.nextEligibleDate ?? startedAt)
+        }
+        guard !isRefreshing else { return .alreadyRunning }
+        guard !Task.isCancelled else { return .cancelled }
+
+        isRefreshing = true
+        defer { isRefreshing = false }
+
+        let outcome = await withTaskCancellationHandler {
+            await client.refresh(policy: policy)
+        } onCancel: {
+            Task { await client.cancel() }
+        }
+
+        switch outcome.status {
+        case .failed(.cancelled):
+            // İptal başarısızlık sayılmaz; geri çekilmeyi etkilemez.
+            break
+        case .failed:
+            schedule.recordFailure(at: startedAt)
+        case .checked, .notModified:
+            schedule.recordSuccess(at: startedAt)
+        }
+        stateStore.save(schedule)
+
+        if !outcome.updated.isEmpty {
+            flags = EffectiveRemoteConfig.load(cache: cache).flags
+        }
+        return .ran(outcome)
+    }
+
+    // MARK: - Metrik (RC-FR-050…056)
+
+    /// Olay sayacı. `API_BASE_URL` boşsa ya da ayar/bayrak kapalıysa sayılmaz.
+    public func record(_ counter: MetricsCounter, enabled: Bool) async {
+        await metrics?.record(counter, now: now(), enabled: enabled, flagEnabled: flags.metrics)
+    }
+
+    /// Durum sayacı (0/1).
+    public func setState(_ counter: MetricsCounter, _ isOn: Bool, enabled: Bool) async {
+        await metrics?.setState(counter, isOn, now: now(), enabled: enabled, flagEnabled: flags.metrics)
+    }
+
+    /// Kullanıcı ayarı kapattı: bekleyen tüm sayaçlar silinir (RC-FR-054).
+    public func clearMetrics() async {
+        await metrics?.clear()
+    }
+
+    @discardableResult
+    public func flushMetrics(enabled: Bool, isConstrained: Bool) async -> MetricsFlushOutcome? {
+        guard let metrics else { return nil }
+        let outcome = await metrics.flushIfDue(
+            now: now(),
+            enabled: enabled,
+            flagEnabled: flags.metrics,
+            isConstrained: isConstrained
+        )
+        Self.logger.debug("Metrik turu: \(String(describing: outcome), privacy: .private)")
+        return outcome
+    }
+}

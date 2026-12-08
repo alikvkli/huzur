@@ -86,7 +86,10 @@ struct HomeView: View {
             }
             .environment(\.colorScheme, systemColorScheme)
         }
-        .sheet(isPresented: $showingQibla) {
+        .sheet(isPresented: Binding(
+            get: { showingQibla && model.remote.flags.qibla },
+            set: { showingQibla = $0 }
+        )) {
             QiblaView(model: model)
                 .presentationDetents([.large])
                 .environment(\.colorScheme, systemColorScheme)
@@ -127,18 +130,21 @@ struct HomeView: View {
 
             Spacer(minLength: 8)
 
-            Button {
-                showingQibla = true
-            } label: {
-                Image(systemName: "location.north.line")
-                    .font(.body)
-                    .foregroundStyle(atmosphere.ink)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            // RC-FR-030: kıble uzaktan kapatılabilir; bayrak yalnızca düğmeyi gizler.
+            if model.remote.flags.qibla {
+                Button {
+                    showingQibla = true
+                } label: {
+                    Image(systemName: "location.north.line")
+                        .font(.body)
+                        .foregroundStyle(atmosphere.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Kıble")
+                .accessibilityIdentifier("home.qibla")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Kıble")
-            .accessibilityIdentifier("home.qibla")
 
             Button {
                 showingSettings = true
@@ -154,8 +160,36 @@ struct HomeView: View {
         }
     }
 
+    /// Güncelleme notu ve duyuru: tek satır, kapatılabilir; ikisi birden varsa önce güncelleme notu (RC-FR-031, 035).
+    @ViewBuilder
+    private func noticeRows(now: Date) -> some View {
+        let notice = model.updateNotice
+        let announcement = model.announcement(at: now)
+        if notice != nil || announcement != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                if let notice {
+                    UpdateNoteRow(notice: notice, atmosphere: atmosphere) {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                            model.dismissUpdateNotice()
+                        }
+                    }
+                }
+                if let announcement {
+                    AnnouncementRow(announcement: announcement, atmosphere: atmosphere) {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                            model.dismissAnnouncement(announcement.id)
+                        }
+                    }
+                }
+            }
+            .padding(.top, 16)
+        }
+    }
+
     @ViewBuilder
     private func populatedContent(now: Date) -> some View {
+        noticeRows(now: now)
+
         // RM-FR-020: Ramazan modu etkinse kahraman alanı Ramazan hedefini gösterir.
         if let ramadan = model.ramadanSnapshot {
             RamadanHomeSection(model: model, snapshot: ramadan, atmosphere: atmosphere, now: now)

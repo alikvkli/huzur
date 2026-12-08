@@ -77,6 +77,10 @@ struct QiblaView: View {
             refreshDeviceCoordinates()
             updateRunning()
         }
+        .task {
+            // RC-T35: kıble ekranının açılma sayısı (anonim, günlük toplam).
+            await model.recordMetric(.qiblaOpen)
+        }
         .onChange(of: model.locationService.authorizationStatus) { _, _ in refreshDeviceCoordinates() }
         .onDisappear { compass.stop() }
         .onChange(of: scenePhase) { _, _ in updateRunning() }

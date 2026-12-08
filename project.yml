@@ -25,6 +25,10 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "18.0"
+    # RC-FR-001: uzak taban adresler yalnızca xcconfig → Info.plist; repoda boş.
+    configFiles:
+      Debug: Config/Remote.xcconfig
+      Release: Config/Remote.xcconfig
     sources:
       - path: App/Sources
       - path: App/Resources
@@ -53,6 +57,9 @@ targets:
           - com.huzur.app.refresh
         UIBackgroundModes:
           - fetch
+        # Boşsa ağ isteği yapılmaz (Anayasa I/II); değerler Config/Remote.xcconfig'ten.
+        HuzurRemoteBaseURL: $(HUZUR_REMOTE_BASE_URL)
+        API_BASE_URL: $(API_BASE_URL)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

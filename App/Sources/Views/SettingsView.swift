@@ -28,19 +28,24 @@ struct SettingsView: View {
                     SettingsRootRow(title: "Günün ayeti ve hadisi", systemImage: "book", value: dailyContentSummary)
                 }
 
-                NavigationLink {
-                    LockScreenSettingsView(model: model)
-                } label: {
-                    SettingsRootRow(
-                        title: "Kilit ekranı",
-                        systemImage: "lock",
-                        value: model.settings.liveActivityEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
-                    )
+                // RC-FR-030: Canlı Etkinlik uzaktan kapatılabilir; bayrak yalnızca satırı gizler.
+                if model.remote.flags.liveActivity {
+                    NavigationLink {
+                        LockScreenSettingsView(model: model)
+                    } label: {
+                        SettingsRootRow(
+                            title: "Kilit ekranı",
+                            systemImage: "lock",
+                            value: model.settings.liveActivityEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
+                        )
+                    }
                 }
             }
 
             // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.
-            RamadanSettingsSection(model: model)
+            if model.isRamadanFeatureAvailable {
+                RamadanSettingsSection(model: model)
+            }
 
             Section {
                 NavigationLink {
@@ -55,6 +60,8 @@ struct SettingsView: View {
             } footer: {
                 Text("Çoğu kullanıcının bunları değiştirmesi gerekmez.")
             }
+
+            UsageStatisticsSection(model: model)
 
             Section {
             } footer: {
@@ -98,6 +105,46 @@ struct SettingsView: View {
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+}
+
+/// "Anonim kullanım istatistiği" anahtarı, tek cümlelik açıklama ve gönderilen toplamların tam listesi (RC-FR-054, 071).
+private struct UsageStatisticsSection: View {
+    let model: AppModel
+
+    var body: some View {
+        Section {
+            Toggle(
+                "Anonim kullanım istatistiği",
+                isOn: Binding(
+                    get: { model.metricsEnabled },
+                    set: { model.setMetricsEnabled($0) }
+                )
+            )
+            .accessibilityIdentifier("settings.usageStatistics")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez.")
+                Text("Açıksa günde bir kez yalnızca şu toplamlar gönderilir:")
+                    .padding(.top, 4)
+                ForEach(MetricsCounter.allCases, id: \.self) { counter in
+                    Text(verbatim: "• \(counter.plainDescription)")
+                }
+            }
+        }
+    }
+}
+
+extension MetricsCounter {
+    /// Ayarlar'daki sade açıklama; izin listesindeki her sayaç için bir satır (RC-FR-071).
+    var plainDescription: String {
+        switch self {
+        case .appOpen: String(localized: "Uygulamanın kaç kez açıldığı")
+        case .notifPermissionOn: String(localized: "Bildirim izninin açık olup olmadığı")
+        case .ramadanModeOn: String(localized: "Ramazan modunun açık olup olmadığı")
+        case .widgetInstalled: String(localized: "Ana ekranda Huzur widget'ı olup olmadığı")
+        case .qiblaOpen: String(localized: "Kıble ekranının kaç kez açıldığı")
+        }
     }
 }
 

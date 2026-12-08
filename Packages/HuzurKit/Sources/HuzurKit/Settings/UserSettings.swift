@@ -4,11 +4,26 @@ public struct SavedLocation: Codable, Sendable, Hashable {
     public var name: String
     public var coordinates: Coordinates
     public var timeZoneIdentifier: String
+    /// Şehir listeden seçildiyse plaka kodu; cihaz konumunda `nil`. Uzak şehir düzeltmesi yalnızca
+    /// plaka kodu olan konuma uygulanır (RC-FR-036). Eski kayıtlarda alan yoktur ve `nil` açılır.
+    public var plateCode: Int?
 
-    public init(name: String, coordinates: Coordinates, timeZoneIdentifier: String) {
+    public init(name: String, coordinates: Coordinates, timeZoneIdentifier: String, plateCode: Int? = nil) {
         self.name = name
         self.coordinates = coordinates
         self.timeZoneIdentifier = timeZoneIdentifier
+        self.plateCode = plateCode
+    }
+
+    private enum CodingKeys: String, CodingKey { case name, coordinates, timeZoneIdentifier, plateCode }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        coordinates = try c.decode(Coordinates.self, forKey: .coordinates)
+        timeZoneIdentifier = try c.decode(String.self, forKey: .timeZoneIdentifier)
+        // Geriye uyumluluk: eski kayıtta yok; bozuk değer de konumu düşürmez.
+        plateCode = (try? c.decodeIfPresent(Int.self, forKey: .plateCode)) ?? nil
     }
 
     public var timeZone: TimeZone { TimeZone(identifier: timeZoneIdentifier) ?? .current }

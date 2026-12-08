@@ -27,6 +27,15 @@ public final class AppModel {
     var activeOrPendingRescheduleCount: Int = 0
     #endif
 
+    /// Etkin uzak değerler: önbellek → gömülü varsayılan; ağsız yüklenir (RC-FR-023, RC-FR-025).
+    public private(set) var remote: EffectiveRemoteConfig
+    /// Ayarlar'daki "Anonim kullanım istatistiği" anahtarı (RC-FR-054).
+    public private(set) var metricsEnabled: Bool
+    /// Kapatılan duyuru kimlikleri (RC-FR-035).
+    public private(set) var dismissedAnnouncementIDs: Set<String>
+    /// Kapatılan güncelleme notunun sürüm eşiği (RC-FR-031).
+    private var dismissedUpdateNoteVersion: String?
+
     public let locationService: LocationService
 
     @ObservationIgnored
@@ -35,6 +44,10 @@ public final class AppModel {
     private let scheduler: NotificationScheduler
     @ObservationIgnored
     private var coalescedRescheduleTask: Task<Void, Never>?
+    @ObservationIgnored
+    private var remoteObservationTask: Task<Void, Never>?
+    @ObservationIgnored
+    private var lastForegroundAt: Date?
 
     public init(
         store: SettingsStore = SettingsStore(),
@@ -43,7 +56,19 @@ public final class AppModel {
     ) {
         self.store = store
         self.scheduler = scheduler
-        let loaded = store.load()
+        var loaded = store.load()
+        let remote = AppRemote.loadEffective()
+        self.remote = remote
+        self.metricsEnabled = AppRemote.metricsEnabled
+        self.dismissedAnnouncementIDs = RemoteDismissals.announcementIDs
+        self.dismissedUpdateNoteVersion = RemoteDismissals.updateNoteVersion
+        // Listeden seçilmiş eski şehir kaydına plaka kodu ekle; önbellekte düzeltme varsa uygula (RC-FR-036).
+        if let migrated = CityCorrection.migratingPlateCode(loaded.location) {
+            loaded.location = migrated
+        }
+        if let corrected = CityCorrection.corrected(loaded.location, overrides: remote.cityOverrides) {
+            loaded.location = corrected
+        }
         // İlk açılışta üretilen rastgele `contentSeed`'i kalıcılaştır ki App ve Widget aynı içeriği seçsin.
         store.save(loaded)
         self.settings = loaded
@@ -70,9 +95,18 @@ public final class AppModel {
         !settings.onboardingCompleted || settings.location == nil
     }
 
+    /// Birleşik Ramazan dönemleriyle mod; ayarlar ekranı bayraktan bağımsız kullanır.
+    public var ramadanMode: RamadanMode { remote.ramadanMode(settings: settings) }
+
+    /// Uzak onaylarla açılmış Ramazan metinleri (RC-FR-034).
+    public var ramadanCopy: RamadanCopy { remote.ramadanCopy }
+
+    /// Ramazan özelliği uzaktan kapatılmadıysa `true` (RC-FR-030).
+    public var isRamadanFeatureAvailable: Bool { remote.flags.ramadanMode }
+
     public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
-        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
         todayVerse = selector.item(.ayet, on: now)
         todayHadith = selector.item(.hadis, on: now)
 
@@ -80,9 +114,9 @@ public final class AppModel {
             todayTimes = schedule.day(now)
             currentPrayer = schedule.current(at: now)
             nextPrayer = schedule.next(after: now)
-            let mode = settings.ramadanMode()
-            ramadanSnapshot = mode.snapshot(at: now, schedule: schedule)
-            imsakiyePeriod = mode.imsakiyePeriod(at: now, timeZone: timeZone)
+            let mode = remote.activeRamadanMode(settings: settings)
+            ramadanSnapshot = mode?.snapshot(at: now, schedule: schedule)
+            imsakiyePeriod = mode?.imsakiyePeriod(at: now, timeZone: timeZone)
         } else {
             todayTimes = nil
             currentPrayer = nil
@@ -104,8 +138,9 @@ public final class AppModel {
     }
 
     public func selectCity(_ city: TurkishCity) {
+        let location = city.savedLocation
         updateSettings { settings in
-            settings.location = city.savedLocation
+            settings.location = CityCorrection.corrected(location, overrides: remote.cityOverrides) ?? location
         }
     }
 
@@ -155,15 +190,125 @@ public final class AppModel {
         locationService.resumeMonitoringIfAuthorized()
 
         let currentSettings = settings
+        let currentRemote = remote
         let timeZone = activeTimeZone
-        let selector = DailyContentSelector(seed: currentSettings.contentSeed, timeZone: timeZone)
-        let planned = NotificationPlanner().plan(now: now, settings: currentSettings, content: selector)
+        let selector = DailyContentSelector(seed: currentSettings.contentSeed, timeZone: timeZone, remote: currentRemote)
+        let planned = NotificationPlanner().plan(
+            now: now,
+            settings: currentSettings,
+            content: selector,
+            ramadanPeriods: currentRemote.ramadanPeriods,
+            ramadanEnabled: currentRemote.flags.ramadanMode,
+            copy: currentRemote.ramadanCopy
+        )
         plannedNotificationsCount = planned.count
 
         healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone)
         WidgetCenter.shared.reloadAllTimelines()
-        await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse)
+        await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse, remote: currentRemote)
         BackgroundRefresh.scheduleNext(now: now)
         rescheduleCount += 1
+    }
+
+    // MARK: - Uzak yapılandırma (RC-T32, RC-FR-025, RC-FR-036)
+
+    /// Etkin değer değişikliklerini dinlemeye başlar. Uzak yapılandırma kapalıysa (taban adres boş) bir şey yapmaz.
+    public func startRemoteObservation() {
+        guard remoteObservationTask == nil, AppRemote.sync.isConfigEnabled else { return }
+        remoteObservationTask = Task { [weak self] in
+            guard let stream = await AppRemote.sync.changes() else { return }
+            for await change in stream {
+                guard let self else { return }
+                await self.applyRemote(EffectiveRemoteConfig(values: change.values))
+            }
+        }
+    }
+
+    /// Yeni etkin değerleri uygular: şehir düzeltmesi seçili şehri etkiliyorsa konum güncellenir; bildirim planı,
+    /// widget zaman çizelgeleri ve Live Activity yenilenir.
+    public func applyRemote(_ newRemote: EffectiveRemoteConfig) async {
+        guard newRemote != remote else { return }
+        remote = newRemote
+        if let corrected = CityCorrection.corrected(settings.location, overrides: newRemote.cityOverrides) {
+            var copy = settings
+            copy.location = corrected
+            settings = copy
+            store.save(copy)
+            locationService.setBaseline(corrected.coordinates)
+        }
+        await reschedule()
+    }
+
+    /// Ön plana geliş: yerel yeniden plan, sayaçlar, sonra (eşik dolduysa) uzak tur ve metrik (RC-FR-060, RC-T35).
+    public func handleForeground(now: Date = AppClock.now) async {
+        // Soğuk açılışta `.task` ve `scenePhase` aynı anda tetiklenebilir; tek açılış sayılır.
+        if let last = lastForegroundAt, now.timeIntervalSince(last) < 2 { return }
+        lastForegroundAt = now
+
+        await reschedule(now: now)
+        await recordMetric(.appOpen)
+        await refreshStateMetrics()
+        await AppRemote.sync.run(trigger: .foreground, policy: AppRemote.currentPolicy(), metricsEnabled: metricsEnabled)
+    }
+
+    // MARK: - Ana ekran satırları (RC-FR-031, RC-FR-035)
+
+    /// Uygulama eskiyse kapatılabilir güncelleme notu. Uygulama hiçbir koşulda kilitlenmez.
+    public var updateNotice: UpdateNotice? {
+        guard let notice = remote.updateNotice(for: AppRemote.appVersion),
+              dismissedUpdateNoteVersion != remote.config?.minSupportedAppVersion.description
+        else { return nil }
+        return notice
+    }
+
+    public func dismissUpdateNotice() {
+        let version = remote.config?.minSupportedAppVersion.description
+        dismissedUpdateNoteVersion = version
+        RemoteDismissals.updateNoteVersion = version
+    }
+
+    public func announcement(at now: Date) -> Announcement? {
+        remote.announcement(at: now, appVersion: AppRemote.appVersion, dismissed: dismissedAnnouncementIDs)
+    }
+
+    public func dismissAnnouncement(_ id: String) {
+        dismissedAnnouncementIDs.insert(id)
+        RemoteDismissals.announcementIDs = dismissedAnnouncementIDs
+    }
+
+    // MARK: - Anonim kullanım istatistiği (RC-T34, RC-T35)
+
+    public func setMetricsEnabled(_ enabled: Bool) {
+        guard enabled != metricsEnabled else { return }
+        metricsEnabled = enabled
+        AppRemote.metricsEnabled = enabled
+        Task {
+            if enabled {
+                await refreshStateMetrics()
+            } else {
+                // Kapatılınca bekleyen tüm sayaçlar silinir ve sayım durur (RC-FR-054).
+                await AppRemote.sync.clearMetrics()
+            }
+        }
+    }
+
+    /// Olay sayacı. `API_BASE_URL` boşsa, ayar ya da `flags.metrics` kapalıysa sayılmaz.
+    public func recordMetric(_ counter: MetricsCounter) async {
+        await AppRemote.sync.record(counter, enabled: metricsEnabled)
+    }
+
+    /// Durum sayaçları: bildirim izni, Ramazan modu, kurulu widget (RC-FR-051).
+    public func refreshStateMetrics(now: Date = AppClock.now) async {
+        guard metricsEnabled, AppRemote.sync.isMetricsEnabled else { return }
+        let enabled = metricsEnabled
+        await AppRemote.sync.setState(.notifPermissionOn, healthSnapshot.isAuthorized, enabled: enabled)
+
+        let mode = ramadanMode
+        let year = mode.relevantHijriYear(at: now, timeZone: activeTimeZone)
+        let ramadanOn = isRamadanFeatureAvailable && settings.isRamadanModeEnabled(hijriYear: year)
+        await AppRemote.sync.setState(.ramadanModeOn, ramadanOn, enabled: enabled)
+
+        let widgets = (try? await WidgetCenter.shared.currentConfigurations()) ?? []
+        await AppRemote.sync.setState(.widgetInstalled, !widgets.isEmpty, enabled: enabled)
     }
 }

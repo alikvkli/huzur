@@ -13,7 +13,7 @@ struct ImsakiyeView: View {
     @State private var availableWidth: CGFloat = 0
     @State private var expandedDay: Int?
 
-    private let copy = RamadanCopy.shipped
+    private var copy: RamadanCopy { model.ramadanCopy }
     private static let secondaryPrayers: [Prayer] = [.gunes, .ogle, .ikindi, .yatsi]
 
     private var timeZone: TimeZone { model.activeTimeZone }

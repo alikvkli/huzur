@@ -5,7 +5,7 @@ import SwiftUI
 struct RamadanSettingsView: View {
     let model: AppModel
 
-    private var mode: RamadanMode { model.settings.ramadanMode() }
+    private var mode: RamadanMode { model.ramadanMode }
     private var hijriYear: Int { mode.relevantHijriYear(at: AppClock.now, timeZone: model.activeTimeZone) }
     private var period: RamadanPeriod { mode.calendar.period(hijriYear: hijriYear) }
     private var offset: Int { model.settings.ramadanOffset[hijriYear] ?? 0 }

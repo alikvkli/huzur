@@ -104,9 +104,11 @@ struct PrayerTimelineProvider: TimelineProvider {
         }
 
         let sortedDates = transitionDates.sorted()
-        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+        // RC-NFR-003: widget yalnızca App Group önbelleğini okur; ağ isteği yapmaz.
+        let remote = EffectiveRemoteConfig.loadShared()
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
 
-        let mode = settings.ramadanMode()
+        let mode = remote.activeRamadanMode(settings: settings)
         let entries: [PrayerTimelineEntry] = sortedDates.map { entryDate in
             let dayTimes = schedule.day(entryDate)
             let current = schedule.current(at: entryDate)
@@ -122,7 +124,7 @@ struct PrayerTimelineProvider: TimelineProvider {
                 nextPrayer: next.prayer,
                 nextPrayerDate: next.date,
                 verse: verse,
-                ramadan: RamadanDisplay(snapshot: mode.snapshot(at: entryDate, schedule: schedule))
+                ramadan: RamadanDisplay(snapshot: mode?.snapshot(at: entryDate, schedule: schedule))
             )
         }
 
@@ -132,7 +134,8 @@ struct PrayerTimelineProvider: TimelineProvider {
 
     private static func makeEntry(at date: Date, settings: UserSettings) -> PrayerTimelineEntry {
         let timeZone = settings.location?.timeZone ?? .current
-        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone)
+        let remote = EffectiveRemoteConfig.loadShared()
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
         let verse = selector.item(.ayet, on: date)
 
         guard let location = settings.location,
@@ -164,7 +167,7 @@ struct PrayerTimelineProvider: TimelineProvider {
             nextPrayer: next.prayer,
             nextPrayerDate: next.date,
             verse: verse,
-            ramadan: RamadanDisplay(snapshot: settings.ramadanMode().snapshot(at: date, schedule: schedule))
+            ramadan: RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: date, schedule: schedule))
         )
     }
 }
