@@ -20,12 +20,14 @@ struct HuzurApp: App {
         WindowGroup {
             RootContentView(model: model)
                 .task {
-                    await model.reschedule()
+                    model.startRemoteObservation()
+                    await model.handleForeground()
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
                         Task {
-                            await model.reschedule()
+                            // Yerel plan önce; uzak tur 6 sa eşiği ve geri çekilmeyle (RC-FR-060, 064).
+                            await model.handleForeground()
                         }
                     }
                 }

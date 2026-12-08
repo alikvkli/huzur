@@ -1,11 +1,37 @@
 import Foundation
 import HuzurKit
 
+extension ContentRepository {
+    /// Paket içindeki onaylı Türkçe ayet/hadis havuzu; süreç başına bir kez çözülür.
+    public static let embedded: ContentRepository = (try? ContentRepository.bundled()) ?? ContentRepository(items: [])
+}
+
 extension DailyContentSelector {
     /// Paket içindeki onaylı Türkçe ayet/hadis havuzunu yükleyen kolaylık başlatıcısı.
     public init(seed: Int, timeZone: TimeZone = .current) {
-        let repository = (try? ContentRepository.bundled()) ?? ContentRepository(items: [])
-        self.init(repository: repository, seed: seed, timeZone: timeZone)
+        self.init(repository: .embedded, seed: seed, timeZone: timeZone)
+    }
+
+    /// Gömülü havuzu uzak onaylı içerikle birleştirerek kurar (RC-FR-032). App, widget ve arka plan aynı havuzu görür.
+    public init(seed: Int, timeZone: TimeZone = .current, remote: EffectiveRemoteConfig) {
+        self.init(repository: remote.contentRepository(embedded: .embedded), seed: seed, timeZone: timeZone)
+    }
+}
+
+extension EffectiveRemoteConfig {
+    /// App Group önbelleğinden (yoksa gömülüden) salt okuma; ağ yok (RC-NFR-003).
+    public static func loadShared() -> EffectiveRemoteConfig {
+        load(cache: RemoteCache.appGroup())
+    }
+
+    /// Birleşik Ramazan dönemleriyle mod (bayraktan bağımsız; ayarlar ekranı için).
+    public func ramadanMode(settings: UserSettings) -> RamadanMode {
+        RamadanMode(settings: settings, bundled: ramadanPeriods)
+    }
+
+    /// Ramazan özelliği uzaktan kapatıldıysa `nil` (RC-FR-030).
+    public func activeRamadanMode(settings: UserSettings) -> RamadanMode? {
+        flags.ramadanMode ? ramadanMode(settings: settings) : nil
     }
 }
 

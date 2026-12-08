@@ -44,18 +44,48 @@ public enum BackgroundRefresh {
     }
 
     /// Uygulama modeli bellekte olmasa bile ayarları App Group'tan okuyup planı yenileyen bağımsız işleyici.
+    ///
+    /// Sıra (RC-FR-060, 061): önce bildirim yeniden planı (ağsız, her zaman tamamlanır), sonra uzak tur ve metrik.
+    /// Görevin süresi dolarsa çağıran `Task` iptal edilir; bu, süren uzak turu iptal eder, plan etkilenmez.
     public static func performHeadlessRefresh(now: Date = .now) async {
+        await planLocally(now: now)
+
+        guard !Task.isCancelled else { return }
+        let result = await AppRemote.sync.run(
+            trigger: .background,
+            policy: AppRemote.currentPolicy(),
+            metricsEnabled: AppRemote.metricsEnabled
+        )
+        // Yeni değerler (ör. şehir düzeltmesi) geldiyse plan bir kez daha, yine ağsız hesaplanır (RC-FR-036).
+        if case .ran(let outcome) = result, !outcome.updated.isEmpty, !Task.isCancelled {
+            await planLocally(now: now)
+        }
+    }
+
+    private static func planLocally(now: Date) async {
         let store = SettingsStore()
-        let settings = store.load()
+        var settings = store.load()
+        let remote = AppRemote.loadEffective()
+        if let corrected = CityCorrection.corrected(settings.location, overrides: remote.cityOverrides) {
+            settings.location = corrected
+            store.save(settings)
+        }
         guard let location = settings.location else { return }
 
-        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: location.timeZone)
-        let planned = NotificationPlanner().plan(now: now, settings: settings, content: selector)
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: location.timeZone, remote: remote)
+        let planned = NotificationPlanner().plan(
+            now: now,
+            settings: settings,
+            content: selector,
+            ramadanPeriods: remote.ramadanPeriods,
+            ramadanEnabled: remote.flags.ramadanMode,
+            copy: remote.ramadanCopy
+        )
         _ = await NotificationScheduler.shared.apply(plan: planned, timeZone: location.timeZone)
 
         WidgetCenter.shared.reloadAllTimelines()
 
         let todayVerse = selector.item(.ayet, on: now)
-        await LiveActivityController.shared.sync(settings: settings, now: now, verse: todayVerse)
+        await LiveActivityController.shared.sync(settings: settings, now: now, verse: todayVerse, remote: remote)
     }
 }

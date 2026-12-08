@@ -6,7 +6,7 @@ struct RamadanSettingsSection: View {
     let model: AppModel
 
     private var modeSummary: String {
-        let mode = model.settings.ramadanMode()
+        let mode = model.ramadanMode
         let year = mode.relevantHijriYear(at: AppClock.now, timeZone: model.activeTimeZone)
         return model.settings.isRamadanModeEnabled(hijriYear: year) ? String(localized: "Açık") : String(localized: "Kapalı")
     }

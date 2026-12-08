@@ -9,8 +9,10 @@ public final class LiveActivityController {
 
     private init() {}
 
-    public func sync(settings: UserSettings, now: Date = .now, verse: DailyItem?) async {
-        guard settings.liveActivityEnabled,
+    /// - Parameter remote: `flags.liveActivity` kapalıysa etkinlik başlatılmaz, süren etkinlik kapatılır (RC-FR-030).
+    public func sync(settings: UserSettings, now: Date = .now, verse: DailyItem?, remote: EffectiveRemoteConfig) async {
+        guard remote.flags.liveActivity,
+              settings.liveActivityEnabled,
               let location = settings.location,
               let schedule = settings.safeSchedule(),
               ActivityAuthorizationInfo().areActivitiesEnabled
@@ -22,7 +24,7 @@ public final class LiveActivityController {
         let next = schedule.next(after: now)
         let current = schedule.current(at: now)
         // RM-FR-023: mod etkinse etkinlik Ramazan hedefini gösterir; hedef saat `staleDate` olur.
-        let ramadan = RamadanDisplay(snapshot: settings.ramadanMode().snapshot(at: now, schedule: schedule))
+        let ramadan = RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: now, schedule: schedule))
         let state = PrayerActivityAttributes.ContentState(
             locationName: location.name,
             nextPrayer: next.prayer,

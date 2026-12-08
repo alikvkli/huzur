@@ -10,7 +10,7 @@ struct RamadanHomeSection: View {
     let atmosphere: Atmosphere
     let now: Date
 
-    private let copy = RamadanCopy.shipped
+    private var copy: RamadanCopy { model.ramadanCopy }
 
     @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize

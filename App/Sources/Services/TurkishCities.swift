@@ -11,16 +11,27 @@ public struct TurkishCity: Identifiable, Sendable, Hashable {
 
     public var id: Int { plateCode }
 
+    /// Uygulamaya gömülü il merkezi koordinatı (uzak düzeltmeden önce).
+    public var baseCoordinates: Coordinates {
+        Coordinates(latitude: latitude, longitude: longitude, elevation: 0)
+    }
+
+    /// Listeden seçim: plaka kodu taşır, böylece uzak şehir düzeltmesi uygulanabilir (RC-FR-036).
     public var savedLocation: SavedLocation {
         SavedLocation(
             name: name,
-            coordinates: Coordinates(latitude: latitude, longitude: longitude, elevation: 0),
-            timeZoneIdentifier: "Europe/Istanbul"
+            coordinates: baseCoordinates,
+            timeZoneIdentifier: "Europe/Istanbul",
+            plateCode: plateCode
         )
     }
 }
 
 public enum TurkishCities {
+    public static func city(plateCode: Int) -> TurkishCity? {
+        all.first { $0.plateCode == plateCode }
+    }
+
     /// Türkiye'nin 81 il merkezi. Büyükşehirler `isFeatured: true` ile işaretlidir.
     public static let all: [TurkishCity] = [
         TurkishCity(plateCode: 34, name: "İstanbul", latitude: 41.0082, longitude: 28.9784, isFeatured: true),
