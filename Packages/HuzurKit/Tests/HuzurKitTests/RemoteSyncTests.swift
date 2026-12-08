@@ -1,0 +1,363 @@
+import Foundation
+@testable import HuzurKit
+import Synchronization
+import Testing
+
+/// Test için bellek içi tur durumu.
+final class InMemoryRemoteSyncStateStore: RemoteSyncStateStore {
+    private let stored: Mutex<RemoteSyncSchedule>
+    init(_ schedule: RemoteSyncSchedule = RemoteSyncSchedule()) { stored = Mutex(schedule) }
+    func load() -> RemoteSyncSchedule { stored.withLock { $0 } }
+    func save(_ schedule: RemoteSyncSchedule) { stored.withLock { $0 = schedule } }
+}
+
+/// İleri alınabilen sahte saat.
+final class TestClock: Sendable {
+    private let current: Mutex<Date>
+    init(_ date: Date) { current = Mutex(date) }
+    var now: Date { current.withLock { $0 } }
+    func advance(hours: Double) { current.withLock { $0 = $0.addingTimeInterval(hours * 3600) } }
+}
+
+@Suite("RemoteSync: eşik ve geri çekilme (RC-T30, RC-FR-060, 064)")
+struct RemoteSyncScheduleTests {
+    let t0 = Date(timeIntervalSince1970: 1_796_720_400)
+
+    @Test("İlk açılışta tur hemen yapılır")
+    func firstRunIsDue() {
+        #expect(RemoteSyncSchedule().isDue(at: t0))
+        #expect(RemoteSyncSchedule().nextEligibleDate == nil)
+    }
+
+    @Test("Başarıdan sonra 6 saat dolmadan tur yapılmaz")
+    func sixHourThreshold() {
+        var s = RemoteSyncSchedule()
+        s.recordSuccess(at: t0)
+        #expect(!s.isDue(at: t0.addingTimeInterval(5 * 3600 + 3599)))
+        #expect(s.isDue(at: t0.addingTimeInterval(6 * 3600)))
+    }
+
+    @Test("Ardışık başarısızlıkta 6 → 12 → 24 sa, üst sınır 24 sa")
+    func exponentialBackoff() {
+        var s = RemoteSyncSchedule()
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 6 * 3600)
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 12 * 3600)
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 24 * 3600)
+        s.recordFailure(at: t0)
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 24 * 3600)
+        #expect(!s.isDue(at: t0.addingTimeInterval(23 * 3600)))
+        #expect(s.isDue(at: t0.addingTimeInterval(24 * 3600)))
+    }
+
+    @Test("Başarı geri çekilmeyi sıfırlar")
+    func successResetsBackoff() {
+        var s = RemoteSyncSchedule()
+        s.recordFailure(at: t0)
+        s.recordFailure(at: t0)
+        s.recordSuccess(at: t0)
+        #expect(s.consecutiveFailures == 0)
+        #expect(s.waitInterval == 6 * 3600)
+    }
+
+    @Test("Saat geriye alınırsa tur beklenmez")
+    func clockMovedBackwards() {
+        var s = RemoteSyncSchedule()
+        s.recordSuccess(at: t0)
+        #expect(s.isDue(at: t0.addingTimeInterval(-3600)))
+    }
+
+    @Test("UserDefaults deposu gidiş-dönüş")
+    func persistenceRoundTrip() throws {
+        let defaults = try #require(UserDefaults(suiteName: "RemoteSyncTests.\(UUID().uuidString)"))
+        let store = UserDefaultsRemoteSyncStateStore(defaults: defaults)
+        #expect(store.load() == RemoteSyncSchedule())
+        var s = RemoteSyncSchedule()
+        s.recordFailure(at: t0)
+        store.save(s)
+        #expect(store.load() == s)
+    }
+}
+
+@Suite("RemoteSync: akışlar (RC-T30, RC-T31)", .serialized)
+struct RemoteSyncFlowTests {
+    struct Fixture {
+        let server = StubServer()
+        let cache = makeTemporaryCache()
+        let state = InMemoryRemoteSyncStateStore()
+        let metrics = InMemoryMetricsPersistence()
+        let clock = TestClock(Date(timeIntervalSince1970: 1_796_720_400))
+
+        func sync(configBaseURL: String? = nil, metricsBaseURL: String? = nil) -> RemoteSync {
+            RemoteSync(
+                endpoints: RemoteEndpoints(configBaseURL: configBaseURL ?? server.baseURL.absoluteString, metricsBaseURL: metricsBaseURL),
+                cache: cache,
+                appVersion: AppVersion("1.0.0")!,
+                verifier: TestKeys.verifier,
+                stateStore: state,
+                metricsPersistence: metrics,
+                configSession: server.makeSession(),
+                metricsSession: server.makeSession(),
+                now: { [clock] in clock.now }
+            )
+        }
+
+        func publish(_ bundles: [BundleKind: (data: Data, version: Int)]) {
+            var entries: [BundleKind: BundleEntry] = [:]
+            for (kind, bundle) in bundles {
+                entries[kind] = TestBundles.entry(for: bundle.data, version: bundle.version)
+                server.respond(to: TestBundles.path(kind, bundle.version), with: .ok(bundle.data))
+            }
+            let manifest = TestKeys.signedManifest(bundles: entries)
+            server.respond(to: TestBundles.manifestPath) { request in
+                if request.value(forHTTPHeaderField: "If-None-Match") == "\"m1\"" {
+                    return .status(304, headers: ["ETag": "\"m1\""])
+                }
+                return .ok(manifest, headers: ["ETag": "\"m1\""])
+            }
+        }
+
+        var manifestRequests: Int { server.requests(to: TestBundles.manifestPath).count }
+    }
+
+    @Test("Taban adresler boşsa hiçbir istek yapılmaz ve gömülü değerler kullanılır")
+    func emptyBaseURLMakesNoRequests() async {
+        let f = Fixture()
+        f.publish([.config: (TestBundles.config(qibla: false), 2)])
+        let sync = f.sync(configBaseURL: "", metricsBaseURL: "  ")
+
+        #expect(!sync.isConfigEnabled)
+        #expect(!sync.isMetricsEnabled)
+        let result = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: true)
+        await sync.record(.appOpen, enabled: true)
+        let flush = await sync.flushMetrics(enabled: true, isConstrained: false)
+
+        #expect(result == .disabled)
+        #expect(flush == nil)
+        #expect(f.server.requests.isEmpty)
+        #expect(f.metrics.load() == MetricsStore())
+        #expect(EffectiveRemoteConfig.load(cache: f.cache) == .embedded)
+        #expect(await sync.changes() == nil)
+    }
+
+    @Test("http ya da host'suz adres kapalı sayılır")
+    func endpointParsing() {
+        #expect(RemoteEndpoints(configBaseURL: "http://example.com", metricsBaseURL: nil).configBaseURL == nil)
+        #expect(RemoteEndpoints(configBaseURL: "https://", metricsBaseURL: nil).configBaseURL == nil)
+        #expect(RemoteEndpoints(configBaseURL: "$(HUZUR_REMOTE_BASE_URL)", metricsBaseURL: nil).configBaseURL == nil)
+        #expect(RemoteEndpoints(infoDictionary: ["HuzurRemoteBaseURL": "", "API_BASE_URL": ""]) == .disabled)
+        #expect(RemoteEndpoints(configBaseURL: " https://cdn.example.com ", metricsBaseURL: nil).configBaseURL?.host == "cdn.example.com")
+    }
+
+    @Test("Ön plan: başarılı turdan sonra 6 sa içinde ikinci istek yapılmaz, sonra yapılır")
+    func foregroundThreshold() async {
+        let f = Fixture()
+        f.publish([.config: (TestBundles.config(qibla: false), 2)])
+        let sync = f.sync()
+
+        let first = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        guard case .ran(let outcome) = first else { Issue.record("Tur çalışmadı: \(first)"); return }
+        #expect(outcome.updated == [.config])
+        #expect(f.manifestRequests == 1)
+        #expect(EffectiveRemoteConfig.load(cache: f.cache).flags.qibla == false)
+
+        f.clock.advance(hours: 5)
+        let second = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        #expect(second == .notDue(next: Date(timeIntervalSince1970: 1_796_720_400 + 6 * 3600)))
+        #expect(f.manifestRequests == 1)
+
+        f.clock.advance(hours: 1)
+        let third = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        guard case .ran(let notModified) = third else { Issue.record("Tur çalışmadı: \(third)"); return }
+        #expect(notModified.status == .notModified)
+        #expect(f.manifestRequests == 2)
+    }
+
+    @Test("Ön plan: ardışık başarısızlıkta 6 → 12 sa geri çekilme")
+    func foregroundBackoff() async {
+        let f = Fixture()
+        f.server.respond(to: TestBundles.manifestPath, with: .failure(.notConnectedToInternet))
+        let sync = f.sync()
+
+        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        #expect(f.manifestRequests == 1)
+        #expect(await sync.currentSchedule.consecutiveFailures == 1)
+
+        f.clock.advance(hours: 5.9)
+        #expect(await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false) != .disabled)
+        #expect(f.manifestRequests == 1)
+
+        f.clock.advance(hours: 0.1)
+        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        #expect(f.manifestRequests == 2)
+        #expect(await sync.currentSchedule.consecutiveFailures == 2)
+
+        f.clock.advance(hours: 11)
+        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        #expect(f.manifestRequests == 2)
+
+        f.clock.advance(hours: 1)
+        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        #expect(f.manifestRequests == 3)
+        #expect(f.state.load().consecutiveFailures == 3)
+    }
+
+    @Test("Arka plan tetiği eşiği beklemez")
+    func backgroundIgnoresThreshold() async {
+        let f = Fixture()
+        f.publish([.config: (TestBundles.config(), 1)])
+        let sync = f.sync()
+
+        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        f.clock.advance(hours: 1)
+        let result = await sync.run(trigger: .background, policy: .full, metricsEnabled: false)
+
+        guard case .ran = result else { Issue.record("Arka plan turu çalışmadı: \(result)"); return }
+        #expect(f.manifestRequests == 2)
+    }
+
+    @Test("İptal edilmiş görevde tur başlamaz ve geri çekilme sayılmaz (RC-FR-061)")
+    func cancelledBeforeStart() async {
+        let f = Fixture()
+        f.publish([.config: (TestBundles.config(), 1)])
+        let sync = f.sync()
+
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await sync.run(trigger: .background, policy: .full, metricsEnabled: false)
+        }
+        let result = await task.value
+
+        #expect(result == .cancelled)
+        #expect(f.manifestRequests == 0)
+        #expect(await sync.currentSchedule == RemoteSyncSchedule())
+    }
+
+    @Test("Süren tur, çağıranın iptaliyle iptal edilir; önbellek değişmez (RC-FR-061)")
+    func cancelDuringRound() async throws {
+        let f = Fixture()
+        let config = TestBundles.config(qibla: false)
+        let entry = TestBundles.entry(for: config, version: 1)
+        f.server.respond(to: TestBundles.manifestPath, with: .ok(TestKeys.signedManifest(bundles: [.config: entry]), delay: .seconds(2)))
+        f.server.respond(to: TestBundles.path(.config, 1), with: .ok(config))
+        let sync = f.sync()
+
+        let task = Task { await sync.run(trigger: .background, policy: .full, metricsEnabled: false) }
+        try await Task.sleep(for: .milliseconds(300))
+        task.cancel()
+        let result = await task.value
+
+        #expect(result == .ran(.failed(.cancelled)))
+        #expect(f.cache.bundleData(for: .config) == nil)
+        #expect(await sync.currentSchedule.consecutiveFailures == 0)
+    }
+}
+
+@Suite("Etkin uzak değerler (RC-T32, RC-T33)")
+struct EffectiveRemoteConfigTests {
+    @Test("Gömülü varsayılan: özellikler açık, metrik kapalı")
+    func embeddedDefaults() {
+        let e = EffectiveRemoteConfig.embedded
+        #expect(e.flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false))
+        #expect(e.updateNotice(for: AppVersion("1.0.0")!) == nil)
+        #expect(e.cityOverrides.plateCodes.isEmpty)
+    }
+
+    @Test("Eksik bayrak gömülü değeri alır; tipli doğrulayıcı bozuk paketi reddeder")
+    func typedValidation() {
+        let partial = TestBundles.data(#"{"flags":{"qibla":false},"minSupportedAppVersion":"2.0.0"}"#)
+        #expect(RemoteBundleValidation.typed(.config, partial))
+        #expect(!RemoteBundleValidation.typed(.config, TestBundles.data(#"{"flags":{}}"#)))
+        #expect(!RemoteBundleValidation.typed(.cities, TestBundles.data(#"{"items":[]}"#)))
+        #expect(RemoteBundleValidation.typed(.cities, TestBundles.cities()))
+
+        let e = EffectiveRemoteConfig(values: RemoteValues(values: [.config: .init(data: partial, source: .cache(version: 3))]))
+        #expect(e.flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: false, metrics: false))
+        #expect(e.updateNotice(for: AppVersion("1.0.0")!) != nil)
+        #expect(e.updateNotice(for: AppVersion("2.0")!) == nil)
+    }
+
+    @Test("Önbellekteki paket çözülemezse gömülü varsayılana düşülür")
+    func undecodableCacheFallsBack() {
+        let broken = RemoteValues(values: [.config: .init(data: Data("{}".utf8), source: .cache(version: 9))])
+        #expect(EffectiveRemoteConfig(values: broken).flags == EffectiveRemoteConfig.embedded.flags)
+    }
+}
+
+@Suite("SavedLocation plaka kodu ve şehir düzeltmesi (RC-T32, RC-FR-036)")
+struct SavedLocationRemoteTests {
+    static let istanbul = Coordinates(latitude: 41.0082, longitude: 28.9784, elevation: 0)
+
+    @Test("Plaka kodu olmayan eski kayıt çözülür")
+    func legacyRecordDecodes() throws {
+        let legacy = #"{"name":"İstanbul","coordinates":{"latitude":41.0082,"longitude":28.9784,"elevation":0},"timeZoneIdentifier":"Europe/Istanbul"}"#
+        let location = try JSONDecoder().decode(SavedLocation.self, from: Data(legacy.utf8))
+        #expect(location.plateCode == nil)
+        #expect(location.name == "İstanbul")
+
+        let settingsJSON = #"{"location":\#(legacy),"onboardingCompleted":true}"#
+        let settings = try JSONDecoder().decode(UserSettings.self, from: Data(settingsJSON.utf8))
+        #expect(settings.location == location)
+        #expect(settings.onboardingCompleted)
+    }
+
+    @Test("Plaka kodu gidiş-dönüş; bozuk plaka konumu düşürmez")
+    func roundTrip() throws {
+        let location = SavedLocation(name: "İstanbul", coordinates: Self.istanbul, timeZoneIdentifier: "Europe/Istanbul", plateCode: 34)
+        let decoded = try JSONDecoder().decode(SavedLocation.self, from: JSONEncoder().encode(location))
+        #expect(decoded == location)
+
+        let odd = #"{"name":"X","coordinates":{"latitude":1,"longitude":2,"elevation":0},"timeZoneIdentifier":"UTC","plateCode":"34"}"#
+        #expect(try JSONDecoder().decode(SavedLocation.self, from: Data(odd.utf8)).plateCode == nil)
+    }
+
+    @Test("Düzeltme yalnızca listeden seçilen şehre uygulanır; kalkarsa gömülüye dönülür")
+    func applyOverride() throws {
+        let overrides = CityOverrides(bundle: try CitiesBundle.decode(TestBundles.cities(latitude: 41.02)))
+        let city = SavedLocation(name: "İstanbul", coordinates: Self.istanbul, timeZoneIdentifier: "Europe/Istanbul", plateCode: 34)
+
+        let corrected = try #require(city.applyingCityOverrides(overrides, base: Self.istanbul))
+        #expect(corrected.coordinates == Coordinates(latitude: 41.02, longitude: 28.9784, elevation: 39))
+        #expect(corrected.applyingCityOverrides(overrides, base: Self.istanbul) == nil)
+        #expect(corrected.applyingCityOverrides(.none, base: Self.istanbul)?.coordinates == Self.istanbul)
+
+        var device = city
+        device.plateCode = nil
+        #expect(device.applyingCityOverrides(overrides, base: Self.istanbul) == nil)
+
+        var ankara = city
+        ankara.plateCode = 6
+        #expect(ankara.applyingCityOverrides(overrides, base: Self.istanbul) == nil)
+    }
+}
+
+@Suite("Planlayıcı Ramazan girdileri (RC-T33)")
+struct PlannerRamadanInputTests {
+    @Test("ramadanEnabled false iken sahur bildirimi planlanmaz")
+    func ramadanDisabled() throws {
+        var settings = UserSettings()
+        settings.location = SavedLocation(
+            name: "İstanbul",
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784, elevation: 0),
+            timeZoneIdentifier: "Europe/Istanbul"
+        )
+        settings.sahurReminderMinutes = 45
+        let period = RamadanPeriod(
+            hijriYear: 1448,
+            start: CivilDate(year: 2027, month: 2, day: 8),
+            end: CivilDate(year: 2027, month: 3, day: 9),
+            source: .remote
+        )
+        let now = period.start.noon(in: try #require(settings.location).timeZone)
+
+        let on = NotificationPlanner().plan(now: now, settings: settings, content: nil, ramadanPeriods: [period])
+        let off = NotificationPlanner().plan(
+            now: now, settings: settings, content: nil, ramadanPeriods: [period], ramadanEnabled: false
+        )
+        #expect(on.contains { $0.kind == .sahur })
+        #expect(!off.contains { $0.kind == .sahur })
+    }
+}

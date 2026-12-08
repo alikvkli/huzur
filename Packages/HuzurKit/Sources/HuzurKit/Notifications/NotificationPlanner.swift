@@ -43,24 +43,33 @@ public struct NotificationPlanner: Sendable {
         self.horizonDays = horizonDays
     }
 
+    /// - Parameters:
+    ///   - ramadanPeriods: Ramazan dönemleri (gömülü ya da App'in senkron olarak geçirdiği birleşik kayıtlar).
+    ///   - ramadanEnabled: `false` ise Ramazan bildirimleri planlanmaz (özellik kapalı).
+    ///   - copy: Ramazan metinlerinin onay kapısı.
+    ///   Planlayıcı uzak yapılandırmayı bilmez; değerleri çağıran verir (RC-FR-024).
     public func plan(
         now: Date,
         settings: UserSettings,
-        content: DailyContentSelector?
+        content: DailyContentSelector?,
+        ramadanPeriods: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
+        ramadanEnabled: Bool = true,
+        copy: RamadanCopy = .shipped
     ) -> [PlannedNotification] {
         guard let schedule = settings.schedule() else { return [] }
         let tz = schedule.calculator.timeZone
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         let yesterday = cal.date(byAdding: DateComponents(day: -1, hour: 12), to: cal.startOfDay(for: now))!
-        let mode = RamadanMode(settings: settings)
+        let mode = RamadanMode(settings: settings, bundled: ramadanPeriods)
         return plan(
             now: now,
             days: schedule.days(from: yesterday, count: horizonDays + 1),
             settings: settings,
             timeZone: tz,
             content: { kind, date in content?.item(kind, on: date) },
-            ramadan: { day in mode.dayNumber(on: day, timeZone: tz) }
+            ramadan: { day in ramadanEnabled ? mode.dayNumber(on: day, timeZone: tz) : nil },
+            copy: copy
         )
     }
 
