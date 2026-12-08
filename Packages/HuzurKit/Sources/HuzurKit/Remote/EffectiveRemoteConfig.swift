@@ -4,7 +4,7 @@ import Foundation
 /// (RC-FR-023, 025, 030…036). Saf ve ağsızdır; çözülemeyen uzak paket o `kind` için gömülü varsayılana düşer.
 public struct EffectiveRemoteConfig: Sendable, Equatable {
     /// Gömülü `config` de çözülemezse kullanılan son çare bayraklar: var olan özellikler açık, metrik kapalı.
-    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false)
+    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true)
 
     /// Bayraklar (uzak `config.flags`, eksikler gömülü varsayılandan).
     public let flags: FeatureFlags

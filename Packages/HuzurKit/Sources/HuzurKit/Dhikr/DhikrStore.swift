@@ -1,0 +1,72 @@
+import Foundation
+
+/// Zikirmatik durumu: liste, seçili zikir ve haptik tercihi. Eksik anahtarlar varsayılan alır.
+public struct DhikrState: Codable, Sendable, Hashable {
+    public var items: [Dhikr]
+    /// Son kullanılan zikir; sayaç ekranı onunla açılır. (ZK-FR-023)
+    public var selectedID: UUID?
+    public var hapticsEnabled: Bool
+    /// Gömülü başlangıç listesi bir kez kuruldu mu (kullanıcının sildiği zikirler geri gelmesin diye).
+    public var didSeedDefaults: Bool
+
+    public init(items: [Dhikr] = [], selectedID: UUID? = nil, hapticsEnabled: Bool = true, didSeedDefaults: Bool = false) {
+        self.items = items
+        self.selectedID = selectedID
+        self.hapticsEnabled = hapticsEnabled
+        self.didSeedDefaults = didSeedDefaults
+    }
+
+    /// Seçili zikir; seçim yoksa ya da silinmişse ilk zikir.
+    public var selected: Dhikr? {
+        items.first { $0.id == selectedID } ?? items.first
+    }
+
+    /// Seçili zikri değiştirir; zikir yoksa `nil` döner.
+    @discardableResult
+    public mutating func updateSelected<T>(_ body: (inout Dhikr) -> T) -> T? {
+        guard let target = selected, let index = items.firstIndex(where: { $0.id == target.id }) else { return nil }
+        return body(&items[index])
+    }
+
+    private enum CodingKeys: String, CodingKey { case items, selectedID, hapticsEnabled, didSeedDefaults }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        items = try c.decodeIfPresent([Dhikr].self, forKey: .items) ?? []
+        selectedID = try c.decodeIfPresent(UUID.self, forKey: .selectedID)
+        hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
+        didSeedDefaults = try c.decodeIfPresent(Bool.self, forKey: .didSeedDefaults) ?? false
+    }
+}
+
+/// App ve widget arasında App Group üzerinden paylaşılan zikir deposu. `UserSettings`'ten ayrı anahtar. (ZK-FR-004, 032)
+public struct DhikrStore: @unchecked Sendable {
+    public static let key = "dhikr.state.v1"
+    private let defaults: UserDefaults
+
+    public init(defaults: UserDefaults? = UserDefaults(suiteName: SettingsStore.appGroup)) {
+        self.defaults = defaults ?? .standard
+    }
+
+    public func load() -> DhikrState {
+        guard let data = defaults.data(forKey: Self.key),
+              let state = try? JSONDecoder().decode(DhikrState.self, from: data)
+        else { return DhikrState() }
+        return state
+    }
+
+    public func save(_ state: DhikrState) {
+        if let data = try? JSONEncoder().encode(state) {
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+
+    /// Kayıtlı durumu okur, değiştirir ve hemen yazar; uygulama ve widget aynı yolu kullanır.
+    @discardableResult
+    public func mutate<T>(_ body: (inout DhikrState) -> T) -> T {
+        var state = load()
+        let result = body(&state)
+        save(state)
+        return result
+    }
+}
