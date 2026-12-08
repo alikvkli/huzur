@@ -43,6 +43,9 @@ public actor NotificationScheduler {
     }
 
     public func registerCategories() {
+        #if DEBUG
+        if UITestSupport.isActive { return }
+        #endif
         let center = UNUserNotificationCenter.current()
         let categories: Set<UNNotificationCategory> = [
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .prayer), actions: [], intentIdentifiers: []),
@@ -67,6 +70,13 @@ public actor NotificationScheduler {
 
     /// Mevcut bekleyen bildirimleri temizleyip planı yeniden uygular (idempotent).
     public func apply(plan: [PlannedNotification], timeZone: TimeZone) async -> NotificationHealthSnapshot {
+        #if DEBUG
+        // Yeni/silinmiş simülatörün ilk soğuk açılışında SpringBoard UserNotifications XPC servisi
+        // 40-100 sn boyunca yanıt vermeyebilir; UI sıfırlama kipinde sistem XPC'sini bekleme.
+        if UITestSupport.isActive {
+            return .initial
+        }
+        #endif
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
 
@@ -89,6 +99,11 @@ public actor NotificationScheduler {
     }
 
     public func fetchHealthSnapshot() async -> NotificationHealthSnapshot {
+        #if DEBUG
+        if UITestSupport.isActive {
+            return .initial
+        }
+        #endif
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         let pending = await center.pendingNotificationRequests()

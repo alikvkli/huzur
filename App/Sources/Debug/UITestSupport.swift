@@ -30,17 +30,18 @@ enum UITestSupport {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }
 
-    /// Görünmez erişilebilirlik öğesi: yeniden planlama sayısını ve planlanan bildirim adedini UI testlerine açar.
+    /// Görünmez erişilebilirlik öğesi: yeniden planlama sayısını, planlanan bildirim adedini ve boşta/meşgul durumunu UI testlerine açar.
     struct RescheduleProbe: View {
         let model: AppModel
 
         var body: some View {
+            let state = model.activeOrPendingRescheduleCount == 0 ? "idle" : "busy"
             Color.clear
                 .frame(width: 1, height: 1)
                 .allowsHitTesting(false)
                 .accessibilityElement()
                 .accessibilityLabel(Text(verbatim: "reschedule-probe"))
-                .accessibilityValue(Text(verbatim: "\(model.rescheduleCount)|\(model.plannedNotificationsCount)"))
+                .accessibilityValue(Text(verbatim: "\(model.rescheduleCount)|\(model.plannedNotificationsCount)|\(state)"))
                 .accessibilityIdentifier("uitest.rescheduleProbe")
         }
     }
