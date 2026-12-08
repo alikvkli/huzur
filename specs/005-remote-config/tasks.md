@@ -3,9 +3,9 @@
 Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı dış iş: `alikvkli/huzur-admin-api` yayın hattı (manifest + imzalı paketler).
 
 ## Faz A — Güven çekirdeği (HuzurKit)
-- [ ] RC-T01 [T] `CanonicalJSON` (RFC 8785) + test vektörleri — RC-FR-005, RC-AC-2
-- [ ] RC-T02 [T] `SignatureVerifier` (Ed25519, ≤ 2 anahtar, `keyId`, dolgulu base64 `signature`) + `Manifest` şeması — RC-FR-005…007, RC-FR-073, RC-AC-1, RC-AC-15
-- [ ] RC-T03 [T] `AppVersion` semver karşılaştırma — RC-FR-009, RC-AC-4
+- [x] RC-T01 [T] `CanonicalJSON` (RFC 8785) + test vektörleri — RC-FR-005, RC-AC-2
+- [x] RC-T02 [T] `SignatureVerifier` (Ed25519, ≤ 2 anahtar, `keyId`, dolgulu base64 `signature`) + `Manifest` şeması — RC-FR-005…007, RC-FR-073, RC-AC-1, RC-AC-15
+- [x] RC-T03 [T] `AppVersion` semver karşılaştırma — RC-FR-009, RC-AC-4
 
 ## Faz B — İstemci ve önbellek (HuzurKit)
 - [ ] RC-T04 [T] `StubURLProtocol` test altyapısı + `TestKeys` — RC-NFR-006
