@@ -1,0 +1,38 @@
+# Görevler: 005 — Remote config ve anonim metrik istemcisi
+
+Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir. Bağımlı dış iş: `alikvkli/huzur-admin-api` yayın hattı (manifest + imzalı paketler).
+
+## Faz A — Güven çekirdeği (HuzurKit)
+- [ ] RC-T01 [T] `CanonicalJSON` (RFC 8785) + test vektörleri — RC-FR-005, RC-AC-2
+- [ ] RC-T02 [T] `SignatureVerifier` (Ed25519, ≤ 2 anahtar, `keyId`) + `Manifest` şeması — RC-FR-005…007, RC-AC-1
+- [ ] RC-T03 [T] `AppVersion` semver karşılaştırma — RC-FR-009, RC-AC-4
+
+## Faz B — İstemci ve önbellek (HuzurKit)
+- [ ] RC-T04 [T] `StubURLProtocol` test altyapısı + `TestKeys` — RC-NFR-006
+- [ ] RC-T05 [T] `RemoteCache` (App Group, atomik yazım, okumada SHA) — RC-FR-020…022, RC-AC-6
+- [ ] RC-T06 [T] `RemoteConfigClient` (ETag/304, zaman aşımı, SHA, minAppVersion, rollback, tur tekilleştirme, politika) + `RemoteValues`/`EmbeddedDefaults` — RC-FR-001…004, 008…012, 023, 062, 063, RC-AC-3…6, RC-AC-12
+
+## Faz C — Paketler ve birleştiriciler [P]
+- [ ] RC-T10 [T] `ConfigBundle` + bayraklar + `minSupportedAppVersion` — RC-FR-030, 031
+- [ ] RC-T11 [T] `ContentBundle` + `ContentRepository.merged` (`reviewed` süzmesi) — RC-FR-013, 032, RC-AC-8
+- [ ] RC-T12 [T] `RamadanBundle` + takvim birleştirme (#33'e bağlı) — RC-FR-033, RC-AC-9
+- [ ] RC-T13 [T] `CopyBundle` + `RamadanCopy` onay kapısı (#33'e bağlı) — RC-FR-034, RC-AC-9
+- [ ] RC-T14 [T] `AnnouncementsBundle` + `AnnouncementPicker` — RC-FR-035
+- [ ] RC-T15 [T] `CitiesBundle` + `CityOverrides` aralık doğrulaması — RC-FR-036, RC-AC-10
+
+## Faz D — Metrik [P]
+- [ ] RC-T20 [T] `MetricsCounter` izin listesi + `MetricsStore` (gün, kırpma, 7 gün) — RC-FR-050, 051, 053
+- [ ] RC-T21 [T] `MetricsClient.flushIfDue` (günde 1, ayar kapalı, `flags.metrics`, Düşük Veri) — RC-FR-052…056, RC-AC-11
+
+## Faz E — App entegrasyonu
+- [ ] RC-T30 `Info.plist`/xcconfig anahtarları (değer yok) + `RemoteSync` (ön plan, 6 sa eşiği, geri çekilme) — RC-FR-001, 060, 064
+- [ ] RC-T31 `BackgroundRefresh`: plan önce, uzak tur sonra, iptal — RC-FR-060, 061
+- [ ] RC-T32 `AppModel` `RemoteValues` yayını, widget yenileme, şehir düzeltmesinde yeniden plan; widget salt okuma — RC-FR-025, 036, RC-NFR-003
+- [ ] RC-T33 Bayrak bağlama (kıble, Live Activity, Ramazan) + `UpdateNoteRow` + `AnnouncementRow` — RC-FR-030, 031, 035
+- [ ] RC-T34 Ayarlar "Anonim kullanım istatistiği" anahtarı + açıklama + sayaç listesi — RC-FR-054, 071
+- [ ] RC-T35 Sayaç noktaları (`app_open`, `notif_permission_on`, `ramadan_mode_on`, `widget_installed`, `qibla_open`) — RC-FR-050, 051
+
+## Faz F — Gizlilik ve doğrulama
+- [ ] RC-T40 Gizlilik politikası metni ve App Privacy etiketi ("Data Not Linked to You" → Usage Data / Product Interaction) — RC-FR-070 — #26 ile birlikte
+- [ ] RC-T41 Bağımlılık taraması: `PrayerTimes/` ve `Notifications/` → `Remote/` import yok; `URLSession` yalnızca iki istemcide; yeni SDK yok — RC-FR-024, 072, RC-AC-7, RC-AC-13
+- [ ] RC-T42 `swift test` + `xcodebuild` (App + Widgets) + staging yayınına karşı uçtan uca manuel tur (imzalı manifest, çevrimdışı, Düşük Veri) — RC-AC-13
