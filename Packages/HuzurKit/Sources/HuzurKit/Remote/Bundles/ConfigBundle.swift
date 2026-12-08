@@ -6,12 +6,27 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
     public var liveActivity: Bool
     public var qibla: Bool
     public var metrics: Bool
+    /// Zikirmatik. Kapalıyken giriş noktaları gizlenir, kayıtlı sayımlar silinmez. (ZK-FR-042)
+    public var dhikr: Bool
 
-    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool) {
+    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool, dhikr: Bool = true) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
         self.metrics = metrics
+        self.dhikr = dhikr
+    }
+
+    private enum CodingKeys: String, CodingKey { case ramadanMode, liveActivity, qibla, metrics, dhikr }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        ramadanMode = try c.decode(Bool.self, forKey: .ramadanMode)
+        liveActivity = try c.decode(Bool.self, forKey: .liveActivity)
+        qibla = try c.decode(Bool.self, forKey: .qibla)
+        metrics = try c.decode(Bool.self, forKey: .metrics)
+        // Eski kayıtlarda yoktur; gömülü varsayılan açık.
+        dhikr = try c.decodeIfPresent(Bool.self, forKey: .dhikr) ?? true
     }
 }
 
@@ -21,12 +36,14 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
     public let liveActivity: Bool?
     public let qibla: Bool?
     public let metrics: Bool?
+    public let dhikr: Bool?
 
-    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil) {
+    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil, dhikr: Bool? = nil) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
         self.metrics = metrics
+        self.dhikr = dhikr
     }
 
     /// Paketteki bayrakları gömülü varsayılanların üzerine uygular.
@@ -35,7 +52,8 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
             ramadanMode: ramadanMode ?? defaults.ramadanMode,
             liveActivity: liveActivity ?? defaults.liveActivity,
             qibla: qibla ?? defaults.qibla,
-            metrics: metrics ?? defaults.metrics
+            metrics: metrics ?? defaults.metrics,
+            dhikr: dhikr ?? defaults.dhikr
         )
     }
 }

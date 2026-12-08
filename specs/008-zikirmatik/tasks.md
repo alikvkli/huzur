@@ -8,10 +8,10 @@
 - [ ] ZK-T03 Görsel taslak (sayaç, liste, düzenleme, widget, giriş noktası) — orkestratör hazırlar, kullanıcı onaylar
 
 ## Faz A — HuzurKit çekirdeği
-- [ ] ZK-T10 [T] `Dhikr`: artır/azalt/sıfırla, hedef ve tur, ad/hedef doğrulama — ZK-FR-002, 021, 024, AC-2, AC-3
-- [ ] ZK-T11 [T] `DhikrStore`: App Group anahtarı, Codable geri uyum, art arda `mutate` ile sayım kaybı yok — ZK-FR-004, 032, AC-1
-- [ ] ZK-T13 [T] `FeatureFlags.dhikr` / `FlagOverrides.dhikr`: eksikse `true`, `false` iken giriş/Ayarlar/widget gizli — ZK-FR-042
-- [ ] ZK-T12 [T] `DhikrCatalog` + `dhikr_tr.json`: yalnızca `reviewed: true`, varsayılanları geri yükleme — ZK-FR-020, 022, AC-5
+- [x] ZK-T10 [T] `Dhikr`: artır/azalt/sıfırla, hedef ve tur, ad/hedef doğrulama — ZK-FR-002, 021, 024, AC-2, AC-3
+- [x] ZK-T11 [T] `DhikrStore`: App Group anahtarı, Codable geri uyum, art arda `mutate` ile sayım kaybı yok — ZK-FR-004, 032, AC-1
+- [x] ZK-T13 [T] `FeatureFlags.dhikr` / `FlagOverrides.dhikr`: eksikse `true`, `false` iken giriş/Ayarlar/widget gizli — ZK-FR-042
+- [x] ZK-T12 [T] `DhikrCatalog` + `dhikr_tr.json`: yalnızca `reviewed: true`, varsayılanları geri yükleme — ZK-FR-020, 022, AC-5
 
 ## Faz B — Uygulama [P]
 - [ ] ZK-T20 `AppModel` zikir durumu, kaydetme, ön plana dönüşte yeniden yükleme — ZK-FR-023, 032
