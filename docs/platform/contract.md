@@ -100,7 +100,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Her kind'ın `version` değeri tek yönlü artar. Uygulama, önbelleğindekinden **düşük** sürümlü bir paketi reddeder (geri yürütme koruması).
 - Bu yüzden geri alma (`POST /admin/v1/releases/{id}/rollback`) eski dosyayı yeniden işaret etmez: seçilen yayının içeriğini **yeni sürüm numarasıyla** yeniden yayınlar.
 - Yazım sırası: önce paketler (`putIfAbsent`, değişmez), en son manifest. Herhangi bir yazım hata verirse manifest değişmez. Eş zamanlı yayın veritabanı kilidiyle engellenir.
-- Önizleme: `GET /admin/v1/releases/preview?kinds=…` → kind başına pakete girecek öğe sayısı, onay bekleyen (girmeyecek) taslak sayısı ve son yayına göre eklenen/değişen/çıkan öğe kimlikleri. `GET /admin/v1/releases/{id}` aynı farkı geçmiş yayın için döner.
+- Önizleme: `GET /admin/v1/releases/preview?kinds=…` → kind başına pakete girecek öğe sayısı, onay bekleyen (girmeyecek) taslak sayısı ve son yayına göre eklenen/değişen/çıkan öğe kimlikleri. `GET /admin/v1/releases/{id}` aynı farkı geçmiş yayın için döner. Alan bazında fark için `GET /admin/v1/releases/{id}/diff?kind=…` (ve önizlemede `GET /admin/v1/releases/preview/diff?kind=…`) değişen her öğe için `{ id, change: added|changed|removed, before, after }` döner; `before`/`after` paketteki JSON nesnesidir, panel alan farkını istemcide hesaplar.
 - Anahtar rotasyonu: sunucuda aynı anda tek imza anahtarı vardır (`SIGNING_PRIVATE_KEY` + `SIGNING_KEY_ID`). Rotasyon: (1) yeni açık anahtar uygulamaya gömülüp mağazaya çıkar, (2) yeterli benimsemeden sonra Dokploy'da iki değişken değiştirilir, (3) eski açık anahtar sonraki uygulama sürümünde kaldırılır.
 
 ### 7.3 Kimlik doğrulama ve oturum
@@ -114,7 +114,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 ### 7.4 Kaynaklar, onay ve okuma uçları
 - Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğe düzenlenirse `reviewed=false`'a döner ve yeniden onay ister. Onay geri çekme: `POST …/{id}/unapprove`.
 - Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
-- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&page&size`.
+- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`.
 - Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
 - Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `totp-required`, `locked`, `conflict`, `not-found`).
