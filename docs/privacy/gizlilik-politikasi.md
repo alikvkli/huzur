@@ -45,4 +45,4 @@ Uygulama her yaştan kullanıcıya uygundur ve çocuklardan bilerek bilgi toplam
 Bu metin değişirse güncel hâli bu sayfada ve uygulamanın Ayarlar ekranında yayımlanır.
 
 ## İletişim
-Sorularınız için App Store sayfasındaki destek adresinden bize ulaşabilirsiniz.
+Sorularınız için https://app.huzur.cloudkit.com.tr/destek/ sayfasına bakabilir ya da App Store'daki Huzur sayfasında Değerlendirmeler bölümünden yazabilirsiniz.

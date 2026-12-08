@@ -151,7 +151,7 @@ Platform alan adı `cloudkit.com.tr` (Cloudflare DNS, yalnızca DNS — proxy ka
 | `https://admin.huzur.cloudkit.com.tr` | `huzur-admin-web` (nginx) | `CORS_ALLOWED_ORIGINS` yalnızca bu köken |
 | `https://api.huzur.cloudkit.com.tr` | `huzur-admin-api` | iOS `API_BASE_URL`; web `VITE_API_BASE_URL` |
 | `https://cdn.huzur.cloudkit.com.tr` | `huzur-public` bucket'ın salt okunur önü | `PUBLIC_BASE_URL`; yalnızca `GET`/`HEAD`, `v1/` öneki |
-| `https://app.huzur.cloudkit.com.tr` | `site` (nginx, statik) | Gizlilik politikası `/gizlilik/`; kaynak `site/` |
+| `https://app.huzur.cloudkit.com.tr` | `site` (nginx, statik) | Gizlilik `/gizlilik/` (Privacy Policy URL), destek `/destek/` (Support URL); kaynak `site/` |
 
 **Paylaşılan alan adı güvenliği:** `cloudkit.com.tr` altındaki tüm projeler tarayıcı açısından aynı sitedir. Bu yüzden `SameSite=Strict` başka projelerin alt alan adlarına karşı koruma sağlamaz ve bir alt alan adı `Domain=cloudkit.com.tr` cookie'si yazabilir (cookie tossing). Önlemler:
 - Tüm cookie'ler `__Host-` önekiyle yazılır (`__Host-HZ_ACCESS`, `__Host-HZ_REFRESH`, `__Host-XSRF-TOKEN`): `Secure`, `Path=/`, `Domain` yok. Bu, §7.3'teki adları ve path'leri geçersiz kılar; yenileme token'ının kapsamı path yerine sunucu tarafında yalnızca `/admin/v1/auth/refresh` ve `/logout` uçlarında okunarak sınırlandırılır.
