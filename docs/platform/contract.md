@@ -15,7 +15,7 @@ Gizli bilgiler (DB, Redis, S3, imza özel anahtarı, admin parolası) **yalnızc
 
 ## 2. Ortam değişkenleri (adlar)
 
-`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `SIGNING_KEY_ID` (manifest `keyId`), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `ADMIN_TOTP_SECRET` (üretimde zorunlu, bkz. §7.3), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `SIGNING_KEY_ID` (manifest `keyId`), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
 
 ## 3. Yayın paketleri (uygulamanın okuduğu tek şey)
 
@@ -74,7 +74,7 @@ Content-Type: application/json
 
 ## 5. Admin API (özet)
 
-- Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola + opsiyonel TOTP) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
+- Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
 - Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`.
 - Yayın: `POST /admin/v1/releases` (seçilen kind'lar için paket üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases`, `POST /admin/v1/releases/{id}/rollback`.
 - Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
@@ -104,16 +104,15 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Anahtar rotasyonu: sunucuda aynı anda tek imza anahtarı vardır (`SIGNING_PRIVATE_KEY` + `SIGNING_KEY_ID`). Rotasyon: (1) yeni açık anahtar uygulamaya gömülüp mağazaya çıkar, (2) yeterli benimsemeden sonra Dokploy'da iki değişken değiştirilir, (3) eski açık anahtar sonraki uygulama sürümünde kaldırılır.
 
 ### 7.3 Kimlik doğrulama ve oturum
-- TOTP üretimde zorunludur; `ADMIN_TOTP_SECRET` yoksa `prod` profili açılmaz. Parola doğru ama TOTP eksikse `401` + problem tipi `totp-required`.
+- İki adımlı doğrulama (TOTP) yoktur (karar 2026-12-08, kullanıcı). Giriş yalnızca kullanıcı adı + parola ile yapılır; koruma: güçlü parola (en az 12 karakter, bcrypt maliyet ≥ 12), kilitleme ve hız sınırı.
 - Erişim JWT'si 15 dk (`HZ_ACCESS` cookie, `Path=/admin/v1`), yenileme token'ı 7 gün (`HZ_REFRESH` cookie, `Path=/admin/v1/auth`). İkisi de `HttpOnly; Secure; SameSite=Strict`. Yenileme token'ı her kullanımda döner; veritabanında yalnızca hash'i tutulur; çıkışta ve parola değişiminde iptal edilir.
 - Uçlar: `POST /admin/v1/auth/login`, `POST /admin/v1/auth/refresh`, `POST /admin/v1/auth/logout`, `GET /admin/v1/auth/me`.
 - CSRF: double-submit; cookie `XSRF-TOKEN` (HttpOnly değil), başlık `X-XSRF-TOKEN` (Spring Security varsayılanı). Tüm değiştiren isteklerde zorunlu.
 - Dağıtım: panel ve API **aynı kayıtlı alan adının** alt alan adlarındadır (örn. `admin.<alan>` ve `api.<alan>`), böylece `SameSite=Strict` çalışır. `CORS_ALLOWED_ORIGINS` yalnızca panel kökenini içerir, `allowCredentials=true`.
 - Başarısız girişte kilitleme: 5 hatada 15 dk; kilit `(kullanıcı adı, ipHash)` çiftine bağlıdır, böylece başka bir adresten saldırı yöneticiyi dışarıda bırakamaz. `ipHash` = günlük rastgele tuzla HMAC (tuz Redis'te, 24 saat TTL); ham IP hiçbir yere yazılmaz (Anayasa I). İstemci IP'si yalnızca güvenilen ters vekilin (Traefik) `X-Forwarded-For` başlığından alınır. Ek olarak tüm girişler için genel bir hız sınırı (token bucket) vardır. Redis anahtarlarında ham kullanıcı adı yerine `HMAC(sunucu sırrı, kullanıcı adı)` kullanılır. Acil durumda kilit, Redis'teki `login:lock:*` anahtarları silinerek kaldırılır.
 - CSRF token'ı panel tarafından cookie'den okunamaz (API ayrı host'tadır). Bu yüzden `GET /admin/v1/auth/csrf` → `{ "headerName": "X-XSRF-TOKEN", "token": "…" }` döner; panel bu değeri başlığa koyar, sunucu cookie ile karşılaştırır. `Domain` özniteliği kullanılmaz.
-- TOTP kodu yeniden kullanılamaz: kabul edilen son zaman adımı Redis'te tutulur, eşit ya da daha küçük adımlar reddedilir (RFC 6238 §5.2).
-- Yenileme token'ları bir aileye bağlıdır. İptal edilmiş bir token tekrar gelirse ailedeki bütün token'lar iptal edilir ve `audit_log`'a `refresh_reuse` yazılır. Oturumun mutlak ömrü 30 gündür. Her token kimlik bilgisi parmak izi (`HMAC(JWT_SECRET, ADMIN_PASSWORD_HASH ‖ ADMIN_TOTP_SECRET)`) taşır; parola ya da TOTP sırrı değişince eski token'lar geçersiz olur.
-- Kabul edilen riskler: `totp-required` yanıtı parolanın doğru olduğunu ele verir (iki adımlı giriş için bilinçli); çıkıştan sonra erişim JWT'si en çok 15 dk daha geçerlidir.
+- Yenileme token'ları bir aileye bağlıdır. İptal edilmiş bir token tekrar gelirse ailedeki bütün token'lar iptal edilir ve `audit_log`'a `refresh_reuse` yazılır. Oturumun mutlak ömrü 30 gündür. Her token kimlik bilgisi parmak izi (`HMAC(JWT_SECRET, ADMIN_PASSWORD_HASH)`) taşır; parola değişince eski token'lar geçersiz olur.
+- Kabul edilen riskler: hesap yalnızca parolayla korunur (TOTP yok); çıkıştan sonra erişim JWT'si en çok 15 dk daha geçerlidir.
 - Prod'da `/v3/api-docs` kapalıdır; panel tipleri repodaki OpenAPI anlık görüntüsünden üretilir.
 
 ### 7.4 Kaynaklar, onay ve okuma uçları
@@ -122,7 +121,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&action&page&size`; `action` ∈ `create`, `update`, `delete`, `approve`, `unapprove`, `release`, `rollback`, `login`, `login_failed`, `refresh_reuse`.
 - Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
-- Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `totp-required`, `locked`, `conflict`, `not-found`).
+- Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `invalid-credentials`, `locked`, `conflict`, `not-found`).
 
 ### 7.5 Ses dosyaları ve depolama
 - `audio-assets`: `POST /admin/v1/audio-assets` multipart; ses `audio/mp4` (m4a) en fazla 5 MB → public bucket `v1/audio/{sha256}.m4a`; lisans belgesi (PDF, en fazla 10 MB) zorunlu → private bucket.
