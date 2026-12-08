@@ -62,6 +62,8 @@ struct WidgetGalleryView: View {
         }
         .background(Color(white: scheme == .dark ? 0.08 : 0.86))
         .environment(\.colorScheme, scheme)
+        .environment(\.widgetPreviewDate, entry.date)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     // MARK: - Controls
@@ -171,7 +173,8 @@ struct WidgetGalleryView: View {
             currentPrayerDate: entry.currentPrayerDate,
             verseSnippet: "",
             verseReference: "",
-            ramadan: entry.ramadan
+            ramadan: entry.ramadan,
+            timeZoneIdentifier: entry.timeZone.identifier
         )
     }
 }

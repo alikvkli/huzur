@@ -76,18 +76,12 @@ struct NextPrayerWidgetView: View {
            let targetName = entry.targetName,
            let nextDate = entry.targetDate {
             if let currentDate = entry.progressStart, currentDate < nextDate {
-                ProgressView(
-                    timerInterval: currentDate...nextDate,
-                    countsDown: false
-                ) {
-                    EmptyView()
-                } currentValueLabel: {
+                WidgetRemainingText.circularIntervalProgress(from: currentDate, to: nextDate) {
                     Text(targetName)
                         .font(.system(.caption2, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
-                .progressViewStyle(.circular)
                 .widgetAccentable()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
@@ -138,15 +132,18 @@ struct NextPrayerWidgetView: View {
                         .font(.system(.headline))
                         .widgetAccentable()
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(clock)
                         .font(.headline.weight(.light).monospacedDigit())
                         .lineLimit(1)
+                        .layoutPriority(1)
                 }
 
                 WidgetRemainingText.view(to: nextDate)
                     .font(.caption)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
 
                 Text(locationName)
                     .font(.caption2)
@@ -188,6 +185,7 @@ struct NextPrayerWidgetView: View {
                         .font(.caption2)
                         .foregroundStyle(atmosphere.inkSecondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 Spacer(minLength: 4)
@@ -197,6 +195,7 @@ struct NextPrayerWidgetView: View {
                         .font(.system(.title3))
                         .foregroundStyle(atmosphere.ink)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
 
                     Text(clock)
                         .font(.system(size: 40, weight: .light).monospacedDigit())

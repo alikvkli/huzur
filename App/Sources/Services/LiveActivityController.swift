@@ -31,7 +31,8 @@ public final class LiveActivityController {
             currentPrayerDate: current.date,
             verseSnippet: PrayerTimeFormat.snippet(verse?.text ?? "", maxLength: 96),
             verseReference: verse?.reference ?? "",
-            ramadan: ramadan
+            ramadan: ramadan,
+            timeZoneIdentifier: location.timeZone.identifier
         )
         let content = ActivityContent(state: state, staleDate: ramadan?.targetDate ?? next.date)
 

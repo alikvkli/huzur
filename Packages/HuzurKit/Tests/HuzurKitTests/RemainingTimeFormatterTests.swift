@@ -33,4 +33,14 @@ struct RemainingTimeFormatterTests {
         #expect(RemainingTimeFormatter.string(from: now, to: now.addingTimeInterval(120 * 60)) == "2 sa sonra")
         #expect(RemainingTimeFormatter.string(from: now, to: now.addingTimeInterval(120 * 60 + 45)) == "2 sa sonra")
     }
+
+    @Test("RM-NFR-002: RemainingTimeFormatter.accessibilityString spells out hours and minutes for VoiceOver")
+    func rmNfr002_accessibilityStringSpellsOutUnits() {
+        let now = Self.baseDate
+
+        #expect(RemainingTimeFormatter.accessibilityString(from: now, to: now.addingTimeInterval(45)) == "1 dakikadan az")
+        #expect(RemainingTimeFormatter.accessibilityString(from: now, to: now.addingTimeInterval(14 * 60)) == "14 dakika sonra")
+        #expect(RemainingTimeFormatter.accessibilityString(from: now, to: now.addingTimeInterval(120 * 60)) == "2 saat sonra")
+        #expect(RemainingTimeFormatter.accessibilityString(from: now, to: now.addingTimeInterval(134 * 60)) == "2 saat 14 dakika sonra")
+    }
 }

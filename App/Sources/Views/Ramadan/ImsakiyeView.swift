@@ -29,6 +29,21 @@ struct ImsakiyeView: View {
         Atmosphere.forPrayer(model.currentPrayer?.prayer, colorScheme: systemColorScheme)
     }
 
+    /// Gece atmosferlerinde (imsak, akşam, yatsı) sistem açık modda olsa bile zemin koyudur; navigasyon çubuğu koyu şema kullanır.
+    private var effectiveColorScheme: ColorScheme {
+        if systemColorScheme == .dark { return .dark }
+        switch model.currentPrayer?.prayer ?? .yatsi {
+        case .imsak, .aksam, .yatsi:
+            return .dark
+        case .gunes, .ogle, .ikindi:
+            return .light
+        }
+    }
+
+    private var isAccessibilityLayout: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+
     /// RM-FR-011: dar ekranda ve büyük yazı boyutlarında yalnızca gün, tarih, İmsak ve Akşam görünür.
     /// Sekiz sütun "12 Şub Cum" tarihiyle kırpılmadan ancak ~410 pt'de sığar; telefon dikey düzeninde dar tablo kullanılır.
     private var isWide: Bool {
@@ -41,13 +56,27 @@ struct ImsakiyeView: View {
 
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: []) {
-                    header
-                    separator
-                    ForEach(rows) { row in
-                        rowView(row, todayDay: todayDay)
-                            .id(row.day)
-                        separator
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: isAccessibilityLayout ? [] : [.sectionHeaders]) {
+                    if isAccessibilityLayout {
+                        ForEach(rows) { row in
+                            rowView(row, todayDay: todayDay)
+                                .id(row.day)
+                            separator
+                        }
+                    } else {
+                        Section {
+                            ForEach(rows) { row in
+                                rowView(row, todayDay: todayDay)
+                                    .id(row.day)
+                                separator
+                            }
+                        } header: {
+                            VStack(spacing: 0) {
+                                header
+                                separator
+                            }
+                            .background(atmosphere.top)
+                        }
                     }
                     footer
                         .padding(.top, 16)
@@ -56,15 +85,21 @@ struct ImsakiyeView: View {
                 .padding(.bottom, 32)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
             }
-            .onAppear {
+            .task {
                 // RM-FR-012: ekran açıldığında liste bugüne kaydırılır.
-                if let todayDay {
-                    proxy.scrollTo(todayDay, anchor: .center)
-                }
+                // LazyVStack yüksek erişilebilirlik puntolarında ara satırları ilk geçişte ürettiği için ikinci hizalama yapılır.
+                guard let todayDay else { return }
+                proxy.scrollTo(todayDay, anchor: .center)
+                try? await Task.sleep(for: .milliseconds(60))
+                guard !Task.isCancelled else { return }
+                proxy.scrollTo(todayDay, anchor: .center)
             }
         }
         .foregroundStyle(atmosphere.ink)
+        .tint(atmosphere.ink)
         .atmosphereBackground(atmosphere)
+        .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+        .environment(\.colorScheme, effectiveColorScheme)
         .navigationTitle("İmsakiye")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -114,25 +149,13 @@ struct ImsakiyeView: View {
                 .fill(isToday ? atmosphere.accent : .clear)
                 .frame(width: 3)
                 .padding(.vertical, 6)
+                .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(verbatim: "\(row.day)")
-                        .font(.subheadline.monospacedDigit())
-                        .fontWeight(isToday ? .semibold : .regular)
-                        .frame(width: dayColumnWidth, alignment: .leading)
-
-                    Text(verbatim: shortDate(row.civilDate))
-                        .font(.subheadline)
-                        .fontWeight(isToday ? .semibold : .regular)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    ForEach(visiblePrayers, id: \.self) { prayer in
-                        timeText(row.times[prayer], emphasized: isEmphasized(prayer))
-                            .frame(width: timeColumnWidth, alignment: .trailing)
-                    }
+            VStack(alignment: .leading, spacing: isAccessibilityLayout ? 8 : 4) {
+                if isAccessibilityLayout {
+                    accessibilityPrimaryContent(row, isToday: isToday)
+                } else {
+                    tabularPrimaryContent(row, isToday: isToday)
                 }
 
                 if !isWide, isExpanded {
@@ -148,6 +171,7 @@ struct ImsakiyeView: View {
                     Text(verbatim: line)
                         .font(.footnote)
                         .foregroundStyle(atmosphere.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.vertical, 10)
@@ -160,9 +184,66 @@ struct ImsakiyeView: View {
             expandedDay = isExpanded ? nil : row.day
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: accessibilityLabel(row, isToday: isToday)))
+        .accessibilityLabel(Text(verbatim: accessibilityLabel(row, isToday: isToday, isExpanded: isExpanded)))
         .accessibilityAddTraits(isWide ? [] : .isButton)
         .accessibilityIdentifier("imsakiye.row.\(row.day)")
+    }
+
+    private func tabularPrimaryContent(_ row: ImsakiyeRow, isToday: Bool) -> some View {
+        HStack(spacing: 8) {
+            Text(verbatim: "\(row.day)")
+                .font(.subheadline.monospacedDigit())
+                .fontWeight(isToday ? .semibold : .regular)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: dayColumnWidth, alignment: .leading)
+
+            Text(verbatim: shortDate(row.civilDate))
+                .font(.subheadline)
+                .fontWeight(isToday ? .semibold : .regular)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            ForEach(visiblePrayers, id: \.self) { prayer in
+                timeText(row.times[prayer], emphasized: isEmphasized(prayer))
+                    .frame(width: timeColumnWidth, alignment: .trailing)
+            }
+        }
+    }
+
+    /// RM-NFR-002: AX1…AX5 boyutlarında sütunlar kırpılmadan alt alta dar düzene geçer.
+    private func accessibilityPrimaryContent(_ row: ImsakiyeRow, isToday: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: "\(row.day) · \(shortDate(row.civilDate))")
+                .font(.subheadline.monospacedDigit())
+                .fontWeight(isToday ? .semibold : .regular)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach([Prayer.imsak, .aksam], id: \.self) { prayer in
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(verbatim: prayer.displayName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(atmosphere.ink)
+                        Spacer(minLength: 12)
+                        Text(verbatim: clock(row.times[prayer]))
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(atmosphere.ink)
+                    }
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: prayer.displayName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(atmosphere.ink)
+                        Text(verbatim: clock(row.times[prayer]))
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(atmosphere.ink)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func timeText(_ date: Date, emphasized: Bool) -> some View {
@@ -190,6 +271,7 @@ struct ImsakiyeView: View {
         }
         .font(.footnote)
         .foregroundStyle(atmosphere.inkSecondary)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.leading, 11)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("imsakiye.footer")
@@ -212,8 +294,8 @@ struct ImsakiyeView: View {
         prayer == .imsak || prayer == .aksam
     }
 
-    private var dayColumnWidth: CGFloat { isWide ? 22 : 32 }
-    private var timeColumnWidth: CGFloat { isWide ? 40 : 60 }
+    private var dayColumnWidth: CGFloat { isWide ? 22 : 34 }
+    private var timeColumnWidth: CGFloat { isWide ? 40 : 62 }
 
     private func clock(_ date: Date) -> String {
         PrayerTimeFormat.clockString(for: date, timeZone: timeZone)
@@ -233,16 +315,21 @@ struct ImsakiyeView: View {
     }
 
     /// RM-NFR-002: "Ramazan'ın 12. günü, 23 Şubat Salı, İmsak 05:12, İftar 18:42" (+ ", bugün").
-    private func accessibilityLabel(_ row: ImsakiyeRow, isToday: Bool) -> String {
+    private func accessibilityLabel(_ row: ImsakiyeRow, isToday: Bool, isExpanded: Bool) -> String {
         let dayPart = copy.dayLine(row.day) ?? String(localized: "Gün \(row.day)")
         var parts = [
             dayPart,
             Self.format(row.civilDate, timeZone: timeZone, pattern: "d MMMM EEEE"),
             "\(Prayer.imsak.displayName) \(clock(row.times[.imsak]))",
-            "\(copy.targetLabel(.iftar)) \(clock(row.times[.aksam]))",
         ]
-        if isWide {
-            parts.insert(contentsOf: Self.secondaryPrayers.map { "\($0.displayName) \(clock(row.times[$0]))" }, at: 3)
+        if isWide || isExpanded {
+            for prayer in [Prayer.gunes, .ogle, .ikindi] {
+                parts.append("\(prayer.displayName) \(clock(row.times[prayer]))")
+            }
+        }
+        parts.append("\(copy.targetLabel(.iftar)) \(clock(row.times[.aksam]))")
+        if isWide || isExpanded {
+            parts.append("\(Prayer.yatsi.displayName) \(clock(row.times[.yatsi]))")
         }
         if let special = row.specialDay, let line = copy.specialDayLine(special) {
             parts.append(line)

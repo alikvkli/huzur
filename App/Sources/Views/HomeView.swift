@@ -38,7 +38,13 @@ struct HomeView: View {
 
     private var atmosphereTransitionKey: String {
         guard hasLocation else { return "empty" }
-        return currentPrayer?.rawValue ?? "none"
+        let prayerKey = currentPrayer?.rawValue ?? "none"
+        let ramadanKey: String = if let ramadan = model.ramadanSnapshot {
+            ramadan.target?.kind.rawValue ?? "active"
+        } else {
+            "off"
+        }
+        return "\(prayerKey)-\(ramadanKey)"
     }
 
     var body: some View {

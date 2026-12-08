@@ -32,6 +32,6 @@
 ## Faz D — Doğrulama
 - [x] RM-T40 `swift test` + `xcodebuild` (App + Widgets); kod taramasında `style: .timer` sıfır — AC-10
 - [x] RM-T41 [T] UI testi: tarih enjeksiyonuyla (`UITestSupport`) Ramazan günü ana ekranı ve imsakiye — AC-5, AC-6
-- [ ] RM-T42 Erişilebilirlik denetimi: VoiceOver etiketleri, AX5, kontrast, Hareketi azalt — RM-NFR-002, AC-11
-- [ ] RM-T43 Simülatör ekran görüntüleri: sahur (gece) ve iftar öncesi (gündüz), açık ve koyu mod, widget ve Live Activity — AC-11
+- [x] RM-T42 Erişilebilirlik denetimi: VoiceOver etiketleri, AX5, kontrast, Hareketi azalt — RM-NFR-002, AC-11
+- [x] RM-T43 Simülatör ekran görüntüleri: sahur (gece) ve iftar öncesi (gündüz), açık ve koyu mod, widget ve Live Activity — AC-11
 - [x] RM-T44 Gizlilik kontrolü: yeni ağ çağrısı, izin ya da SDK olmadığının taranması — RM-NFR-001
