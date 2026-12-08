@@ -104,7 +104,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Anahtar rotasyonu: sunucuda aynı anda tek imza anahtarı vardır (`SIGNING_PRIVATE_KEY` + `SIGNING_KEY_ID`). Rotasyon: (1) yeni açık anahtar uygulamaya gömülüp mağazaya çıkar, (2) yeterli benimsemeden sonra Dokploy'da iki değişken değiştirilir, (3) eski açık anahtar sonraki uygulama sürümünde kaldırılır.
 
 ### 7.3 Kimlik doğrulama ve oturum
-- İki adımlı doğrulama (TOTP) yoktur (karar 2026-12-08, kullanıcı). Giriş yalnızca kullanıcı adı + parola ile yapılır; koruma: güçlü parola (en az 12 karakter, bcrypt maliyet ≥ 12), kilitleme ve hız sınırı.
+- İki adımlı doğrulama (TOTP) yoktur (karar 2026-12-08, kullanıcı). Giriş yalnızca kullanıcı adı + parola ile yapılır; koruma: bcrypt (maliyet ≥ 12), kilitleme ve hız sınırı. Parola uzunluğu için asgari sınır yoktur (karar 2026-12-08, kullanıcı).
 - Erişim JWT'si 15 dk (`HZ_ACCESS` cookie, `Path=/admin/v1`), yenileme token'ı 7 gün (`HZ_REFRESH` cookie, `Path=/admin/v1/auth`). İkisi de `HttpOnly; Secure; SameSite=Strict`. Yenileme token'ı her kullanımda döner; veritabanında yalnızca hash'i tutulur; çıkışta ve parola değişiminde iptal edilir.
 - Uçlar: `POST /admin/v1/auth/login`, `POST /admin/v1/auth/refresh`, `POST /admin/v1/auth/logout`, `GET /admin/v1/auth/me`.
 - CSRF: double-submit; cookie `XSRF-TOKEN` (HttpOnly değil), başlık `X-XSRF-TOKEN` (Spring Security varsayılanı). Tüm değiştiren isteklerde zorunlu.
