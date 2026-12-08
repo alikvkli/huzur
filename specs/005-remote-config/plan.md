@@ -18,7 +18,7 @@
 Bağımlılık kuralı: `PrayerTimes/` ve `Notifications/` modülleri `Remote/`'u import etmez ve çağırmaz (RC-FR-024, RC-AC-7). Şehir düzeltmesi App tarafında `SavedLocation` güncellemesiyle planlayıcıya ulaşır.
 
 **App:**
-- `Info.plist` anahtarları `HuzurRemoteBaseURL`, `HuzurMetricsURL` — değerler xcconfig'ten (`Config/Remote.xcconfig`, repoda yalnızca anahtar adı ve boş/yer tutucu; gerçek değer CI/yerel ortamdan). Host spec'e ya da koda yazılmaz.
+- `Info.plist` anahtarları `HuzurRemoteBaseURL` (manifest/paket kökü, CDN) ve `API_BASE_URL` (metrik tabanı; sözleşme §7.1, sunucu ortam değişkeni değildir) — değerler xcconfig'ten (`Config/Remote.xcconfig`, repoda yalnızca anahtar adı ve boş/yer tutucu; gerçek değer CI/yerel ortamdan). Host spec'e ya da koda yazılmaz.
 - `Services/RemoteSync.swift` — `RemoteConfigClient` + `MetricsClient` örneklerini kurar; `scenePhase == .active` geçişinde 6 sa eşiği ve geri çekilme (RC-FR-060, 064); `ProcessInfo.isLowPowerModeEnabled` ve `NWPathMonitor.isConstrained` ile politika seçimi (RC-FR-062).
 - `BackgroundRefresh.performHeadlessRefresh` — önce mevcut bildirim yeniden planı, sonra `RemoteSync.backgroundTurn()`; iptal edilebilir (RC-FR-060, 061).
 - `AppModel` — `RemoteValues` yayını; değişince `WidgetCenter.reloadAllTimelines()`, şehir düzeltmesi seçili şehri etkiliyorsa yeniden plan (RC-FR-025, 036).
@@ -32,7 +32,7 @@ Bağımlılık kuralı: `PrayerTimes/` ve `Notifications/` modülleri `Remote/`'
 ## Test stratejisi
 - `StubURLProtocol` — istek kaydı + programlanabilir yanıt (durum kodu, başlık, gövde, gecikme, `URLError`). `URLSessionConfiguration.ephemeral.protocolClasses = [StubURLProtocol.self]`. Swift Testing `.serialized` suite ile paylaşılan durum çakışmaz.
 - `TestKeys` — testte `Curve25519.Signing.PrivateKey()` ile üretilir; test fikstürleri çalışma anında imzalanır, depoya özel anahtar girmez.
-- Testler: kanonik JSON (RFC 8785 örnekleri), imza (geçerli/bozuk/bilinmeyen keyId/ikinci anahtar), SHA uyuşmazlığı, bozuk JSON, `minAppVersion`, ETag/304, rollback, önbellek atomikliği ve bozulma, çevrimdışı geri dönüş, birleştiriciler, metrik bütçesi ve kapatma, Düşük Veri politikası, eşzamanlı tur tekilleştirme.
+- Testler: kanonik JSON (RFC 8785 örnekleri), imza (geçerli/bozuk/bilinmeyen keyId/ikinci anahtar), SHA uyuşmazlığı, bozuk JSON, `minAppVersion`, ETag/304, geri yürütme koruması (RC-AC-14), biçim kuralları (RC-AC-15: küçük harf sha256, dolgulu base64, YYYY-MM-DD, RFC 3339 `Z`), önbellek atomikliği ve bozulma, çevrimdışı geri dönüş, birleştiriciler, metrik bütçesi ve kapatma, Düşük Veri politikası, eşzamanlı tur tekilleştirme.
 
 ## Görev bölümü (orkestrasyon)
 - **Faz A** (tek görev): `CanonicalJSON` + `SignatureVerifier` + `Manifest` + `AppVersion` (RC-T01…RC-T03).
