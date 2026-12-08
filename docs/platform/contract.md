@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1)
+# Huzur Platform Sözleşmesi (v1.1)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -15,7 +15,7 @@ Gizli bilgiler (DB, Redis, S3, imza özel anahtarı, admin parolası) **yalnızc
 
 ## 2. Ortam değişkenleri (adlar)
 
-`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `ADMIN_TOTP_SECRET` (opsiyonel), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPRING_DATA_REDIS_PASSWORD`, `STORAGE_ENDPOINT`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_PUBLIC_BUCKET` (= `huzur-public`), `STORAGE_PRIVATE_BUCKET` (= `huzur-private`), `PUBLIC_BASE_URL` (CDN/public bucket kökü), `SIGNING_PRIVATE_KEY` (Ed25519, PKCS#8 base64), `SIGNING_KEY_ID` (manifest `keyId`), `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (bcrypt), `ADMIN_TOTP_SECRET` (üretimde zorunlu, bkz. §7.3), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`.
 
 ## 3. Yayın paketleri (uygulamanın okuduğu tek şey)
 
@@ -84,4 +84,48 @@ Content-Type: application/json
 
 ## 6. Sürümleme
 
-Sözleşme `v1`. Kırıcı değişiklik `v2` yoluyla yapılır; uygulama en az bir önceki şemayı okuyabilmelidir.
+Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyla yapılır; uygulama en az bir önceki şemayı okuyabilmelidir.
+
+## 7. v1.1 netleştirmeleri (2026-12-08)
+
+Üç spec'in (api, web, iOS 005) çıkardığı belirsizlikler burada karara bağlandı. Bu bölüm §1–§6 ile çelişirse bu bölüm geçerlidir.
+
+### 7.1 Kodlama ve biçimler
+- `sha256`: dosya baytlarının SHA-256'sı, **küçük harf hex** (64 karakter).
+- `signature`: Ed25519 imzası, **standart base64 (dolgulu, RFC 4648 §4)**.
+- Takvim tarihleri (`start`, `end`, `date`, metrik `day`): `YYYY-MM-DD`; anlamı Türkiye yerel takvim günüdür. Zaman damgaları (`publishedAt`, `startsAt`, `endsAt`, `reviewedAt`): RFC 3339, UTC, `Z` ekli.
+- `API_BASE_URL` sunucu ortam değişkeni değildir; iOS'ta xcconfig/Info.plist anahtarıdır. Sunucunun kendi dış adresini bilmesi gerekmez.
+
+### 7.2 Yayın, sürüm ve geri alma
+- Her kind'ın `version` değeri tek yönlü artar. Uygulama, önbelleğindekinden **düşük** sürümlü bir paketi reddeder (geri yürütme koruması).
+- Bu yüzden geri alma (`POST /admin/v1/releases/{id}/rollback`) eski dosyayı yeniden işaret etmez: seçilen yayının içeriğini **yeni sürüm numarasıyla** yeniden yayınlar.
+- Yazım sırası: önce paketler (`putIfAbsent`, değişmez), en son manifest. Herhangi bir yazım hata verirse manifest değişmez. Eş zamanlı yayın veritabanı kilidiyle engellenir.
+- Önizleme: `GET /admin/v1/releases/preview?kinds=…` → kind başına pakete girecek öğe sayısı, onay bekleyen (girmeyecek) taslak sayısı ve son yayına göre eklenen/değişen/çıkan öğe kimlikleri. `GET /admin/v1/releases/{id}` aynı farkı geçmiş yayın için döner.
+- Anahtar rotasyonu: sunucuda aynı anda tek imza anahtarı vardır (`SIGNING_PRIVATE_KEY` + `SIGNING_KEY_ID`). Rotasyon: (1) yeni açık anahtar uygulamaya gömülüp mağazaya çıkar, (2) yeterli benimsemeden sonra Dokploy'da iki değişken değiştirilir, (3) eski açık anahtar sonraki uygulama sürümünde kaldırılır.
+
+### 7.3 Kimlik doğrulama ve oturum
+- TOTP üretimde zorunludur; `ADMIN_TOTP_SECRET` yoksa `prod` profili açılmaz. Parola doğru ama TOTP eksikse `401` + problem tipi `totp-required`.
+- Erişim JWT'si 15 dk (`HZ_ACCESS` cookie), yenileme token'ı 7 gün (`HZ_REFRESH` cookie, `Path=/admin/v1/auth`). İkisi de `HttpOnly; Secure; SameSite=Strict`. Yenileme token'ı her kullanımda döner; veritabanında yalnızca hash'i tutulur; çıkışta ve parola değişiminde iptal edilir.
+- Uçlar: `POST /admin/v1/auth/login`, `POST /admin/v1/auth/refresh`, `POST /admin/v1/auth/logout`, `GET /admin/v1/auth/me`.
+- CSRF: double-submit; cookie `XSRF-TOKEN` (HttpOnly değil), başlık `X-XSRF-TOKEN` (Spring Security varsayılanı). Tüm değiştiren isteklerde zorunlu.
+- Dağıtım: panel ve API **aynı kayıtlı alan adının** alt alan adlarındadır (örn. `admin.<alan>` ve `api.<alan>`), böylece `SameSite=Strict` çalışır. `CORS_ALLOWED_ORIGINS` yalnızca panel kökenini içerir, `allowCredentials=true`.
+- Başarısız girişte kilitleme: 5 hatada 15 dk (Redis).
+
+### 7.4 Kaynaklar, onay ve okuma uçları
+- Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğe düzenlenirse `reviewed=false`'a döner ve yeniden onay ister. Onay geri çekme: `POST …/{id}/unapprove`.
+- Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
+- Denetim kaydı okuma: `GET /admin/v1/audit-log?from&to&entity&page&size`.
+- Gösterge paneli: `GET /admin/v1/dashboard` → son yayın, onay bekleyen sayıları (kaynak başına), son 7 günün metrik özeti.
+- Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
+- Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `totp-required`, `locked`, `conflict`, `not-found`).
+
+### 7.5 Ses dosyaları ve depolama
+- `audio-assets`: `POST /admin/v1/audio-assets` multipart; ses `audio/mp4` (m4a) en fazla 5 MB → public bucket `v1/audio/{sha256}.m4a`; lisans belgesi (PDF, en fazla 10 MB) zorunlu → private bucket.
+- v1'de ses dosyaları hiçbir pakete bağlı değildir (iOS tarafı sonraki faz). Bağlama v1.2'de `config.audio` alanıyla eklenecek.
+- `STORAGE_PRIVATE_BUCKET` (`huzur-private`): lisans belgeleri ve her yayının arşiv kopyası (`releases/{id}/…`). Uygulama buraya hiç erişmez.
+
+### 7.6 Metrik
+- `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-7, bugün]`; dışı `204` ile sessizce atılır.
+- Hız sınırı Redis'tedir, dolayısıyla birden çok API örneğinde tutarlıdır. IP, Redis'te günlük rastgele tuzla (Redis'te, 24 saat TTL, kalıcı yazılmaz) hash'lenir; anahtar TTL'i 24 saattir.
+- `metrics_daily`, sayaç toplamlarının yanında `(day, appVersion, osMajor)` başına `reports` (gönderim sayısı) tutar.
+- Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
