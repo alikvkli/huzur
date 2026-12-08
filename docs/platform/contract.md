@@ -129,3 +129,15 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Hız sınırı Redis'tedir, dolayısıyla birden çok API örneğinde tutarlıdır. IP, Redis'te günlük rastgele tuzla (Redis'te, 24 saat TTL, kalıcı yazılmaz) hash'lenir; anahtar TTL'i 24 saattir.
 - `metrics_daily`, sayaç toplamlarının yanında `(day, appVersion, osMajor)` başına `reports` (gönderim sayısı) tutar.
 - Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
+
+### 7.7 Dağıtım adresleri (2026-12-08)
+
+Kayıtlı alan adı `kafakafaya.com.tr` (Cloudflare DNS, wildcard kayıt Dokploy sunucusuna; sertifika Dokploy/Let's Encrypt).
+
+| Adres | Servis | Not |
+|---|---|---|
+| `https://huzur-admin.kafakafaya.com.tr` | `huzur-admin-web` (nginx) | `CORS_ALLOWED_ORIGINS` yalnızca bu köken |
+| `https://huzur-api.kafakafaya.com.tr` | `huzur-admin-api` | iOS `API_BASE_URL`; web `VITE_API_BASE_URL` |
+| `https://huzur-cdn.kafakafaya.com.tr` | `huzur-public` bucket'ın salt okunur önü | `PUBLIC_BASE_URL`; yalnızca `GET`/`HEAD`, `v1/` öneki |
+
+Panel ve API aynı kayıtlı alan adı altında olduğundan `SameSite=Strict` cookie'ler çalışır (§7.3). Cookie'lerde `Domain` özniteliği verilmez (yalnızca API host'u). Dokploy yönetim paneli de HTTPS bir alt alan adına taşınır; düz HTTP/3000 erişimi kapatılır.
