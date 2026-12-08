@@ -345,7 +345,7 @@ struct DependencyAuditTests {
             "dylib",
             "a",
         ]
-        let skippedDirs: Set<String> = [".git", ".build", ".swiftpm", "DerivedData"]
+        let skippedDirs: Set<String> = [".git", ".build", ".swiftpm", "DerivedData", "build"]
 
         guard let enumerator = FileManager.default.enumerator(
             at: root,
