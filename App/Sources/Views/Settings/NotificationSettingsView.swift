@@ -15,7 +15,7 @@ struct NotificationSettingsView: View {
                         PrayerPreferenceDetailView(model: model, prayer: prayer)
                     } label: {
                         LabeledContent(prayer.displayName) {
-                            Text(summaryText(for: model.settings.preference(for: prayer)))
+                            Text(summaryText(for: prayer))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -47,13 +47,19 @@ struct NotificationSettingsView: View {
         }
     }
 
-    private func summaryText(for pref: PrayerPreference) -> String {
+    private func summaryText(for prayer: Prayer) -> String {
+        let pref = model.settings.preference(for: prayer)
         guard pref.enabled else { return String(localized: "Kapalı") }
-        var parts = [shortSoundName(pref.sound)]
+        var parts = [isAlarm(prayer) ? String(localized: "Alarm") : shortSoundName(pref.sound)]
         if pref.reminderMinutes > 0 {
             parts.append(String(localized: "\(pref.reminderMinutes) dk önce"))
         }
         return parts.joined(separator: " · ")
+    }
+
+    private func isAlarm(_ prayer: Prayer) -> Bool {
+        if #available(iOS 26.0, *) { return model.alarmPrayers.contains(prayer) }
+        return false
     }
 }
 
@@ -98,6 +104,10 @@ private struct PrayerPreferenceDetailView: View {
                 Text("Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı).")
             }
 
+            if #available(iOS 26.0, *) {
+                PrayerAlarmSection(model: model, prayer: prayer, notificationsEnabled: preference.enabled)
+            }
+
             Section {
                 Picker(
                     "Ses",
@@ -132,6 +142,40 @@ private struct PrayerPreferenceDetailView: View {
             var pref = settings.preference(for: prayer)
             mutate(&pref)
             settings.prayerPreferences[prayer] = pref
+        }
+    }
+}
+
+/// "Alarm olarak çal" satırı (iOS 26+). (AK-FR-001, AK-FR-003)
+@available(iOS 26.0, *)
+private struct PrayerAlarmSection: View {
+    let model: AppModel
+    let prayer: Prayer
+    let notificationsEnabled: Bool
+
+    @State private var permissionDenied = false
+
+    var body: some View {
+        Section {
+            Toggle(
+                isOn: Binding(
+                    get: { model.alarmPrayers.contains(prayer) },
+                    set: { enabled in
+                        Task {
+                            let applied = await model.setAlarm(enabled, for: prayer)
+                            permissionDenied = !applied
+                        }
+                    }
+                )
+            ) {
+                Text("Alarm olarak çal")
+                Text("Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez.")
+            }
+            .disabled(!notificationsEnabled)
+        } footer: {
+            if permissionDenied {
+                Text("Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin.")
+            }
         }
     }
 }

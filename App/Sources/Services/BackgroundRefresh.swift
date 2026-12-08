@@ -81,7 +81,11 @@ public enum BackgroundRefresh {
             ramadanEnabled: remote.flags.ramadanMode,
             copy: remote.ramadanCopy
         )
-        _ = await NotificationScheduler.shared.apply(plan: planned, timeZone: location.timeZone)
+        _ = await NotificationScheduler.shared.apply(
+            plan: planned,
+            timeZone: location.timeZone,
+            alarmPrayers: AlarmPreferences.load()
+        )
 
         WidgetCenter.shared.reloadAllTimelines()
 

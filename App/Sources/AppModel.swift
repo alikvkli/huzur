@@ -18,6 +18,8 @@ public final class AppModel {
     public private(set) var todayVerse: DailyItem?
     public private(set) var todayHadith: DailyItem?
     public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
+    /// "Alarm olarak çal" açık vakitler (iOS 26+). (AK-FR-002)
+    public private(set) var alarmPrayers: Set<Prayer> = AlarmPreferences.load()
     public private(set) var plannedNotificationsCount: Int = 0
     public private(set) var isRescheduling = false
     /// Tamamlanan yeniden planlama sayısı; UI testleri yeniden planlamayı gözlemlemek için kullanır (#25).
@@ -157,6 +159,25 @@ public final class AppModel {
         return granted
     }
 
+    /// Vakit için alarmı açar/kapatır. Açarken izin ister; izin yoksa `false` döner ve tercih değişmez. (AK-FR-003)
+    @discardableResult
+    public func setAlarm(_ enabled: Bool, for prayer: Prayer) async -> Bool {
+        if enabled {
+            #if canImport(AlarmKit)
+            guard #available(iOS 26.0, *), await PrayerAlarmScheduler.requestAuthorization() else { return false }
+            #else
+            return false
+            #endif
+        }
+        var updated = alarmPrayers
+        if enabled { updated.insert(prayer) } else { updated.remove(prayer) }
+        guard updated != alarmPrayers else { return true }
+        alarmPrayers = updated
+        AlarmPreferences.save(updated)
+        scheduleCoalescedReschedule()
+        return true
+    }
+
     public func refreshHealthOnly() async {
         healthSnapshot = await scheduler.fetchHealthSnapshot()
     }
@@ -203,7 +224,7 @@ public final class AppModel {
         )
         plannedNotificationsCount = planned.count
 
-        healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone)
+        healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone, alarmPrayers: alarmPrayers)
         WidgetCenter.shared.reloadAllTimelines()
         await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse, remote: currentRemote)
         BackgroundRefresh.scheduleNext(now: now)

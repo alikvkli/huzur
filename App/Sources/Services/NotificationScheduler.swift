@@ -69,8 +69,14 @@ public actor NotificationScheduler {
         }
     }
 
-    /// Mevcut bekleyen bildirimleri temizleyip planı yeniden uygular (idempotent).
-    public func apply(plan: [PlannedNotification], timeZone: TimeZone) async -> NotificationHealthSnapshot {
+    /// Mevcut bekleyen bildirimleri (iOS 26+'da alarmları da) temizleyip planı yeniden uygular (idempotent).
+    /// - Parameter alarmPrayers: "Alarm olarak çal" açık vakitler. Bu vakitlerin girişleri yalnızca alarm olur;
+    ///   kurulamayanlar bildirime düşer. (AK-FR-004, AK-FR-005)
+    public func apply(
+        plan: [PlannedNotification],
+        timeZone: TimeZone,
+        alarmPrayers: Set<Prayer> = []
+    ) async -> NotificationHealthSnapshot {
         #if DEBUG
         // Yeni/silinmiş simülatörün ilk soğuk açılışında SpringBoard UserNotifications XPC servisi
         // 40-100 sn boyunca yanıt vermeyebilir; UI sıfırlama kipinde sistem XPC'sini bekleme.
@@ -78,6 +84,8 @@ public actor NotificationScheduler {
             return .initial
         }
         #endif
+        let notificationPlan = await Self.scheduleAlarms(from: plan, alarmPrayers: alarmPrayers)
+
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
 
@@ -88,7 +96,7 @@ public actor NotificationScheduler {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = timeZone
 
-            for item in plan {
+            for item in notificationPlan {
                 let request = Self.makeRequest(for: item, calendar: calendar, timeZone: timeZone)
                 try? await center.add(request)
             }
@@ -97,6 +105,21 @@ public actor NotificationScheduler {
         }
 
         return await fetchHealthSnapshot()
+    }
+
+    /// iOS 26+'da alarm girişlerini AlarmKit'e verir; bildirim olarak kurulacak listeyi döndürür.
+    private static func scheduleAlarms(
+        from plan: [PlannedNotification],
+        alarmPrayers: Set<Prayer>
+    ) async -> [PlannedNotification] {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            let split = PrayerAlarmPlan.split(plan: plan, alarmPrayers: alarmPrayers)
+            let failed = await PrayerAlarmScheduler.replaceAll(with: split.alarms)
+            return (split.notifications + failed).sorted { $0.fireDate < $1.fireDate }
+        }
+        #endif
+        return plan
     }
 
     public func fetchHealthSnapshot() async -> NotificationHealthSnapshot {

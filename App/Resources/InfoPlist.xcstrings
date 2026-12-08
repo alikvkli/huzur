@@ -13,6 +13,18 @@
         }
       }
     },
+    "NSAlarmKitUsageDescription" : {
+      "comment" : "Alarm izni sistem uyarısındaki açıklama.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Konum izni sistem uyarısındaki açıklama.",
       "extractionState" : "manual",

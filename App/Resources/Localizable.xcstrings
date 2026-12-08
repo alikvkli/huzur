@@ -107,6 +107,15 @@
     "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {
 
     },
+    "Alarm" : {
+
+    },
+    "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin." : {
+
+    },
+    "Alarm olarak çal" : {
+
+    },
     "Ana ekranda Huzur widget'ı olup olmadığı" : {
 
     },
@@ -225,6 +234,9 @@
 
     },
     "Diyanet takvimi" : {
+
+    },
+    "Durdur" : {
 
     },
     "Duyuruyu kapat" : {
@@ -517,6 +529,9 @@
 
     },
     "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
+
+    },
+    "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez." : {
 
     },
     "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
