@@ -93,7 +93,8 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 ### 7.1 Kodlama ve biçimler
 - `sha256`: dosya baytlarının SHA-256'sı, **küçük harf hex** (64 karakter).
 - `signature`: Ed25519 imzası, **standart base64 (dolgulu, RFC 4648 §4)**.
-- Takvim tarihleri (`start`, `end`, `date`, metrik `day`): `YYYY-MM-DD`; anlamı Türkiye yerel takvim günüdür. Zaman damgaları (`publishedAt`, `startsAt`, `endsAt`, `reviewedAt`): RFC 3339, UTC, `Z` ekli.
+- Takvim tarihleri (`start`, `end`, `date`, metrik `day`): `YYYY-MM-DD`; anlamı Türkiye yerel takvim günüdür.
+- `ramadan.years[].start` Ramazan'ın ilk günüdür; `end` **Ramazan Bayramı'nın ilk günüdür** (Ramazan'a dahil değil; son oruç günü `end − 1`). Bu yüzden `end − start` 29 ya da 30 gündür ve `bayram` özel günü `end` ile aynı gündür (karar 2026-12-08). Panelde alan adı "Bayramın ilk günü" olarak gösterilir. Zaman damgaları (`publishedAt`, `startsAt`, `endsAt`, `reviewedAt`): RFC 3339, UTC, `Z` ekli.
 - `API_BASE_URL` sunucu ortam değişkeni değildir; iOS'ta xcconfig/Info.plist anahtarıdır. Sunucunun kendi dış adresini bilmesi gerekmez.
 
 ### 7.2 Yayın ve sürüm
