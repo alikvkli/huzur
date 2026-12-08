@@ -8,11 +8,11 @@
 - [ ] NT-T03 Görsel taslak (ana ekran işaret alanı, takip, kaza, ayarlar) — orkestratör hazırlar, kullanıcı onaylar
 
 ## Faz A — HuzurKit çekirdeği
-- [ ] NT-T10 [T] `ObligatoryPrayer` ve `Prayer` eşlemesi (`imsak → sabah`, `gunes → nil`)
-- [ ] NT-T11 [T] `DayKey` + `PrayerLog`: toggle, saat dilimi değişimi, `canMark`, `prune(400)` — NT-FR-010…014, NT-NFR-003, AC-2, AC-3, AC-6
-- [ ] NT-T12 [T] `QadaLedger`: set, performOne, undo, ay sayacı — NT-FR-020…022, NT-FR-031, AC-4
-- [ ] NT-T13 [T] `PrayerStats`: 7/30 gün, `trackingStartedOn` paydası — NT-FR-030, AC-5
-- [ ] NT-T14 [T] `TrackingStore`: App Group anahtarı, Codable geri uyum, `deleteAll` — NT-FR-001, 002
+- [x] NT-T10 [T] `ObligatoryPrayer` ve `Prayer` eşlemesi (`imsak → sabah`, `gunes → nil`)
+- [x] NT-T11 [T] `DayKey` + `PrayerLog`: toggle, saat dilimi değişimi, `canMark`, `prune(400)` — NT-FR-010…014, NT-NFR-003, AC-2, AC-3, AC-6
+- [x] NT-T12 [T] `QadaLedger`: set, performOne, undo, ay sayacı — NT-FR-020…022, NT-FR-031, AC-4
+- [x] NT-T13 [T] `PrayerStats`: 7/30 gün, `trackingStartedOn` paydası — NT-FR-030, AC-5
+- [x] NT-T14 [T] `TrackingStore`: App Group anahtarı, Codable geri uyum, `deleteAll` — NT-FR-001, 002
 
 ## Faz B — Uygulama [P]
 - [ ] NT-T20 `AppModel` takip durumu, kaydetme, açılışta prune
