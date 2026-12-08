@@ -19,6 +19,11 @@ xcodegen generate && xcodebuild -project Huzur.xcodeproj -scheme Huzur -destinat
 ```
 
 ## Kurallar
-- Reklam/analitik SDK yok, konum cihazdan çıkmaz (Anayasa I).
+- Reklam/analitik SDK yok, konum cihazdan çıkmaz (Anayasa I). Ağ yalnızca docs/platform/contract.md kapsamında (imzalı paket + anonim metrik).
 - `HuzurKit` public API'si değişirse App ve Widgets derlemesi de doğrulanır.
 - Dini içerik `reviewed: true` olmadan yayına girmez.
+
+## Platform (admin)
+- Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı "Huzur Roadmap" panosunda.
+- Ortak sözleşme: `docs/platform/contract.md`. Değişiklik önce burada yapılır.
+- Gizli bilgiler yalnızca Dokploy ortam değişkenlerinde; repoya, spec'e, alt ajan talimatına yazılmaz.
