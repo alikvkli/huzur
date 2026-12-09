@@ -50,7 +50,7 @@ def ramadan():
                       "specialDays": [{"date": add_days(x["start"], 26), "key": "kadir"},
                                       {"date": last, "key": "arife"},
                                       {"date": add_days(last, 1), "key": "bayram"}],
-                      "reviewed": True})
+                      "source": x["source"], "reviewed": x["reviewed"]})
     return {"years": years}
 
 
@@ -137,6 +137,7 @@ def config():
     flags = c["flags"]
     for k in ("tracking", "kerahat", "dailyContent", "favorites", "widgets", "announcements", "dhikr"):
         flags.setdefault(k, True)
+    flags["kerahat"] = False
     c["flags"] = flags
     return c
 

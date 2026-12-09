@@ -63,7 +63,7 @@ import Testing
             #expect([29, 30].contains(days ?? 0))
             let special = try #require(year["specialDays"] as? [[String: String]])
             #expect(Set(special.compactMap { $0["key"] }) == ["kadir", "arife", "bayram"])
-            #expect(year["reviewed"] as? Bool == true)
+            #expect(year["reviewed"] as? Bool == false)
         }
     }
 

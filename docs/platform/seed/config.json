@@ -5,7 +5,7 @@
     "qibla": true,
     "metrics": false,
     "tracking": true,
-    "kerahat": true,
+    "kerahat": false,
     "dailyContent": true,
     "favorites": true,
     "widgets": true,
