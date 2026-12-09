@@ -19,6 +19,7 @@ public final class AppModel {
     public private(set) var imsakiyePeriod: RamadanPeriod?
     public private(set) var todayVerse: DailyItem?
     public private(set) var todayHadith: DailyItem?
+    private(set) var dailyFavorites: [DailyItem]
     public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
     /// "Alarm olarak çal" açık vakitler (iOS 26+). (AK-FR-002)
     public private(set) var alarmPrayers: Set<Prayer> = AlarmPreferences.load()
@@ -49,6 +50,8 @@ public final class AppModel {
     @ObservationIgnored
     private let trackingStore: TrackingStore
     @ObservationIgnored
+    private let dailyFavoritesStore: DailyFavoritesStore
+    @ObservationIgnored
     private let scheduler: NotificationScheduler
     @ObservationIgnored
     private var coalescedRescheduleTask: Task<Void, Never>?
@@ -62,11 +65,14 @@ public final class AppModel {
         scheduler: NotificationScheduler = .shared,
         locationService: LocationService? = nil,
         dhikrStore: DhikrStore = DhikrStore(),
-        trackingStore: TrackingStore = TrackingStore()
+        trackingStore: TrackingStore = TrackingStore(),
+        dailyFavoritesStore: DailyFavoritesStore = DailyFavoritesStore()
     ) {
         self.store = store
         self.dhikrStore = dhikrStore
         self.trackingStore = trackingStore
+        self.dailyFavoritesStore = dailyFavoritesStore
+        self.dailyFavorites = dailyFavoritesStore.load()
         self.scheduler = scheduler
         var loaded = store.load()
         let remote = AppRemote.loadEffective()
@@ -180,6 +186,10 @@ public final class AppModel {
     func reloadDhikr() {
         let stored = dhikrStore.load()
         if stored != dhikr { dhikr = stored }
+    }
+
+    func setFavorite(_ item: DailyItem, isFavorite: Bool) {
+        dailyFavorites = dailyFavoritesStore.setFavorite(item, isFavorite: isFavorite)
     }
 
     public func updateTracking(_ mutate: (inout TrackingState) -> Void) {

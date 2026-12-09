@@ -22,6 +22,12 @@ public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
 
     public var title: String { kind == .ayet ? "Günün Ayeti" : "Günün Hadisi" }
 
+    public var shareText: String { "\(text)\n\(reference)" }
+
+    var isPublishable: Bool {
+        reviewed && !reference.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     /// Metnin verilen karakter sınırına kesilmeden sığıp sığmadığını döner. (UX-FR-033)
     public func fits(maxCharacters: Int) -> Bool {
         text.count <= maxCharacters
@@ -33,7 +39,7 @@ public struct ContentRepository: Sendable {
     public let items: [DailyItem]
 
     public init(items: [DailyItem]) {
-        self.items = items.filter { $0.reviewed && !$0.reference.trimmingCharacters(in: .whitespaces).isEmpty }
+        self.items = items.filter(\.isPublishable)
     }
 
     /// Paket içindeki `content_tr.json` dosyasından yükler.

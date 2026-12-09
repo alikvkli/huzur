@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
     @State private var showingDhikr = false
+    @State private var showingFavorites = false
 
     private var hasLocation: Bool {
         model.settings.location != nil && model.todayTimes != nil && model.nextPrayer != nil
@@ -80,6 +81,9 @@ struct HomeView: View {
                 SettingsView(model: model)
             }
             .environment(\.colorScheme, systemColorScheme)
+        }
+        .sheet(isPresented: $showingFavorites) {
+            DailyFavoritesView(model: model, atmosphere: atmosphere)
         }
         .sheet(isPresented: $showingCityPicker) {
             CityPickerView(selectedLocationName: model.settings.location?.name) { city in
@@ -170,6 +174,18 @@ struct HomeView: View {
             }
 
             Button {
+                showingFavorites = true
+            } label: {
+                Image(systemName: "bookmark")
+                    .font(.body)
+                    .foregroundStyle(atmosphere.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Favoriler")
+
+            Button {
                 showingSettings = true
             } label: {
                 Image(systemName: "gearshape")
@@ -230,7 +246,7 @@ struct HomeView: View {
         }
 
         if let verse = model.todayVerse {
-            DailyTextSection(item: verse, atmosphere: atmosphere)
+            DailyTextSection("Günün ayeti", item: verse, model: model, atmosphere: atmosphere)
                 .padding(.top, 40)
         }
 
@@ -243,7 +259,7 @@ struct HomeView: View {
                     .accessibilityHidden(true)
             }
 
-            DailyTextSection(item: hadith, atmosphere: atmosphere)
+            DailyTextSection("Günün hadisi", item: hadith, model: model, atmosphere: atmosphere)
                 .padding(.top, model.todayVerse != nil ? 32 : 40)
         }
     }
@@ -454,68 +470,5 @@ struct HomeView: View {
         formatter.timeZone = model.activeTimeZone
         formatter.dateFormat = "d MMMM EEEE"
         return formatter.string(from: date)
-    }
-}
-
-private struct DailyTextSection: View {
-    let item: DailyItem
-    let atmosphere: Atmosphere
-
-    private var sectionLabel: String {
-        item.kind == .ayet ? String(localized: "Günün ayeti") : String(localized: "Günün hadisi")
-    }
-
-    private var sharePayload: String {
-        "“\(item.text)”\n\(item.reference)"
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(sectionLabel)
-                .font(HuzurFont.sectionLabel)
-                .foregroundStyle(atmosphere.inkSecondary)
-                .accessibilityAddTraits(.isHeader)
-
-            Text(item.text)
-                .font(HuzurFont.verse)
-                .foregroundStyle(atmosphere.ink)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    referenceText
-                    Spacer(minLength: 12)
-                    shareButton
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    referenceText
-                    shareButton
-                }
-            }
-            .padding(.top, 2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-    }
-
-    private var referenceText: some View {
-        Text(item.reference)
-            .font(HuzurFont.reference)
-            .foregroundStyle(atmosphere.inkSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var shareButton: some View {
-        ShareLink(item: sharePayload) {
-            Text("Paylaş")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(atmosphere.ink)
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(sectionLabel) metnini paylaş")
     }
 }
