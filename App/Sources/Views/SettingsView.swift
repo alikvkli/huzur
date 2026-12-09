@@ -40,6 +40,14 @@ struct SettingsView: View {
                         )
                     }
                 }
+
+                if model.remote.flags.dhikr {
+                    NavigationLink {
+                        DhikrSettingsView(model: model)
+                    } label: {
+                        SettingsRootRow(title: "Zikirmatik", systemImage: "circle.dotted", value: "")
+                    }
+                }
             }
 
             // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zikirmatik ve Takip</title>
+<style>
+:root{--top:#F6EBDD;--bot:#EBD6BE;--ink:#2A2420;--ink2:rgba(42,36,32,.6);--sep:rgba(42,36,32,.15);--acc:#B5562E;--page:#e9e6e1}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:var(--ink)}
+.wrap{display:flex;flex-wrap:wrap;gap:18px;padding:20px 0;justify-content:center}
+.cap{font-size:12px;color:#6b655f;margin:0 0 8px 4px;max-width:204px;line-height:1.4}
+.ph{zoom:.68;width:300px;height:620px;border-radius:38px;background:linear-gradient(var(--top),var(--bot));padding:52px 22px 24px;position:relative;overflow:hidden;box-shadow:0 0 0 8px #1d1b19}
+.ph.dark{--top:#16201F;--bot:#22302E;--ink:#E6EEEC;--ink2:rgba(230,238,236,.6);--sep:rgba(230,238,236,.16);--acc:#6FC1AA}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:18px}
+.ic{display:inline-flex;gap:18px;font-size:17px}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+.hero-l{font-size:12.5px;color:var(--ink2)}.hero-n{font-size:30px;font-weight:600;margin:2px 0}.hero-c{font-size:46px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.list{border-top:.5px solid var(--sep);margin-top:6px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:.5px solid var(--sep)}
+.row .n{flex:1}.row .t{font-variant-numeric:tabular-nums}
+.cur{font-weight:600}.cur .n{border-left:3px solid var(--acc);padding-left:8px;margin-left:-11px}
+.mk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.mk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mk.off{opacity:.3}.mk.none{border-color:transparent}
+.link{color:var(--acc);font-size:14px;margin-top:14px;display:block}
+.big{text-align:center;margin-top:70px}
+.big .num{font-size:96px;font-weight:200;font-variant-numeric:tabular-nums;line-height:1}
+.big .goal{color:var(--ink2);margin-top:8px}
+.tap{position:absolute;left:0;right:0;top:110px;bottom:90px;border:1px dashed var(--sep);border-radius:0;margin:0 14px}
+.tap span{position:absolute;bottom:8px;width:100%;text-align:center;font-size:11px;color:var(--ink2)}
+.foot{position:absolute;bottom:34px;left:22px;right:22px;display:flex;justify-content:space-between;font-size:15px}
+.title{font-size:22px;font-weight:600;margin:4px 0 14px}
+.sec{font-size:12.5px;color:var(--ink2);margin:20px 0 6px}
+.days{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.btn{color:var(--acc)}
+.chk{color:var(--acc);font-size:15px}
+.w{width:158px;height:158px;border-radius:22px;background:linear-gradient(var(--top),var(--bot));padding:14px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.w .num{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+.lock{display:flex;gap:14px;margin-top:14px}
+.circ{width:60px;height:60px;border-radius:50%;background:#2b2b2b;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:16px;font-variant-numeric:tabular-nums}
+.circ small{font-size:9px;opacity:.7}
+.rect{background:#2b2b2b;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;width:160px;line-height:1.35}
+h2{width:100%;text-align:center;font-size:15px;font-weight:600;color:#3a3530;margin:12px 0 -8px}
+.note{max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:13.5px;line-height:1.55;color:#3a3530}
+.note li{margin:3px 0}
+</style></head><body>
+
+<h2>Namaz takibi</h2>
+<div class="wrap">
+<div><p class="cap">1 · Ana ekran (takip açıkken). Her vaktin sağında bir halka var. Vakti girmemiş namazın halkası soluk ve dokunulmaz. Güneş satırında halka yok. Listenin altına tek bir metin bağlantısı geliyor.</p>
+<div class="ph">
+ <div class="bar"><span>Kadıköy ⌄</span><span class="ic"><span title="Zikirmatik">◌</span><span>⇡</span><span>⚙︎</span></span></div>
+ <div class="hero-l">İkindiye kalan</div><div class="hero-n">İkindi</div><div class="hero-c">1:12:40</div>
+ <div class="small muted" style="margin:18px 0 8px">9 Aralık Çarşamba · 18 Cemaziyelahir</div>
+ <div class="list">
+  <div class="row"><span class="n">İmsak</span><span class="t">06:41</span><span class="mk on">✓</span></div>
+  <div class="row muted"><span class="n">Güneş</span><span class="t">08:13</span><span class="mk none"></span></div>
+  <div class="row cur"><span class="n">Öğle</span><span class="t">13:04</span><span class="mk"></span></div>
+  <div class="row"><span class="n">İkindi</span><span class="t">15:30</span><span class="mk off"></span></div>
+  <div class="row"><span class="n">Akşam</span><span class="t">17:48</span><span class="mk off"></span></div>
+  <div class="row"><span class="n">Yatsı</span><span class="t">19:14</span><span class="mk off"></span></div>
+ </div>
+ <span class="link">Namaz takibi ›</span>
+</div></div>
+
+<div><p class="cap">2 · Takip sayfası. En fazla 30 gün geriye gidilebilir, ileriye gidilemez. Sayılar sade satırlarda duruyor. Grafik, seri ya da rozet yok.</p>
+<div class="ph">
+ <div class="bar"><span class="btn">‹ Geri</span><span></span></div>
+ <div class="title">Namaz takibi</div>
+ <div class="days"><span class="btn">‹</span><span>Dün, 8 Aralık</span><span class="btn">›</span></div>
+ <div class="list">
+  <div class="row"><span class="n">Sabah</span><span class="mk on">✓</span></div>
+  <div class="row"><span class="n">Öğle</span><span class="mk on">✓</span></div>
+  <div class="row"><span class="n">İkindi</span><span class="mk"></span></div>
+  <div class="row"><span class="n">Akşam</span><span class="mk on">✓</span></div>
+  <div class="row"><span class="n">Yatsı</span><span class="mk on">✓</span></div>
+ </div>
+ <div class="sec">Son 30 gün · <span class="btn">7 gün</span></div>
+ <div class="list small">
+  <div class="row"><span class="n">Sabah</span><span class="t">21 / 30</span></div>
+  <div class="row"><span class="n">Öğle</span><span class="t">27 / 30</span></div>
+  <div class="row"><span class="n">Toplam</span><span class="t">%84</span></div>
+ </div>
+ <span class="link">Kaza namazları ›</span>
+</div></div>
+
+<div><p class="cap">3 · Kaza. Sayıya dokunarak elle düzeltilir. "Kıldım" borcu 1 azaltır. Hemen ardından birkaç saniyeliğine "Geri al" görünür.</p>
+<div class="ph">
+ <div class="bar"><span class="btn">‹ Takip</span><span></span></div>
+ <div class="title">Kaza namazları</div>
+ <div class="small muted">Kalan toplam</div>
+ <div style="font-size:40px;font-weight:300;font-variant-numeric:tabular-nums">1.482</div>
+ <div class="small muted" style="margin-bottom:14px">Bu ay 37 kaza kılındı</div>
+ <div class="list">
+  <div class="row"><span class="n">Sabah</span><span class="t">400</span><span class="chk" style="margin-left:14px">Kıldım</span></div>
+  <div class="row"><span class="n">Öğle</span><span class="t">288</span><span class="chk" style="margin-left:14px">Kıldım</span></div>
+  <div class="row"><span class="n">İkindi</span><span class="t">300</span><span class="chk" style="margin-left:14px">Kıldım</span></div>
+  <div class="row"><span class="n">Akşam</span><span class="t">194</span><span class="chk" style="margin-left:14px">Kıldım</span></div>
+  <div class="row"><span class="n">Yatsı</span><span class="t">300</span><span class="chk" style="margin-left:14px">Kıldım</span></div>
+ </div>
+ <div class="small muted" style="margin-top:12px">Öğle: 1 azaldı · <span class="btn">Geri al</span></div>
+</div></div>
+</div>
+
+<h2>Zikirmatik</h2>
+<div class="wrap">
+<div><p class="cap">4 · Sayaç. Ekranın neredeyse tamamı dokunma alanı (kesikli çizgi yalnızca taslakta görünür). Hedefe ulaşınca sayı sıfırlanır ve tur artar. Kutlama efekti ya da animasyon yok, yalnızca güçlü bir titreşim var.</p>
+<div class="ph">
+ <div class="bar"><span class="btn">‹ Geri</span><span class="btn">Zikirler</span></div>
+ <div style="text-align:center;font-size:20px;font-weight:600;margin-top:6px">Sübhânallah</div>
+ <div class="tap"><span>dokunma alanı</span></div>
+ <div class="big"><div class="num">12</div><div class="goal">/ 33 · 2. tur</div></div>
+ <div class="foot"><span class="btn">Bir azalt</span><span class="btn">Sıfırla</span></div>
+</div></div>
+
+<div><p class="cap">5 · Zikirler. Satırlar Ayarlar düzeninde, hedef sağda. Seçili zikirde onay işareti var. Düzenle ile sıralanır ve silinir. Yeni zikir için ad ve hedef girilen bir form açılır.</p>
+<div class="ph">
+ <div class="bar"><span class="btn">Kapat</span><span class="btn">Düzenle</span></div>
+ <div class="title">Zikirler</div>
+ <div class="list">
+  <div class="row"><span class="n">Sübhânallah</span><span class="muted">33</span><span class="chk">✓</span></div>
+  <div class="row"><span class="n">Elhamdülillah</span><span class="muted">33</span><span style="width:14px"></span></div>
+  <div class="row"><span class="n">Allahu ekber</span><span class="muted">34</span><span style="width:14px"></span></div>
+  <div class="row"><span class="n">Lâ ilâhe illallah</span><span class="muted">100</span><span style="width:14px"></span></div>
+  <div class="row"><span class="n">Estağfirullah</span><span class="muted">100</span><span style="width:14px"></span></div>
+  <div class="row"><span class="n">Salavat</span><span class="muted">—</span><span style="width:14px"></span></div>
+ </div>
+ <span class="link">Yeni zikir ekle</span>
+</div></div>
+
+<div><p class="cap">6 · Gece görünümü ve widget'lar. Widget'a dokununca sayı 1 artar, uygulama açılmaz. Kilit ekranında yuvarlak ve dikdörtgen widget seçenekleri var.</p>
+<div class="ph dark">
+ <div class="bar"><span class="btn">‹ Geri</span><span class="btn">Zikirler</span></div>
+ <div style="text-align:center;font-size:20px;font-weight:600;margin-top:6px">Estağfirullah</div>
+ <div class="big" style="margin-top:24px"><div class="num">47</div><div class="goal">/ 100</div></div>
+ <div style="position:absolute;bottom:26px;left:22px;right:22px;border-top:.5px solid var(--sep);padding-top:14px">
+  <div class="small muted" style="margin-bottom:8px">Widget</div><div class="w"><div class="small">Sübhânallah</div><div><div class="num">12</div><div class="small muted">/ 33</div></div></div>
+  <div class="lock"><div class="circ">12<small>/33</small></div><div class="rect"><b>Sübhânallah</b><br>12 / 33 · 2. tur</div></div>
+ </div>
+</div></div>
+</div>
+
+<div class="note"><b>Karar verilecekler</b>
+<ul>
+<li><b>Zikirmatik nereden açılsın:</b> Kıble düğmesinin yanında, üst çubukta bir simge (◌). Ana ekrana yeni bir satır eklemiyorum.</li>
+<li><b>Namaz takibi nereden açılsın:</b> Vakit listesinin hemen altında tek bir metin bağlantısı. Takip kapalıyken ne halkalar ne de bağlantı görünür.</li>
+<li><b>Her iki özelliğin ayarları</b> Ayarlar'da kendi satırında durur: haptik, varsayılanları geri yükle, takip anahtarı ve verileri silme.</li>
+</ul></div>
+</body></html>

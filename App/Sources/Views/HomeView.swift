@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var showingSettings = false
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
+    @State private var showingDhikr = false
 
     private var hasLocation: Bool {
         model.settings.location != nil && model.todayTimes != nil && model.nextPrayer != nil
@@ -94,6 +95,13 @@ struct HomeView: View {
                 .presentationDetents([.large])
                 .environment(\.colorScheme, systemColorScheme)
         }
+        .fullScreenCover(isPresented: Binding(
+            get: { showingDhikr && model.remote.flags.dhikr },
+            set: { showingDhikr = $0 }
+        )) {
+            DhikrCounterView(model: model)
+                .environment(\.colorScheme, systemColorScheme)
+        }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(20))
@@ -129,6 +137,21 @@ struct HomeView: View {
             }
 
             Spacer(minLength: 8)
+
+            if model.remote.flags.dhikr {
+                Button {
+                    showingDhikr = true
+                } label: {
+                    Image(systemName: "circle.dotted")
+                        .font(.body)
+                        .foregroundStyle(atmosphere.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Zikirmatik")
+                .accessibilityIdentifier("home.dhikr")
+            }
 
             // RC-FR-030: kıble uzaktan kapatılabilir; bayrak yalnızca düğmeyi gizler.
             if model.remote.flags.qibla {

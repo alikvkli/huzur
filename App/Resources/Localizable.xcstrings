@@ -91,7 +91,16 @@
     "+%lld dk" : {
 
     },
+    "/ %lld" : {
+
+    },
+    "/ %lld · %lld. tur" : {
+
+    },
     "0 dakika" : {
+
+    },
+    "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
 
     },
     "Adım %lld / %lld" : {
@@ -191,10 +200,16 @@
     "Bilinmiyor" : {
 
     },
+    "Bir azalt" : {
+
+    },
     "Bir gün sonra" : {
 
     },
     "Bir gün önce" : {
+
+    },
+    "Bitti" : {
 
     },
     "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
@@ -236,10 +251,16 @@
     "Diyanet takvimi" : {
 
     },
+    "Dokunsal geri bildirim" : {
+
+    },
     "Durdur" : {
 
     },
     "Duyuruyu kapat" : {
+
+    },
+    "Düzenle" : {
 
     },
     "Evet" : {
@@ -299,6 +320,18 @@
     "Hayır" : {
 
     },
+    "Hedef %lld" : {
+
+    },
+    "Hedef (isteğe bağlı)" : {
+
+    },
+    "Hedef yok" : {
+
+    },
+    "Hedefe ulaşıldı" : {
+
+    },
     "Henüz Sorulmadı" : {
 
     },
@@ -348,6 +381,9 @@
 
     },
     "Kapat" : {
+
+    },
+    "Kaydet" : {
 
     },
     "Kilit ekranı" : {
@@ -470,6 +506,15 @@
     "Sahur hatırlatması ister misiniz?" : {
 
     },
+    "Say" : {
+
+    },
+    "Sayım %lld" : {
+
+    },
+    "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
+
+    },
     "Ses" : {
 
     },
@@ -495,6 +540,9 @@
 
     },
     "Sorun giderme" : {
+
+    },
+    "Sıfırla" : {
 
     },
     "Sıradaki" : {
@@ -570,7 +618,19 @@
     "Vakitleriniz hazır" : {
 
     },
+    "Varsayılanları geri yükle" : {
+
+    },
+    "Vazgeç" : {
+
+    },
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
+
+    },
+    "Yeni zikir" : {
+
+    },
+    "Yeni zikir ekle" : {
 
     },
     "Yok" : {
@@ -589,6 +649,27 @@
 
     },
     "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
+
+    },
+    "Zikir adı" : {
+
+    },
+    "Zikir sıfırlansın mı?" : {
+
+    },
+    "Zikirler" : {
+
+    },
+    "Zikirmatik" : {
+
+    },
+    "Zikri düzenle" : {
+
+    },
+    "Zikri düzenler" : {
+
+    },
+    "Zikri seçer" : {
 
     },
     "Çoğu kullanıcının bunları değiştirmesi gerekmez." : {
