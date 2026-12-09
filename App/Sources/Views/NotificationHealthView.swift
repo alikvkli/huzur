@@ -175,6 +175,6 @@ struct NotificationHealthView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: "\(title): \(value)"))
+        .accessibilityLabel(Text("\(title): \(value)"))
     }
 }

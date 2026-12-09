@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "%@, %@" : {
+
+    },
     "%@, %@, geçti" : {
       "localizations" : {
         "tr" : {
@@ -39,8 +42,17 @@
     "/%lld" : {
 
     },
+    "Akşam" : {
+      "extractionState" : "manual"
+    },
+    "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur." : {
+
+    },
     "Bugünün vakitleri" : {
 
+    },
+    "Güneş" : {
+      "extractionState" : "manual"
     },
     "Günün altı vaktini ve sıradakini gösterir." : {
 
@@ -63,6 +75,15 @@
     "Okumak için dokunun" : {
 
     },
+    "Ra'd 13:28" : {
+
+    },
+    "Ramazan'ın %lld. günü" : {
+      "extractionState" : "manual"
+    },
+    "Sahur sonu" : {
+      "extractionState" : "manual"
+    },
     "Say" : {
 
     },
@@ -78,11 +99,26 @@
     "Sıradaki vakit" : {
 
     },
+    "Yatsı" : {
+      "extractionState" : "manual"
+    },
     "Zikir" : {
 
     },
     "Zikirmatik" : {
 
+    },
+    "Öğle" : {
+      "extractionState" : "manual"
+    },
+    "İftar" : {
+      "extractionState" : "manual"
+    },
+    "İkindi" : {
+      "extractionState" : "manual"
+    },
+    "İmsak" : {
+      "extractionState" : "manual"
     },
     "Şehir seçin" : {
 

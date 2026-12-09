@@ -11,17 +11,17 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .standard: "Asr-ı evvel (Diyanet)"
-        case .hanafi: "Asr-ı sânî"
+        case .standard: String(localized: "Asr-ı evvel (Diyanet)")
+        case .hanafi: String(localized: "Asr-ı sânî")
         }
     }
 
     public var caption: String {
         switch self {
         case .standard:
-            "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır."
+            String(localized: "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.")
         case .hanafi:
-            "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar."
+            String(localized: "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.")
         }
     }
 }
@@ -76,11 +76,11 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
 
     public var displayName: String {
         switch self {
-        case .diyanet: "Diyanet İşleri Başkanlığı (Türkiye)"
-        case .muslimWorldLeague: "Muslim World League"
-        case .isna: "ISNA (Kuzey Amerika)"
-        case .ummAlQura: "Ümmü'l-Kurâ (Mekke)"
-        case .egypt: "Mısır Genel Araştırma Kurumu"
+        case .diyanet: String(localized: "Diyanet İşleri Başkanlığı (Türkiye)")
+        case .muslimWorldLeague: String(localized: "Muslim World League")
+        case .isna: String(localized: "ISNA (Kuzey Amerika)")
+        case .ummAlQura: String(localized: "Ümmü'l-Kurâ (Mekke)")
+        case .egypt: String(localized: "Mısır Genel Araştırma Kurumu")
         }
     }
 

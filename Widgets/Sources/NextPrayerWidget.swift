@@ -27,6 +27,7 @@ struct NextPrayerWidgetView: View {
     var familyOverride: WidgetFamily? = nil
     private var family: WidgetFamily { familyOverride ?? environmentFamily }
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 40
     let entry: PrayerTimelineEntry
 
     private var atmosphere: Atmosphere {
@@ -198,7 +199,7 @@ struct NextPrayerWidgetView: View {
                         .minimumScaleFactor(0.75)
 
                     Text(clock)
-                        .font(.system(size: 40, weight: .light).monospacedDigit())
+                        .font(.system(size: clockSize, weight: .light).monospacedDigit())
                         .foregroundStyle(atmosphere.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

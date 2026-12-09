@@ -83,6 +83,7 @@ struct OnboardingView: View {
                     go(to: step - 1)
                 } label: {
                     Image(systemName: "chevron.left")
+                        .accessibilityHidden(true)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(atmosphere.ink)
                         .frame(width: 44, height: 44)
@@ -253,7 +254,7 @@ struct OnboardingView: View {
         ) {
             LockScreenPreview(
                 atmosphere: atmosphere,
-                prayerName: model.nextPrayer?.prayer.displayName ?? "Öğle",
+                prayerName: model.nextPrayer?.prayer.displayName ?? Prayer.ogle.displayName,
                 detail: previewDetail,
                 clock: model.nextPrayer.map {
                     PrayerTimeFormat.clockString(for: $0.date, timeZone: model.activeTimeZone)
@@ -276,9 +277,9 @@ struct OnboardingView: View {
     private var previewDetail: String {
         if let next = model.nextPrayer, let location = model.settings.location {
             let clock = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
-            return "\(location.name) · \(clock)"
+            return String(localized: "\(location.name) · \(clock)")
         }
-        return "İstanbul · 13:00"
+        return String(localized: "İstanbul · 13:00")
     }
 
     private var isDenied: Bool {
@@ -378,6 +379,7 @@ struct OnboardingView: View {
                 if isLoading {
                     ProgressView()
                         .tint(atmosphere.onAccent)
+                        .accessibilityHidden(true)
                 }
                 Text(title)
                     .font(.headline)

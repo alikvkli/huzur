@@ -10,6 +10,7 @@ struct DayArcView: View {
     let next: Prayer?
     let reduceMotion: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var measuredWidth: CGFloat = 327
     /// Adım ekrana geldiğinde yay soldan sağa çizilir, işaretler güneşin yolunu izleyerek belirir.
     @State private var revealed = false
@@ -32,6 +33,26 @@ struct DayArcView: View {
     private var totalHeight: CGFloat { radius + topInset + 48 }
 
     var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Prayer.allCases, id: \.self) { prayer in
+                        let clock = clocks?[prayer]
+                        Text("\(prayer.displayName) \(clock ?? "--:--")")
+                            .font(.body.weight(prayer == next ? .semibold : .regular))
+                            .foregroundStyle(atmosphere.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(spokenTime(prayer, clock: clock))
+                    }
+                }
+            } else {
+                arc
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var arc: some View {
         GeometryReader { geo in
             let width = geo.size.width
             let r = max(width / 2 - sideInset, 80)
@@ -70,7 +91,6 @@ struct DayArcView: View {
         .frame(height: totalHeight)
         // Saat etiketleri sabit çerçevelidir; çok büyük yazı boyutlarında üst üste binmesin. Bilgi VoiceOver etiketlerinde tamdır.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityElement(children: .contain)
         .onAppear { revealed = true }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { measuredWidth = $0 }
     }
@@ -166,9 +186,16 @@ struct DayArcView: View {
         .frame(width: labelWidth, height: labelHeight)
         .position(center)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(clock.map { "\(prayer.displayName) \($0)" } ?? String(localized: "\(prayer.displayName) henüz hesaplanmadı"))
+        .accessibilityLabel(spokenTime(prayer, clock: clock))
         // Yay üzerindeki konumdan bağımsız olarak VoiceOver vakitleri gün sırasıyla okusun.
         .accessibilitySortPriority(Double(Self.angles.count - index))
+    }
+
+    private func spokenTime(_ prayer: Prayer, clock: String?) -> String {
+        if let clock {
+            return String(localized: "\(prayer.displayName) \(clock)")
+        }
+        return String(localized: "\(prayer.displayName) henüz hesaplanmadı")
     }
 }
 

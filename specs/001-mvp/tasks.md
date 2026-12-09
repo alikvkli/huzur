@@ -36,7 +36,7 @@ Kural: Her görev bir gereksinime bağlıdır. `[T]` = önce test yazılır. `[P
 - [ ] T-042 Ezan ses kesitleri (≤30 sn, lisanslı) — FR-021
 - [x] T-043 AlarmKit entegrasyonu (iOS 26+) — FR-026 (bkz. `specs/006-alarmkit`; cihaz denemesi AK-T08)
 - [x] T-044 Paylaş + favoriler — FR-034
-- [ ] T-045 String Catalog, VoiceOver denetimi, Dynamic Type — NFR-005
+- [x] T-045 String Catalog, VoiceOver denetimi, Dynamic Type — NFR-005
 - [x] T-046 UI testleri (onboarding → ana ekran)
 - [ ] T-047 Uygulama ikonu, App Store metinleri, Privacy etiketi "Data Not Collected"
 - [ ] T-048 Cihaz üzerinde 64-sınır & sessiz mod manuel testi

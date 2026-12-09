@@ -244,6 +244,7 @@ struct QiblaView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 12)
+            .accessibilityElement(children: .combine)
 
             if compass.heading != nil, compass.accuracy.needsCalibrationHint {
                 Text("Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın.")

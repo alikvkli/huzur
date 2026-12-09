@@ -173,22 +173,42 @@ private struct SettingsRootRow: View {
     let systemImage: String
     let value: String
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        LabeledContent {
-            Text(value)
-                .foregroundStyle(.secondary)
-        } label: {
-            Label {
-                Text(title)
-                    .foregroundStyle(.primary)
-            } icon: {
-                Image(systemName: systemImage)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    titleLabel
+                    valueLabel
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                LabeledContent {
+                    valueLabel
+                } label: {
+                    titleLabel
+                }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var titleLabel: some View {
+        Label {
+            Text(title)
+                .foregroundStyle(.primary)
+        } icon: {
+            Image(systemName: systemImage)
+                .foregroundStyle(.secondary)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var valueLabel: some View {
+        Text(value)
+            .foregroundStyle(.secondary)
     }
 }
 
@@ -203,11 +223,11 @@ extension CalculationMethod {
     /// Dar alanlar için kısa ad. (UX-FR-022)
     var shortName: String {
         switch self {
-        case .diyanet: "Diyanet"
-        case .muslimWorldLeague: "MWL"
-        case .isna: "ISNA"
-        case .ummAlQura: "Ümmü'l-Kurâ"
-        case .egypt: "Mısır"
+        case .diyanet: String(localized: "Diyanet")
+        case .muslimWorldLeague: String(localized: "MWL")
+        case .isna: String(localized: "ISNA")
+        case .ummAlQura: String(localized: "Ümmü'l-Kurâ")
+        case .egypt: String(localized: "Mısır")
         }
     }
 }

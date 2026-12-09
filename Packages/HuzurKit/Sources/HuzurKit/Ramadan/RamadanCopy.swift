@@ -32,27 +32,27 @@ public struct RamadanCopy: Sendable, Hashable {
     /// Kahraman alanı ve widget başlığı: "İftar" ya da "Sahur sonu" (onaysızken "İmsak").
     public func targetLabel(_ kind: RamadanTargetKind) -> String {
         switch kind {
-        case .iftar: "İftar"
-        case .sahur: isReviewed(.sahurEndsAtImsak) ? "Sahur sonu" : Prayer.imsak.displayName
+        case .iftar: String(localized: "İftar")
+        case .sahur: isReviewed(.sahurEndsAtImsak) ? String(localized: "Sahur sonu") : Prayer.imsak.displayName
         }
     }
 
     /// "Ramazan'ın 12. günü"; onaysızken `nil` (gösterilmez).
     public func dayLine(_ day: Int) -> String? {
-        isReviewed(.dayOrdinal) ? "Ramazan'ın \(day). günü" : nil
+        isReviewed(.dayOrdinal) ? String(localized: "Ramazan'ın \(day). günü") : nil
     }
 
     /// Son günün iftarından sonraki tebrik; onaysızken `nil`. (RM-FR-020)
     public var bayramGreeting: String? {
-        isReviewed(.bayramGreeting) ? "Ramazan bayramınız mübarek olsun" : nil
+        isReviewed(.bayramGreeting) ? String(localized: "Ramazan bayramınız mübarek olsun") : nil
     }
 
     /// Özel gün bilgi satırı; onaysızken `nil`. (RM-FR-040)
     public func specialDayLine(_ day: RamadanSpecialDay) -> String? {
         guard isReviewed(.specialDays) else { return nil }
         return switch day {
-        case .kadirGecesi: "Bu akşam Kadir Gecesi"
-        case .arife: "Ramazan bayramı arifesi"
+        case .kadirGecesi: String(localized: "Bu akşam Kadir Gecesi")
+        case .arife: String(localized: "Ramazan bayramı arifesi")
         }
     }
 
@@ -60,23 +60,23 @@ public struct RamadanCopy: Sendable, Hashable {
 
     /// Akşam bildirimi Ramazan'da: "İftar vakti" · "İstanbul · 18:42".
     public func iftarNotification(place: String) -> (title: String, body: String) {
-        ("İftar vakti", place)
+        (String(localized: "İftar vakti"), place)
     }
 
     /// İmsak bildirimi Ramazan'da: "İmsak vakti" · "Sahur sona erdi · 05:12". Onaysızken nötr gövde.
     public func imsakNotification(place: String, clock: String) -> (title: String, body: String) {
         if isReviewed(.sahurEndsAtImsak) {
-            return ("İmsak vakti", "Sahur sona erdi · \(clock)")
+            return (String(localized: "İmsak vakti"), String(localized: "Sahur sona erdi · \(clock)"))
         }
-        return ("İmsak vakti", place)
+        return (String(localized: "İmsak vakti"), place)
     }
 
     /// Sahur hatırlatması: "Sahur için 45 dakika kaldı" · "İmsak 05:12". Onaysızken "İmsak vaktine 45 dakika kaldı".
     public func sahurReminder(minutes: Int, clock: String) -> (title: String, body: String) {
-        let body = "\(Prayer.imsak.displayName) \(clock)"
+        let body = String(localized: "\(Prayer.imsak.displayName) \(clock)")
         if isReviewed(.sahurEndsAtImsak) {
-            return ("Sahur için \(minutes) dakika kaldı", body)
+            return (String(localized: "Sahur için \(minutes) dakika kaldı"), body)
         }
-        return ("\(Prayer.imsak.displayName) vaktine \(minutes) dakika kaldı", body)
+        return (String(localized: "\(Prayer.imsak.displayName) vaktine \(minutes) dakika kaldı"), body)
     }
 }

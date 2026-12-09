@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "%@ %@" : {
+
+    },
     "%@ dakika ayarı" : {
 
     },
@@ -17,6 +20,18 @@
 
     },
     "%@ vakti" : {
+
+    },
+    "%@ vaktine %lld dakika kaldı" : {
+      "extractionState" : "manual"
+    },
+    "%@ · %@" : {
+
+    },
+    "%@ · Kerahat vakti başladı." : {
+      "extractionState" : "manual"
+    },
+    "%@, %@" : {
 
     },
     "%@, %@, geçti" : {
@@ -38,6 +53,9 @@
           }
         }
       }
+    },
+    "%@, %lld kaza kaldı" : {
+
     },
     "%@, 1 kaza kıldım" : {
 
@@ -91,17 +109,41 @@
         }
       }
     },
+    "%@: %@" : {
+
+    },
+    "%@: 1 azaldı" : {
+
+    },
     "%@: 1 azaldı ·" : {
 
     },
     "%lld / %lld" : {
 
     },
+    "%lld dakika sonra" : {
+      "extractionState" : "manual"
+    },
     "%lld dakika önce" : {
 
     },
+    "%lld dk sonra" : {
+      "extractionState" : "manual"
+    },
     "%lld dk önce" : {
 
+    },
+    "%lld sa %lld dk sonra" : {
+      "extractionState" : "manual"
+    },
+    "%lld sa sonra" : {
+      "extractionState" : "manual"
+    },
+    "%lld saat %lld dakika sonra" : {
+      "extractionState" : "manual"
+    },
+    "%lld saat sonra" : {
+      "extractionState" : "manual"
     },
     "%lld vakit" : {
 
@@ -120,6 +162,9 @@
     },
     "0 dakika" : {
 
+    },
+    "1 dakikadan az" : {
+      "extractionState" : "manual"
     },
     "30 gün" : {
 
@@ -170,6 +215,12 @@
     "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın." : {
 
     },
+    "Asr-ı evvel (Diyanet)" : {
+      "extractionState" : "manual"
+    },
+    "Asr-ı sânî" : {
+      "extractionState" : "manual"
+    },
     "Ayarlar" : {
 
     },
@@ -177,6 +228,9 @@
 
     },
     "Ayarlar'ı aç" : {
+
+    },
+    "Ayet" : {
 
     },
     "Ayrıntılar" : {
@@ -221,10 +275,16 @@
     "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin." : {
 
     },
+    "Bildirimler yakında duracak" : {
+      "extractionState" : "manual"
+    },
     "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz." : {
 
     },
     "Bildirimlere izin ver" : {
+
+    },
+    "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur." : {
 
     },
     "Bilinmiyor" : {
@@ -241,6 +301,9 @@
     },
     "Bitti" : {
 
+    },
+    "Bu akşam Kadir Gecesi" : {
+      "extractionState" : "manual"
     },
     "Bu ay %lld kaza kılındı" : {
 
@@ -284,8 +347,14 @@
     "Değiştir" : {
 
     },
+    "Diyanet" : {
+
+    },
     "Diyanet takvimi" : {
 
+    },
+    "Diyanet İşleri Başkanlığı (Türkiye)" : {
+      "extractionState" : "manual"
     },
     "Dokunsal geri bildirim" : {
 
@@ -308,6 +377,24 @@
     "Ezan" : {
 
     },
+    "Ezan (kısa)" : {
+      "extractionState" : "manual"
+    },
+    "Favoriler" : {
+
+    },
+    "Favorilerden çıkar" : {
+
+    },
+    "Favorilerden çıkar, %@" : {
+
+    },
+    "Favorilere ekle" : {
+
+    },
+    "Favorilere ekle, %@" : {
+
+    },
     "Geri" : {
 
     },
@@ -320,6 +407,12 @@
     "Geçici İzin" : {
 
     },
+    "Görseli paylaş" : {
+
+    },
+    "Görseli paylaş, %@" : {
+
+    },
     "Gün" : {
 
     },
@@ -328,6 +421,18 @@
     },
     "Güncelleme notunu kapat" : {
 
+    },
+    "Güneş" : {
+      "extractionState" : "manual"
+    },
+    "Güneş doğdu" : {
+      "extractionState" : "manual"
+    },
+    "Günün Ayeti" : {
+      "extractionState" : "manual"
+    },
+    "Günün Hadisi" : {
+      "extractionState" : "manual"
     },
     "Günün altı vaktini ve sıradakini gösterir." : {
 
@@ -348,6 +453,9 @@
 
     },
     "Günün hadisi bildirim saati" : {
+
+    },
+    "Hadis" : {
 
     },
     "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {
@@ -375,6 +483,9 @@
 
     },
     "Henüz Sorulmadı" : {
+
+    },
+    "Henüz favorilere ayet veya hadis eklemediniz." : {
 
     },
     "Henüz planlanmadı" : {
@@ -415,6 +526,12 @@
     },
     "Huzur'un yeni bir sürümü var." : {
 
+    },
+    "ISNA" : {
+
+    },
+    "ISNA (Kuzey Amerika)" : {
+      "extractionState" : "manual"
     },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
@@ -509,8 +626,26 @@
     "Kısıtlı" : {
 
     },
+    "MWL" : {
+
+    },
     "Manyetik kuzeye göre" : {
 
+    },
+    "Metni paylaş" : {
+
+    },
+    "Metni paylaş, %@" : {
+
+    },
+    "Muslim World League" : {
+      "extractionState" : "manual"
+    },
+    "Mısır" : {
+
+    },
+    "Mısır Genel Araştırma Kurumu" : {
+      "extractionState" : "manual"
     },
     "Namaz işaretleri ve kaza sayıları silinecek." : {
 
@@ -545,8 +680,17 @@
     "Pusula hazırlanıyor" : {
 
     },
+    "Ra'd 13:28" : {
+
+    },
     "Ramazan" : {
 
+    },
+    "Ramazan bayramı arifesi" : {
+      "extractionState" : "manual"
+    },
+    "Ramazan bayramınız mübarek olsun" : {
+      "extractionState" : "manual"
     },
     "Ramazan modu" : {
 
@@ -556,6 +700,9 @@
     },
     "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {
 
+    },
+    "Ramazan'ın %lld. günü" : {
+      "extractionState" : "manual"
     },
     "Ramazan'ın tüm günlerinin vakitlerini gösterir" : {
 
@@ -574,6 +721,15 @@
     },
     "Sahur hatırlatması ister misiniz?" : {
 
+    },
+    "Sahur için %lld dakika kaldı" : {
+      "extractionState" : "manual"
+    },
+    "Sahur sona erdi · %@" : {
+      "extractionState" : "manual"
+    },
+    "Sahur sonu" : {
+      "extractionState" : "manual"
     },
     "Say" : {
 
@@ -693,6 +849,9 @@
     "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
 
     },
+    "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın." : {
+      "extractionState" : "manual"
+    },
     "Vakit girince haber verelim mi?" : {
 
     },
@@ -784,14 +943,38 @@
     "Öğle" : {
 
     },
+    "Ümmü'l-Kurâ" : {
+
+    },
+    "Ümmü'l-Kurâ (Mekke)" : {
+      "extractionState" : "manual"
+    },
+    "İftar" : {
+      "extractionState" : "manual"
+    },
     "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
 
+    },
+    "İftar vakti" : {
+      "extractionState" : "manual"
     },
     "İkindi" : {
 
     },
     "İkindi hesabı" : {
 
+    },
+    "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır." : {
+      "extractionState" : "manual"
+    },
+    "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar." : {
+      "extractionState" : "manual"
+    },
+    "İmsak" : {
+      "extractionState" : "manual"
+    },
+    "İmsak vakti" : {
+      "extractionState" : "manual"
     },
     "İmsak'tan %lld dk önce" : {
 
@@ -806,6 +989,9 @@
 
     },
     "İptal" : {
+
+    },
+    "İstanbul · 13:00" : {
 
     },
     "İzin" : {

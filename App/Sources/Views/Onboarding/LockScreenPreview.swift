@@ -9,10 +9,43 @@ struct LockScreenPreview: View {
     let clock: String
     let reduceMotion: Bool
 
-    @State private var appeared = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let phoneWidth: CGFloat = 270
-    private let phoneHeight: CGFloat = 290
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) {
+                    Text("\(prayerName) vakti")
+                        .font(.headline)
+                    Text(detail)
+                        .font(.body)
+                }
+                .foregroundStyle(atmosphere.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                illustratedPreview
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Örnek bildirim: \(prayerName) vakti, \(detail.replacingOccurrences(of: " · ", with: ", "))")
+    }
+
+    private var illustratedPreview: some View {
+        LockScreenIllustration(atmosphere: atmosphere, prayerName: prayerName, detail: detail, clock: clock, reduceMotion: reduceMotion)
+            .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+private struct LockScreenIllustration: View {
+    let atmosphere: Atmosphere
+    let prayerName: String
+    let detail: String
+    let clock: String
+    let reduceMotion: Bool
+
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 64
+    @State private var appeared = false
 
     private var dateText: String {
         let formatter = DateFormatter()
@@ -20,8 +53,6 @@ struct LockScreenPreview: View {
         formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
         return formatter.string(from: .now).capitalized(with: formatter.locale)
     }
-
-    private var timeText: String { clock }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 44, style: .continuous)
@@ -44,8 +75,8 @@ struct LockScreenPreview: View {
                     .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(timeText)
-                    .font(.system(size: 64, weight: .semibold).monospacedDigit())
+                Text(clock)
+                    .font(.system(size: clockSize, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -57,9 +88,7 @@ struct LockScreenPreview: View {
             }
             .padding(.top, 52)
         }
-        .frame(width: phoneWidth, height: phoneHeight)
-        // Sabit boyutlu telefon çizimi; büyük yazı boyutlarında içerik taşmasın. Bilgi VoiceOver etiketinde tamdır.
-        .dynamicTypeSize(...DynamicTypeSize.large)
+        .frame(width: 270, height: 290)
         .mask(
             LinearGradient(
                 stops: [
@@ -80,8 +109,6 @@ struct LockScreenPreview: View {
                 withAnimation(.spring(response: 0.55, dampingFraction: 0.75).delay(0.7)) { appeared = true }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Örnek bildirim: \(prayerName) vakti, \(detail.replacingOccurrences(of: " · ", with: ", "))")
     }
 
     private var notificationStack: some View {
