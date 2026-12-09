@@ -37,7 +37,7 @@ Kural: Her görev bir gereksinime bağlıdır. `[T]` = önce test yazılır. `[P
 - [x] T-043 AlarmKit entegrasyonu (iOS 26+) — FR-026 (bkz. `specs/006-alarmkit`; cihaz denemesi AK-T08)
 - [ ] T-044 Paylaş + favoriler — FR-034
 - [ ] T-045 String Catalog, VoiceOver denetimi, Dynamic Type — NFR-005
-- [ ] T-046 UI testleri (onboarding → ana ekran)
+- [x] T-046 UI testleri (onboarding → ana ekran)
 - [ ] T-047 Uygulama ikonu, App Store metinleri, Privacy etiketi "Data Not Collected"
 - [ ] T-048 Cihaz üzerinde 64-sınır & sessiz mod manuel testi
 

@@ -11,7 +11,6 @@ final class HuzurUITests: XCTestCase {
         app = XCUIApplication()
         // Her test temiz bir durumla başlar (yalnızca Debug derlemesinde etkin).
         app.launchArguments += ["-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
-        app.launch()
     }
 
     override func tearDownWithError() throws {
@@ -21,8 +20,22 @@ final class HuzurUITests: XCTestCase {
 
     // MARK: - (a) Onboarding
 
-    func testOnboardingWithCityListShowsSixPrayerTimes() throws {
+    func testOnboardingWithCityListShowsNextPrayerAndSixPrayerTimes() throws {
+        // Ankara'da öğle vakti geçmiş, ikindi vakti henüz girmemiş.
+        app.launchArguments += ["-uiTestNow", "2027-01-15T14:00:00+03:00"]
+        app.launch()
         completeOnboarding(city: "Ankara")
+
+        let nextPrayer = app.descendants(matching: .any)["home.nextPrayer"]
+        XCTAssertTrue(nextPrayer.waitForExistence(timeout: 5), "Sıradaki vakit görünmüyor")
+        XCTAssertTrue(nextPrayer.isHittable, "Sıradaki vakit ekranda görünmüyor")
+        XCTAssertTrue(
+            nextPrayer.label.range(
+                of: #"^Sıradaki vakit İkindi, saat \d{2}:\d{2},"#,
+                options: .regularExpression
+            ) != nil,
+            "Sıradaki vakit ikindi ve saati görünmeli: \(nextPrayer.label)"
+        )
 
         for key in Self.prayerKeys {
             let row = app.descendants(matching: .any)["home.prayerRow.\(key)"]
@@ -34,6 +47,7 @@ final class HuzurUITests: XCTestCase {
     // MARK: - (b) Ayarlar → yeniden planlama
 
     func testSettingsChangeTriggersReschedule() throws {
+        app.launch()
         completeOnboarding(city: "Ankara")
 
         let imsakRow = app.descendants(matching: .any)["home.prayerRow.imsak"]
