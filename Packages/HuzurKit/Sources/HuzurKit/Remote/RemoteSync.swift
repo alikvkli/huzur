@@ -211,7 +211,7 @@ public actor RemoteSync {
         isRefreshing = true
         defer { isRefreshing = false }
 
-        let outcome = await withTaskCancellationHandler {
+        var outcome = await withTaskCancellationHandler {
             await client.refresh(policy: policy)
         } onCancel: {
             Task { await client.cancel() }
@@ -232,19 +232,20 @@ public actor RemoteSync {
             flags = EffectiveRemoteConfig.load(cache: cache).flags
         }
         if case .failed = outcome.status {} else {
-            await syncAdhanSound()
+            outcome.adhanChanged = await syncAdhanSound(allowDownload: policy == .full)
         }
         return .ran(outcome)
     }
 
     /// Panelden gelen ezan sesini indirir/çevirir (§8.5). Sonuç `AdhanSoundStore.currentName`'e yansır.
     @discardableResult
-    func syncAdhanSound() async -> Bool {
+    func syncAdhanSound(allowDownload: Bool = true) async -> Bool {
         guard let adhan, let baseURL, let client, !Task.isCancelled else { return false }
         let audio = EffectiveRemoteConfig.load(cache: cache).config?.audio?.adhan
         return await adhan.store.update(
             audio: audio,
             baseURL: baseURL,
+            allowDownload: allowDownload,
             fetch: { url in try await client.downloadFile(url) },
             convert: adhan.convert
         )

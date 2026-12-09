@@ -110,6 +110,8 @@ public actor RemoteConfigClient {
         public var rejected: [BundleKind: BundleRejection]
         /// Bu turda indirilemeyen ya da politika gereği ertelenen `kind`'lar; sonraki turda yeniden denenir.
         public var deferred: Set<BundleKind>
+        /// Bu turda ezan sesi değişti (çağıran bildirim/alarm planını yeniden kurar).
+        public var adhanChanged = false
 
         public init(
             status: Status,
@@ -177,7 +179,13 @@ public actor RemoteConfigClient {
 
     /// Panel dosyası (ör. ezan sesi; §8.5) indirir: anonim oturum, yalnızca 200 kabul edilir.
     public func downloadFile(_ url: URL) async throws -> Data {
-        let (data, response) = try await session.data(from: url)
+        // Yalnızca taban adresin scheme/host/port'u; yönlendirme izlenmez.
+        guard url.scheme == baseURL.scheme, url.host == baseURL.host, url.port == baseURL.port else {
+            throw URLError(.badURL)
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeouts.bundle)
+        request.allowsConstrainedNetworkAccess = false
+        let (data, response) = try await session.data(for: request, delegate: NoRedirectDelegate())
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
     }
@@ -513,6 +521,19 @@ private struct NetworkRound: Sendable {
         let (data, response) = try await withTimeout(timeout) { try await session.data(for: request) }
         guard let http = response as? HTTPURLResponse else { throw RemoteConfigError.invalidResponse }
         return (data, http)
+    }
+}
+
+/// Yönlendirmeyi reddeder; 3xx yanıtı olduğu gibi döner ve çağıran tarafından hata sayılır.
+private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
     }
 }
 

@@ -363,9 +363,9 @@ public final class AppModel {
         await reschedule(now: now)
         await recordMetric(.appOpen)
         await refreshStateMetrics()
-        let soundBefore = AppRemote.adhanStore.currentName
-        await AppRemote.sync.run(trigger: .foreground, policy: AppRemote.currentPolicy(), metricsEnabled: metricsEnabled)
-        if AppRemote.adhanStore.currentName != soundBefore { await reschedule() }
+        let result = await AppRemote.sync.run(trigger: .foreground, policy: AppRemote.currentPolicy(), metricsEnabled: metricsEnabled)
+        // Yeniden planı yalnız bu turu çalıştıran çağıran tetikler (başka turun sonucu `.alreadyRunning` döner).
+        if case .ran(let outcome) = result, outcome.adhanChanged { await reschedule() }
     }
 
     // MARK: - Ana ekran satırları (RC-FR-031, RC-FR-035)

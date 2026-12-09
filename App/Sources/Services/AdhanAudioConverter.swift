@@ -23,10 +23,17 @@ extension AdhanSoundStore {
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32768) else {
             throw CocoaError(.fileWriteUnknown)
         }
+        var frames: AVAudioFramePosition = 0
         while file.framePosition < file.length {
             try file.read(into: buffer)
             if buffer.frameLength == 0 { break }
             try out.write(from: buffer)
+            frames += AVAudioFramePosition(buffer.frameLength)
+        }
+        // Bildirim sesi 30 sn'den kısa olmalı (§8.5); aksi halde dosya atılır, çağıran gömülü varsayılana düşer.
+        if Double(frames) / format.sampleRate >= 30 {
+            try? FileManager.default.removeItem(at: destination)
+            throw CocoaError(.fileReadCorruptFile)
         }
     }
 }

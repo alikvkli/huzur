@@ -34,7 +34,7 @@ enum PrayerAlarmScheduler {
 
     /// Uygulamanın tüm alarmlarını siler, verilen girişleri kurar.
     /// - Returns: Kurulamayan girişler (çağıran bunları bildirim olarak kurar).
-    static func replaceAll(with items: [PlannedNotification]) async -> [PlannedNotification] {
+    static func replaceAll(with items: [PlannedNotification], adhanSound: String) async -> [PlannedNotification] {
         let manager = AlarmManager.shared
         if let existing = try? manager.alarms {
             for alarm in existing {
@@ -47,7 +47,7 @@ enum PrayerAlarmScheduler {
         var failed: [PlannedNotification] = []
         for (index, item) in items.enumerated() {
             do {
-                _ = try await manager.schedule(id: UUID(), configuration: configuration(for: item))
+                _ = try await manager.schedule(id: UUID(), configuration: configuration(for: item, adhanSound: adhanSound))
             } catch AlarmManager.AlarmError.maximumLimitReached {
                 failed.append(contentsOf: items[index...])
                 break
@@ -58,7 +58,7 @@ enum PrayerAlarmScheduler {
         return failed
     }
 
-    nonisolated private static func configuration(for item: PlannedNotification) -> AlarmManager.AlarmConfiguration<PrayerAlarmMetadata> {
+    nonisolated private static func configuration(for item: PlannedNotification, adhanSound: String) -> AlarmManager.AlarmConfiguration<PrayerAlarmMetadata> {
         let title = LocalizedStringResource(String.LocalizationValue(item.title))
         let alert: AlarmPresentation.Alert
         if #available(iOS 26.1, *) {
@@ -74,7 +74,7 @@ enum PrayerAlarmScheduler {
             metadata: PrayerAlarmMetadata(prayer: item.prayer?.rawValue ?? ""),
             tintColor: .accentColor
         )
-        let sound: AlertConfiguration.AlertSound = AppRemote.adhanStore.soundFileName(for: item.sound).map { .named($0) } ?? .default
+        let sound: AlertConfiguration.AlertSound = item.sound == .adhan ? .named(adhanSound) : .default
         return .alarm(schedule: .fixed(item.fireDate), attributes: attributes, sound: sound)
     }
 }

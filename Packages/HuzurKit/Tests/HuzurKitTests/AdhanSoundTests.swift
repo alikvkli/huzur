@@ -44,7 +44,7 @@ struct AdhanSoundTests {
         #expect(AdhanSoundStore.fileName(forSHA256: h) == "adhan-0123456789ab.caf")
     }
 
-    @Test("Başarılı kurulum: dosya yazılır, currentName yeni ad olur, eski adhan-*.caf silinir")
+    @Test("Başarılı kurulum: dosya yazılır, currentName yeni ad olur, yabancı dosyaya dokunulmaz")
     func installsAndCleansOld() async throws {
         let dir = tempDir()
         try Data("eski".utf8).write(to: dir.appendingPathComponent("adhan-000000000000.caf"))
@@ -59,7 +59,8 @@ struct AdhanSoundTests {
         #expect(changed)
         #expect(store.currentName == "adhan-\(h.prefix(12)).caf")
         #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent(store.currentName).path))
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("adhan-000000000000.caf").path))
+        // En fazla iki adhan-*.caf: yeni + bir önceki (eski dosya hemen silinmez).
+        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("adhan-000000000000.caf").path))
         #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("diger.caf").path))
     }
 
@@ -76,7 +77,7 @@ struct AdhanSoundTests {
         #expect((try? FileManager.default.contentsOfDirectory(atPath: dir.path))?.isEmpty == true)
     }
 
-    @Test("İndirme ya da çevirme hatası varsayılana düşürür; audio nil varsayılana döner ve eski dosyayı siler")
+    @Test("İndirme ya da çevirme hatası varsayılana düşürür; audio nil varsayılana döner")
     func failuresAndNil() async {
         let dir = tempDir()
         let store = makeStore(dir)
@@ -91,7 +92,6 @@ struct AdhanSoundTests {
         let changed = await store.update(audio: nil, baseURL: base, fetch: { _ in payload }, convert: { _, _ in })
         #expect(changed)
         #expect(store.currentName == AdhanSoundStore.defaultName)
-        #expect((try? FileManager.default.contentsOfDirectory(atPath: dir.path))?.isEmpty == true)
     }
 
     @Test("Planlayıcı etkin adı kullanır: yalnız .adhan için currentName, diğerleri nil")
@@ -113,6 +113,101 @@ struct AdhanSoundTests {
         let h = sha(payload)
         _ = await store.update(audio: audio(sha256: h), baseURL: base, fetch: { _ in payload }, convert: { d, u in try d.write(to: u) })
         try FileManager.default.removeItem(at: dir.appendingPathComponent(store.currentName))
+        #expect(store.currentName == AdhanSoundStore.defaultName)
+    }
+
+    private func install(_ store: AdhanSoundStore, _ data: Data) async {
+        _ = await store.update(audio: audio(sha256: sha(data)), baseURL: base, fetch: { _ in data }, convert: { d, u in try d.write(to: u) })
+    }
+
+    private func adhanFiles(_ dir: URL) -> Set<String> {
+        Set(((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasPrefix("adhan-") })
+    }
+
+    @Test("En fazla iki adhan-*.caf kalır: etkin + bir önceki")
+    func keepsAtMostTwo() async {
+        let dir = tempDir()
+        let store = makeStore(dir)
+        let a = Data("a".utf8), b = Data("b".utf8), c = Data("c".utf8)
+        await install(store, a)
+        await install(store, b)
+        #expect(adhanFiles(dir).count == 2)
+        await install(store, c)
+        let files = adhanFiles(dir)
+        #expect(files.count == 2)
+        #expect(files.contains(AdhanSoundStore.fileName(forSHA256: sha(c))))
+        #expect(files.contains(AdhanSoundStore.fileName(forSHA256: sha(b))))
+    }
+
+    @Test("İptal: hiçbir şey değişmez, hata gibi varsayılana düşülmez")
+    func cancellationChangesNothing() async {
+        let dir = tempDir()
+        let store = makeStore(dir)
+        await install(store, payload)
+        let name = store.currentName
+        let other = Data("baska".utf8)
+        for error in [CancellationError() as Error, URLError(.cancelled)] {
+            let changed = await store.update(audio: audio(sha256: sha(other)), baseURL: base, fetch: { _ in throw error }, convert: { _, _ in })
+            #expect(!changed)
+            #expect(store.currentName == name)
+        }
+    }
+
+    @Test("CDN sınırı: bozuk sha256 ve uyuşmayan yol reddedilir; URL yoldan üretilir")
+    func rejectsBadShaAndPath() async {
+        let dir = tempDir()
+        let store = makeStore(dir)
+        let h = sha(payload)
+        final class Box: @unchecked Sendable { var urls: [URL] = [] }
+        let box = Box()
+        let fetch: AdhanSoundStore.Fetch = { url in box.urls.append(url); return payload }
+        let convert: AdhanSoundStore.Convert = { d, u in try d.write(to: u) }
+        for bad in [
+            AdhanAudio(path: "v1/audio/\(h.uppercased()).m4a", sha256: h.uppercased(), durationMs: 1),
+            AdhanAudio(path: "v1/audio/../x.m4a", sha256: h, durationMs: 1),
+            AdhanAudio(path: "https://evil.example.com/v1/audio/\(h).m4a", sha256: h, durationMs: 1),
+            AdhanAudio(path: "v1/audio/abc.m4a", sha256: "abc", durationMs: 1),
+        ] {
+            _ = await store.update(audio: bad, baseURL: base, fetch: fetch, convert: convert)
+        }
+        #expect(box.urls.isEmpty)
+        #expect(store.currentName == AdhanSoundStore.defaultName)
+        _ = await store.update(audio: audio(sha256: h), baseURL: base, fetch: fetch, convert: convert)
+        #expect(box.urls == [URL(string: "https://cdn.example.com/v1/audio/\(h).m4a")!])
+    }
+
+    @Test("Önbellek isabeti tam sha256'ya bakar; aynı 12 haneli önek farklı içerikle yeniden indirilir")
+    func cacheHitUsesFullSHA() async {
+        let dir = tempDir()
+        let store = makeStore(dir)
+        await install(store, payload)
+        let h = sha(payload)
+        final class Counter: @unchecked Sendable { var n = 0 }
+        let counter = Counter()
+        _ = await store.update(audio: audio(sha256: h), baseURL: base, fetch: { _ in counter.n += 1; return payload }, convert: { _, _ in })
+        #expect(counter.n == 0)
+        let other = Data("x".utf8)
+        let fake = String(h.prefix(12)) + String(sha(other).dropFirst(12))
+        _ = await store.update(audio: audio(sha256: fake), baseURL: base, fetch: { _ in counter.n += 1; return other }, convert: { _, _ in })
+        #expect(counter.n == 1)
+        #expect(store.currentName == AdhanSoundStore.defaultName)
+    }
+
+    @Test("İndirme izni yokken: önbellek kullanılır, indirme yapılmaz; audio nil yine uygulanır")
+    func noDownloadWhenNotAllowed() async {
+        let dir = tempDir()
+        let store = makeStore(dir)
+        await install(store, payload)
+        let other = Data("yeni".utf8)
+        final class Counter: @unchecked Sendable { var n = 0 }
+        let counter = Counter()
+        let changed = await store.update(audio: audio(sha256: sha(other)), baseURL: base, allowDownload: false,
+                                         fetch: { _ in counter.n += 1; return other }, convert: { _, _ in })
+        #expect(!changed)
+        #expect(counter.n == 0)
+        #expect(store.currentName == AdhanSoundStore.fileName(forSHA256: sha(payload)))
+        let cleared = await store.update(audio: nil, baseURL: base, allowDownload: false, fetch: { _ in other }, convert: { _, _ in })
+        #expect(cleared)
         #expect(store.currentName == AdhanSoundStore.defaultName)
     }
 }

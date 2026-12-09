@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 @testable import HuzurKit
 import Synchronization
@@ -203,6 +204,35 @@ struct RemoteSyncFlowTests {
         _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
         #expect(f.manifestRequests == 3)
         #expect(f.state.load().consecutiveFailures == 3)
+    }
+
+    @Test("Ezan sesi: tur sonucu adhanChanged taşır; sonraki turda değişmez")
+    func adhanChangedInOutcome() async {
+        let f = Fixture()
+        let bytes = Data("m4a".utf8)
+        let h = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let config = TestBundles.data(#"{"flags":{"metrics":false},"minSupportedAppVersion":"1.0.0","audio":{"adhan":{"path":"v1/audio/\#(h).m4a","sha256":"\#(h)","durationMs":20000}}}"#)
+        f.publish([.config: (config, 1)])
+        f.server.respond(to: "/v1/audio/\(h).m4a", with: .ok(bytes))
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("adhan-sync-\(UUID().uuidString)")
+        let store = AdhanSoundStore(directory: dir, defaults: UserDefaults(suiteName: "adhan-sync-\(UUID().uuidString)")!)
+        let sync = RemoteSync(
+            endpoints: RemoteEndpoints(configBaseURL: f.server.baseURL.absoluteString, metricsBaseURL: nil),
+            cache: f.cache, appVersion: AppVersion("1.0.0")!, verifier: TestKeys.verifier,
+            stateStore: f.state, metricsPersistence: f.metrics,
+            adhanStore: store, adhanConvert: { d, u in try d.write(to: u) },
+            configSession: f.server.makeSession(), metricsSession: f.server.makeSession(),
+            now: { [clock = f.clock] in clock.now }
+        )
+        guard case .ran(let first) = await sync.run(trigger: .background, policy: .full, metricsEnabled: false) else {
+            Issue.record("Tur çalışmadı"); return
+        }
+        #expect(first.adhanChanged)
+        #expect(store.currentName == "adhan-\(h.prefix(12)).caf")
+        guard case .ran(let second) = await sync.run(trigger: .background, policy: .full, metricsEnabled: false) else {
+            Issue.record("Tur çalışmadı"); return
+        }
+        #expect(!second.adhanChanged)
     }
 
     @Test("Arka plan tetiği eşiği beklemez")

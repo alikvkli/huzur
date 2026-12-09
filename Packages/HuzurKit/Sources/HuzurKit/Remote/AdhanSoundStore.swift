@@ -36,6 +36,7 @@ public struct AdhanSoundStore: Sendable {
     public static let defaultName = "adhan_short.caf"
     static let filePrefix = "adhan-"
     private static let defaultsKey = "huzur.adhan.currentName.v1"
+    private static let shaKey = "huzur.adhan.sha256.v1"
 
     public typealias Fetch = @Sendable (URL) async throws -> Data
     public typealias Convert = @Sendable (_ source: Data, _ destination: URL) throws -> Void
@@ -73,54 +74,118 @@ public struct AdhanSoundStore: Sendable {
         sound == .adhan ? currentName : nil
     }
 
+    private enum Install {
+        case installed(String)
+        /// Hata ya da doğrulama başarısızlığı: gömülü varsayılana düşülür.
+        case failed
+        /// İptal ya da indirme izni yok: hiçbir şey değişmez.
+        case unchanged
+    }
+
     /// Paneldeki sesi uygular. Etkin ad değiştiyse `true` (çağıran bildirim planını yeniden kurar).
+    ///
+    /// Eski dosya hemen silinmez (planlı bildirimler hâlâ onu kullanır); temizlik bir sonraki kurulumda
+    /// yapılır ve `Library/Sounds`'ta en fazla iki `adhan-*.caf` (etkin + bir önceki) kalır.
+    /// `allowDownload == false` iken yalnız önbellekteki dosya kullanılır; `audio == nil` yine uygulanır.
     @discardableResult
     public func update(
         audio: AdhanAudio?,
         baseURL: URL?,
+        allowDownload: Bool = true,
         fetch: Fetch,
         convert: Convert
     ) async -> Bool {
         let before = currentName
-        var keep: String?
-        if let audio, let baseURL, let name = await install(audio, baseURL: baseURL, fetch: fetch, convert: convert) {
-            keep = name
-        }
-        if let keep {
-            defaults.set(keep, forKey: Self.defaultsKey)
-        } else {
+        guard let audio else {
             defaults.removeObject(forKey: Self.defaultsKey)
+            return currentName != before
         }
-        removeStale(keeping: keep)
+        guard let baseURL else {
+            defaults.removeObject(forKey: Self.defaultsKey)
+            return currentName != before
+        }
+        switch await install(audio, baseURL: baseURL, allowDownload: allowDownload, fetch: fetch, convert: convert) {
+        case .unchanged:
+            return false
+        case .failed:
+            defaults.removeObject(forKey: Self.defaultsKey)
+        case .installed(let name):
+            defaults.set(name, forKey: Self.defaultsKey)
+            prune(keeping: [name, before])
+        }
         return currentName != before
     }
 
-    private func install(_ audio: AdhanAudio, baseURL: URL, fetch: Fetch, convert: Convert) async -> String? {
+    /// Sözleşmedeki yol: `v1/audio/<sha256>.m4a`; sha256 64 küçük hex olmalı.
+    static func expectedPath(forSHA256 sha: String) -> String? {
+        guard sha.utf8.count == 64, sha.utf8.allSatisfy({ ($0 >= 0x30 && $0 <= 0x39) || ($0 >= 0x61 && $0 <= 0x66) })
+        else { return nil }
+        return "v1/audio/\(sha).m4a"
+    }
+
+    private func install(
+        _ audio: AdhanAudio,
+        baseURL: URL,
+        allowDownload: Bool,
+        fetch: Fetch,
+        convert: Convert
+    ) async -> Install {
+        guard let expected = Self.expectedPath(forSHA256: audio.sha256), audio.path == expected else { return .failed }
         let name = Self.fileName(forSHA256: audio.sha256)
         let target = directory.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: target.path) { return name }
-        guard let url = URL(string: audio.path, relativeTo: baseURL.appendingPathComponent("/"))?.absoluteURL,
-              url.host == baseURL.host,
-              let data = try? await fetch(url),
-              Self.sha256Hex(data) == audio.sha256.lowercased()
-        else { return nil }
+        if FileManager.default.fileExists(atPath: target.path), shaMap[name] == audio.sha256 { return .installed(name) }
+        guard allowDownload else { return .unchanged }
+        let url = baseURL.appending(path: expected)
+        let data: Data
+        do {
+            data = try await fetch(url)
+        } catch {
+            return Self.isCancellation(error) || Task.isCancelled ? .unchanged : .failed
+        }
+        guard !Task.isCancelled else { return .unchanged }
+        guard Self.sha256Hex(data) == audio.sha256 else { return .failed }
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let temp = directory.appendingPathComponent(".\(UUID().uuidString).tmp.caf")
             defer { try? FileManager.default.removeItem(at: temp) }
             try convert(data, temp)
+            try? FileManager.default.removeItem(at: target)
             try FileManager.default.moveItem(at: temp, to: target)
-            return name
+            var map = shaMap
+            map[name] = audio.sha256
+            defaults.set(map, forKey: Self.shaKey)
+            return .installed(name)
         } catch {
-            return nil
+            return .failed
         }
     }
 
-    private func removeStale(keeping keep: String?) {
+    private static func isCancellation(_ error: Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled
+    }
+
+    private var shaMap: [String: String] {
+        defaults.dictionary(forKey: Self.shaKey) as? [String: String] ?? [:]
+    }
+
+    /// `keeping` dışındaki `adhan-*.caf` dosyalarını siler; ama en son değiştirilen bir önceki dosya da kalır (en çok iki).
+    private func prune(keeping keep: [String]) {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-        for name in names where name.hasPrefix(Self.filePrefix) && name != keep {
+        let sounds = names.filter { $0.hasPrefix(Self.filePrefix) && $0.hasSuffix(".caf") }
+        let current = keep[0]
+        let previous = sounds.filter { $0 != current && keep.contains($0) }.first
+            ?? sounds.filter { $0 != current }.max { modified($0) < modified($1) }
+        var kept = [current]
+        if let previous { kept.append(previous) }
+        for name in sounds where !kept.contains(name) {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
         }
+        defaults.set(shaMap.filter { kept.contains($0.key) }, forKey: Self.shaKey)
+    }
+
+    private func modified(_ name: String) -> Date {
+        let url = directory.appendingPathComponent(name)
+        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
     }
 
     static func sha256Hex(_ data: Data) -> String {

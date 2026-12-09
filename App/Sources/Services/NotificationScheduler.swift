@@ -103,7 +103,9 @@ public actor NotificationScheduler {
             return .initial
         }
         #endif
-        let notificationPlan = await Self.scheduleAlarms(from: plan, alarmPrayers: alarmPrayers)
+        // Tek tur boyunca tek ses adı: ağ turu ortada adı değiştirse de bildirim ve alarm tutarlı kalır.
+        let adhanSound = AppRemote.adhanStore.currentName
+        let notificationPlan = await Self.scheduleAlarms(from: plan, alarmPrayers: alarmPrayers, adhanSound: adhanSound)
 
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
@@ -116,7 +118,7 @@ public actor NotificationScheduler {
             calendar.timeZone = timeZone
 
             for item in notificationPlan {
-                let request = Self.makeRequest(for: item, calendar: calendar, timeZone: timeZone)
+                let request = Self.makeRequest(for: item, calendar: calendar, timeZone: timeZone, adhanSound: adhanSound)
                 try? await center.add(request)
             }
         default:
@@ -129,12 +131,13 @@ public actor NotificationScheduler {
     /// iOS 26+'da alarm girişlerini AlarmKit'e verir; bildirim olarak kurulacak listeyi döndürür.
     private static func scheduleAlarms(
         from plan: [PlannedNotification],
-        alarmPrayers: Set<Prayer>
+        alarmPrayers: Set<Prayer>,
+        adhanSound: String
     ) async -> [PlannedNotification] {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             let split = PrayerAlarmPlan.split(plan: plan, alarmPrayers: alarmPrayers)
-            let failed = await PrayerAlarmScheduler.replaceAll(with: split.alarms)
+            let failed = await PrayerAlarmScheduler.replaceAll(with: split.alarms, adhanSound: adhanSound)
             return (split.notifications + failed).sorted { $0.fireDate < $1.fireDate }
         }
         #endif
@@ -166,7 +169,8 @@ public actor NotificationScheduler {
     public static func makeRequest(
         for item: PlannedNotification,
         calendar: Calendar,
-        timeZone: TimeZone
+        timeZone: TimeZone,
+        adhanSound: String
     ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = item.title
@@ -177,7 +181,7 @@ public actor NotificationScheduler {
 
         switch item.sound {
         case .adhan:
-            content.sound = UNNotificationSound(named: UNNotificationSoundName(AppRemote.adhanStore.currentName))
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(adhanSound))
         case .system:
             content.sound = .default
         case .silent:
