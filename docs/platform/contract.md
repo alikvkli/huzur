@@ -55,7 +55,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 - **content:** `{ "items": [ { "id", "kind": "ayet"|"hadis", "text", "reference", "source", "reviewed": true, "reviewedAt" } ] }`. Yalnızca `reviewed: true` öğeler pakete girer.
 - **ramadan:** `{ "years": [ { "hijriYear": 1448, "start": "2027-02-08", "end": "2027-03-09", "specialDays": [ { "date", "key": "kadir"|"arife"|"bayram" } ], "reviewed": true } ] }`
 - **copy:** `{ "strings": { "<key>": { "tr": "…", "reviewed": true } } }`. Uygulamadaki onay kapısı (`RamadanCopy` vb.) yalnızca burada `reviewed: true` olan anahtarları açar.
-- **announcements:** `{ "items": [ { "id", "text", "startsAt", "endsAt", "minAppVersion", "reviewed": true } ] }` — **panel bu türü üretmez** (karar 2026-12-09, kullanıcı: duyurular kapsam dışı). Tür adı ayrılmış kalır; istemci paket yoksa boş liste kabul eder.
+- **announcements:** `{ "items": [ { "id", "text", "startsAt", "endsAt", "minAppVersion", "reviewed": true } ] }`
 - **cities:** `{ "overrides": [ { "plateCode", "latitude", "longitude", "elevation" } ] }`
 
 ## 4. Anonim metrik
@@ -75,7 +75,7 @@ Content-Type: application/json
 ## 5. Admin API (özet)
 
 - Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
-- Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/city-overrides`, `/audio-assets`.
+- Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`.
 - Yayın: `GET /admin/v1/releases/status` (yayın öncesi durum), `POST /admin/v1/releases` (onaylı içerikten paketleri üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases` (son yayınlar listesi). Geri alma ve yayın farkı yoktur (karar 2026-12-08, kullanıcı; §7.2).
 - Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
 - Denetim kaydı tutulmaz (karar 2026-12-08, kullanıcı: panele tek yönetici girer). Ne zaman ne yayınlandığı `releases` kaydında, onaylar ilgili kaydın `reviewedAt`/`reviewNote` alanlarında görülür. Güvenlik olayları (`login_failed`, `locked`, `refresh_reuse`) yalnızca uygulama loguna, kişisel veri içermeden yazılır.
@@ -119,7 +119,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 
 ### 7.4 Kaynaklar, onay ve okuma uçları
 - Onay: `POST /admin/v1/{kaynak}/{id}/approve` gövde `{ "reviewNote": "…" }` → `reviewed=true`, `reviewedAt`, `reviewedBy`. Onaylı bir öğenin pakete giren herhangi bir alanı değişirse `reviewed=false`'a döner ve yeniden onay ister; yalnızca `reviewNote` değişikliği onayı bozmaz. Onay geri çekme: `POST …/{id}/unapprove`.
-- Onay akışı `content-items`, `ramadan-years`, `copy-strings` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
+- Onay akışı `content-items`, `ramadan-years`, `copy-strings`, `announcements` için geçerlidir. `flags` ve `city-overrides` dini içerik değildir; onaysızdır ve yayınla birlikte canlıya çıkar.
 - Gösterge paneli yoktur (karar 2026-12-09, kullanıcı: tek yönetici için gereksiz). Metrikler `GET /admin/v1/metrics` raporundan, yayın durumu Yayınla sayfasından izlenir.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
 - Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `invalid-credentials`, `locked`, `conflict`, `not-found`).
