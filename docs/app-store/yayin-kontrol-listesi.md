@@ -21,3 +21,30 @@ Ek olarak: `cd Packages/HuzurKit && swift test`, `xcodegen generate && xcodebuil
 - [ ] Anonim istatistik kapalıyken (varsayılan) ağ trafiğinde `/metrics` isteği yok; açınca günde en fazla 1 istek
 - [ ] Konum izni verilmeden şehir seçerek kullanım; konum hiçbir isteğe girmiyor (proxy ile doğrula)
 - [ ] Bildirim, widget ve Live Activity gerçek cihazda
+
+## Bildirim doğrulaması (#27, T-048, FR-022/FR-025/AC-2) — gerçek cihaz
+Otomatik kısım (simülatör, `./scripts/test-notifications.sh`): ≤64 bekleyen bildirim, yedek bildirimin en sonda olması, öncelik sırası, `timeSensitive`/`active` seviyeleri, BGAppRefresh işleyicisinin planı yenilemesi (`NotificationDeviceFreeTests`). Aşağıdakiler yalnızca gerçek cihazda yapılır.
+
+Hazırlık: gerçek iPhone'a Debug/TestFlight derlemesi kur, bildirim iznini ver, şehir seç, tüm vakitleri ve 15 dk hatırlatmayı aç, ayet + hadis + kerahat bildirimlerini aç.
+
+**64 sınır gözlemi**
+- [ ] Ayarlar → Bildirim durumu: bekleyen sayısı ≤ 64 görünüyor ve "son bildirim tarihi" ileride
+- [ ] Ayarı değiştirip (ör. hatırlatma süresi) geri al; sayı 64'ü aşmıyor, tekrarlanmıyor
+- [ ] Cihaz saatini (Ayarlar → Genel → Tarih ve Saat, otomatik kapalı) 3-4 gün ileri al, uygulamayı aç: plan yenilenir, sayı ≤ 64
+- [ ] Saati geri otomatiğe al; bildirimler bozulmadan sürüyor
+
+**Günlerce açmama / yedek bildirim**
+- [ ] Planı kur, uygulamayı 7+ gün açma (veya saati plan sonuna yakın bir güne ilerlet, uygulamayı açma)
+- [ ] Son vakit bildirimlerinden sonra "Bildirimler yakında duracak — Huzur'u bir kez açın" bildirimi geliyor
+- [ ] Bildirime dokununca uygulama açılıyor ve plan yenileniyor (sayı tekrar ≈ 64, yedek ileri taşınıyor)
+
+**Odak modu / sessiz mod**
+- [ ] Ayarlar → Bildirimler → Huzur: "Zamana duyarlı bildirimler" açık; Bildirim durumu satırı bunu doğruluyor
+- [ ] Odak (Rahatsız Etme) açıkken: vakit, hatırlatma ve yedek bildirimi (zamana duyarlı) görünüyor/ses çıkarıyor
+- [ ] Aynı Odak modunda ayet/hadis ve kerahat bildirimi (normal seviye) sessize düşüyor, Bildirim Merkezi'nde birikiyor
+- [ ] "Zamana duyarlı" izni kapatılınca vakit bildirimi Odak'ta bastırılıyor; uygulamadaki sağlık satırı uyarı veriyor
+- [ ] Sessiz mod (zil düğmesi) açıkken ezan sesi çalmıyor (iOS davranışı), titreşim/banner geliyor; "Alarm olarak çal" açık vakitte (iOS 26+) alarm çalıyor
+
+**Arka plan yenileme (BGAppRefresh)**
+- [ ] Ayarlar → Genel → Arka Plan Uygulama Yenileme açık; 1-2 gün uygulamayı açmadan kullan, ardından Bildirim durumunda "son bildirim tarihi" ilerlemiş (kendiliğinden yenilenmiş)
+- [ ] (İsteğe bağlı, Xcode bağlıyken) LLDB: `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.huzur.app.refresh"` → plan yenilenir
