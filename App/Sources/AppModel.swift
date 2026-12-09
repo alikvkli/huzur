@@ -8,6 +8,8 @@ import WidgetKit
 @Observable
 public final class AppModel {
     public private(set) var settings: UserSettings
+    public private(set) var dhikr: DhikrState
+    public private(set) var tracking: TrackingState
     public private(set) var todayTimes: DayPrayerTimes?
     public private(set) var currentPrayer: (prayer: Prayer, date: Date)?
     public private(set) var nextPrayer: (prayer: Prayer, date: Date)?
@@ -43,6 +45,10 @@ public final class AppModel {
     @ObservationIgnored
     private let store: SettingsStore
     @ObservationIgnored
+    private let dhikrStore: DhikrStore
+    @ObservationIgnored
+    private let trackingStore: TrackingStore
+    @ObservationIgnored
     private let scheduler: NotificationScheduler
     @ObservationIgnored
     private var coalescedRescheduleTask: Task<Void, Never>?
@@ -54,9 +60,13 @@ public final class AppModel {
     public init(
         store: SettingsStore = SettingsStore(),
         scheduler: NotificationScheduler = .shared,
-        locationService: LocationService? = nil
+        locationService: LocationService? = nil,
+        dhikrStore: DhikrStore = DhikrStore(),
+        trackingStore: TrackingStore = TrackingStore()
     ) {
         self.store = store
+        self.dhikrStore = dhikrStore
+        self.trackingStore = trackingStore
         self.scheduler = scheduler
         var loaded = store.load()
         let remote = AppRemote.loadEffective()
@@ -75,11 +85,21 @@ public final class AppModel {
         store.save(loaded)
         self.settings = loaded
 
+        var dhikr = dhikrStore.load()
+        if !dhikr.didSeedDefaults, let catalog = try? DhikrCatalog.bundled() {
+            catalog.seedIfNeeded(&dhikr)
+            dhikrStore.save(dhikr)
+        }
+        self.dhikr = dhikr
+        let now = AppClock.now
+        let today = DayKey(date: now, timeZone: loaded.location?.timeZone ?? .current)
+        self.tracking = trackingStore.load(today: today)
+
         let locService = locationService ?? LocationService()
         locService.setBaseline(loaded.location?.coordinates)
         self.locationService = locService
 
-        refreshDerivedState(now: AppClock.now)
+        refreshDerivedState(now: now)
 
         locService.onLocationEmitted = { [weak self] newLocation in
             guard let self else { return }
@@ -137,6 +157,33 @@ public final class AppModel {
         locationService.setBaseline(copy.location?.coordinates)
         refreshDerivedState(now: AppClock.now)
         scheduleCoalescedReschedule()
+    }
+
+    @discardableResult
+    public func updateDhikr<Result>(_ mutate: (inout DhikrState) -> Result) -> Result {
+        // Widget, modeldeki kopyadan sonra sayımı değiştirmiş olabilir (ZK-FR-032).
+        let stored = dhikrStore.load()
+        var updated = stored
+        let result = mutate(&updated)
+        if updated != stored {
+            dhikrStore.save(updated)
+            WidgetCenter.shared.reloadTimelines(ofKind: "DhikrWidget")
+        }
+        if updated != dhikr { dhikr = updated }
+        return result
+    }
+
+    func reloadDhikr() {
+        let stored = dhikrStore.load()
+        if stored != dhikr { dhikr = stored }
+    }
+
+    public func updateTracking(_ mutate: (inout TrackingState) -> Void) {
+        var updated = tracking
+        mutate(&updated)
+        guard updated != tracking else { return }
+        trackingStore.save(updated)
+        tracking = updated
     }
 
     public func selectCity(_ city: TurkishCity) {
@@ -262,6 +309,8 @@ public final class AppModel {
 
     /// Ön plana geliş: yerel yeniden plan, sayaçlar, sonra (eşik dolduysa) uzak tur ve metrik (RC-FR-060, RC-T35).
     public func handleForeground(now: Date = AppClock.now) async {
+        reloadDhikr()
+
         // Soğuk açılışta `.task` ve `scenePhase` aynı anda tetiklenebilir; tek açılış sayılır.
         if let last = lastForegroundAt, now.timeIntervalSince(last) < 2 { return }
         lastForegroundAt = now

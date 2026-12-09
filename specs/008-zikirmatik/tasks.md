@@ -14,7 +14,7 @@
 - [x] ZK-T12 [T] `DhikrCatalog` + `dhikr_tr.json`: yalnızca `reviewed: true`, varsayılanları geri yükleme — ZK-FR-020, 022, AC-5
 
 ## Faz B — Uygulama [P]
-- [ ] ZK-T20 `AppModel` zikir durumu, kaydetme, ön plana dönüşte yeniden yükleme — ZK-FR-023, 032
+- [x] ZK-T20 `AppModel` zikir durumu, kaydetme, ön plana dönüşte yeniden yükleme — ZK-FR-023, 032
 - [ ] ZK-T21 `DhikrCounterView`: dokunma alanı, haptikler, ekran kararmasını engelleme, VoiceOver — ZK-FR-001…005, 010…012, ZK-NFR-002
 - [ ] ZK-T22 `DhikrListView` + `DhikrEditView` — ZK-FR-021…023
 - [ ] ZK-T23 `HomeView` giriş noktası, `DhikrSettingsView` ve kök Ayarlar satırı — ZK-FR-040, 041
