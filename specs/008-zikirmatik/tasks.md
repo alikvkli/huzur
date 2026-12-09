@@ -26,6 +26,6 @@
 
 ## Faz D — Doğrulama
 - [x] ZK-T40 `swift test` + `xcodebuild` (App + Widgets)
-- [ ] ZK-T41 [T] UI testi: 100 dokunuş, yeniden açılış, hedef geçişi — AC-1, AC-2
-- [ ] ZK-T42 Erişilebilirlik denetimi: VoiceOver, AX5, koyu mod — ZK-NFR-002
-- [ ] ZK-T43 Gizlilik taraması: yeni ağ çağrısı/izin/SDK yok — ZK-NFR-001, AC-6
+- [x] ZK-T41 [T] UI testi: 100 dokunuş, yeniden açılış, hedef geçişi — AC-1, AC-2
+- [x] ZK-T42 Erişilebilirlik denetimi: VoiceOver, AX5, koyu mod — ZK-NFR-002
+- [x] ZK-T43 Gizlilik taraması: yeni ağ çağrısı/izin/SDK yok — ZK-NFR-001, AC-6

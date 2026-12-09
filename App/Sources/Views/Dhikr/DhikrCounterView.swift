@@ -7,6 +7,7 @@ struct DhikrCounterView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 96
     @State private var showingList = false
@@ -59,7 +60,6 @@ struct DhikrCounterView: View {
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.1)
-                            .layoutPriority(-1)
 
                         if let target = dhikr.target {
                             if dhikr.rounds > 0 {
@@ -71,14 +71,20 @@ struct DhikrCounterView: View {
                     }
                     .font(HuzurFont.rowTime)
                     .foregroundStyle(atmosphere.inkSecondary)
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .foregroundStyle(atmosphere.ink)
                 .accessibilityLabel("Say")
                 .accessibilityValue(countAccessibilityValue(dhikr))
+                .accessibilityIdentifier("dhikr.count")
 
-                HStack {
+                let controls = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                    : AnyLayout(HStackLayout())
+                controls {
                     Button {
                         model.updateDhikr(reloadWidget: false) { $0.updateSelected { $0.decrement() } }
                         needsWidgetReload = true
@@ -88,7 +94,9 @@ struct DhikrCounterView: View {
                     .disabled(dhikr.count == 0)
                     .opacity(dhikr.count == 0 ? 0.5 : 1)
 
-                    Spacer()
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
 
                     Button {
                         confirmingReset = true
@@ -98,6 +106,7 @@ struct DhikrCounterView: View {
                     .disabled(dhikr.count == 0 && dhikr.rounds == 0)
                     .opacity(dhikr.count == 0 && dhikr.rounds == 0 ? 0.5 : 1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .font(HuzurFont.rowName)
                 .foregroundStyle(atmosphere.accent)
             } else {
