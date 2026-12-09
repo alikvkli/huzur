@@ -26,6 +26,21 @@ struct NotificationSettingsView: View {
                 Text(PanelText.string("Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz."))
             }
 
+            if model.remote.flags.kerahat {
+                Section {
+                    Toggle(
+                        PanelText.string("Kerahat vakti bildirimi"),
+                        isOn: Binding(
+                            get: { model.settings.kerahatNotificationsEnabled },
+                            set: { enabled in model.updateSettings { $0.kerahatNotificationsEnabled = enabled } }
+                        )
+                    )
+                    .accessibilityIdentifier("notificationSettings.kerahatToggle")
+                } footer: {
+                    Text(PanelText.string("Kerahat vakitlerinin başlangıcında sessiz bir bildirim gönderir."))
+                }
+            }
+
             Section {
                 NavigationLink("Sorun giderme") {
                     NotificationHealthView(model: model)

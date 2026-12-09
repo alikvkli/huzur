@@ -80,7 +80,8 @@ public enum BackgroundRefresh {
             content: remote.flags.dailyContent ? selector : nil,
             ramadanPeriods: remote.ramadanPeriods,
             ramadanEnabled: remote.flags.ramadanMode,
-            copy: remote.ramadanCopy
+            copy: remote.ramadanCopy,
+            kerahat: remote.flags.kerahat ? remote.kerahatCalculator : nil
         )
         _ = await NotificationScheduler.shared.apply(
             plan: planned,
