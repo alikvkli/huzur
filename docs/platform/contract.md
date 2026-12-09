@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.1)
+# Huzur Platform Sözleşmesi (v1.2)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -158,3 +158,30 @@ Platform alan adı `cloudkit.com.tr` (Cloudflare DNS, yalnızca DNS — proxy ka
 - CSRF token'ı her zaman `GET /admin/v1/auth/csrf` gövdesinden alınır ve başlıkla gönderilir (§7.3).
 - CORS köken listesi tam eşleşmedir; joker (`*.cloudkit.com.tr`) kullanılmaz.
 - Hiçbir proje `Domain=cloudkit.com.tr` cookie'si yazmaz (tüm projeler için platform kuralı).
+
+## 8. v1.2 — Panel v2 ve backend'den yönetilen içerik (2026-12-09)
+Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. Çelişki olursa §8 geçerlidir.
+
+### 8.1 Kaydet = yayında
+- Yöneticinin kaydı inceleme sayılır. Kaydedilen öğe `reviewed: true` olur. Anayasa III'ün künye şartı zorunlu alandır, künyesi olmayan kayıt reddedilir (`422`).
+- API her kayıttan sonra yaklaşık 5 sn içinde kendisi yayın yapar. Ard arda gelen kayıtlar tek yayında birleşir ve aynı anda yalnızca bir yayın çalışır. `GET /admin/v1/releases/status` → `{ state: idle|publishing|failed, lastPublishedAt, error? }`.
+- Onay uçları (`approve`/`unapprove`) geriye uyum için kalabilir. Panel bunları kullanmaz.
+
+### 8.2 Yeni ve değişen paketler
+| Tür | Şema |
+|---|---|
+| `dhikr` (yeni) | `{ items: [{ key, name, target (0 = hedefsiz, ≤9999), source, sortOrder }] }` |
+| `calc` (yeni) | `{ methods: [{ id, name, fajrAngle, ishaAngle?, ishaInterval?, temkin: {imsak,gunes,ogle,ikindi,aksam,yatsi} }], kerahat: { afterSunrise, beforeNoon, beforeSunset }, defaults: { method, asr, verseTime, hadithTime }, reminderOptions: [int], sahurReminderOptions: [int] }`. Aralıklar: açı 10–20°, temkin −10…+10 dk, kerahat 0–60 dk. |
+| `content` | Öğeye opsiyonel `date` (`YYYY-MM-DD`) eklenir. Aynı tarihe tek öğe sabitlenebilir. `kind` artık `dua` değerini de alabilir. |
+| `cities` | `items: [{ plateCode, name, latitude, longitude, elevation, featured }]` (81 il). `overrides` kaldırılır. |
+| `copy` | Uygulama ve widget'taki tüm String Catalog anahtarları: `strings[key] = { tr, group }`. Boş `tr` olursa uygulama katalogdaki metni kullanır. |
+| `config` | `flags` alanına `tracking`, `kerahat`, `dailyContent`, `favorites`, `widgets`, `announcements`, `dhikr` eklenir. |
+
+İstemci tanımadığı türü yok sayar. Doğrulanamayan paket olursa son geçerli paketi kullanır.
+
+### 8.3 Tohum verisi ve gömülü paketler
+- `docs/platform/seed/*.json` uygulamanın bugünkü verisidir. API tablo boşsa bu veriyi yükler.
+- Uygulamaya gömülü varsayılan paketler derleme sırasında üretilir. Elle yazılmış JSON kalmaz.
+
+### 8.4 Ses
+§7.5'teki lisans belgesi şartı kaldırılmıştır. Ses kaydı yalnızca dosya (m4a, en fazla 5 MB) ve addan oluşur.
