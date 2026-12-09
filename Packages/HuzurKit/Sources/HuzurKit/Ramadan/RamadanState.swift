@@ -83,22 +83,19 @@ public enum RamadanState {
 
 // MARK: - Ayarlara bağlı mod
 
-/// Kullanıcı ayarlarına göre Ramazan modu: kaynak seçimi, kaydırma ve o yıl için kapatma. (RM-FR-002…005)
+/// Ramazan modu: kaynak seçimi calc paketindeki yönteme göredir; açık/kapalı kararı yalnızca `flags.ramadanMode` ve Ramazan tarihleridir. Kullanıcı kapatamaz ya da kaydıramaz. (RM-FR-002)
 public struct RamadanMode: Sendable {
     public let calendar: RamadanCalendar
     public let settings: UserSettings
 
     public init(settings: UserSettings, bundled: [RamadanPeriod] = RamadanCalendar.bundledPeriods) {
         self.settings = settings
-        self.calendar = RamadanCalendar(bundled: bundled, offsets: settings.ramadanOffset, method: settings.method)
+        self.calendar = RamadanCalendar(bundled: bundled, method: settings.method)
     }
 
-    /// Mod etkinse (aralıktaysa ve kullanıcı o yıl kapatmadıysa) içinde bulunulan Ramazan.
+    /// Gün Ramazan aralığındaysa içinde bulunulan Ramazan.
     public func activePeriod(on day: CivilDate) -> RamadanPeriod? {
-        guard let p = calendar.period(containing: day), settings.isRamadanModeEnabled(hijriYear: p.hijriYear) else {
-            return nil
-        }
-        return p
+        calendar.period(containing: day)
     }
 
     public func activePeriod(at date: Date, timeZone: TimeZone) -> RamadanPeriod? {
@@ -125,23 +122,12 @@ public struct RamadanMode: Sendable {
         return today.days(to: next.start) <= leadDays ? next : nil
     }
 
-    /// Ayarlar ekranında kaydırma ve kapatma için hedef yıl: süren ya da sıradaki Ramazan.
+    /// Süren ya da sıradaki Ramazan'ın hicri yılı.
     public func relevantHijriYear(at now: Date, timeZone: TimeZone) -> Int {
         calendar.currentOrNextPeriod(at: CivilDate(now, timeZone: timeZone)).hijriYear
     }
 }
 
 extension UserSettings {
-    /// Kapatma yalnızca o yılın Ramazan'ı için geçerlidir; sonraki yıl mod yeniden açılır. (RM-FR-005, Kararlar 4)
-    public func isRamadanModeEnabled(hijriYear: Int) -> Bool {
-        ramadanModeEnabled || ramadanModeDisabledYear != hijriYear
-    }
-
-    /// Modu `hijriYear` Ramazan'ı için açar ya da kapatır.
-    public mutating func setRamadanMode(enabled: Bool, hijriYear: Int) {
-        ramadanModeEnabled = enabled
-        ramadanModeDisabledYear = enabled ? nil : hijriYear
-    }
-
     public func ramadanMode() -> RamadanMode { RamadanMode(settings: self) }
 }

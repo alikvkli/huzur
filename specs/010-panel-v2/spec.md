@@ -27,6 +27,8 @@ Uygulamadaki her içerik ve yapılandırılabilir değer backend'de tutulur. Uyg
 | Özellikler | `config` | `flags` genişler: `tracking`, `kerahat`, `dailyContent`, `favorites`, `widgets`, `announcements` (+ mevcutlar). |
 | Ezan sesleri | ses varlıkları | Lisans belgesi kaldırılır. |
 
+**Karar (#117):** Davranışı belirleyen değerler kullanıcıya bırakılmaz. Hesaplama yöntemi, ikindi hesabı, temkin/açı ve Ramazan modu/tarihleri yalnızca `calc`, `ramadan` paketi ve `config.flags.ramadanMode` ile belirlenir; uygulamada bunlar için kullanıcı ayarı yoktur. Kişisel tercihler (bildirim, hatırlatma süresi, sahur, şehir/konum, görünüm) kullanıcıda kalır.
+
 Kodda kalanlar (içerik değil, platform sınırı): 64 bildirim sınırı, alarm bütçesi, kıble hizalama eşikleri, kayıt saklama süreleri, senkron aralıkları.
 
 ### K2. Kaydet = uygulamada

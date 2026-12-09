@@ -4,9 +4,6 @@
     "%@ %@" : {
 
     },
-    "%@ dakika ayarı" : {
-
-    },
     "%@ henüz hesaplanmadı" : {
 
     },
@@ -145,22 +142,13 @@
     "%lld saat sonra" : {
       "extractionState" : "manual"
     },
-    "%lld vakit" : {
-
-    },
     "%lld vakit açık" : {
-
-    },
-    "+%lld dk" : {
 
     },
     "/ %lld" : {
 
     },
     "/ %lld · %lld. tur" : {
-
-    },
-    "0 dakika" : {
 
     },
     "1 dakikadan az" : {
@@ -215,12 +203,6 @@
     "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın." : {
 
     },
-    "Asr-ı evvel (Diyanet)" : {
-      "extractionState" : "manual"
-    },
-    "Asr-ı sânî" : {
-      "extractionState" : "manual"
-    },
     "Ayarlar" : {
 
     },
@@ -243,12 +225,6 @@
 
     },
     "Başla" : {
-
-    },
-    "Başlangıç" : {
-
-    },
-    "Başlangıç %lld gün kaydırıldı" : {
 
     },
     "Bildirim" : {
@@ -293,12 +269,6 @@
     "Bir azalt" : {
 
     },
-    "Bir gün sonra" : {
-
-    },
-    "Bir gün önce" : {
-
-    },
     "Bitti" : {
 
     },
@@ -306,9 +276,6 @@
       "extractionState" : "manual"
     },
     "Bu ay %lld kaza kılındı" : {
-
-    },
-    "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
 
     },
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
@@ -338,9 +305,6 @@
     "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
 
     },
-    "Dakika ayarı" : {
-
-    },
     "Devam et" : {
 
     },
@@ -348,9 +312,6 @@
 
     },
     "Diyanet" : {
-
-    },
-    "Diyanet takvimi" : {
 
     },
     "Diyanet İşleri Başkanlığı (Türkiye)" : {
@@ -500,9 +461,6 @@
     "Henüz sorulmadı" : {
 
     },
-    "Hepsini sıfırla" : {
-
-    },
     "Her gün bir ayet, meali ve künyesiyle." : {
 
     },
@@ -510,12 +468,6 @@
 
     },
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
-
-    },
-    "Hesaplanan tarih" : {
-
-    },
-    "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın." : {
 
     },
     "Huzur" : {
@@ -710,13 +662,7 @@
     "Ramazan bayramınız mübarek olsun" : {
       "extractionState" : "manual"
     },
-    "Ramazan modu" : {
-
-    },
     "Ramazan modunun açık olup olmadığı" : {
-
-    },
-    "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {
 
     },
     "Ramazan'ın %lld. günü" : {
@@ -831,9 +777,6 @@
     "Tarihler tahminidir" : {
 
     },
-    "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
-
-    },
     "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez." : {
 
     },
@@ -855,9 +798,6 @@
     "Tüm takip verisini sil" : {
 
     },
-    "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin." : {
-
-    },
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
 
     },
@@ -871,9 +811,6 @@
       "extractionState" : "manual"
     },
     "Vakit girince haber verelim mi?" : {
-
-    },
-    "Vakit hesaplama" : {
 
     },
     "Vakitler" : {
@@ -930,19 +867,10 @@
     "Zikri seçer" : {
 
     },
-    "artı %lld dakika" : {
-
-    },
     "bugün" : {
 
     },
-    "eksi %lld dakika" : {
-
-    },
     "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
-
-    },
-    "Çoğu kullanıcının bunları değiştirmesi gerekmez." : {
 
     },
     "Önceki gün" : {
@@ -978,15 +906,6 @@
     },
     "İkindi" : {
 
-    },
-    "İkindi hesabı" : {
-
-    },
-    "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır." : {
-      "extractionState" : "manual"
-    },
-    "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar." : {
-      "extractionState" : "manual"
     },
     "İmsak" : {
       "extractionState" : "manual"
@@ -1058,9 +977,6 @@
 
     },
     "şimdi" : {
-
-    },
-    "−%lld dk" : {
 
     }
   },

@@ -273,9 +273,6 @@ struct ImsakiyeView: View {
             if period.isEstimated {
                 Text(PanelText.string("Tarihler tahminidir"))
             }
-            if period.offsetDays != 0 {
-                Text(PanelText.string("Başlangıç \(abs(period.offsetDays)) gün kaydırıldı", arguments: [.integer(abs(period.offsetDays))]))
-            }
         }
         .font(.footnote)
         .foregroundStyle(atmosphere.inkSecondary)

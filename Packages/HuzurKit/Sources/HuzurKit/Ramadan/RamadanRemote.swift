@@ -2,7 +2,7 @@ import Foundation
 
 extension RamadanCalendar {
     /// Gömülü onaylı kayıtlarla uzak `ramadan` paketini birleştirir: aynı `hijriYear` için uzak onaylı kayıt
-    /// gömülünün yerine geçer, yenileri eklenir. Sonuç `RamadanCalendar(bundled:offsets:method:)`'a verilir;
+    /// gömülünün yerine geçer, yenileri eklenir. Sonuç `RamadanCalendar(bundled:method:)`'a verilir;
     /// yöntem Diyanet değilse orada yok sayılır. Kayıt yoksa Ümmü'l-Kura tahmini aynen kalır. (RC-FR-033, RM-FR-002)
     public static func mergedPeriods(
         embedded: [RamadanPeriod] = RamadanCalendar.bundledPeriods,

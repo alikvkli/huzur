@@ -8,22 +8,6 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
     case hanafi
 
     public var shadowFactor: Double { self == .standard ? 1 : 2 }
-
-    public var displayName: String {
-        switch self {
-        case .standard: PanelText.string("Asr-ı evvel (Diyanet)")
-        case .hanafi: PanelText.string("Asr-ı sânî")
-        }
-    }
-
-    public var caption: String {
-        switch self {
-        case .standard:
-            PanelText.string("İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.")
-        case .hanafi:
-            PanelText.string("İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.")
-        }
-    }
 }
 
 /// Güneş konumunun (deklinasyon δ, zaman denklemi EqT) hangi anda hesaplandığı.

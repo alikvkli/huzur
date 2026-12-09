@@ -101,16 +101,13 @@ public struct RamadanPeriod: Sendable, Hashable {
     public let start: CivilDate
     public let end: CivilDate
     public let source: Source
-    /// Kullanıcının uyguladığı başlangıç kaydırması (−1…+1). (RM-FR-003)
-    public let offsetDays: Int
 
-    public init(hijriYear: Int, start: CivilDate, end: CivilDate, source: Source, offsetDays: Int = 0) {
+    public init(hijriYear: Int, start: CivilDate, end: CivilDate, source: Source) {
         precondition(start <= end)
         self.hijriYear = hijriYear
         self.start = start
         self.end = end
         self.source = source
-        self.offsetDays = offsetDays
     }
 
     /// Ümmü'l-Kura'dan geliyorsa tarih tahminidir; arayüzde belirtilir. (RM-FR-003)
@@ -128,37 +125,18 @@ public struct RamadanPeriod: Sendable, Hashable {
 
     /// `n`. Ramazan gününün yerel tarihi.
     public func date(ofDay n: Int) -> CivilDate { start.adding(days: n - 1) }
-
-    /// Başlangıç ve bitişi birlikte `days` gün kaydırır. (AC-2)
-    public func shifted(by days: Int) -> RamadanPeriod {
-        guard days != 0 else { return self }
-        return RamadanPeriod(
-            hijriYear: hijriYear,
-            start: start.adding(days: days),
-            end: end.adding(days: days),
-            source: source,
-            offsetDays: offsetDays + days
-        )
-    }
 }
 
 /// Cihaz üzerinde Ramazan aralığı tespiti; ağ erişimi yoktur. (RM-FR-001…003, Kararlar 8)
 public struct RamadanCalendar: Sendable {
-    /// Kaydırma için izin verilen aralık. (RM-FR-003)
-    public static let offsetRange = -1...1
-
     /// Yöntem Diyanet ise kullanılan, onaylı gömülü kayıtlar (hicri yıl → aralık).
     public let bundled: [Int: RamadanPeriod]
-    /// Hicri yıl → kullanıcı kaydırması.
-    public let offsets: [Int: Int]
 
     /// - Parameters:
     ///   - bundled: Onaylı gömülü kayıtlar. Yalnızca `method == .diyanet` iken kullanılır.
-    ///   - offsets: Hicri yıl → −1…+1 gün kaydırma.
     ///   - method: Hesaplama yöntemi; Diyanet değilse doğrudan Ümmü'l-Kura kullanılır (ülkeden bağımsız).
     public init(
         bundled: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
-        offsets: [Int: Int] = [:],
         method: CalculationMethod = .diyanet
     ) {
         if method == .diyanet {
@@ -166,13 +144,11 @@ public struct RamadanCalendar: Sendable {
         } else {
             self.bundled = [:]
         }
-        self.offsets = offsets.mapValues { min(Self.offsetRange.upperBound, max(Self.offsetRange.lowerBound, $0)) }
     }
 
-    /// Verilen hicri yılın Ramazan'ı: önce gömülü kayıt, yoksa Ümmü'l-Kura; ardından kullanıcı kaydırması.
+    /// Verilen hicri yılın Ramazan'ı: önce gömülü kayıt, yoksa Ümmü'l-Kura; 
     public func period(hijriYear: Int) -> RamadanPeriod {
-        let base = bundled[hijriYear] ?? Self.ummAlQuraPeriod(hijriYear: hijriYear)
-        return base.shifted(by: offsets[hijriYear] ?? 0)
+        bundled[hijriYear] ?? Self.ummAlQuraPeriod(hijriYear: hijriYear)
     }
 
     /// `day` gününü içeren Ramazan; yoksa `nil`.
