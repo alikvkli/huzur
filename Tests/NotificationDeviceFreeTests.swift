@@ -69,6 +69,30 @@ struct NotificationDeviceFreeTests {
         #expect(await UNUserNotificationCenter.current().pendingNotificationRequests().count == pending.count)
     }
 
+    /// Kök neden regresyonu: uygulama açılışı/ön plan/arka plan yenilemesi `apply`'ı eşzamanlı çağırınca
+    /// "sil + ekle" adımları iç içe geçip iki planın karışımı kalıyordu; yedek son sırada olmuyordu.
+    @Test func concurrentAppliesNeverInterleaveAndFallbackStaysLast() async throws {
+        try await Self.requireAuthorized()
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        let now = Date.now
+        let full = try Self.makePlan(now: now)
+        let later = try Self.makePlan(now: now.addingTimeInterval(5 * 86_400))
+
+        await withTaskGroup(of: Void.self) { group in
+            for plan in [full, later, full, later, full] {
+                group.addTask { _ = await NotificationScheduler.shared.apply(plan: plan, timeZone: tz) }
+            }
+        }
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        #expect(pending.count == full.count)
+        #expect(Set(pending.map(\.identifier)) == Set(full.map(\.id)))
+        let last = pending.compactMap { r -> (String, Date)? in
+            guard let d = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() else { return nil }
+            return (r.identifier, d)
+        }.max { $0.1 < $1.1 }
+        #expect(last?.0 == "fallback")
+    }
+
     @Test func interruptionLevelMatchesTimeSensitivityPerKind() async throws {
         try await Self.requireAuthorized()
         let plan = try Self.makePlan()

@@ -77,6 +77,25 @@ public actor NotificationScheduler {
         timeZone: TimeZone,
         alarmPrayers: Set<Prayer> = []
     ) async -> NotificationHealthSnapshot {
+        // Actor `await` noktalarında yeniden girişlidir: uygulama açılışı, ön plan ve arka plan yenilemesi
+        // eşzamanlı `apply` çağırırsa "tümünü sil + ekle" adımları iç içe geçip iki planın karışımı kalır
+        // (yedek son sırada olmaz). Çağrıları sıraya diz; son çağrının planı kazanır.
+        let previous = applyTail
+        let task = Task { () -> NotificationHealthSnapshot in
+            await previous?.value
+            return await self.applyNow(plan: plan, timeZone: timeZone, alarmPrayers: alarmPrayers)
+        }
+        applyTail = Task { _ = await task.value }
+        return await task.value
+    }
+
+    private var applyTail: Task<Void, Never>?
+
+    private func applyNow(
+        plan: [PlannedNotification],
+        timeZone: TimeZone,
+        alarmPrayers: Set<Prayer>
+    ) async -> NotificationHealthSnapshot {
         #if DEBUG
         // Yeni/silinmiş simülatörün ilk soğuk açılışında SpringBoard UserNotifications XPC servisi
         // 40-100 sn boyunca yanıt vermeyebilir; UI sıfırlama kipinde sistem XPC'sini bekleme.

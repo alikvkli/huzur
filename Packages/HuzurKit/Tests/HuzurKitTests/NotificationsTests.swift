@@ -339,4 +339,30 @@ struct NotificationsTests {
         #expect(namelessReminder.title == "Öğle vaktine 15 dakika kaldı")
         #expect(namelessReminder.body == ogleTime)
     }
+
+    // MARK: - Saatten bağımsızlık: yedek her zaman en son ve tek, sınır aşılmaz
+
+    @Test("FR-022: sabit tarihte sabah/akşam/gece yarısına yakın saatlerde yedek tek ve en geç tarihli, sayı ≤ 64",
+          arguments: [(6, 5), (12, 0), (19, 29), (23, 59), (0, 1)])
+    func fallbackIsAlwaysLastAndUniqueAtAnyHour(hour: Int, minute: Int) throws {
+        let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
+        var settings = UserSettings()
+        settings.location = Self.istanbulLocation()
+        settings.verseEnabled = true
+        settings.hadithEnabled = true
+        settings.kerahatNotificationsEnabled = true
+        settings.prayerPreferences = Dictionary(
+            uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: true, reminderMinutes: 15, sound: .system)) }
+        )
+        let now = Self.makeDate(year: 2026, month: 12, day: 9, hour: hour, minute: minute, timeZone: tz)
+        let content = try DailyContentSelector(repository: ContentRepository.bundled(), seed: settings.contentSeed, timeZone: tz)
+        let plan = NotificationPlanner().plan(now: now, settings: settings, content: content, kerahat: KerahatCalculator())
+
+        #expect(plan.count == NotificationPlanner.systemLimit)
+        #expect(plan.filter { $0.kind == .fallback }.count == 1)
+        let fallback = try #require(plan.last)
+        #expect(fallback.kind == .fallback)
+        #expect(plan.dropLast().allSatisfy { $0.fireDate > now && $0.fireDate < fallback.fireDate })
+        #expect(Set(plan.map(\.id)).count == plan.count)
+    }
 }
