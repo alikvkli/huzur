@@ -7,6 +7,12 @@
     "%@ henüz hesaplanmadı" : {
 
     },
+    "%@ için 0 ile 99999 arasında bir sayı girin." : {
+
+    },
+    "%@ kaza sayısı" : {
+
+    },
     "%@ metnini paylaş" : {
 
     },
@@ -32,6 +38,15 @@
           }
         }
       }
+    },
+    "%@, 1 kaza kıldım" : {
+
+    },
+    "%@, kılındı" : {
+
+    },
+    "%@, kılınmadı" : {
+
     },
     "%@, plaka %lld" : {
       "localizations" : {
@@ -76,6 +91,12 @@
         }
       }
     },
+    "%@: 1 azaldı ·" : {
+
+    },
+    "%lld / %lld" : {
+
+    },
     "%lld dakika önce" : {
 
     },
@@ -94,6 +115,12 @@
     "0 dakika" : {
 
     },
+    "30 gün" : {
+
+    },
+    "7 gün" : {
+
+    },
     "Adım %lld / %lld" : {
       "localizations" : {
         "tr" : {
@@ -103,6 +130,9 @@
           }
         }
       }
+    },
+    "Akşam" : {
+
     },
     "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {
 
@@ -197,10 +227,16 @@
     "Bir gün önce" : {
 
     },
+    "Bu ay %lld kaza kılındı" : {
+
+    },
     "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
 
     },
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
+
+    },
+    "Bugün, %@" : {
 
     },
     "Bugünün vakitleri" : {
@@ -242,6 +278,9 @@
     "Duyuruyu kapat" : {
 
     },
+    "Dün, %@" : {
+
+    },
     "Evet" : {
 
     },
@@ -249,6 +288,9 @@
 
     },
     "Geri" : {
+
+    },
+    "Geri al" : {
 
     },
     "Geçici izin" : {
@@ -344,10 +386,28 @@
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
     },
+    "Kalan kaza sayısı" : {
+
+    },
+    "Kalan toplam" : {
+
+    },
     "Kapalı" : {
 
     },
     "Kapat" : {
+
+    },
+    "Kaydet" : {
+
+    },
+    "Kaza namazları" : {
+
+    },
+    "Kaza sayısını düzenle" : {
+
+    },
+    "Kaza sayısını düzenler" : {
 
     },
     "Kilit ekranı" : {
@@ -404,6 +464,9 @@
     "Kıbleyi bulmak için şehrinizi seçin" : {
 
     },
+    "Kıldım" : {
+
+    },
     "Kısa Süreli İzin" : {
 
     },
@@ -414,6 +477,12 @@
 
     },
     "Manyetik kuzeye göre" : {
+
+    },
+    "Namaz işaretleri ve kaza sayıları silinecek." : {
+
+    },
+    "Namaz takibi" : {
 
     },
     "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
@@ -464,6 +533,9 @@
     "Saat" : {
 
     },
+    "Sabah" : {
+
+    },
     "Sahur hatırlatması" : {
 
     },
@@ -485,10 +557,22 @@
     "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir." : {
 
     },
+    "Sil" : {
+
+    },
     "Sistem sesi" : {
 
     },
+    "Son 30 gün" : {
+
+    },
+    "Son 7 gün" : {
+
+    },
     "Son planlanan" : {
+
+    },
+    "Sonraki gün" : {
 
     },
     "Sonuçlar" : {
@@ -537,10 +621,19 @@
     "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
 
     },
+    "Toplam" : {
+
+    },
     "Tüm bildirimler uygulama ayarlarından kapatılmış." : {
 
     },
     "Tüm iller" : {
+
+    },
+    "Tüm takip verisi silinsin mi?" : {
+
+    },
+    "Tüm takip verisini sil" : {
 
     },
     "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin." : {
@@ -573,6 +666,9 @@
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
 
     },
+    "Yatsı" : {
+
+    },
     "Yok" : {
 
     },
@@ -594,6 +690,9 @@
     "Çoğu kullanıcının bunları değiştirmesi gerekmez." : {
 
     },
+    "Önceki gün" : {
+
+    },
     "Örnek bildirim: %@ vakti, %@" : {
       "localizations" : {
         "tr" : {
@@ -604,7 +703,13 @@
         }
       }
     },
+    "Öğle" : {
+
+    },
     "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
+
+    },
+    "İkindi" : {
 
     },
     "İkindi hesabı" : {
@@ -620,6 +725,9 @@
 
     },
     "İmsakiye · %@" : {
+
+    },
+    "İptal" : {
 
     },
     "İzin" : {

@@ -186,6 +186,17 @@ public final class AppModel {
         tracking = updated
     }
 
+    func toggleTrackedPrayer(_ prayer: ObligatoryPrayer, on day: DayKey) {
+        guard tracking.enabled, let schedule = settings.safeSchedule(),
+              PrayerLog.canMark(prayer, on: day, now: AppClock.now, schedule: schedule) else { return }
+        updateTracking { $0.log.toggle(prayer, on: day) }
+    }
+
+    func deleteTrackingData() {
+        let today = DayKey(date: AppClock.now, timeZone: activeTimeZone)
+        tracking = trackingStore.deleteAll(today: today)
+    }
+
     public func selectCity(_ city: TurkishCity) {
         let location = city.savedLocation
         updateSettings { settings in

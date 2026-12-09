@@ -28,6 +28,16 @@ struct SettingsView: View {
                     SettingsRootRow(title: "Günün ayeti ve hadisi", systemImage: "book", value: dailyContentSummary)
                 }
 
+                NavigationLink {
+                    PrayerTrackingSettingsView(model: model)
+                } label: {
+                    SettingsRootRow(
+                        title: "Namaz takibi",
+                        systemImage: "checkmark.circle",
+                        value: model.tracking.enabled ? String(localized: "Açık") : String(localized: "Kapalı")
+                    )
+                }
+
                 // RC-FR-030: Canlı Etkinlik uzaktan kapatılabilir; bayrak yalnızca satırı gizler.
                 if model.remote.flags.liveActivity {
                     NavigationLink {

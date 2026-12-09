@@ -255,6 +255,7 @@ struct HomeView: View {
 
     private func prayerListSection(today: DayPrayerTimes, now: Date) -> some View {
         let current = currentPrayer
+        let day = DayKey(date: now, timeZone: model.activeTimeZone)
 
         return VStack(alignment: .leading, spacing: 0) {
             Text(formattedDateLine(for: now))
@@ -276,7 +277,9 @@ struct HomeView: View {
                     prayer: entry.prayer,
                     timeString: timeString,
                     isCurrent: isCurrent,
-                    isPast: isPast
+                    isPast: isPast,
+                    day: day,
+                    canMark: entry.date <= now
                 )
 
                 Rectangle()
@@ -284,10 +287,51 @@ struct HomeView: View {
                     .frame(height: 0.5)
                     .accessibilityHidden(true)
             }
+
+            if model.tracking.enabled {
+                NavigationLink {
+                    PrayerTrackingView(model: model)
+                } label: {
+                    PrayerTrackingLinkLabel(title: "Namaz takibi", atmosphere: atmosphere)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+            }
         }
     }
 
     private func prayerRow(
+        prayer: Prayer,
+        timeString: String,
+        isCurrent: Bool,
+        isPast: Bool,
+        day: DayKey,
+        canMark: Bool
+    ) -> some View {
+        HStack(spacing: 10) {
+            prayerRowDetails(prayer: prayer, timeString: timeString, isCurrent: isCurrent, isPast: isPast)
+
+            if model.tracking.enabled {
+                if let trackedPrayer = ObligatoryPrayer(prayer) {
+                    PrayerMarkButton(
+                        prayer: trackedPrayer,
+                        isMarked: model.tracking.log.isPerformed(trackedPrayer, on: day),
+                        canMark: canMark,
+                        atmosphere: atmosphere
+                    ) {
+                        model.toggleTrackedPrayer(trackedPrayer, on: day)
+                    }
+                    .accessibilityIdentifier("home.prayerRow.\(prayer.rawValue).check")
+                } else {
+                    Color.clear
+                        .frame(width: PrayerMarkButton.hitSize, height: PrayerMarkButton.hitSize)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private func prayerRowDetails(
         prayer: Prayer,
         timeString: String,
         isCurrent: Bool,
