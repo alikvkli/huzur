@@ -132,14 +132,17 @@ public struct ConfigBundle: RemoteBundle, Hashable {
     public let minSupportedAppVersion: AppVersion
     /// Bozuk ya da eksik alanlı mesaj yok sayılır (`nil`); bayraklar yine uygulanır.
     public let updateMessage: UpdateMessage?
+    /// Panelden gelen ezan sesi (§8.5); eksik/`null` → gömülü varsayılan.
+    public let audio: AudioConfig?
 
-    private enum CodingKeys: String, CodingKey { case flags, minSupportedAppVersion, updateMessage }
+    private enum CodingKeys: String, CodingKey { case flags, minSupportedAppVersion, updateMessage, audio }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         flags = try c.decode(FlagOverrides.self, forKey: .flags)
         minSupportedAppVersion = try c.decode(AppVersion.self, forKey: .minSupportedAppVersion)
         updateMessage = (try? c.decodeIfPresent(UpdateMessage.self, forKey: .updateMessage)) ?? nil
+        audio = (try? c.decodeIfPresent(AudioConfig.self, forKey: .audio)) ?? nil
     }
 
     /// Uygulama sürümü `minSupportedAppVersion`'dan küçükse gösterilecek not; değilse `nil`.

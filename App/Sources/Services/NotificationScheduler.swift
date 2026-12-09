@@ -177,7 +177,7 @@ public actor NotificationScheduler {
 
         switch item.sound {
         case .adhan:
-            content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan_short.caf"))
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(AppRemote.adhanStore.currentName))
         case .system:
             content.sound = .default
         case .silent:

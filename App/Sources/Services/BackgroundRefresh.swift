@@ -51,13 +51,15 @@ public enum BackgroundRefresh {
         await planLocally(now: now)
 
         guard !Task.isCancelled else { return }
+        let soundBefore = AppRemote.adhanStore.currentName
         let result = await AppRemote.sync.run(
             trigger: .background,
             policy: AppRemote.currentPolicy(),
             metricsEnabled: AppRemote.metricsEnabled
         )
         // Yeni değerler (ör. şehir düzeltmesi) geldiyse plan bir kez daha, yine ağsız hesaplanır (RC-FR-036).
-        if case .ran(let outcome) = result, !outcome.updated.isEmpty, !Task.isCancelled {
+        let soundChanged = AppRemote.adhanStore.currentName != soundBefore
+        if case .ran(let outcome) = result, !outcome.updated.isEmpty || soundChanged, !Task.isCancelled {
             await planLocally(now: now)
         }
     }

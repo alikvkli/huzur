@@ -74,7 +74,7 @@ enum PrayerAlarmScheduler {
             metadata: PrayerAlarmMetadata(prayer: item.prayer?.rawValue ?? ""),
             tintColor: .accentColor
         )
-        let sound: AlertConfiguration.AlertSound = item.sound == .adhan ? .named("adhan_short.caf") : .default
+        let sound: AlertConfiguration.AlertSound = AppRemote.adhanStore.soundFileName(for: item.sound).map { .named($0) } ?? .default
         return .alarm(schedule: .fixed(item.fireDate), attributes: attributes, sound: sound)
     }
 }

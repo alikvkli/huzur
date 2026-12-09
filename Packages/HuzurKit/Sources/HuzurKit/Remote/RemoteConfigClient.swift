@@ -175,6 +175,13 @@ public actor RemoteConfigClient {
         self.now = now
     }
 
+    /// Panel dosyası (ör. ezan sesi; §8.5) indirir: anonim oturum, yalnızca 200 kabul edilir.
+    public func downloadFile(_ url: URL) async throws -> Data {
+        let (data, response) = try await session.data(from: url)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return data
+    }
+
     /// Anonim oturum yapılandırması (RC-FR-002): ephemeral, çerez/kimlik deposu yok, HTTP önbelleği yok
     /// (ETag'i istemci kendisi yönetir), ek başlık yok.
     public static func makeSessionConfiguration(timeouts: Timeouts = .standard) -> URLSessionConfiguration {

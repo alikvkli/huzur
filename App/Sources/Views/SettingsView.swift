@@ -88,9 +88,14 @@ struct SettingsView: View {
 
             Section {
             } footer: {
-                Text(PanelText.string("Huzur \(appVersion) · Verileriniz bu cihazda kalır.", arguments: [.text("\(appVersion)")]))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .multilineTextAlignment(.center)
+                VStack(spacing: 4) {
+                    Text(PanelText.string("Ezan sesi: emrahddd, Freesound, CC0"))
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                    Text(PanelText.string("Huzur \(appVersion) · Verileriniz bu cihazda kalır.", arguments: [.text("\(appVersion)")]))
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                }
             }
         }
         .navigationTitle(PanelText.string("Ayarlar"))
