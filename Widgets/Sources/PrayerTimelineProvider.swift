@@ -41,8 +41,8 @@ struct PrayerTimelineEntry: TimelineEntry {
         let verse = selector.item(.ayet, on: now) ?? DailyItem(
             id: "a003",
             kind: .ayet,
-            text: "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.",
-            reference: "Ra'd 13:28",
+            text: String(localized: "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur."),
+            reference: String(localized: "Ra'd 13:28"),
             reviewed: true
         )
         return PrayerTimelineEntry(

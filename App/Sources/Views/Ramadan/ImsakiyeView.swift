@@ -143,7 +143,7 @@ struct ImsakiyeView: View {
         let isPast = todayDay.map { row.day < $0 } ?? (period.end < today)
         let isExpanded = expandedDay == row.day
 
-        return HStack(spacing: 8) {
+        let content = HStack(spacing: 8) {
             // RM-FR-012: bugünün satırı şu anki vakit göstergesiyle aynı 3pt accent çubukla işaretlenir.
             Rectangle()
                 .fill(isToday ? atmosphere.accent : .clear)
@@ -179,13 +179,21 @@ struct ImsakiyeView: View {
         .frame(minHeight: 44)
         .opacity(isPast ? 0.5 : 1)
         .contentShape(Rectangle())
-        .onTapGesture {
-            guard !isWide else { return }
-            expandedDay = isExpanded ? nil : row.day
-        }
         .accessibilityElement(children: .ignore)
+
+        return Group {
+            if isWide {
+                content
+            } else {
+                Button {
+                    expandedDay = isExpanded ? nil : row.day
+                } label: {
+                    content
+                }
+                .buttonStyle(.plain)
+            }
+        }
         .accessibilityLabel(Text(verbatim: accessibilityLabel(row, isToday: isToday, isExpanded: isExpanded)))
-        .accessibilityAddTraits(isWide ? [] : .isButton)
         .accessibilityIdentifier("imsakiye.row.\(row.day)")
     }
 
@@ -344,7 +352,7 @@ struct ImsakiyeView: View {
     private func shareText(rows: [ImsakiyeRow]) -> String {
         let place = [model.settings.method.shortName, model.settings.location?.name].compactMap { $0 }.joined(separator: " · ")
         var lines = [String(localized: "İmsakiye · \(place)")]
-        lines.append((["Gün", "Tarih"] + Prayer.allCases.map(\.displayName)).joined(separator: "\t"))
+        lines.append(([String(localized: "Gün"), String(localized: "Tarih")] + Prayer.allCases.map(\.displayName)).joined(separator: "\t"))
         for row in rows {
             let times = Prayer.allCases.map { clock(row.times[$0]) }
             lines.append(([String(row.day), shortDate(row.civilDate)] + times).joined(separator: "\t"))

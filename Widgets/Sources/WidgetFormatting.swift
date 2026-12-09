@@ -22,7 +22,7 @@ enum WidgetCopy {
         if isPast {
             return String(localized: "\(prayer.displayName), \(clock), geçti")
         }
-        return "\(prayer.displayName), \(clock)"
+        return String(localized: "\(prayer.displayName), \(clock)")
     }
 }
 

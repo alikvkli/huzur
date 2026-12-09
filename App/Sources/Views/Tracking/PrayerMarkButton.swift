@@ -4,6 +4,8 @@ import SwiftUI
 struct PrayerMarkButton: View {
     static let hitSize: CGFloat = 44
 
+    @ScaledMetric(relativeTo: .caption2) private var checkmarkSize: CGFloat = 11
+
     let prayer: ObligatoryPrayer
     let isMarked: Bool
     let canMark: Bool
@@ -17,7 +19,8 @@ struct PrayerMarkButton: View {
                 .overlay {
                     if isMarked {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: min(checkmarkSize, 16), weight: .semibold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(atmosphere.onAccent)
                     } else {
                         Circle().strokeBorder(atmosphere.inkSecondary, lineWidth: 1)

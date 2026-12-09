@@ -20,6 +20,8 @@ struct DayTimesWidget: Widget {
 
 struct DayTimesWidgetView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .caption) private var rowSize: CGFloat = 12.5
     let entry: PrayerTimelineEntry
 
     private var atmosphere: Atmosphere {
@@ -79,7 +81,7 @@ struct DayTimesWidgetView: View {
                     .padding(.top, 1)
 
                 Text(nextClock)
-                    .font(.system(size: 34, weight: .light).monospacedDigit())
+                    .font(.system(size: clockSize, weight: .light).monospacedDigit())
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -113,14 +115,14 @@ struct DayTimesWidgetView: View {
                             .accessibilityHidden(true)
 
                         Text(item.prayer.displayName)
-                            .font(.system(size: 12.5, weight: isCurrent ? .semibold : .regular))
+                            .font(.system(size: rowSize, weight: isCurrent ? .semibold : .regular))
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
 
                         Spacer(minLength: 6)
 
                         Text(rowClock)
-                            .font(.system(size: 12.5, weight: isCurrent ? .semibold : .light).monospacedDigit())
+                            .font(.system(size: rowSize, weight: isCurrent ? .semibold : .light).monospacedDigit())
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
                     }

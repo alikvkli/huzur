@@ -20,7 +20,7 @@ public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
         self.reviewed = reviewed
     }
 
-    public var title: String { kind == .ayet ? "Günün Ayeti" : "Günün Hadisi" }
+    public var title: String { kind == .ayet ? String(localized: "Günün Ayeti") : String(localized: "Günün Hadisi") }
 
     public var shareText: String { "\(text)\n\(reference)" }
 

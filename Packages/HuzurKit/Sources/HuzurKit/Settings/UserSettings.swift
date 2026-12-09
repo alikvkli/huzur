@@ -34,9 +34,9 @@ public enum NotificationSound: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .adhan: "Ezan (kısa)"
-        case .system: "Sistem sesi"
-        case .silent: "Sessiz"
+        case .adhan: String(localized: "Ezan (kısa)")
+        case .system: String(localized: "Sistem sesi")
+        case .silent: String(localized: "Sessiz")
         }
     }
 }

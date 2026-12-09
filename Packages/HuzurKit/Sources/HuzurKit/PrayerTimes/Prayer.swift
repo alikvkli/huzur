@@ -8,12 +8,12 @@ public enum Prayer: String, CaseIterable, Codable, CodingKeyRepresentable, Senda
 
     public var displayName: String {
         switch self {
-        case .imsak: "İmsak"
-        case .gunes: "Güneş"
-        case .ogle: "Öğle"
-        case .ikindi: "İkindi"
-        case .aksam: "Akşam"
-        case .yatsi: "Yatsı"
+        case .imsak: String(localized: "İmsak")
+        case .gunes: String(localized: "Güneş")
+        case .ogle: String(localized: "Öğle")
+        case .ikindi: String(localized: "İkindi")
+        case .aksam: String(localized: "Akşam")
+        case .yatsi: String(localized: "Yatsı")
         }
     }
 

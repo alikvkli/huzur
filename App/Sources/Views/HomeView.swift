@@ -6,6 +6,7 @@ struct HomeView: View {
 
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize
 
     @State private var showingSettings = false
@@ -116,38 +117,55 @@ struct HomeView: View {
     }
 
     private var topBar: some View {
-        HStack(alignment: .center, spacing: 12) {
-            if let cityName = model.settings.location?.name {
-                Button {
-                    showingCityPicker = true
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(cityName)
-                            .font(.subheadline.weight(.medium))
-                            // Erişilebilirlik boyutlarında uzun şehir adı kesilmek yerine ikinci satıra geçer.
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Image(systemName: "chevron.down")
-                            .font(.caption2.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
-                    .foregroundStyle(atmosphere.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Şehir: \(cityName)")
-                .accessibilityHint("Şehri değiştirmek için dokunun")
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            cityButton
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 8)
             }
+            topBarActions
+        }
+    }
 
-            Spacer(minLength: 8)
+    @ViewBuilder
+    private var cityButton: some View {
+        if let cityName = model.settings.location?.name {
+            Button {
+                showingCityPicker = true
+            } label: {
+                HStack(spacing: 5) {
+                    Text(cityName)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.65 : 1)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(atmosphere.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Şehir: \(cityName)")
+            .accessibilityHint("Şehri değiştirmek için dokunun")
+        }
+    }
 
+    private var topBarActions: some View {
+        HStack(spacing: 12) {
             if model.remote.flags.dhikr {
                 Button {
                     showingDhikr = true
                 } label: {
                     Image(systemName: "circle.dotted")
+                        .accessibilityHidden(true)
                         .font(.body)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(atmosphere.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -163,7 +181,9 @@ struct HomeView: View {
                     showingQibla = true
                 } label: {
                     Image(systemName: "location.north.line")
+                        .accessibilityHidden(true)
                         .font(.body)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(atmosphere.ink)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -177,7 +197,9 @@ struct HomeView: View {
                 showingFavorites = true
             } label: {
                 Image(systemName: "bookmark")
+                    .accessibilityHidden(true)
                     .font(.body)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .foregroundStyle(atmosphere.ink)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -189,7 +211,9 @@ struct HomeView: View {
                 showingSettings = true
             } label: {
                 Image(systemName: "gearshape")
+                    .accessibilityHidden(true)
                     .font(.body)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .foregroundStyle(atmosphere.ink)
                     .frame(width: 44, height: 44, alignment: .trailing)
                     .contentShape(Rectangle())
@@ -267,6 +291,7 @@ struct HomeView: View {
     private func heroSection(next: (prayer: Prayer, date: Date), now: Date) -> some View {
         let clockText = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
         let remainingText = RemainingTimeFormatter.string(from: now, to: next.date)
+        let spokenRemaining = RemainingTimeFormatter.accessibilityString(from: now, to: next.date)
 
         return VStack(alignment: .leading, spacing: 6) {
             Text("Sıradaki vakit")
@@ -289,7 +314,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(remainingText)")
+        .accessibilityLabel("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(spokenRemaining)")
         .accessibilityIdentifier("home.nextPrayer")
     }
 

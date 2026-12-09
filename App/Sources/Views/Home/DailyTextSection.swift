@@ -96,5 +96,6 @@ struct DailyQuotation: View {
                 .foregroundStyle(secondaryInk)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }

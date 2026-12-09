@@ -104,6 +104,8 @@ struct PrayerLiveActivity: Widget {
 }
 
 struct LockScreenLiveActivityView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 34
     let state: PrayerActivityAttributes.ContentState
     let atmosphere: Atmosphere
 
@@ -118,17 +120,22 @@ struct LockScreenLiveActivityView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
 
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
                 Text(state.targetName)
                     .font(.system(.title2))
                     .foregroundStyle(atmosphere.ink)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(0.75)
 
-                Spacer(minLength: 8)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 8)
+                }
 
                 Text(clock)
-                    .font(.system(size: 34, weight: .light).monospacedDigit())
+                    .font(.system(size: clockSize, weight: .light).monospacedDigit())
                     .foregroundStyle(atmosphere.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
