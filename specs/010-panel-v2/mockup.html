@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Huzur Panel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.13/dayjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.13/locale/tr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/antd@5.21.6/dist/antd-with-locales.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ant-design/icons@5.5.1/dist/index.umd.min.js"></script>
+<style>body{margin:0}#root{border-radius:12px;overflow:hidden;border:1px solid #ebe7df}</style>
+</head><body><div id="root"></div>
+<script>
+const {createElement:h,useState}=React;const A=antd;const I=icons;dayjs.locale('tr');
+const ic=(C,s=18)=>h(C,{style:{fontSize:s}});
+const content=[
+ {d:9,k:'Ayet',r:'Bakara 2:286',t:'Allah, hiç kimseye gücünün yeteceğinden fazlasını yüklemez.'},
+ {d:10,k:'Ayet',r:'İnşirâh 94:5-6',t:'Şüphesiz zorlukla beraber bir kolaylık vardır.'},
+ {d:11,k:'Ayet',r:"Ra'd 13:28",t:"Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur."},
+ {d:12,k:'Hadis',r:'Buhârî',t:'(örnek hadis metni)'},
+];
+function Content({edit}){
+ return h(A.Row,{gutter:16},
+  h(A.Col,{span:14},h(A.Card,{bordered:false,styles:{body:{padding:8}}},
+   h(A.Calendar,{fullscreen:false,value:dayjs('2026-12-09'),cellRender:(d,i)=>{if(i.type!=='date'||d.month()!==11)return null;const c=content.find(x=>x.d===d.date());return c?h(A.Badge,{color:c.k==='Ayet'?'#c96442':'#5b8c6a'}):(d.date()===13?h(A.Badge,{status:'default'}):null)}}))),
+  h(A.Col,{span:10},h(A.Card,{bordered:false,title:'Bu hafta',extra:h(A.Button,{type:'primary',shape:'circle',icon:h(I.PlusOutlined)})},
+   h(A.List,{dataSource:content,renderItem:c=>h(A.List.Item,{onClick:()=>edit(c),style:{cursor:'pointer'},actions:[h(I.EditOutlined)]},
+    h(A.List.Item.Meta,{avatar:h(A.Avatar,{size:40,style:{background:c.k==='Ayet'?'#f6e7e0':'#e5efe8',color:c.k==='Ayet'?'#c96442':'#5b8c6a'},icon:c.k==='Ayet'?h(I.BookOutlined):h(I.MessageOutlined)}),title:c.r,description:h(A.Typography.Text,{type:'secondary',ellipsis:true,style:{maxWidth:170}},c.t)}))}))));
+}
+const dh=[['Sübhânallah',33],['Elhamdülillah',33],['Allahu ekber',33],['Estağfirullah',100],['Lâ ilâhe illallah',0]];
+function Dhikr(){
+ return h(A.Row,{gutter:[16,16]},dh.map(([n,t])=>h(A.Col,{span:8,key:n},h(A.Card,{bordered:false,actions:[h(I.EditOutlined),h(I.DeleteOutlined)]},
+  h(A.Flex,{vertical:true,align:'center',gap:10},h(A.Progress,{type:'circle',percent:100,size:84,strokeColor:'#c96442',format:()=>t||'∞'}),h(A.Typography.Text,{strong:true},n))))),
+  h(A.Col,{span:8},h(A.Card,{bordered:false,style:{height:'100%',border:'1px dashed #d9d4ca',background:'transparent'}},h(A.Flex,{vertical:true,align:'center',justify:'center',gap:8,style:{height:150,color:'#8b867d'}},ic(I.PlusOutlined,28),'Yeni zikir'))));
+}
+function Times(){
+ return h(A.Flex,{vertical:true,gap:16},
+  h(A.Card,{bordered:false,title:h(A.Space,null,'Bugün',h(A.Select,{size:'small',defaultValue:'İstanbul',options:[{value:'İstanbul'},{value:'Ankara'}],variant:'borderless'}))},
+   h(A.Steps,{current:3,size:'small',labelPlacement:'vertical',items:[['İmsak','06:40'],['Güneş','08:13'],['Öğle','13:01'],['İkindi','15:30'],['Akşam','17:38'],['Yatsı','19:05']].map(([a,b])=>({title:a,description:b}))})),
+  h(A.Card,{bordered:false},h(A.Form,{layout:'vertical'},h(A.Row,{gutter:16},
+   h(A.Col,{span:12},h(A.Form.Item,{label:'Hesaplama yöntemi'},h(A.Select,{defaultValue:'d',options:[{value:'d',label:'Diyanet İşleri'},{value:'m',label:'Müslüman Dünya Ligi'}]}))),
+   h(A.Col,{span:12},h(A.Form.Item,{label:'İkindi'},h(A.Segmented,{block:true,options:['Asr-ı evvel','Asr-ı sânî']}))),
+   h(A.Col,{span:12},h(A.Form.Item,{label:'Kerahat (güneş doğunca)'},h(A.Slider,{defaultValue:45,max:60,marks:{0:'0',30:'30',60:'60 dk'}}))),
+   h(A.Col,{span:12},h(A.Form.Item,{label:'Kerahat (akşamdan önce)'},h(A.Slider,{defaultValue:45,max:60,marks:{0:'0',30:'30',60:'60 dk'}}))),
+   h(A.Col,{span:12},h(A.Form.Item,{label:'Günün ayeti'},h(A.TimePicker,{format:'HH:mm',defaultValue:dayjs('08:00','HH:mm'),style:{width:'100%'}}))),
+   h(A.Col,{span:12},h(A.Form.Item,{label:'Günün hadisi'},h(A.TimePicker,{format:'HH:mm',defaultValue:dayjs('20:00','HH:mm'),style:{width:'100%'}})))))));
+}
+const feats=[[I.CompassOutlined,'Kıble',1],[I.FieldNumberOutlined,'Zikirmatik',1],[I.MoonOutlined||I.StarOutlined,'Ramazan modu',1],[I.FieldTimeOutlined,'Canlı etkinlik',0],[I.CheckSquareOutlined,'Namaz takibi',1],[I.NotificationOutlined,'Duyurular',1]];
+function Features(){
+ return h(A.Row,{gutter:[16,16]},feats.map(([C,n,on])=>h(A.Col,{span:8,key:n},h(A.Card,{bordered:false},
+  h(A.Flex,{justify:'space-between',align:'center'},h(A.Space,{size:12},h(A.Avatar,{size:44,style:{background:'#f3efe8',color:'#3d3a35'},icon:h(C)}),h(A.Typography.Text,{strong:true},n)),h(A.Switch,{defaultChecked:!!on}))))));
+}
+function Audio(){
+ return h(A.Flex,{vertical:true,gap:16},
+  h(A.Upload.Dragger,{beforeUpload:()=>false,showUploadList:false,style:{background:'#fff'}},h('p',{className:'ant-upload-drag-icon'},h(I.SoundOutlined,{style:{color:'#c96442'}})),h('p',{className:'ant-upload-text'},'Ezan sesini sürükle ya da seç'),h('p',{className:'ant-upload-hint'},'m4a · en fazla 5 MB')),
+  h(A.Card,{bordered:false},h(A.List,{dataSource:['Sabah ezanı (kısa)','Öğle ezanı (kısa)'],renderItem:x=>h(A.List.Item,{actions:[h(I.DeleteOutlined)]},h(A.List.Item.Meta,{avatar:h(A.Button,{shape:'circle',icon:h(I.CaretRightOutlined)}),title:x,description:'0:28'}))})));
+}
+const pages={content:['Ayet ve Hadis',Content],dhikr:['Zikirler',Dhikr],times:['Vakitler',Times],features:['Özellikler',Features],audio:['Ezan Sesleri',Audio]};
+function App(){
+ const [p,setP]=useState('content');const [ed,setEd]=useState(null);const [api,ctx]=A.message.useMessage();
+ const [title,Page]=pages[p]||['Yakında',()=>h(A.Empty)];
+ return h(A.ConfigProvider,{locale:antd.locales.tr_TR,theme:{token:{colorPrimary:'#c96442',borderRadius:10,colorBgLayout:'#f7f5f0',fontFamily:'-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'},components:{Layout:{siderBg:'#fff'},Menu:{itemHeight:44,iconSize:18,itemSelectedBg:'#f6e7e0'}}}},ctx,
+  h(A.Layout,{style:{height:700}},
+   h(A.Layout.Sider,{width:196,theme:'light',style:{borderRight:'1px solid #efebe4'}},
+    h(A.Flex,{align:'center',gap:10,style:{padding:'18px 20px'}},h(A.Avatar,{size:32,style:{background:'#c96442'},icon:h(I.SunOutlined)}),h(A.Typography.Text,{strong:true,style:{fontSize:16}},'Huzur')),
+    h(A.Menu,{mode:'inline',selectedKeys:[p],onClick:e=>setP(e.key),style:{border:0},items:[
+     {key:'content',icon:ic(I.BookOutlined),label:'Ayet ve Hadis'},{key:'dhikr',icon:ic(I.FieldNumberOutlined),label:'Zikirler'},{key:'ramadan',icon:ic(I.CalendarOutlined),label:'Ramazan'},{key:'ann',icon:ic(I.NotificationOutlined),label:'Duyurular'},{key:'audio',icon:ic(I.SoundOutlined),label:'Ezan Sesleri'},
+     {type:'divider'},{key:'times',icon:ic(I.ClockCircleOutlined),label:'Vakitler'},{key:'texts',icon:ic(I.FontSizeOutlined),label:'Metinler'},{key:'features',icon:ic(I.AppstoreOutlined),label:'Özellikler'},{key:'stats',icon:ic(I.LineChartOutlined),label:'Kullanım'}]})),
+   h(A.Layout,null,
+    h(A.Layout.Header,{style:{background:'transparent',padding:'0 24px',display:'flex',alignItems:'center',justifyContent:'space-between',height:64}},
+     h(A.Typography.Title,{level:3,style:{margin:0}},title),
+     h(A.Space,{size:16},h(A.Tooltip,{title:'Kaydettiğin her şey birkaç saniye içinde uygulamaya gider'},h(A.Tag,{bordered:false,color:'success',icon:h(I.CheckCircleFilled)},'Uygulama güncel')),h(A.Avatar,{icon:h(I.UserOutlined)}))),
+    h(A.Layout.Content,{style:{padding:'4px 24px 24px',overflow:'auto'}},h(Page,{edit:setEd})))),
+  h(A.Drawer,{open:!!ed,onClose:()=>setEd(null),width:360,title:ed&&ed.r,extra:h(A.Button,{type:'primary',onClick:()=>{setEd(null);api.success('Kaydedildi')}},'Kaydet')},
+   ed&&h(A.Form,{layout:'vertical'},h(A.Form.Item,null,h(A.Segmented,{block:true,options:['Ayet','Hadis'],defaultValue:ed.k})),h(A.Form.Item,{label:'Metin'},h(A.Input.TextArea,{rows:4,defaultValue:ed.t})),h(A.Form.Item,{label:'Kaynak'},h(A.Input,{defaultValue:ed.r})),h(A.Form.Item,{label:'Gösterileceği gün'},h(A.DatePicker,{style:{width:'100%'},defaultValue:dayjs('2026-12-'+String(ed.d).padStart(2,'0'))})))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script></body></html>
