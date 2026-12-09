@@ -1,0 +1,104 @@
+{
+  "years": [
+    {
+      "hijriYear": 1448,
+      "start": "2027-02-08",
+      "end": "2027-03-09",
+      "specialDays": [
+        {
+          "date": "2027-03-06",
+          "key": "kadir"
+        },
+        {
+          "date": "2027-03-08",
+          "key": "arife"
+        },
+        {
+          "date": "2027-03-09",
+          "key": "bayram"
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "hijriYear": 1449,
+      "start": "2028-01-28",
+      "end": "2028-02-26",
+      "specialDays": [
+        {
+          "date": "2028-02-23",
+          "key": "kadir"
+        },
+        {
+          "date": "2028-02-25",
+          "key": "arife"
+        },
+        {
+          "date": "2028-02-26",
+          "key": "bayram"
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "hijriYear": 1450,
+      "start": "2029-01-16",
+      "end": "2029-02-14",
+      "specialDays": [
+        {
+          "date": "2029-02-11",
+          "key": "kadir"
+        },
+        {
+          "date": "2029-02-13",
+          "key": "arife"
+        },
+        {
+          "date": "2029-02-14",
+          "key": "bayram"
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "hijriYear": 1451,
+      "start": "2030-01-05",
+      "end": "2030-02-04",
+      "specialDays": [
+        {
+          "date": "2030-01-31",
+          "key": "kadir"
+        },
+        {
+          "date": "2030-02-03",
+          "key": "arife"
+        },
+        {
+          "date": "2030-02-04",
+          "key": "bayram"
+        }
+      ],
+      "reviewed": true
+    },
+    {
+      "hijriYear": 1452,
+      "start": "2030-12-26",
+      "end": "2031-01-24",
+      "specialDays": [
+        {
+          "date": "2031-01-21",
+          "key": "kadir"
+        },
+        {
+          "date": "2031-01-23",
+          "key": "arife"
+        },
+        {
+          "date": "2031-01-24",
+          "key": "bayram"
+        }
+      ],
+      "reviewed": true
+    }
+  ]
+}

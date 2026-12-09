@@ -1,0 +1,17 @@
+{
+  "flags": {
+    "ramadanMode": true,
+    "liveActivity": true,
+    "qibla": true,
+    "metrics": false,
+    "tracking": true,
+    "kerahat": true,
+    "dailyContent": true,
+    "favorites": true,
+    "widgets": true,
+    "announcements": true,
+    "dhikr": true
+  },
+  "minSupportedAppVersion": "1.0.0",
+  "updateMessage": null
+}

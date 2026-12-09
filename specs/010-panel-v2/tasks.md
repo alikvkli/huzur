@@ -4,7 +4,7 @@
 
 ## Faz A — Sözleşme ve tohum verisi (huzur)
 - [ ] PV-T01 Sözleşmeyi güncelle: `dhikr`, `calc`, `cities.items`, `content.date`, metin taşıyan `copy`, yeni bayraklar, otomatik yayın, ses lisansının kaldırılması
-- [ ] PV-T02 [T] Tohum verisi dışa aktarımı: `docs/platform/seed/*.json` ve şema testi
+- [x] PV-T02 [T] Tohum verisi dışa aktarımı: `docs/platform/seed/*.json` ve şema testi
 
 ## Faz B — API (huzur-admin-api) [P]
 - [ ] PV-T10 [T] Kaydet = reviewed. `AutoPublisher` (5 sn debounce, tek yayın) ve `releases/status` durumu
