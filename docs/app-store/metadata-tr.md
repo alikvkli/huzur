@@ -1,7 +1,7 @@
 # App Store metinleri (tr)
 
 App Store Connect → Uygulama Bilgileri / Sürüm sayfasına olduğu gibi kopyalanır. Karakter sınırları başlıklarda; tümü sınır içinde (ad 22, alt başlık 29, tanıtım 135, anahtar kelime 93, açıklama 1391 — 2026-12-08).
-Uygulamada olmayan bir özellik buraya yazılmaz (ör. paylaşma/favoriler #23, Apple Watch #34, zikirmatik #31 gelene kadar).
+Uygulamada olmayan bir özellik buraya yazılmaz (ör. Apple Watch #34, zikirmatik #31 gelene kadar). Favoriler/paylaşma #23 ile geldi..
 
 ## Ad (≤30)
 Huzur: Namaz Vakitleri
@@ -43,6 +43,7 @@ RAMAZAN VE İMSAKİYE
 
 GÜNÜN AYETİ VE HADİSİ
 • Her gün bir ayet meali ve bir hadis; içerikler yayından önce incelenir
+• Beğendiklerinizi favorilere ekleyin, paylaşın
 
 GİZLİLİĞE SAYGI
 • Konumunuz yalnızca vakit ve kıble hesabı için, telefonunuzda kullanılır

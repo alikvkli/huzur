@@ -38,7 +38,7 @@ Kural: Her görev bir gereksinime bağlıdır. `[T]` = önce test yazılır. `[P
 - [x] T-044 Paylaş + favoriler — FR-034
 - [x] T-045 String Catalog, VoiceOver denetimi, Dynamic Type — NFR-005
 - [x] T-046 UI testleri (onboarding → ana ekran)
-- [ ] T-047 Uygulama ikonu, App Store metinleri, Privacy etiketi "Data Not Collected"
+- [ ] T-047 Uygulama ikonu, App Store metinleri, Privacy etiketi ("Data Not Linked to You" → Product Interaction; docs/privacy/app-privacy-etiketi.md)
 - [ ] T-048 Cihaz üzerinde 64-sınır & sessiz mod manuel testi
 
 ## Faz 5 — Yol Haritası (spec 002+)
