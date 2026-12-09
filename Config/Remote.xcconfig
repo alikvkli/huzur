@@ -1,13 +1,12 @@
 // Uzak yapılandırma ve anonim metrik taban adresleri (spec 005, RC-FR-001, RC-FR-056; sözleşme §7.1).
 //
-// Repoda değerler BOŞTUR. Boşken uygulama hiçbir ağ isteği yapmaz ve gömülü varsayılanlarla çalışır.
-// Adres koda, spec'e ya da repoya yazılmaz; CI ya da yerel geliştirici, git'e girmeyen
-// Config/Remote.local.xcconfig dosyasında verir. xcconfig'te "//" yorum başlattığı için adres
-// "https:/$()/<host>" biçiminde yazılır.
+// Üretim adresleri burada (alan adları gizli değildir, sözleşme §7.7). Yerel geliştirme için git'e girmeyen
+// Config/Remote.local.xcconfig ile ezilebilir; boş bırakılırsa uygulama ağa çıkmaz ve gömülü paketlerle çalışır.
+// xcconfig'te "//" yorum başlattığı için adres "https:/$()/<host>" biçiminde yazılır.
 //
 // HUZUR_REMOTE_BASE_URL → Info.plist "HuzurRemoteBaseURL": manifest ve paket kökü (PUBLIC_BASE_URL).
 // API_BASE_URL          → Info.plist "API_BASE_URL": anonim metrik tabanı ({API_BASE_URL}/public/v1/metrics).
-HUZUR_REMOTE_BASE_URL =
-API_BASE_URL =
+HUZUR_REMOTE_BASE_URL = https:/$()/cdn.huzur.cloudkit.com.tr
+API_BASE_URL = https:/$()/api.huzur.cloudkit.com.tr
 
 #include? "Remote.local.xcconfig"
