@@ -9,6 +9,10 @@ struct HuzurApp: App {
     init() {
         #if DEBUG
         UITestSupport.resetIfRequested()
+        // #27: yalnızca izin vermek için başlatılır (HuzurUITests/NotificationPermissionGrantTests).
+        if ProcessInfo.processInfo.arguments.contains("-uiTestRequestNotifications") {
+            Task { _ = await NotificationScheduler.shared.requestAuthorization() }
+        }
         #endif
         _model = State(initialValue: AppModel())
         BackgroundRefresh.register {
