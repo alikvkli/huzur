@@ -18,7 +18,7 @@ struct PrayerMarkButton: View {
                     if isMarked {
                         Image(systemName: "checkmark")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(atmosphere.onAccent)
                     } else {
                         Circle().strokeBorder(atmosphere.inkSecondary, lineWidth: 1)
                     }

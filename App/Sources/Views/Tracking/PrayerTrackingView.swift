@@ -5,6 +5,7 @@ struct PrayerTrackingView: View {
     let model: AppModel
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedDay: DayKey?
     @State private var showsThirtyDays = true
 
@@ -23,6 +24,12 @@ struct PrayerTrackingView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        Text("Namaz takibi")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(atmosphere.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     dayStepper(day: day, today: today, oldest: oldest)
                     marks(on: day, now: now)
                     statistics(today: today)
@@ -39,8 +46,8 @@ struct PrayerTrackingView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle("Namaz takibi")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : String(localized: "Namaz takibi"))
+        .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
     }
@@ -106,6 +113,7 @@ struct PrayerTrackingView: View {
                     Text(prayer.trackingName)
                         .font(HuzurFont.rowName)
                         .foregroundStyle(atmosphere.ink)
+                        .accessibilityHidden(true)
                     Spacer()
                     PrayerMarkButton(
                         prayer: prayer,
@@ -124,13 +132,18 @@ struct PrayerTrackingView: View {
     private func statistics(today: DayKey) -> some View {
         let stats = PrayerStats(log: model.tracking.log, lastDays: showsThirtyDays ? 30 : 7, today: today)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
+            let headerLayout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 6))
+            headerLayout {
                 Text(showsThirtyDays ? LocalizedStringKey("Son 30 gün") : LocalizedStringKey("Son 7 gün"))
                     .foregroundStyle(atmosphere.inkSecondary)
                     .accessibilityAddTraits(.isHeader)
-                Text(verbatim: "·")
-                    .foregroundStyle(atmosphere.inkSecondary)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Text(verbatim: "·")
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .accessibilityHidden(true)
+                }
                 Button {
                     showsThirtyDays.toggle()
                 } label: {

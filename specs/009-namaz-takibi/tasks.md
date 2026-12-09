@@ -23,7 +23,7 @@
 - [x] NT-T25 Metinleri String Catalog'a ekle — NT-NFR-004
 
 ## Faz D — Doğrulama
-- [ ] NT-T40 `swift test` + `xcodebuild` (App + Widgets)
-- [ ] NT-T41 [T] UI testi: tarih enjeksiyonuyla (`App/Sources/Debug/UITestSupport.swift`) işaretleme ve vakit girişi kontrolü — AC-1, AC-2
-- [ ] NT-T42 Erişilebilirlik denetimi: VoiceOver, AX5, koyu mod — NT-NFR-002
-- [ ] NT-T43 Gizlilik taraması: yeni ağ çağrısı/izin/SDK/metrik yok — NT-NFR-001, AC-7
+- [x] NT-T40 `swift test` + `xcodebuild` (App + Widgets)
+- [x] NT-T41 [T] UI testi: tarih enjeksiyonuyla (`App/Sources/Debug/UITestSupport.swift`) işaretleme ve vakit girişi kontrolü — AC-1, AC-2
+- [x] NT-T42 Erişilebilirlik denetimi: VoiceOver, AX5, koyu mod — NT-NFR-002
+- [x] NT-T43 Gizlilik taraması: yeni ağ çağrısı/izin/SDK/metrik yok — NT-NFR-001, AC-7
