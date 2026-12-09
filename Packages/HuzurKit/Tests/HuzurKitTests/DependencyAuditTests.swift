@@ -254,6 +254,7 @@ struct DependencyAuditTests {
             ("Shared", allowedAppleAppImports),
             ("Widgets", allowedAppleAppImports),
             ("Packages/HuzurKit/Tests", allowedTestImports),
+            ("Tests", allowedTestImports.union(["Huzur"])),
             ("UITests", allowedTestImports),
         ]
 

@@ -15,7 +15,7 @@
 - [x] NT-T14 [T] `TrackingStore`: App Group anahtarı, Codable geri uyum, `deleteAll` — NT-FR-001, 002
 
 ## Faz B — Uygulama [P]
-- [ ] NT-T20 `AppModel` takip durumu, kaydetme, açılışta prune
+- [x] NT-T20 `AppModel` takip durumu, kaydetme, açılışta prune
 - [ ] NT-T21 `HomeView` vakit satırı işaret alanı ve "Namaz takibi" satırı — NT-FR-010, 011, AC-1, AC-2
 - [ ] NT-T22 `PrayerTrackingView`: gün seçici, işaretleme, istatistik — NT-FR-012, 030
 - [ ] NT-T23 `QadaView` — NT-FR-020…022, 031

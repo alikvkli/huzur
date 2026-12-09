@@ -43,7 +43,9 @@ public struct TrackingStore: @unchecked Sendable {
         guard let data = defaults.data(forKey: Self.key),
               var state = try? JSONDecoder().decode(TrackingState.self, from: data)
         else { return TrackingState() }
+        let dayCount = state.log.days.count
         state.log.prune(today: today)
+        if state.log.days.count != dayCount { save(state) }
         return state
     }
 

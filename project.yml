@@ -106,6 +106,17 @@ targets:
       - package: HuzurKit
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+  HuzurTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: Huzur
   HuzurUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -125,10 +136,12 @@ schemes:
       targets:
         Huzur: all
         HuzurWidgets: all
+        HuzurTests: [test]
         HuzurUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
+        - HuzurTests
         - HuzurUITests
