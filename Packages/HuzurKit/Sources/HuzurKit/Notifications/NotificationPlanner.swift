@@ -3,17 +3,18 @@ import Foundation
 /// Platformdan bağımsız planlanmış bildirim. App katmanı bunu `UNNotificationRequest`'e çevirir.
 public struct PlannedNotification: Sendable, Hashable, Identifiable {
     public enum Kind: String, Sendable, Hashable {
-        case prayer, sahur, reminder, ayet, hadis, fallback
+        case prayer, sahur, reminder, kerahat, ayet, hadis, fallback
 
         /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033)
-        /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > ayet/hadis > yedek.
+        /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > kerahat > ayet/hadis > yedek.
         public var priority: Int {
             switch self {
             case .prayer: 0
             case .sahur: 1
             case .reminder: 2
-            case .ayet, .hadis: 3
-            case .fallback: 4
+            case .kerahat: 3
+            case .ayet, .hadis: 4
+            case .fallback: 5
             }
         }
     }
@@ -54,7 +55,8 @@ public struct NotificationPlanner: Sendable {
         content: DailyContentSelector?,
         ramadanPeriods: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
         ramadanEnabled: Bool = true,
-        copy: RamadanCopy = .shipped
+        copy: RamadanCopy = .shipped,
+        kerahat: KerahatCalculator? = nil
     ) -> [PlannedNotification] {
         guard let schedule = settings.schedule() else { return [] }
         let tz = schedule.calculator.timeZone
@@ -69,7 +71,8 @@ public struct NotificationPlanner: Sendable {
             timeZone: tz,
             content: { kind, date in content?.item(kind, on: date) },
             ramadan: { day in ramadanEnabled ? mode.dayNumber(on: day, timeZone: tz) : nil },
-            copy: copy
+            copy: copy,
+            kerahat: kerahat
         )
     }
 
@@ -81,7 +84,8 @@ public struct NotificationPlanner: Sendable {
         timeZone: TimeZone,
         content: (DailyItem.Kind, Date) -> DailyItem?,
         ramadan: (Date) -> Int? = { _ in nil },
-        copy: RamadanCopy = .shipped
+        copy: RamadanCopy = .shipped,
+        kerahat: KerahatCalculator? = nil
     ) -> [PlannedNotification] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -152,6 +156,24 @@ public struct NotificationPlanner: Sendable {
                         sound: pref.sound == .silent ? .silent : .system,
                         isTimeSensitive: true,
                         prayer: prayer
+                    ))
+                }
+            }
+            // Kerahat: çağıran yalnızca bayrak açıkken hesaplayıcı verir; ayar da açık olmalı.
+            if let kerahat, settings.kerahatNotificationsEnabled {
+                for interval in kerahat.intervals(for: day) {
+                    // Güneş doğuşu bildirimi zaten "Kerahat vakti başladı" der; çift bildirim yok.
+                    if interval.kind == .afterSunrise, settings.preference(for: .gunes).enabled { continue }
+                    let minutes = max(1, Int((interval.end.timeIntervalSince(interval.start) / 60).rounded()))
+                    candidates.append(PlannedNotification(
+                        id: "kerahat-\(interval.kind.rawValue)-\(key)",
+                        kind: .kerahat,
+                        fireDate: interval.start,
+                        title: PanelText.string("Kerahat vakti"),
+                        body: PanelText.string("Yaklaşık \(minutes) dakika sürer.", arguments: [.integer(minutes)]),
+                        sound: .system,
+                        isTimeSensitive: false,
+                        prayer: nil
                     ))
                 }
             }

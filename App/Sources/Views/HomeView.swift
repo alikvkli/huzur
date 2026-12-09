@@ -275,12 +275,12 @@ struct HomeView: View {
         }
 
         if model.remote.flags.kerahat,
-           let today = model.todayTimes,
-           let interval = model.remote.kerahatCalculator.intervals(for: today).first(where: { $0.contains(now) }) {
-            Text(PanelText.string("Kerahat vakti"))
+           let schedule = model.settings.schedule(),
+           let minutes = model.remote.kerahatCalculator.status(at: now, schedule: schedule).remainingMinutes(at: now) {
+            Text(PanelText.string("Kerahat vakti · bitişe \(minutes) dk", arguments: [.integer(minutes)]))
                 .font(HuzurFont.sectionLabel)
                 .foregroundStyle(atmosphere.inkSecondary)
-                .accessibilityValue(PrayerTimeFormat.clockString(for: interval.end, timeZone: model.activeTimeZone))
+                .accessibilityIdentifier("home.kerahat")
                 .padding(.top, 12)
         }
 

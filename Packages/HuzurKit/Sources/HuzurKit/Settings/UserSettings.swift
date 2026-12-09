@@ -108,6 +108,8 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var sahurReminderMinutes = 0
     /// İlk Ramazan gününde sahur sorusu bir kez gösterildi mi?
     public var sahurPromptShown = false
+    /// Kerahat başlangıçları için yerel bildirim (varsayılan kapalı; `flags.kerahat` da açık olmalı).
+    public var kerahatNotificationsEnabled = false
 
     public static let sahurReminderOptions = [0, 30, 45, 60, 90]
 
@@ -141,7 +143,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         case storedHadithTime = "hadithTime"
         case location, adjustments, prayerPreferences, verseEnabled
         case hadithEnabled, liveActivityEnabled, contentSeed, onboardingCompleted
-        case ramadanModeEnabled, ramadanModeDisabledYear, ramadanOffset, sahurReminderMinutes, sahurPromptShown
+        case ramadanModeEnabled, ramadanModeDisabledYear, ramadanOffset, sahurReminderMinutes, sahurPromptShown, kerahatNotificationsEnabled
     }
 
     public init(from decoder: Decoder) throws {
@@ -164,6 +166,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         ramadanOffset = try c.decodeIfPresent([Int: Int].self, forKey: .ramadanOffset) ?? ramadanOffset
         sahurReminderMinutes = try c.decodeIfPresent(Int.self, forKey: .sahurReminderMinutes) ?? sahurReminderMinutes
         sahurPromptShown = try c.decodeIfPresent(Bool.self, forKey: .sahurPromptShown) ?? sahurPromptShown
+        kerahatNotificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .kerahatNotificationsEnabled) ?? kerahatNotificationsEnabled
     }
 }
 

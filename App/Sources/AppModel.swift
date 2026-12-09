@@ -305,7 +305,8 @@ public final class AppModel {
             content: currentRemote.flags.dailyContent ? selector : nil,
             ramadanPeriods: currentRemote.ramadanPeriods,
             ramadanEnabled: currentRemote.flags.ramadanMode,
-            copy: currentRemote.ramadanCopy
+            copy: currentRemote.ramadanCopy,
+            kerahat: currentRemote.flags.kerahat ? currentRemote.kerahatCalculator : nil
         )
         plannedNotificationsCount = planned.count
 

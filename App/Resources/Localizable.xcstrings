@@ -563,6 +563,18 @@
     "Kaza sayısını düzenler" : {
 
     },
+    "Kerahat vakti · bitişe %lld dk" : {
+      "extractionState" : "manual"
+    },
+    "Kerahat vakti bildirimi" : {
+      "extractionState" : "manual"
+    },
+    "Kerahat vakitlerinin başlangıcında sessiz bir bildirim gönderir." : {
+      "extractionState" : "manual"
+    },
+    "Yaklaşık %lld dakika sürer." : {
+      "extractionState" : "manual"
+    },
     "Kerahat vakti" : {
       "extractionState" : "manual"
     },

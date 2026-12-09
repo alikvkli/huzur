@@ -58,6 +58,13 @@ public enum KerahatStatus: Sendable, Hashable {
         if case .inside = self { return true }
         return false
     }
+
+    /// İçerideyken bitişe kalan tam dakika (yukarı yuvarlanır, en az 1); dışarıdaysa `nil`.
+    public func remainingMinutes(at date: Date) -> Int? {
+        guard case .inside(let interval) = self else { return nil }
+        let seconds = interval.end.timeIntervalSince(date)
+        return max(1, Int((seconds / 60).rounded(.up)))
+    }
 }
 
 /// Mevcut vakit modelinden kerahat aralıklarını türeten saf hesaplayıcı. (KR-NFR-001)

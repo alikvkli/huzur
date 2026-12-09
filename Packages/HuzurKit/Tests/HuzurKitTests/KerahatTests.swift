@@ -140,3 +140,57 @@ struct KerahatTests {
         #expect(try JSONDecoder().decode(KerahatConfiguration.self, from: data) == c)
     }
 }
+
+@Suite("Kerahat: gösterge ve bildirim planı (#35)")
+struct KerahatIndicatorTests {
+    let calc = KerahatCalculator()
+
+    @Test func remainingMinutesInsideAndOutside() {
+        let day = KerahatTests.day()
+        let inside = calc.status(at: KerahatTests.date(2027, 6, 1, 6, 0), days: [day])
+        #expect(inside.remainingMinutes(at: KerahatTests.date(2027, 6, 1, 6, 0)) == 15)
+        let outside = calc.status(at: KerahatTests.date(2027, 6, 1, 10, 0), days: [day])
+        #expect(outside.remainingMinutes(at: KerahatTests.date(2027, 6, 1, 10, 0)) == nil)
+    }
+
+    @Test func remainingMinutesRoundsUp() {
+        let now = KerahatTests.date(2027, 6, 1, 12, 59).addingTimeInterval(30)
+        let status = calc.status(at: now, days: [KerahatTests.day()])
+        #expect(status.remainingMinutes(at: now) == 1)
+    }
+
+    private func plan(enabled: Bool, calculator: KerahatCalculator?, budget: Int = 64, gunes: Bool = false) -> [PlannedNotification] {
+        var settings = UserSettings()
+        settings.kerahatNotificationsEnabled = enabled
+        var pref = settings.preference(for: .gunes)
+        pref.enabled = gunes
+        settings.prayerPreferences[.gunes] = pref
+        return NotificationPlanner(budget: budget).plan(
+            now: KerahatTests.date(2027, 5, 31, 23),
+            days: [KerahatTests.day()],
+            settings: settings,
+            timeZone: KerahatTests.tz,
+            content: { _, _ in nil },
+            kerahat: calculator
+        )
+    }
+
+    @Test func flagOffOrSettingOffPlansNothing() {
+        #expect(plan(enabled: true, calculator: nil).filter { $0.kind == .kerahat }.isEmpty)
+        #expect(plan(enabled: false, calculator: calc).filter { $0.kind == .kerahat }.isEmpty)
+    }
+
+    @Test func plansThreeStartsAndSkipsSunriseDuplicate() {
+        let all = plan(enabled: true, calculator: calc).filter { $0.kind == .kerahat }
+        #expect(all.count == 3)
+        let withGunes = plan(enabled: true, calculator: calc, gunes: true).filter { $0.kind == .kerahat }
+        #expect(withGunes.count == 2)
+    }
+
+    @Test func prayersWinOverKerahatWithinBudget() {
+        let planned = plan(enabled: true, calculator: calc, budget: 4)
+        // 3 vakit + yedek; kerahat en son önceliktedir ama tarih sırası geçerlidir.
+        #expect(planned.count <= 4)
+        #expect(planned.filter { $0.kind == .prayer }.count >= 1)
+    }
+}
