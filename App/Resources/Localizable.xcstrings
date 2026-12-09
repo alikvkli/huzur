@@ -1,12 +1,24 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
-    "%@ dakika ayarı" : {},
-    "%@ henüz hesaplanmadı" : {},
-    "%@ için 0 ile 99999 arasında bir sayı girin." : {},
-    "%@ kaza sayısı" : {},
-    "%@ metnini paylaş" : {},
-    "%@ vakti" : {},
+    "%@ dakika ayarı" : {
+
+    },
+    "%@ henüz hesaplanmadı" : {
+
+    },
+    "%@ için 0 ile 99999 arasında bir sayı girin." : {
+
+    },
+    "%@ kaza sayısı" : {
+
+    },
+    "%@ metnini paylaş" : {
+
+    },
+    "%@ vakti" : {
+
+    },
     "%@, %@, geçti" : {
       "localizations" : {
         "tr" : {
@@ -27,9 +39,15 @@
         }
       }
     },
-    "%@, 1 kaza kıldım" : {},
-    "%@, kılındı" : {},
-    "%@, kılınmadı" : {},
+    "%@, 1 kaza kıldım" : {
+
+    },
+    "%@, kılındı" : {
+
+    },
+    "%@, kılınmadı" : {
+
+    },
     "%@, plaka %lld" : {
       "localizations" : {
         "tr" : {
@@ -50,7 +68,9 @@
         }
       }
     },
-    "%@, saat %@, %@" : {},
+    "%@, saat %@, %@" : {
+
+    },
     "%@, saat %@, geçti" : {
       "localizations" : {
         "tr" : {
@@ -71,19 +91,45 @@
         }
       }
     },
-    "%@: 1 azaldı ·" : {},
-    "%lld / %lld" : {},
-    "%lld dakika önce" : {},
-    "%lld dk önce" : {},
-    "%lld vakit" : {},
-    "%lld vakit açık" : {},
-    "+%lld dk" : {},
-    "/ %lld" : {},
-    "/ %lld · %lld. tur" : {},
-    "0 dakika" : {},
-    "30 gün" : {},
-    "7 gün" : {},
-    "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {},
+    "%@: 1 azaldı ·" : {
+
+    },
+    "%lld / %lld" : {
+
+    },
+    "%lld dakika önce" : {
+
+    },
+    "%lld dk önce" : {
+
+    },
+    "%lld vakit" : {
+
+    },
+    "%lld vakit açık" : {
+
+    },
+    "+%lld dk" : {
+
+    },
+    "/ %lld" : {
+
+    },
+    "/ %lld · %lld. tur" : {
+
+    },
+    "0 dakika" : {
+
+    },
+    "30 gün" : {
+
+    },
+    "7 gün" : {
+
+    },
+    "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
+
+    },
     "Adım %lld / %lld" : {
       "localizations" : {
         "tr" : {
@@ -94,173 +140,501 @@
         }
       }
     },
-    "Akşam" : {},
-    "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {},
-    "Alarm" : {},
-    "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin." : {},
-    "Alarm olarak çal" : {},
-    "Ana ekranda Huzur widget'ı olup olmadığı" : {},
-    "Anonim kullanım istatistiği" : {},
-    "App Store'da açar" : {},
-    "Arka planda yenileme" : {},
-    "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın." : {},
-    "Ayarlar" : {},
-    "Ayarlar'da aç" : {},
-    "Ayarlar'ı aç" : {},
-    "Ayrıntılar" : {},
-    "Açık" : {},
-    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {},
-    "Başla" : {},
-    "Başlangıç" : {},
-    "Başlangıç %lld gün kaydırıldı" : {},
-    "Bildirim" : {},
-    "Bildirim durumu belirlenemedi." : {},
-    "Bildirim gönder" : {},
-    "Bildirim izni henüz verilmedi." : {},
-    "Bildirim izninin açık olup olmadığı" : {},
-    "Bildirimler" : {},
-    "Bildirimler %@ tarihine kadar planlı." : {},
-    "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin." : {},
-    "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz." : {},
-    "Bildirimlere izin ver" : {},
-    "Bilinmiyor" : {},
-    "Bir azalt" : {},
-    "Bir gün sonra" : {},
-    "Bir gün önce" : {},
-    "Bitti" : {},
-    "Bu ay %lld kaza kılındı" : {},
-    "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {},
-    "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {},
-    "Bugün, %@" : {},
-    "Bugünün vakitleri" : {},
-    "Bugünün vakitleri %@ için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz." : {},
-    "Bulunduğum yeri kullan" : {},
-    "Bulunduğunuz konuma göre" : {},
-    "Büyükşehirler" : {},
-    "Canlı Etkinlik" : {},
-    "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {},
-    "Dakika ayarı" : {},
-    "Devam et" : {},
-    "Değiştir" : {},
-    "Diyanet takvimi" : {},
-    "Dokunsal geri bildirim" : {},
-    "Durdur" : {},
-    "Duyuruyu kapat" : {},
-    "Dün, %@" : {},
-    "Düzenle" : {},
-    "Evet" : {},
-    "Ezan" : {},
-    "Geri" : {},
-    "Geri al" : {},
-    "Geçici izin" : {},
-    "Geçici İzin" : {},
-    "Gün" : {},
-    "Gün %lld" : {},
-    "Güncelleme notunu kapat" : {},
-    "Günün altı vaktini ve sıradakini gösterir." : {},
-    "Günün ayeti" : {},
-    "Günün ayeti bildirim saati" : {},
-    "Günün ayeti için Huzur'u açın" : {},
-    "Günün ayeti ve hadisi" : {},
-    "Günün hadisi" : {},
-    "Günün hadisi bildirim saati" : {},
-    "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {},
-    "Hangi şehirdesiniz?" : {},
-    "Hatırlatma" : {},
-    "Hayır" : {},
-    "Hedef %lld" : {},
-    "Hedef (isteğe bağlı)" : {},
-    "Hedef yok" : {},
-    "Hedefe ulaşıldı" : {},
-    "Henüz Sorulmadı" : {},
-    "Henüz planlanmadı" : {},
-    "Henüz planlanmış bildirim bulunmuyor." : {},
-    "Henüz sorulmadı" : {},
-    "Hepsini sıfırla" : {},
-    "Her gün bir ayet, meali ve künyesiyle." : {},
-    "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz." : {},
-    "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {},
-    "Hesaplanan tarih" : {},
-    "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın." : {},
-    "Huzur" : {},
-    "Huzur %@ · Verileriniz bu cihazda kalır." : {},
-    "Huzur · Şehir seçin" : {},
-    "Huzur'un yeni bir sürümü var." : {},
+    "Akşam" : {
+
+    },
+    "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez." : {
+
+    },
+    "Alarm" : {
+
+    },
+    "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin." : {
+
+    },
+    "Alarm olarak çal" : {
+
+    },
+    "Ana ekranda Huzur widget'ı olup olmadığı" : {
+
+    },
+    "Anonim kullanım istatistiği" : {
+
+    },
+    "App Store'da açar" : {
+
+    },
+    "Arka planda yenileme" : {
+
+    },
+    "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın." : {
+
+    },
+    "Ayarlar" : {
+
+    },
+    "Ayarlar'da aç" : {
+
+    },
+    "Ayarlar'ı aç" : {
+
+    },
+    "Ayrıntılar" : {
+
+    },
+    "Açık" : {
+
+    },
+    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
+
+    },
+    "Başla" : {
+
+    },
+    "Başlangıç" : {
+
+    },
+    "Başlangıç %lld gün kaydırıldı" : {
+
+    },
+    "Bildirim" : {
+
+    },
+    "Bildirim durumu belirlenemedi." : {
+
+    },
+    "Bildirim gönder" : {
+
+    },
+    "Bildirim izni henüz verilmedi." : {
+
+    },
+    "Bildirim izninin açık olup olmadığı" : {
+
+    },
+    "Bildirimler" : {
+
+    },
+    "Bildirimler %@ tarihine kadar planlı." : {
+
+    },
+    "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin." : {
+
+    },
+    "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz." : {
+
+    },
+    "Bildirimlere izin ver" : {
+
+    },
+    "Bilinmiyor" : {
+
+    },
+    "Bir azalt" : {
+
+    },
+    "Bir gün sonra" : {
+
+    },
+    "Bir gün önce" : {
+
+    },
+    "Bitti" : {
+
+    },
+    "Bu ay %lld kaza kılındı" : {
+
+    },
+    "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
+
+    },
+    "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
+
+    },
+    "Bugün, %@" : {
+
+    },
+    "Bugünün vakitleri" : {
+
+    },
+    "Bugünün vakitleri %@ için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz." : {
+
+    },
+    "Bulunduğum yeri kullan" : {
+
+    },
+    "Bulunduğunuz konuma göre" : {
+
+    },
+    "Büyükşehirler" : {
+
+    },
+    "Canlı Etkinlik" : {
+
+    },
+    "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
+
+    },
+    "Dakika ayarı" : {
+
+    },
+    "Devam et" : {
+
+    },
+    "Değiştir" : {
+
+    },
+    "Diyanet takvimi" : {
+
+    },
+    "Dokunsal geri bildirim" : {
+
+    },
+    "Durdur" : {
+
+    },
+    "Duyuruyu kapat" : {
+
+    },
+    "Dün, %@" : {
+
+    },
+    "Düzenle" : {
+
+    },
+    "Evet" : {
+
+    },
+    "Ezan" : {
+
+    },
+    "Geri" : {
+
+    },
+    "Geri al" : {
+
+    },
+    "Geçici izin" : {
+
+    },
+    "Geçici İzin" : {
+
+    },
+    "Gün" : {
+
+    },
+    "Gün %lld" : {
+
+    },
+    "Güncelleme notunu kapat" : {
+
+    },
+    "Günün altı vaktini ve sıradakini gösterir." : {
+
+    },
+    "Günün ayeti" : {
+
+    },
+    "Günün ayeti bildirim saati" : {
+
+    },
+    "Günün ayeti için Huzur'u açın" : {
+
+    },
+    "Günün ayeti ve hadisi" : {
+
+    },
+    "Günün hadisi" : {
+
+    },
+    "Günün hadisi bildirim saati" : {
+
+    },
+    "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {
+
+    },
+    "Hangi şehirdesiniz?" : {
+
+    },
+    "Hatırlatma" : {
+
+    },
+    "Hayır" : {
+
+    },
+    "Hedef %lld" : {
+
+    },
+    "Hedef (isteğe bağlı)" : {
+
+    },
+    "Hedef yok" : {
+
+    },
+    "Hedefe ulaşıldı" : {
+
+    },
+    "Henüz Sorulmadı" : {
+
+    },
+    "Henüz planlanmadı" : {
+
+    },
+    "Henüz planlanmış bildirim bulunmuyor." : {
+
+    },
+    "Henüz sorulmadı" : {
+
+    },
+    "Hepsini sıfırla" : {
+
+    },
+    "Her gün bir ayet, meali ve künyesiyle." : {
+
+    },
+    "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz." : {
+
+    },
+    "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
+
+    },
+    "Hesaplanan tarih" : {
+
+    },
+    "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın." : {
+
+    },
+    "Huzur" : {
+
+    },
+    "Huzur %@ · Verileriniz bu cihazda kalır." : {
+
+    },
+    "Huzur · Şehir seçin" : {
+
+    },
+    "Huzur'un yeni bir sürümü var." : {
+
+    },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
     },
-    "Kalan kaza sayısı" : {},
-    "Kalan toplam" : {},
-    "Kapalı" : {},
-    "Kapat" : {},
-    "Kaydet" : {},
-    "Kaza namazları" : {},
-    "Kaza sayısını düzenle" : {},
-    "Kaza sayısını düzenler" : {},
-    "Kilit ekranı" : {},
-    "Konum" : {},
-    "Konum alınamadı. Şehir seçerek devam edebilirsiniz." : {},
-    "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz." : {},
-    "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz." : {},
-    "Konumumu kullan" : {},
-    "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {},
-    "Kâbe'nin yakınındasınız" : {},
-    "Kıble" : {},
-    "Kıble arkanızda" : {},
-    "Kıble açısı %lld derece" : {},
-    "Kıble ekranının kaç kez açıldığı" : {},
-    "Kıble pusulası" : {},
-    "Kıble sağınızda, %lld derece" : {},
-    "Kıble solunuzda, %lld derece" : {},
-    "Kıble, kuzeyden saat yönünde %lld°" : {},
-    "Kıbleye dönüksünüz" : {},
-    "Kıbleyi bulmak için şehrinizi seçin" : {},
-    "Kıldım" : {},
-    "Kısa Süreli İzin" : {},
-    "Kısa süreli izin" : {},
-    "Kısıtlı" : {},
-    "Manyetik kuzeye göre" : {},
-    "Namaz işaretleri ve kaza sayıları silinecek." : {},
-    "Namaz takibi" : {},
-    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {},
-    "Okumak için dokunun" : {},
-    "Paylaş" : {},
-    "Planlı bildirim" : {},
-    "Planı şimdi yenile" : {},
-    "Pusula doğruluğu güvenilmez" : {},
-    "Pusula doğruluğu iyi" : {},
-    "Pusula doğruluğu zayıf" : {},
-    "Pusula hazırlanıyor" : {},
-    "Ramazan" : {},
-    "Ramazan modu" : {},
-    "Ramazan modunun açık olup olmadığı" : {},
-    "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {},
-    "Ramazan'ın tüm günlerinin vakitlerini gösterir" : {},
-    "Reddedildi" : {},
-    "Saat" : {},
-    "Sabah" : {},
-    "Sahur hatırlatması" : {},
-    "Sahur hatırlatması ister misiniz?" : {},
-    "Say" : {},
-    "Sayım %lld" : {},
-    "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {},
-    "Ses" : {},
-    "Sessiz" : {},
-    "Seçili şehir: %@" : {},
-    "Seçilmedi" : {},
-    "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir." : {},
-    "Sil" : {},
-    "Sistem sesi" : {},
-    "Son 30 gün" : {},
-    "Son 7 gün" : {},
-    "Son planlanan" : {},
-    "Sonraki gün" : {},
-    "Sonuçlar" : {},
-    "Sorun giderme" : {},
-    "Sıfırla" : {},
-    "Sıradaki" : {},
-    "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir." : {},
-    "Sıradaki vakit" : {},
+    "Kalan kaza sayısı" : {
+
+    },
+    "Kalan toplam" : {
+
+    },
+    "Kapalı" : {
+
+    },
+    "Kapat" : {
+
+    },
+    "Kaydet" : {
+
+    },
+    "Kaza namazları" : {
+
+    },
+    "Kaza sayısını düzenle" : {
+
+    },
+    "Kaza sayısını düzenler" : {
+
+    },
+    "Kilit ekranı" : {
+
+    },
+    "Konum" : {
+
+    },
+    "Konum alınamadı. Şehir seçerek devam edebilirsiniz." : {
+
+    },
+    "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz." : {
+
+    },
+    "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz." : {
+
+    },
+    "Konumumu kullan" : {
+
+    },
+    "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {
+
+    },
+    "Kâbe'nin yakınındasınız" : {
+
+    },
+    "Kıble" : {
+
+    },
+    "Kıble arkanızda" : {
+
+    },
+    "Kıble açısı %lld derece" : {
+
+    },
+    "Kıble ekranının kaç kez açıldığı" : {
+
+    },
+    "Kıble pusulası" : {
+
+    },
+    "Kıble sağınızda, %lld derece" : {
+
+    },
+    "Kıble solunuzda, %lld derece" : {
+
+    },
+    "Kıble, kuzeyden saat yönünde %lld°" : {
+
+    },
+    "Kıbleye dönüksünüz" : {
+
+    },
+    "Kıbleyi bulmak için şehrinizi seçin" : {
+
+    },
+    "Kıldım" : {
+
+    },
+    "Kısa Süreli İzin" : {
+
+    },
+    "Kısa süreli izin" : {
+
+    },
+    "Kısıtlı" : {
+
+    },
+    "Manyetik kuzeye göre" : {
+
+    },
+    "Namaz işaretleri ve kaza sayıları silinecek." : {
+
+    },
+    "Namaz takibi" : {
+
+    },
+    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
+
+    },
+    "Okumak için dokunun" : {
+
+    },
+    "Paylaş" : {
+
+    },
+    "Planlı bildirim" : {
+
+    },
+    "Planı şimdi yenile" : {
+
+    },
+    "Pusula doğruluğu güvenilmez" : {
+
+    },
+    "Pusula doğruluğu iyi" : {
+
+    },
+    "Pusula doğruluğu zayıf" : {
+
+    },
+    "Pusula hazırlanıyor" : {
+
+    },
+    "Ramazan" : {
+
+    },
+    "Ramazan modu" : {
+
+    },
+    "Ramazan modunun açık olup olmadığı" : {
+
+    },
+    "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır." : {
+
+    },
+    "Ramazan'ın tüm günlerinin vakitlerini gösterir" : {
+
+    },
+    "Reddedildi" : {
+
+    },
+    "Saat" : {
+
+    },
+    "Sabah" : {
+
+    },
+    "Sahur hatırlatması" : {
+
+    },
+    "Sahur hatırlatması ister misiniz?" : {
+
+    },
+    "Say" : {
+
+    },
+    "Sayım %lld" : {
+
+    },
+    "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
+
+    },
+    "Ses" : {
+
+    },
+    "Sessiz" : {
+
+    },
+    "Seçili şehir: %@" : {
+
+    },
+    "Seçilmedi" : {
+
+    },
+    "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir." : {
+
+    },
+    "Sil" : {
+
+    },
+    "Sistem sesi" : {
+
+    },
+    "Son 30 gün" : {
+
+    },
+    "Son 7 gün" : {
+
+    },
+    "Son planlanan" : {
+
+    },
+    "Sonraki gün" : {
+
+    },
+    "Sonuçlar" : {
+
+    },
+    "Sorun giderme" : {
+
+    },
+    "Sıfırla" : {
+
+    },
+    "Sıradaki" : {
+
+    },
+    "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir." : {
+
+    },
+    "Sıradaki vakit" : {
+
+    },
     "Sıradaki vakit %@, saat %@, %@" : {
       "localizations" : {
         "tr" : {
@@ -271,48 +645,132 @@
         }
       }
     },
-    "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür." : {},
-    "Tamam" : {},
-    "Tarih" : {},
-    "Tarihler tahminidir" : {},
-    "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {},
-    "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez." : {},
-    "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {},
-    "Toplam" : {},
-    "Tüm bildirimler uygulama ayarlarından kapatılmış." : {},
-    "Tüm iller" : {},
-    "Tüm takip verisi silinsin mi?" : {},
-    "Tüm takip verisini sil" : {},
-    "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin." : {},
-    "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {},
-    "Uygulamanın kaç kez açıldığı" : {},
-    "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {},
-    "Vakit girince haber verelim mi?" : {},
-    "Vakit hesaplama" : {},
-    "Vakitler" : {},
-    "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin." : {},
-    "Vakitleriniz hazır" : {},
-    "Varsayılanları geri yükle" : {},
-    "Vazgeç" : {},
-    "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {},
-    "Yatsı" : {},
-    "Yeni zikir" : {},
-    "Yeni zikir ekle" : {},
-    "Yok" : {},
-    "Zamana Duyarlı" : {},
-    "Zikir adı" : {},
-    "Zikir sıfırlansın mı?" : {},
-    "Zikirler" : {},
-    "Zikirmatik" : {},
-    "Zikri düzenle" : {},
-    "Zikri düzenler" : {},
-    "Zikri seçer" : {},
-    "artı %lld dakika" : {},
-    "bugün" : {},
-    "eksi %lld dakika" : {},
-    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {},
-    "Çoğu kullanıcının bunları değiştirmesi gerekmez." : {},
-    "Önceki gün" : {},
+    "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür." : {
+
+    },
+    "Tamam" : {
+
+    },
+    "Tarih" : {
+
+    },
+    "Tarihler tahminidir" : {
+
+    },
+    "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir." : {
+
+    },
+    "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez." : {
+
+    },
+    "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
+
+    },
+    "Toplam" : {
+
+    },
+    "Tüm bildirimler uygulama ayarlarından kapatılmış." : {
+
+    },
+    "Tüm iller" : {
+
+    },
+    "Tüm takip verisi silinsin mi?" : {
+
+    },
+    "Tüm takip verisini sil" : {
+
+    },
+    "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin." : {
+
+    },
+    "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
+
+    },
+    "Uygulamanın kaç kez açıldığı" : {
+
+    },
+    "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
+
+    },
+    "Vakit girince haber verelim mi?" : {
+
+    },
+    "Vakit hesaplama" : {
+
+    },
+    "Vakitler" : {
+
+    },
+    "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin." : {
+
+    },
+    "Vakitleriniz hazır" : {
+
+    },
+    "Varsayılanları geri yükle" : {
+
+    },
+    "Vazgeç" : {
+
+    },
+    "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
+
+    },
+    "Yatsı" : {
+
+    },
+    "Yeni zikir" : {
+
+    },
+    "Yeni zikir ekle" : {
+
+    },
+    "Yok" : {
+
+    },
+    "Zamana Duyarlı" : {
+
+    },
+    "Zikir adı" : {
+
+    },
+    "Zikir sıfırlansın mı?" : {
+
+    },
+    "Zikirler" : {
+
+    },
+    "Zikirmatik" : {
+
+    },
+    "Zikri düzenle" : {
+
+    },
+    "Zikri düzenler" : {
+
+    },
+    "Zikri seçer" : {
+
+    },
+    "artı %lld dakika" : {
+
+    },
+    "bugün" : {
+
+    },
+    "eksi %lld dakika" : {
+
+    },
+    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
+
+    },
+    "Çoğu kullanıcının bunları değiştirmesi gerekmez." : {
+
+    },
+    "Önceki gün" : {
+
+    },
     "Örnek bildirim: %@ vakti, %@" : {
       "localizations" : {
         "tr" : {
@@ -323,32 +781,84 @@
         }
       }
     },
-    "Öğle" : {},
-    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {},
-    "İkindi" : {},
-    "İkindi hesabı" : {},
-    "İmsak'tan %lld dk önce" : {},
-    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz." : {},
-    "İmsakiye" : {},
-    "İmsakiye · %@" : {},
-    "İptal" : {},
-    "İzin" : {},
-    "İzin Verildi" : {},
-    "İzin kapalı" : {},
-    "İzin ver" : {},
-    "Şehir" : {},
-    "Şehir listesinden seçin" : {},
-    "Şehir seçin" : {},
-    "Şehir ya da plaka" : {},
-    "Şehir: %@" : {},
-    "Şehri değiştir" : {},
-    "Şehri değiştirmek için dokunun" : {},
-    "Şehri listeden seç" : {},
-    "Şehrinizi seçin" : {},
-    "Şehrinizi seçmek için dokunun" : {},
-    "Şimdi değil" : {},
-    "şimdi" : {},
-    "−%lld dk" : {}
+    "Öğle" : {
+
+    },
+    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
+
+    },
+    "İkindi" : {
+
+    },
+    "İkindi hesabı" : {
+
+    },
+    "İmsak'tan %lld dk önce" : {
+
+    },
+    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz." : {
+
+    },
+    "İmsakiye" : {
+
+    },
+    "İmsakiye · %@" : {
+
+    },
+    "İptal" : {
+
+    },
+    "İzin" : {
+
+    },
+    "İzin Verildi" : {
+
+    },
+    "İzin kapalı" : {
+
+    },
+    "İzin ver" : {
+
+    },
+    "Şehir" : {
+
+    },
+    "Şehir listesinden seçin" : {
+
+    },
+    "Şehir seçin" : {
+
+    },
+    "Şehir ya da plaka" : {
+
+    },
+    "Şehir: %@" : {
+
+    },
+    "Şehri değiştir" : {
+
+    },
+    "Şehri değiştirmek için dokunun" : {
+
+    },
+    "Şehri listeden seç" : {
+
+    },
+    "Şehrinizi seçin" : {
+
+    },
+    "Şehrinizi seçmek için dokunun" : {
+
+    },
+    "Şimdi değil" : {
+
+    },
+    "şimdi" : {
+
+    },
+    "−%lld dk" : {
+
+    }
   },
   "version" : "1.0"
 }
