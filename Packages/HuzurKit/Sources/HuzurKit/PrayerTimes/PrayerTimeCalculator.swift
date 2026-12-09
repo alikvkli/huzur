@@ -38,8 +38,6 @@ public struct PrayerTimeCalculator: Sendable {
     public var coordinates: Coordinates
     public var parameters: CalculationParameters
     public var asrMethod: AsrMethod
-    /// Kullanıcı düzeltmeleri, dakika (±30). (FR-003)
-    public var adjustments: [Prayer: Int]
     public var timeZone: TimeZone
 
     /// Kutup bölgelerinde güneş doğmuyor/batmıyorsa kullanılacak en yakın enlem.
@@ -51,13 +49,11 @@ public struct PrayerTimeCalculator: Sendable {
         coordinates: Coordinates,
         parameters: CalculationParameters = CalculationMethod.diyanet.parameters,
         asrMethod: AsrMethod = .standard,
-        adjustments: [Prayer: Int] = [:],
         timeZone: TimeZone
     ) {
         self.coordinates = coordinates
         self.parameters = parameters
         self.asrMethod = asrMethod
-        self.adjustments = adjustments
         self.timeZone = timeZone
     }
 
@@ -112,7 +108,7 @@ public struct PrayerTimeCalculator: Sendable {
         var result: [Prayer: Date] = [:]
         for prayer in Prayer.allCases {
             let utcHours = hours[prayer]! - coordinates.longitude / 15
-            let offsetMinutes = (parameters.temkin[prayer] ?? 0) + (adjustments[prayer] ?? 0)
+            let offsetMinutes = (parameters.temkin[prayer] ?? 0)
             let raw = utcMidnight.addingTimeInterval(utcHours * 3600 + Double(offsetMinutes) * 60)
             result[prayer] = Self.roundedToMinute(raw)
         }

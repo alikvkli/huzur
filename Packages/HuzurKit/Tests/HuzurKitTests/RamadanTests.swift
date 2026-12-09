@@ -61,25 +61,6 @@ struct RamadanTests {
         #expect(inside.hijriYear == 1448)
     }
 
-    @Test("AC-2 / RM-FR-003: +1 kaydırma başlangıç ve bitişi birer gün ileri taşır; yalnızca o yıl için")
-    func ac2_offsetShiftsOnlyThatYear() {
-        let plain = RamadanCalendar(bundled: [Self.bundled1448])
-        let shifted = RamadanCalendar(bundled: [Self.bundled1448], offsets: [1448: 1])
-        let a = plain.period(hijriYear: 1448)
-        let b = shifted.period(hijriYear: 1448)
-        #expect(b.start == a.start.adding(days: 1))
-        #expect(b.end == a.end.adding(days: 1))
-        #expect(b.offsetDays == 1)
-        #expect(b.dayCount == a.dayCount)
-        // Sonraki yıl etkilenmez.
-        #expect(shifted.period(hijriYear: 1449) == plain.period(hijriYear: 1449))
-        // −1 kaydırma ve aralık dışı değerin sıkıştırılması.
-        let back = RamadanCalendar(bundled: [Self.bundled1448], offsets: [1448: -5]).period(hijriYear: 1448)
-        #expect(back.start == a.start.adding(days: -1))
-        #expect(shifted.dayNumber(for: Self.date(2027, 2, 8, 12), timeZone: Self.tz) == nil)
-        #expect(shifted.dayNumber(for: Self.date(2027, 2, 9, 12), timeZone: Self.tz) == 1)
-    }
-
     @Test("Kararlar 8 / RM-FR-002: Yöntem Diyanet değilse gömülü kayıt yok sayılır, Ümmü'l-Kura kullanılır")
     func sourceSelectedByMethodNotCountry() {
         for method in CalculationMethod.allCases {
@@ -176,19 +157,13 @@ struct RamadanTests {
         #expect(firstMidnight.target?.kind == .sahur)
     }
 
-    @Test("RM-FR-005 / Kararlar 4: Kapatma yalnızca o yılın Ramazan'ı için geçerlidir")
-    func modeDisabledOnlyForThatYear() {
-        var settings = Self.istanbulSettings()
-        settings.setRamadanMode(enabled: false, hijriYear: 1448)
-        let mode = RamadanMode(settings: settings, bundled: [Self.bundled1448])
-        #expect(mode.activePeriod(at: Self.date(2027, 2, 10), timeZone: Self.tz) == nil)
-        #expect(mode.snapshot(at: Self.date(2027, 2, 10), schedule: Self.schedule()) == nil)
-        // Ertesi yıl mod yeniden açılır.
-        let next = RamadanCalendar.ummAlQuraPeriod(hijriYear: 1449)
-        #expect(mode.activePeriod(on: next.start.adding(days: 2)) != nil)
-
-        settings.setRamadanMode(enabled: true, hijriYear: 1448)
-        #expect(RamadanMode(settings: settings, bundled: [Self.bundled1448]).activePeriod(at: Self.date(2027, 2, 10), timeZone: Self.tz) != nil)
+    @Test("Ramazan modu kullanıcı ayarına bağlı değildir: yalnızca tarih aralığı belirler")
+    func modeDependsOnlyOnDates() {
+        let mode = RamadanMode(settings: Self.istanbulSettings(), bundled: [Self.bundled1448])
+        #expect(mode.activePeriod(at: Self.date(2027, 2, 10), timeZone: Self.tz)?.hijriYear == 1448)
+        #expect(mode.snapshot(at: Self.date(2027, 2, 10), schedule: Self.schedule()) != nil)
+        // Aralık dışında kapalıdır.
+        #expect(mode.activePeriod(at: Self.date(2027, 6, 1), timeZone: Self.tz) == nil)
     }
 
     @Test("RM-FR-010 / Kararlar 3: İmsakiye 30 gün kala ve Ramazan sürerken görünür")
@@ -243,23 +218,16 @@ struct RamadanTests {
     func settingsCodableMigration() throws {
         let legacy = #"{"method":"diyanet","verseEnabled":false,"onboardingCompleted":true,"contentSeed":7}"#
         let decoded = try JSONDecoder().decode(UserSettings.self, from: Data(legacy.utf8))
-        #expect(decoded.ramadanModeEnabled)
-        #expect(decoded.ramadanModeDisabledYear == nil)
-        #expect(decoded.ramadanOffset.isEmpty)
         #expect(decoded.sahurReminderMinutes == 0)
         #expect(!decoded.sahurPromptShown)
         #expect(!decoded.verseEnabled)
         #expect(decoded.onboardingCompleted)
 
         var s = UserSettings()
-        s.setRamadanMode(enabled: false, hijriYear: 1448)
-        s.ramadanOffset = [1448: -1, 1449: 1]
         s.sahurReminderMinutes = 45
         s.sahurPromptShown = true
         let round = try JSONDecoder().decode(UserSettings.self, from: JSONEncoder().encode(s))
         #expect(round == s)
-        #expect(!round.isRamadanModeEnabled(hijriYear: 1448))
-        #expect(round.isRamadanModeEnabled(hijriYear: 1449))
         #expect(UserSettings.sahurReminderOptions == [0, 30, 45, 60, 90])
     }
 }

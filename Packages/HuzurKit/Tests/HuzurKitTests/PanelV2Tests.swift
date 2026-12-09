@@ -21,7 +21,7 @@ struct PanelV2Tests {
         #expect(copy.string("formatted", arguments: [.text("İmsak"), .integer(5)], default: "Yerel") == "5 · İmsak")
     }
 
-    @Test func calcOverridesDefaultsAndDurationsButPreservesUserChoices() throws {
+    @Test func calcOverridesDefaultsAndDurations() throws {
         let embedded = EmbeddedDefaults.standard.data(for: .calc)
         let original = try #require(String(data: embedded, encoding: .utf8))
         let edited = original.replacingOccurrences(of: #""08:00""#, with: #""09:30""#)
@@ -36,11 +36,10 @@ struct PanelV2Tests {
         #expect(settings.calculator()?.parameters.fajrAngle == 16)
         #expect(calc.kerahat.afterSunriseMinutes == 20)
         settings.verseTime = TimeOfDay(hour: 10, minute: 0)
-        settings.method = .isna
         var restored = try JSONDecoder().decode(UserSettings.self, from: JSONEncoder().encode(settings))
         restored.calc = calc
         #expect(restored.verseTime == TimeOfDay(hour: 10, minute: 0))
-        #expect(restored.method == .isna)
+        #expect(restored.method == calc.defaults.method)
         let invalid = edited.replacingOccurrences(of: #""afterSunrise": 20"#, with: #""afterSunrise": 61"#)
         #expect(!RemoteBundleValidation.typed(.calc, Data(invalid.utf8)))
     }

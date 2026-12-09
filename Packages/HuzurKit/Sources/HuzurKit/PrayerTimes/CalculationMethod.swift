@@ -8,22 +8,6 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
     case hanafi
 
     public var shadowFactor: Double { self == .standard ? 1 : 2 }
-
-    public var displayName: String {
-        switch self {
-        case .standard: PanelText.string("Asr-ı evvel (Diyanet)")
-        case .hanafi: PanelText.string("Asr-ı sânî")
-        }
-    }
-
-    public var caption: String {
-        switch self {
-        case .standard:
-            PanelText.string("İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.")
-        case .hanafi:
-            PanelText.string("İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.")
-        }
-    }
 }
 
 /// Güneş konumunun (deklinasyon δ, zaman denklemi EqT) hangi anda hesaplandığı.
@@ -73,16 +57,6 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
     case diyanet, muslimWorldLeague, isna, ummAlQura, egypt
 
     public var id: String { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .diyanet: PanelText.string("Diyanet İşleri Başkanlığı (Türkiye)")
-        case .muslimWorldLeague: PanelText.string("Muslim World League")
-        case .isna: PanelText.string("ISNA (Kuzey Amerika)")
-        case .ummAlQura: PanelText.string("Ümmü'l-Kurâ (Mekke)")
-        case .egypt: PanelText.string("Mısır Genel Araştırma Kurumu")
-        }
-    }
 
     public var parameters: CalculationParameters {
         switch self {
