@@ -1,0 +1,256 @@
+{
+  "items": [
+    {
+      "id": "a001",
+      "kind": "ayet",
+      "text": "Allah, hiç kimseye gücünün yeteceğinden fazlasını yüklemez.",
+      "reference": "Bakara 2:286",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a002",
+      "kind": "ayet",
+      "text": "Şüphesiz zorlukla beraber bir kolaylık vardır. Gerçekten, zorlukla beraber bir kolaylık vardır.",
+      "reference": "İnşirâh 94:5-6",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a003",
+      "kind": "ayet",
+      "text": "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.",
+      "reference": "Ra'd 13:28",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a004",
+      "kind": "ayet",
+      "text": "Öyleyse yalnız beni anın ki ben de sizi anayım. Bana şükredin, sakın nankörlük etmeyin.",
+      "reference": "Bakara 2:152",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a005",
+      "kind": "ayet",
+      "text": "Ey iman edenler! Sabır ve namaz ile Allah'tan yardım dileyin. Şüphesiz Allah sabredenlerle beraberdir.",
+      "reference": "Bakara 2:153",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a006",
+      "kind": "ayet",
+      "text": "Kullarım sana beni sorduklarında bilsinler ki ben onlara çok yakınım. Bana dua edince, dua edenin dileğine karşılık veririm.",
+      "reference": "Bakara 2:186",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a007",
+      "kind": "ayet",
+      "text": "De ki: Ey kendilerinin aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümidinizi kesmeyin. Çünkü Allah bütün günahları bağışlar.",
+      "reference": "Zümer 39:53",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a008",
+      "kind": "ayet",
+      "text": "Namazı dosdoğru kıl. Çünkü namaz, hayâsızlıktan ve kötülükten alıkoyar. Allah'ı anmak elbette en büyük ibadettir.",
+      "reference": "Ankebût 29:45",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a009",
+      "kind": "ayet",
+      "text": "Kim Allah'a tevekkül ederse, O ona yeter.",
+      "reference": "Talâk 65:3",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a010",
+      "kind": "ayet",
+      "text": "Allah katında en değerliniz, O'na karşı gelmekten en çok sakınanınızdır.",
+      "reference": "Hucurât 49:13",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a011",
+      "kind": "ayet",
+      "text": "Gevşemeyin, üzülmeyin. Eğer gerçekten iman ediyorsanız en üstün olan sizsiniz.",
+      "reference": "Âl-i İmrân 3:139",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a012",
+      "kind": "ayet",
+      "text": "Ve de ki: Rabbim! İlmimi artır.",
+      "reference": "Tâhâ 20:114",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a013",
+      "kind": "ayet",
+      "text": "Erkek olsun kadın olsun, mümin olarak kim salih amel işlerse, ona mutlaka güzel bir hayat yaşatacağız.",
+      "reference": "Nahl 16:97",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "a014",
+      "kind": "ayet",
+      "text": "Rabbin, yalnız kendisine kulluk etmenizi ve anne babaya iyi davranmanızı kesin olarak emretti.",
+      "reference": "İsrâ 17:23",
+      "source": "Kur'ân-ı Kerîm",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h001",
+      "kind": "hadis",
+      "text": "Ameller ancak niyetlere göredir.",
+      "reference": "Buhârî, Bed'ü'l-vahy 1; Müslim, İmâre 155",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h002",
+      "kind": "hadis",
+      "text": "Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.",
+      "reference": "Buhârî, Fezâilü'l-Kur'ân 21",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h003",
+      "kind": "hadis",
+      "text": "Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.",
+      "reference": "Buhârî, İlim 11",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h004",
+      "kind": "hadis",
+      "text": "Müslüman, dilinden ve elinden Müslümanların emin olduğu kimsedir.",
+      "reference": "Buhârî, Îmân 4",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h005",
+      "kind": "hadis",
+      "text": "Sizden biriniz kendisi için istediğini kardeşi için de istemedikçe gerçek anlamda iman etmiş olmaz.",
+      "reference": "Buhârî, Îmân 7; Müslim, Îmân 71",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h006",
+      "kind": "hadis",
+      "text": "Temizlik imanın yarısıdır.",
+      "reference": "Müslim, Tahâret 1",
+      "source": "Müslim",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h007",
+      "kind": "hadis",
+      "text": "Allah'a ve ahiret gününe iman eden kimse ya hayır söylesin ya da sussun.",
+      "reference": "Buhârî, Edeb 31; Müslim, Îmân 74",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h008",
+      "kind": "hadis",
+      "text": "Merhamet etmeyene merhamet olunmaz.",
+      "reference": "Buhârî, Edeb 18; Müslim, Fedâil 65",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h009",
+      "kind": "hadis",
+      "text": "Güzel söz sadakadır.",
+      "reference": "Buhârî, Cihâd 128; Müslim, Zekât 56",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h010",
+      "kind": "hadis",
+      "text": "Kardeşinin yüzüne gülümsemen senin için bir sadakadır.",
+      "reference": "Tirmizî, Birr 36",
+      "source": "Tirmizî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h011",
+      "kind": "hadis",
+      "text": "Allah'a en sevimli gelen amel, az da olsa devamlı olanıdır.",
+      "reference": "Buhârî, Rikâk 18; Müslim, Müsâfirîn 218",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h012",
+      "kind": "hadis",
+      "text": "Güçlü kimse, güreşte rakibini yenen değil, öfkelendiği anda kendine hâkim olandır.",
+      "reference": "Buhârî, Edeb 76; Müslim, Birr 107",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h013",
+      "kind": "hadis",
+      "text": "Kim ilim öğrenmek için bir yola girerse, Allah ona cennete giden yolu kolaylaştırır.",
+      "reference": "Müslim, Zikir 38",
+      "source": "Müslim",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "h014",
+      "kind": "hadis",
+      "text": "Ne dersiniz, birinizin kapısının önünden bir nehir aksa ve o her gün bu nehirde beş defa yıkansa, üzerinde kirden bir şey kalır mı? İşte beş vakit namaz da böyledir; Allah onlarla günahları siler.",
+      "reference": "Buhârî, Mevâkît 6; Müslim, Mesâcid 283",
+      "source": "Buhârî",
+      "reviewed": true,
+      "reviewedAt": "2026-12-09T00:00:00Z"
+    }
+  ]
+}
