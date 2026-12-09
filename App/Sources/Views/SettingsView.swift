@@ -37,6 +37,7 @@ struct SettingsView: View {
                         value: model.tracking.enabled ? String(localized: "Açık") : String(localized: "Kapalı")
                     )
                 }
+                .accessibilityIdentifier("settings.prayerTracking")
 
                 // RC-FR-030: Canlı Etkinlik uzaktan kapatılabilir; bayrak yalnızca satırı gizler.
                 if model.remote.flags.liveActivity {

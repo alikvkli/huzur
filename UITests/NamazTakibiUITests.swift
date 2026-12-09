@@ -1,0 +1,63 @@
+import XCTest
+
+final class NamazTakibiUITests: XCTestCase {
+    @MainActor
+    func testTrackingVisibilityPersistenceAndPrayerTimeGate() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        defer { app.terminate() }
+
+        // İstanbul: Öğle vakti geçmiş, Yatsı vakti henüz girmemiş.
+        app.launchArguments = [
+            "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-uiTestCity", "İstanbul", "-uiTestNow", "2027-01-15T14:00:00+03:00",
+        ]
+        app.launch()
+
+        let noonRow = app.descendants(matching: .any)["home.prayerRow.ogle"]
+        let noon = app.buttons["home.prayerRow.ogle.check"]
+        let night = app.buttons["home.prayerRow.yatsi.check"]
+        XCTAssertTrue(noonRow.waitForExistence(timeout: 10))
+        XCTAssertFalse(noon.exists)
+        XCTAssertFalse(night.exists)
+
+        toggleTracking(in: app, from: "0", to: "1")
+        XCTAssertTrue(noon.waitForExistence(timeout: 10))
+        XCTAssertTrue(noon.isEnabled)
+        XCTAssertEqual(noon.label, "Öğle, kılınmadı")
+        noon.tap()
+        XCTAssertEqual(noon.label, "Öğle, kılındı")
+
+        XCTAssertTrue(night.exists)
+        XCTAssertFalse(night.isEnabled)
+        XCTAssertEqual(night.label, "Yatsı, kılınmadı")
+
+        toggleTracking(in: app, from: "1", to: "0")
+        XCTAssertTrue(noon.waitForNonExistence(timeout: 10))
+        XCTAssertFalse(night.exists)
+
+        toggleTracking(in: app, from: "0", to: "1")
+        XCTAssertTrue(noon.waitForExistence(timeout: 10))
+        XCTAssertEqual(noon.label, "Öğle, kılındı")
+    }
+
+    @MainActor
+    private func toggleTracking(in app: XCUIApplication, from currentValue: String, to newValue: String) {
+        let settings = app.buttons["Ayarlar"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+
+        let tracking = app.descendants(matching: .any).matching(identifier: "settings.prayerTracking").firstMatch
+        XCTAssertTrue(tracking.waitForExistence(timeout: 10))
+        tracking.tap()
+
+        let toggle = app.switches["Namaz takibi"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertEqual(toggle.value as? String, currentValue)
+        toggle.tap()
+        XCTAssertEqual(toggle.value as? String, newValue)
+
+        app.navigationBars.buttons["Ayarlar"].tap()
+        app.navigationBars.buttons["Tamam"].tap()
+    }
+}

@@ -5,6 +5,7 @@ struct QadaView: View {
     let model: AppModel
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 40
     @State private var editingPrayer: ObligatoryPrayer?
     @State private var countInput = ""
@@ -29,6 +30,12 @@ struct QadaView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        Text("Kaza namazları")
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(atmosphere.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Kalan toplam")
                             .font(.footnote)
@@ -36,6 +43,8 @@ struct QadaView: View {
                         Text(model.tracking.qada.total, format: .number)
                             .font(HuzurFont.heroClock(size: totalSize))
                             .foregroundStyle(atmosphere.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                         Text("Bu ay \(monthlyCount) kaza kılındı")
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
@@ -50,8 +59,8 @@ struct QadaView: View {
                     }
 
                     if let completion = lastCompletion {
-                        HStack {
-                            Text("\(completion.prayer.trackingName): 1 azaldı ·")
+                        rowLayout {
+                            Text("\(completion.prayer.trackingName): 1 azaldı")
                                 .foregroundStyle(atmosphere.inkSecondary)
                             Button {
                                 model.updateTracking {
@@ -74,8 +83,8 @@ struct QadaView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle("Kaza namazları")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : String(localized: "Kaza namazları"))
+        .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
         .sheet(item: $editingPrayer) { prayer in
             NavigationStack {
@@ -85,6 +94,7 @@ struct QadaView: View {
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
                         TextField("Kalan kaza sayısı", text: $countInput)
+                            .accessibilityLabel("Kalan kaza sayısı")
                             .keyboardType(.numberPad)
                             .font(HuzurFont.rowTime)
                             .foregroundStyle(atmosphere.ink)
@@ -130,10 +140,11 @@ struct QadaView: View {
 
     private func prayerRow(_ prayer: ObligatoryPrayer) -> some View {
         let count = model.tracking.qada.count(prayer)
-        return HStack {
+        return rowLayout {
             Text(prayer.trackingName)
                 .foregroundStyle(atmosphere.ink)
-            Spacer(minLength: 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
             Button {
                 countInput = String(count)
                 editingPrayer = prayer
@@ -144,8 +155,7 @@ struct QadaView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("\(prayer.trackingName) kaza sayısı")
-            .accessibilityValue(Text(count, format: .number))
+            .accessibilityLabel("\(prayer.trackingName), \(count) kaza kaldı")
             .accessibilityHint("Kaza sayısını düzenler")
 
             Button {
@@ -167,6 +177,13 @@ struct QadaView: View {
         }
         .font(HuzurFont.rowName)
         .buttonStyle(.plain)
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
+    }
+
+    private var rowLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
     }
 
     private var divider: some View {
