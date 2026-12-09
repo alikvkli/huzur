@@ -160,17 +160,21 @@ public final class AppModel {
     }
 
     @discardableResult
-    public func updateDhikr<Result>(_ mutate: (inout DhikrState) -> Result) -> Result {
+    public func updateDhikr<Result>(reloadWidget: Bool = true, _ mutate: (inout DhikrState) -> Result) -> Result {
         // Widget, modeldeki kopyadan sonra sayımı değiştirmiş olabilir (ZK-FR-032).
         let stored = dhikrStore.load()
         var updated = stored
         let result = mutate(&updated)
         if updated != stored {
             dhikrStore.save(updated)
-            WidgetCenter.shared.reloadTimelines(ofKind: "DhikrWidget")
+            if reloadWidget { reloadDhikrWidget() }
         }
         if updated != dhikr { dhikr = updated }
         return result
+    }
+
+    func reloadDhikrWidget() {
+        WidgetCenter.shared.reloadTimelines(ofKind: IncrementDhikrIntent.widgetKind)
     }
 
     func reloadDhikr() {

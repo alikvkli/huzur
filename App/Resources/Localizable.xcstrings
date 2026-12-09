@@ -112,6 +112,12 @@
     "+%lld dk" : {
 
     },
+    "/ %lld" : {
+
+    },
+    "/ %lld · %lld. tur" : {
+
+    },
     "0 dakika" : {
 
     },
@@ -119,6 +125,9 @@
 
     },
     "7 gün" : {
+
+    },
+    "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
 
     },
     "Adım %lld / %lld" : {
@@ -221,10 +230,16 @@
     "Bilinmiyor" : {
 
     },
+    "Bir azalt" : {
+
+    },
     "Bir gün sonra" : {
 
     },
     "Bir gün önce" : {
+
+    },
+    "Bitti" : {
 
     },
     "Bu ay %lld kaza kılındı" : {
@@ -272,6 +287,9 @@
     "Diyanet takvimi" : {
 
     },
+    "Dokunsal geri bildirim" : {
+
+    },
     "Durdur" : {
 
     },
@@ -279,6 +297,9 @@
 
     },
     "Dün, %@" : {
+
+    },
+    "Düzenle" : {
 
     },
     "Evet" : {
@@ -339,6 +360,18 @@
 
     },
     "Hayır" : {
+
+    },
+    "Hedef %lld" : {
+
+    },
+    "Hedef (isteğe bağlı)" : {
+
+    },
+    "Hedef yok" : {
+
+    },
+    "Hedefe ulaşıldı" : {
 
     },
     "Henüz Sorulmadı" : {
@@ -542,6 +575,15 @@
     "Sahur hatırlatması ister misiniz?" : {
 
     },
+    "Say" : {
+
+    },
+    "Sayım %lld" : {
+
+    },
+    "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
+
+    },
     "Ses" : {
 
     },
@@ -579,6 +621,9 @@
 
     },
     "Sorun giderme" : {
+
+    },
+    "Sıfırla" : {
 
     },
     "Sıradaki" : {
@@ -663,16 +708,49 @@
     "Vakitleriniz hazır" : {
 
     },
+    "Varsayılanları geri yükle" : {
+
+    },
+    "Vazgeç" : {
+
+    },
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
 
     },
     "Yatsı" : {
 
     },
+    "Yeni zikir" : {
+
+    },
+    "Yeni zikir ekle" : {
+
+    },
     "Yok" : {
 
     },
     "Zamana Duyarlı" : {
+
+    },
+    "Zikir adı" : {
+
+    },
+    "Zikir sıfırlansın mı?" : {
+
+    },
+    "Zikirler" : {
+
+    },
+    "Zikirmatik" : {
+
+    },
+    "Zikri düzenle" : {
+
+    },
+    "Zikri düzenler" : {
+
+    },
+    "Zikri seçer" : {
 
     },
     "artı %lld dakika" : {

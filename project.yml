@@ -37,6 +37,7 @@ targets:
       - path: Widgets/Sources
         excludes:
           - HuzurWidgets.swift
+          - DhikrWidget.swift
     settings:
       configs:
         Release:
