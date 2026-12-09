@@ -48,13 +48,19 @@ struct DhikrListView: View {
                     model.updateDhikr { $0.items.move(fromOffsets: source, toOffset: destination) }
                 }
 
-                Button("Yeni zikir ekle") { showingAdd = true }
-                    .font(HuzurFont.rowName)
-                    .foregroundStyle(atmosphere.accent)
-                    .frame(minHeight: 44)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                Button {
+                    showingAdd = true
+                } label: {
+                    Text("Yeni zikir ekle")
+                        .font(HuzurFont.rowName)
+                        .foregroundStyle(atmosphere.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("dhikr.list.add")
+                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -89,7 +95,6 @@ struct DhikrListView: View {
                 Text(dhikr.target?.formatted() ?? "—")
                     .font(HuzurFont.rowTime)
                     .foregroundStyle(atmosphere.inkSecondary)
-                    .accessibilityLabel(dhikr.target.map { Text("Hedef \($0)") } ?? Text("Hedef yok"))
                 Image(systemName: "checkmark")
                     .foregroundStyle(atmosphere.accent)
                     .opacity(selected ? 1 : 0)
@@ -99,6 +104,8 @@ struct DhikrListView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(dhikr.name))
+        .accessibilityValue(dhikr.target.map { Text("Hedef \($0)") } ?? Text("Hedef yok"))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityHint(editMode.isEditing ? Text("Zikri düzenler") : Text("Zikri seçer"))
     }

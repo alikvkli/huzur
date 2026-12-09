@@ -103,6 +103,7 @@ private struct DhikrWidgetView: View {
                     .font(HuzurFont.rowName.bold())
                 rectangularCount(dhikr)
                     .font(HuzurFont.rowTime)
+                    .minimumScaleFactor(0.25)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -117,6 +118,7 @@ private struct DhikrWidgetView: View {
                     .font(HuzurFont.heroClock(size: 48))
                     .lineLimit(1)
                     .minimumScaleFactor(0.25)
+                    .layoutPriority(1)
                 if let target = dhikr.target {
                     Text("/ \(target)")
                         .font(HuzurFont.heroLabel.monospacedDigit())
