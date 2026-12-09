@@ -5,7 +5,7 @@
 ## Faz 0 — Kararlar
 - [x] NT-T01 Açık sorular 5–6 için kullanıcı kararını al, spec'i güncelle (4 görsel taslakla NT-T03'te)
 - [ ] NT-T02 Açık sorular 1–3 (vitir, kaza hesaplama, vaktinde/kaza ayrımı) için ilmi inceleme (#39'a ekle), kararları spec'e işle
-- [ ] NT-T03 Görsel taslak (ana ekran işaret alanı, takip, kaza, ayarlar) — orkestratör hazırlar, kullanıcı onaylar
+- [x] NT-T03 Görsel taslak (ana ekran işaret alanı, takip, kaza, ayarlar) — orkestratör hazırlar, kullanıcı onaylar
 
 ## Faz A — HuzurKit çekirdeği
 - [x] NT-T10 [T] `ObligatoryPrayer` ve `Prayer` eşlemesi (`imsak → sabah`, `gunes → nil`)
@@ -16,11 +16,11 @@
 
 ## Faz B — Uygulama [P]
 - [x] NT-T20 `AppModel` takip durumu, kaydetme, açılışta prune
-- [ ] NT-T21 `HomeView` vakit satırı işaret alanı ve "Namaz takibi" satırı — NT-FR-010, 011, AC-1, AC-2
-- [ ] NT-T22 `PrayerTrackingView`: gün seçici, işaretleme, istatistik — NT-FR-012, 030
-- [ ] NT-T23 `QadaView` — NT-FR-020…022, 031
-- [ ] NT-T24 `PrayerTrackingSettingsView` ve kök Ayarlar satırı — NT-FR-001, 002
-- [ ] NT-T25 Metinleri String Catalog'a ekle — NT-NFR-004
+- [x] NT-T21 `HomeView` vakit satırı işaret alanı ve "Namaz takibi" satırı — NT-FR-010, 011, AC-1, AC-2
+- [x] NT-T22 `PrayerTrackingView`: gün seçici, işaretleme, istatistik — NT-FR-012, 030
+- [x] NT-T23 `QadaView` — NT-FR-020…022, 031
+- [x] NT-T24 `PrayerTrackingSettingsView` ve kök Ayarlar satırı — NT-FR-001, 002
+- [x] NT-T25 Metinleri String Catalog'a ekle — NT-NFR-004
 
 ## Faz D — Doğrulama
 - [ ] NT-T40 `swift test` + `xcodebuild` (App + Widgets)

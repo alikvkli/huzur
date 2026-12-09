@@ -1,0 +1,65 @@
+import HuzurKit
+import SwiftUI
+
+struct PrayerMarkButton: View {
+    static let hitSize: CGFloat = 44
+
+    let prayer: ObligatoryPrayer
+    let isMarked: Bool
+    let canMark: Bool
+    let atmosphere: Atmosphere
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Circle()
+                .fill(isMarked ? atmosphere.accent : .clear)
+                .overlay {
+                    if isMarked {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                    } else {
+                        Circle().strokeBorder(atmosphere.inkSecondary, lineWidth: 1)
+                    }
+                }
+                .frame(width: 22, height: 22)
+                .frame(width: Self.hitSize, height: Self.hitSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!canMark)
+        .opacity(canMark ? 1 : 0.3)
+        .accessibilityLabel(isMarked ? Text("\(prayer.trackingName), kılındı") : Text("\(prayer.trackingName), kılınmadı"))
+    }
+}
+
+struct PrayerTrackingLinkLabel: View {
+    let title: LocalizedStringKey
+    let atmosphere: Atmosphere
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(title)
+            Image(systemName: "chevron.forward")
+                .font(.caption.weight(.semibold))
+                .accessibilityHidden(true)
+        }
+        .font(HuzurFont.rowName)
+        .foregroundStyle(atmosphere.accent)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+extension ObligatoryPrayer {
+    var trackingName: String {
+        switch self {
+        case .sabah: String(localized: "Sabah")
+        case .ogle: String(localized: "Öğle")
+        case .ikindi: String(localized: "İkindi")
+        case .aksam: String(localized: "Akşam")
+        case .yatsi: String(localized: "Yatsı")
+        }
+    }
+}
