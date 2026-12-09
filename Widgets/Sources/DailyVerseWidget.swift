@@ -10,8 +10,8 @@ struct DailyVerseWidget: Widget {
         StaticConfiguration(kind: kind, provider: PrayerTimelineProvider()) { entry in
             DailyVerseWidgetView(entry: entry)
         }
-        .configurationDisplayName("Günün ayeti")
-        .description("Her gün bir ayet, meali ve künyesiyle.")
+        .configurationDisplayName(PanelText.string("Günün ayeti"))
+        .description(PanelText.string("Her gün bir ayet, meali ve künyesiyle."))
         .supportedFamilies([
             .systemMedium,
             .accessoryRectangular,

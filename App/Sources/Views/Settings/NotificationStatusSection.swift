@@ -14,13 +14,13 @@ struct NotificationStatusSection: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if model.healthSnapshot.authorizationStatus == .denied {
-                Button("Ayarlar'da aç") {
+                Button(PanelText.string("Ayarlar'da aç")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
                     }
                 }
             } else if model.healthSnapshot.authorizationStatus == .notDetermined {
-                Button("İzin ver") {
+                Button(PanelText.string("İzin ver")) {
                     Task { _ = await model.requestNotificationPermission() }
                 }
             }

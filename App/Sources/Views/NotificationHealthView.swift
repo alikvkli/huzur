@@ -15,7 +15,7 @@ struct NotificationHealthView: View {
             detailsSection
             refreshSection
         }
-        .navigationTitle("Sorun giderme")
+        .navigationTitle(PanelText.string("Sorun giderme"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.refreshHealthOnly()
@@ -30,7 +30,7 @@ struct NotificationHealthView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if isBackgroundRefreshDenied {
-                    Text("Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın.")
+                    Text(PanelText.string("Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -39,13 +39,13 @@ struct NotificationHealthView: View {
             .padding(.vertical, 4)
 
             if model.healthSnapshot.authorizationStatus == .denied {
-                Button("Ayarlar'da aç") {
+                Button(PanelText.string("Ayarlar'da aç")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         openURL(url)
                     }
                 }
             } else if model.healthSnapshot.authorizationStatus == .notDetermined {
-                Button("İzin ver") {
+                Button(PanelText.string("İzin ver")) {
                     Task {
                         _ = await model.requestNotificationPermission()
                     }
@@ -56,21 +56,21 @@ struct NotificationHealthView: View {
 
     private var detailsSection: some View {
         Section {
-            detailRow(title: String(localized: "İzin"), value: authorizationStatusText)
+            detailRow(title: PanelText.string("İzin"), value: authorizationStatusText)
             detailRow(
-                title: String(localized: "Zamana Duyarlı"),
-                value: model.healthSnapshot.timeSensitiveEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
+                title: PanelText.string("Zamana Duyarlı"),
+                value: model.healthSnapshot.timeSensitiveEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
             )
             detailRow(
-                title: String(localized: "Planlı bildirim"),
+                title: PanelText.string("Planlı bildirim"),
                 value: "\(model.healthSnapshot.pendingCount) / \(NotificationPlanner.systemLimit)"
             )
-            detailRow(title: String(localized: "Son planlanan"), value: lastDateText)
-            detailRow(title: String(localized: "Arka planda yenileme"), value: backgroundRefreshText)
+            detailRow(title: PanelText.string("Son planlanan"), value: lastDateText)
+            detailRow(title: PanelText.string("Arka planda yenileme"), value: backgroundRefreshText)
         } header: {
-            Text("Ayrıntılar")
+            Text(PanelText.string("Ayrıntılar"))
         } footer: {
-            Text("iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler.")
+            Text(PanelText.string("iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler."))
         }
     }
 
@@ -82,7 +82,7 @@ struct NotificationHealthView: View {
                 }
             } label: {
                 HStack {
-                    Text("Planı şimdi yenile")
+                    Text(PanelText.string("Planı şimdi yenile"))
                     Spacer()
                     if model.isRescheduling {
                         ProgressView()
@@ -96,22 +96,22 @@ struct NotificationHealthView: View {
     static func summarySentence(model: AppModel) -> String {
         switch model.healthSnapshot.authorizationStatus {
         case .denied:
-            return String(localized: "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin.")
+            return PanelText.string("Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin.")
         case .notDetermined:
-            return String(localized: "Bildirim izni henüz verilmedi.")
+            return PanelText.string("Bildirim izni henüz verilmedi.")
         case .authorized, .provisional, .ephemeral:
             if let lastDate = model.healthSnapshot.lastFireDate {
-                return String(localized: "Bildirimler \(formattedDayMonth(lastDate, timeZone: model.activeTimeZone)) tarihine kadar planlı.")
+                return PanelText.string("Bildirimler \(formattedDayMonth(lastDate, timeZone: model.activeTimeZone)) tarihine kadar planlı.", arguments: [.text("\(formattedDayMonth(lastDate, timeZone: model.activeTimeZone))")])
             }
             let anyEnabled = Prayer.allCases.contains { model.settings.preference(for: $0).enabled }
                 || model.settings.verseEnabled
                 || model.settings.hadithEnabled
             if !anyEnabled {
-                return String(localized: "Tüm bildirimler uygulama ayarlarından kapatılmış.")
+                return PanelText.string("Tüm bildirimler uygulama ayarlarından kapatılmış.")
             }
-            return String(localized: "Henüz planlanmış bildirim bulunmuyor.")
+            return PanelText.string("Henüz planlanmış bildirim bulunmuyor.")
         @unknown default:
-            return String(localized: "Bildirim durumu belirlenemedi.")
+            return PanelText.string("Bildirim durumu belirlenemedi.")
         }
     }
 
@@ -121,28 +121,28 @@ struct NotificationHealthView: View {
 
     private var authorizationStatusText: String {
         switch model.healthSnapshot.authorizationStatus {
-        case .authorized: String(localized: "Açık")
-        case .denied: String(localized: "Kapalı")
-        case .notDetermined: String(localized: "Henüz sorulmadı")
-        case .provisional: String(localized: "Geçici izin")
-        case .ephemeral: String(localized: "Kısa süreli izin")
-        @unknown default: String(localized: "Bilinmiyor")
+        case .authorized: PanelText.string("Açık")
+        case .denied: PanelText.string("Kapalı")
+        case .notDetermined: PanelText.string("Henüz sorulmadı")
+        case .provisional: PanelText.string("Geçici izin")
+        case .ephemeral: PanelText.string("Kısa süreli izin")
+        @unknown default: PanelText.string("Bilinmiyor")
         }
     }
 
     private var lastDateText: String {
         guard let date = model.healthSnapshot.lastFireDate else {
-            return String(localized: "Henüz planlanmadı")
+            return PanelText.string("Henüz planlanmadı")
         }
         return PrayerTimeFormat.dateTimeString(for: date, timeZone: model.activeTimeZone)
     }
 
     private var backgroundRefreshText: String {
         switch UIApplication.shared.backgroundRefreshStatus {
-        case .available: String(localized: "Açık")
-        case .denied: String(localized: "Kapalı")
-        case .restricted: String(localized: "Kısıtlı")
-        @unknown default: String(localized: "Bilinmiyor")
+        case .available: PanelText.string("Açık")
+        case .denied: PanelText.string("Kapalı")
+        case .restricted: PanelText.string("Kısıtlı")
+        @unknown default: PanelText.string("Bilinmiyor")
         }
     }
 
@@ -175,6 +175,6 @@ struct NotificationHealthView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(title): \(value)"))
+        .accessibilityLabel(Text(PanelText.string("\(title): \(value)", arguments: [.text("\(title)"), .text("\(value)")])))
     }
 }

@@ -282,10 +282,13 @@ extension RamadanCalendar {
 
     /// Paketteki ham kayıtlar (onaysızlar dahil; testlerde sapma raporu için).
     public static func loadBundledRecords() throws -> [BundledRamadanRecord] {
-        guard let url = Bundle.module.url(forResource: "ramadan_tr", withExtension: "json") else {
-            throw CocoaError(.fileNoSuchFile)
+        struct Seed: Decodable { let years: [BundledRamadanRecord] }
+        let data = EmbeddedDefaults.standard.data(for: .ramadan)
+        return try JSONDecoder().decode(Seed.self, from: data).years.map { year in
+            BundledRamadanRecord(hijriYear: year.hijriYear, start: year.start,
+                                 end: CivilDate(strictISO: year.end)?.adding(days: -1).description ?? year.end,
+                                 source: year.source, reviewed: year.reviewed)
         }
-        return try JSONDecoder().decode([BundledRamadanRecord].self, from: Data(contentsOf: url))
     }
 
     /// Kayıtları aralıklara çevirir; varsayılan olarak yalnızca onaylı ve geçerli kayıtlar. (RM-FR-050)

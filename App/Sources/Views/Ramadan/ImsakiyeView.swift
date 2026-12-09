@@ -100,17 +100,17 @@ struct ImsakiyeView: View {
         .atmosphereBackground(atmosphere)
         .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
         .environment(\.colorScheme, effectiveColorScheme)
-        .navigationTitle("İmsakiye")
+        .navigationTitle(PanelText.string("İmsakiye"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isModal {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(PanelText.string("Kapat")) { dismiss() }
                 }
             }
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: shareText(rows: rows)) {
-                    Text("Paylaş")
+                    Text(PanelText.string("Paylaş"))
                 }
                 .accessibilityIdentifier("imsakiye.share")
             }
@@ -121,8 +121,8 @@ struct ImsakiyeView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text("Gün").frame(width: dayColumnWidth, alignment: .leading)
-            Text("Tarih").frame(maxWidth: .infinity, alignment: .leading)
+            Text(PanelText.string("Gün")).frame(width: dayColumnWidth, alignment: .leading)
+            Text(PanelText.string("Tarih")).frame(maxWidth: .infinity, alignment: .leading)
             ForEach(visiblePrayers, id: \.self) { prayer in
                 Text(verbatim: prayer.displayName)
                     .fontWeight(isEmphasized(prayer) ? .semibold : .regular)
@@ -271,10 +271,10 @@ struct ImsakiyeView: View {
                 .compactMap { $0 }
                 .joined(separator: " · "))
             if period.isEstimated {
-                Text("Tarihler tahminidir")
+                Text(PanelText.string("Tarihler tahminidir"))
             }
             if period.offsetDays != 0 {
-                Text("Başlangıç \(abs(period.offsetDays)) gün kaydırıldı")
+                Text(PanelText.string("Başlangıç \(abs(period.offsetDays)) gün kaydırıldı", arguments: [.integer(abs(period.offsetDays))]))
             }
         }
         .font(.footnote)
@@ -324,7 +324,7 @@ struct ImsakiyeView: View {
 
     /// RM-NFR-002: "Ramazan'ın 12. günü, 23 Şubat Salı, İmsak 05:12, İftar 18:42" (+ ", bugün").
     private func accessibilityLabel(_ row: ImsakiyeRow, isToday: Bool, isExpanded: Bool) -> String {
-        let dayPart = copy.dayLine(row.day) ?? String(localized: "Gün \(row.day)")
+        let dayPart = copy.dayLine(row.day) ?? PanelText.string("Gün \(row.day)", arguments: [.integer(row.day)])
         var parts = [
             dayPart,
             Self.format(row.civilDate, timeZone: timeZone, pattern: "d MMMM EEEE"),
@@ -343,7 +343,7 @@ struct ImsakiyeView: View {
             parts.append(line)
         }
         if isToday {
-            parts.append(String(localized: "bugün"))
+            parts.append(PanelText.string("bugün"))
         }
         return parts.joined(separator: ", ")
     }
@@ -351,14 +351,14 @@ struct ImsakiyeView: View {
     /// RM-FR-014: düz metin tablo.
     private func shareText(rows: [ImsakiyeRow]) -> String {
         let place = [model.settings.method.shortName, model.settings.location?.name].compactMap { $0 }.joined(separator: " · ")
-        var lines = [String(localized: "İmsakiye · \(place)")]
-        lines.append(([String(localized: "Gün"), String(localized: "Tarih")] + Prayer.allCases.map(\.displayName)).joined(separator: "\t"))
+        var lines = [PanelText.string("İmsakiye · \(place)", arguments: [.text("\(place)")])]
+        lines.append(([PanelText.string("Gün"), PanelText.string("Tarih")] + Prayer.allCases.map(\.displayName)).joined(separator: "\t"))
         for row in rows {
             let times = Prayer.allCases.map { clock(row.times[$0]) }
             lines.append(([String(row.day), shortDate(row.civilDate)] + times).joined(separator: "\t"))
         }
         if period.isEstimated {
-            lines.append(String(localized: "Tarihler tahminidir"))
+            lines.append(PanelText.string("Tarihler tahminidir"))
         }
         return lines.joined(separator: "\n")
     }

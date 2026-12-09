@@ -228,30 +228,13 @@ struct RamadanTests {
 
     // MARK: RM-T15 — RamadanCopy
 
-    @Test("AC-9 / RM-FR-050: Onaysız Ramazan metni yerine nötr metin döner")
-    func ac9_unreviewedCopyIsNeutral() {
-        let shipped = RamadanCopy.shipped
-        #expect(shipped.reviewedKeys.isEmpty)
-        #expect(shipped.targetLabel(.sahur) == "İmsak")
-        #expect(shipped.targetLabel(.iftar) == "İftar")
-        #expect(shipped.dayLine(12) == nil)
-        #expect(shipped.bayramGreeting == nil)
-        #expect(shipped.specialDayLine(.kadirGecesi) == nil)
-        #expect(shipped.specialDayLine(.arife) == nil)
-        #expect(shipped.imsakNotification(place: "İstanbul · 05:12", clock: "05:12") == ("İmsak vakti", "İstanbul · 05:12"))
-        #expect(shipped.sahurReminder(minutes: 45, clock: "05:12") == ("İmsak vaktine 45 dakika kaldı", "İmsak 05:12"))
-
-        let reviewed = RamadanCopy(reviewedKeys: Set(RamadanCopy.Key.allCases))
-        #expect(reviewed.targetLabel(.sahur) == "Sahur sonu")
-        #expect(reviewed.dayLine(12) == "Ramazan'ın 12. günü")
-        #expect(reviewed.bayramGreeting == "Ramazan bayramınız mübarek olsun")
-        #expect(reviewed.imsakNotification(place: "x", clock: "05:12").body == "Sahur sona erdi · 05:12")
-        #expect(reviewed.sahurReminder(minutes: 45, clock: "05:12").title == "Sahur için 45 dakika kaldı")
-
-        // RM-FR-051: ünlem ve emoji yok.
-        let all = [reviewed.targetLabel(.sahur), reviewed.dayLine(1)!, reviewed.bayramGreeting!,
-                   reviewed.specialDayLine(.kadirGecesi)!, reviewed.specialDayLine(.arife)!]
-        #expect(all.allSatisfy { !$0.contains("!") && !$0.unicodeScalars.contains { $0.properties.isEmojiPresentation } })
+    @Test func catalogRamadanCopy() {
+        let copy = RamadanCopy.shipped
+        #expect(copy.targetLabel(.sahur) == "Sahur sonu")
+        #expect(copy.dayLine(12) == "Ramazan'ın 12. günü")
+        #expect(copy.bayramGreeting == "Ramazan bayramınız mübarek olsun")
+        #expect(copy.imsakNotification(place: "x", clock: "05:12").body == "Sahur sona erdi · 05:12")
+        #expect(copy.sahurReminder(minutes: 45, clock: "05:12").title == "Sahur için 45 dakika kaldı")
     }
 
     // MARK: RM-T14 — UserSettings

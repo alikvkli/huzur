@@ -77,7 +77,7 @@ struct RamadanHomeSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // RM-NFR-002: "İftar, saat 18:42, 2 saat 14 dakika sonra" tek öğe olarak okunur.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(label), saat \(clock), \(spokenRemaining)"))
+        .accessibilityLabel(Text(PanelText.string("\(label), saat \(clock), \(spokenRemaining)", arguments: [.text("\(label)"), .text("\(clock)"), .text("\(spokenRemaining)")])))
         .accessibilityIdentifier("home.ramadanHero")
     }
 
@@ -100,7 +100,7 @@ struct RamadanHomeSection: View {
             }
 
             if snapshot.period.isEstimated {
-                Text("Tarihler tahminidir")
+                Text(PanelText.string("Tarihler tahminidir"))
                     .font(.footnote)
                     .foregroundStyle(atmosphere.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +111,7 @@ struct RamadanHomeSection: View {
                 showingImsakiye = true
             } label: {
                 HStack(spacing: 4) {
-                    Text("İmsakiye")
+                    Text(PanelText.string("İmsakiye"))
                         .font(.subheadline.weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
                     Image(systemName: "chevron.right")
@@ -123,7 +123,7 @@ struct RamadanHomeSection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Ramazan'ın tüm günlerinin vakitlerini gösterir")
+            .accessibilityHint(PanelText.string("Ramazan'ın tüm günlerinin vakitlerini gösterir"))
             .accessibilityIdentifier("home.imsakiyeLink")
         }
     }
@@ -136,12 +136,12 @@ private struct SahurPromptView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Sahur hatırlatması ister misiniz?")
+            Text(PanelText.string("Sahur hatırlatması ister misiniz?"))
                 .font(.body)
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz.")
+            Text(PanelText.string("İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz."))
                 .font(.footnote)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +169,7 @@ private struct SahurPromptView: View {
                 $0.sahurPromptShown = true
             }
         } label: {
-            Text("Evet")
+            Text(PanelText.string("Evet"))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: true, vertical: false)
@@ -183,7 +183,7 @@ private struct SahurPromptView: View {
         Button {
             model.updateSettings { $0.sahurPromptShown = true }
         } label: {
-            Text("Hayır")
+            Text(PanelText.string("Hayır"))
                 .font(.body)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: true, vertical: false)

@@ -31,13 +31,13 @@ struct QadaView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if dynamicTypeSize.isAccessibilitySize {
-                        Text("Kaza namazları")
+                        Text(PanelText.string("Kaza namazları"))
                             .font(.largeTitle.bold())
                             .foregroundStyle(atmosphere.ink)
                             .accessibilityAddTraits(.isHeader)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Kalan toplam")
+                        Text(PanelText.string("Kalan toplam"))
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
                         Text(model.tracking.qada.total, format: .number)
@@ -45,7 +45,7 @@ struct QadaView: View {
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
-                        Text("Bu ay \(monthlyCount) kaza kılındı")
+                        Text(PanelText.string("Bu ay \(monthlyCount) kaza kılındı", arguments: [.integer(monthlyCount)]))
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
                     }
@@ -60,7 +60,7 @@ struct QadaView: View {
 
                     if let completion = lastCompletion {
                         rowLayout {
-                            Text("\(completion.prayer.trackingName): 1 azaldı")
+                            Text(PanelText.string("\(completion.prayer.trackingName): 1 azaldı", arguments: [.text("\(completion.prayer.trackingName)")]))
                                 .foregroundStyle(atmosphere.inkSecondary)
                             Button {
                                 model.updateTracking {
@@ -68,7 +68,7 @@ struct QadaView: View {
                                 }
                                 lastCompletion = nil
                             } label: {
-                                Text("Geri al")
+                                Text(PanelText.string("Geri al"))
                                     .foregroundStyle(atmosphere.accent)
                                     .frame(minWidth: 44, minHeight: 44)
                                     .contentShape(Rectangle())
@@ -83,18 +83,18 @@ struct QadaView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : String(localized: "Kaza namazları"))
+        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : PanelText.string("Kaza namazları"))
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
         .sheet(item: $editingPrayer) { prayer in
             NavigationStack {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("\(prayer.trackingName) için 0 ile 99999 arasında bir sayı girin.")
+                        Text(PanelText.string("\(prayer.trackingName) için 0 ile 99999 arasında bir sayı girin.", arguments: [.text("\(prayer.trackingName)")]))
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
-                        TextField("Kalan kaza sayısı", text: $countInput)
-                            .accessibilityLabel("Kalan kaza sayısı")
+                        TextField(PanelText.string("Kalan kaza sayısı"), text: $countInput)
+                            .accessibilityLabel(PanelText.string("Kalan kaza sayısı"))
                             .keyboardType(.numberPad)
                             .font(HuzurFont.rowTime)
                             .foregroundStyle(atmosphere.ink)
@@ -104,14 +104,14 @@ struct QadaView: View {
                     .padding(24)
                 }
                 .atmosphereBackground(atmosphere)
-                .navigationTitle("Kaza sayısını düzenle")
+                .navigationTitle(PanelText.string("Kaza sayısını düzenle"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("İptal") { editingPrayer = nil }
+                        Button(PanelText.string("İptal")) { editingPrayer = nil }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Kaydet") {
+                        Button(PanelText.string("Kaydet")) {
                             guard let count = parsedCount else { return }
                             model.updateTracking { $0.qada.set(prayer, to: count) }
                             if lastCompletion?.prayer == prayer { lastCompletion = nil }
@@ -155,8 +155,8 @@ struct QadaView: View {
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("\(prayer.trackingName), \(count) kaza kaldı")
-            .accessibilityHint("Kaza sayısını düzenler")
+            .accessibilityLabel(PanelText.string("\(prayer.trackingName), \(count) kaza kaldı", arguments: [.text("\(prayer.trackingName)"), .integer(count)]))
+            .accessibilityHint(PanelText.string("Kaza sayısını düzenler"))
 
             Button {
                 guard model.tracking.qada.count(prayer) > 0 else { return }
@@ -166,12 +166,12 @@ struct QadaView: View {
                 }
                 lastCompletion = completion
             } label: {
-                Text("Kıldım")
+                Text(PanelText.string("Kıldım"))
                     .foregroundStyle(atmosphere.accent)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("\(prayer.trackingName), 1 kaza kıldım")
+            .accessibilityLabel(PanelText.string("\(prayer.trackingName), 1 kaza kıldım", arguments: [.text("\(prayer.trackingName)")]))
             .disabled(count == 0)
             .opacity(count == 0 ? 0.3 : 1)
         }

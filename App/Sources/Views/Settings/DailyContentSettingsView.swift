@@ -8,7 +8,7 @@ struct DailyContentSettingsView: View {
         Form {
             Section {
                 Toggle(
-                    "Bildirim gönder",
+                    PanelText.string("Bildirim gönder"),
                     isOn: Binding(
                         get: { model.settings.verseEnabled },
                         set: { enabled in
@@ -19,22 +19,22 @@ struct DailyContentSettingsView: View {
 
                 if model.settings.verseEnabled {
                     DatePicker(
-                        "Saat",
+                        PanelText.string("Saat"),
                         selection: timeOfDayBinding(
                             get: { model.settings.verseTime },
                             set: { tod in model.updateSettings { $0.verseTime = tod } }
                         ),
                         displayedComponents: .hourAndMinute
                     )
-                    .accessibilityLabel("Günün ayeti bildirim saati")
+                    .accessibilityLabel(PanelText.string("Günün ayeti bildirim saati"))
                 }
             } header: {
-                Text("Günün ayeti")
+                Text(PanelText.string("Günün ayeti"))
             }
 
             Section {
                 Toggle(
-                    "Bildirim gönder",
+                    PanelText.string("Bildirim gönder"),
                     isOn: Binding(
                         get: { model.settings.hadithEnabled },
                         set: { enabled in
@@ -45,22 +45,22 @@ struct DailyContentSettingsView: View {
 
                 if model.settings.hadithEnabled {
                     DatePicker(
-                        "Saat",
+                        PanelText.string("Saat"),
                         selection: timeOfDayBinding(
                             get: { model.settings.hadithTime },
                             set: { tod in model.updateSettings { $0.hadithTime = tod } }
                         ),
                         displayedComponents: .hourAndMinute
                     )
-                    .accessibilityLabel("Günün hadisi bildirim saati")
+                    .accessibilityLabel(PanelText.string("Günün hadisi bildirim saati"))
                 }
             } header: {
-                Text("Günün hadisi")
+                Text(PanelText.string("Günün hadisi"))
             } footer: {
-                Text("Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir.")
+                Text(PanelText.string("Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir."))
             }
         }
-        .navigationTitle("Günün ayeti ve hadisi")
+        .navigationTitle(PanelText.string("Günün ayeti ve hadisi"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

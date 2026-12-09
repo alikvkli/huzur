@@ -7,8 +7,8 @@ struct DhikrWidget: Widget {
         StaticConfiguration(kind: IncrementDhikrIntent.widgetKind, provider: DhikrTimelineProvider()) { entry in
             DhikrWidgetView(entry: entry)
         }
-        .configurationDisplayName("Zikirmatik")
-        .description("Seçili zikri gösterir. Saymak için dokunun.")
+        .configurationDisplayName(PanelText.string("Zikirmatik"))
+        .description(PanelText.string("Seçili zikri gösterir. Saymak için dokunun."))
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
         .contentMarginsDisabled()
     }
@@ -25,7 +25,7 @@ private struct DhikrTimelineProvider: TimelineProvider {
         DhikrTimelineEntry(
             date: .now,
             isEnabled: true,
-            dhikr: Dhikr(name: String(localized: "Zikir"), target: 33, count: 12, rounds: 2)
+            dhikr: Dhikr(name: PanelText.string("Zikir"), target: 33, count: 12, rounds: 2)
         )
     }
 
@@ -38,7 +38,8 @@ private struct DhikrTimelineProvider: TimelineProvider {
     }
 
     private func currentEntry() -> DhikrTimelineEntry {
-        let isEnabled = EffectiveRemoteConfig.loadShared().flags.dhikr
+        let flags = EffectiveRemoteConfig.loadShared().flags
+        let isEnabled = flags.widgets && flags.dhikr
         return DhikrTimelineEntry(
             date: .now,
             isEnabled: isEnabled,
@@ -63,10 +64,10 @@ private struct DhikrWidgetView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Say")
+                .accessibilityLabel(PanelText.string("Say"))
                 .accessibilityValue(accessibilityValue(dhikr))
             } else if entry.isEnabled {
-                Text("Zikirmatik")
+                Text(PanelText.string("Zikirmatik"))
                     .font(HuzurFont.heroLabel)
                     .foregroundStyle(family == .systemSmall ? atmosphere.inkSecondary : .secondary)
             } else {
@@ -90,7 +91,7 @@ private struct DhikrWidgetView: View {
                 Text(dhikr.count, format: .number)
                     .font(HuzurFont.rowTime.weight(.semibold))
                 if let target = dhikr.target {
-                    Text("/\(target)")
+                    Text(PanelText.string("/\(target)", arguments: [.integer(target)]))
                         .font(.caption2.monospacedDigit())
                 }
             }
@@ -120,7 +121,7 @@ private struct DhikrWidgetView: View {
                     .minimumScaleFactor(0.25)
                     .layoutPriority(1)
                 if let target = dhikr.target {
-                    Text("/ \(target)")
+                    Text(PanelText.string("/ \(target)", arguments: [.integer(target)]))
                         .font(HuzurFont.heroLabel.monospacedDigit())
                         .foregroundStyle(atmosphere.inkSecondary)
                 }
@@ -134,9 +135,9 @@ private struct DhikrWidgetView: View {
     private func rectangularCount(_ dhikr: Dhikr) -> Text {
         if let target = dhikr.target {
             if dhikr.rounds > 0 {
-                Text("\(dhikr.count) / \(target) · \(dhikr.rounds). tur")
+                Text(PanelText.string("\(dhikr.count) / \(target) · \(dhikr.rounds). tur", arguments: [.integer(dhikr.count), .integer(target), .integer(dhikr.rounds)]))
             } else {
-                Text("\(dhikr.count) / \(target)")
+                Text(PanelText.string("\(dhikr.count) / \(target)", arguments: [.integer(dhikr.count), .integer(target)]))
             }
         } else {
             Text(dhikr.count, format: .number)
@@ -145,9 +146,9 @@ private struct DhikrWidgetView: View {
 
     private func accessibilityValue(_ dhikr: Dhikr) -> Text {
         if let target = dhikr.target {
-            Text("\(dhikr.name), sayım \(dhikr.count), hedef \(target), tamamlanan tur \(dhikr.rounds)")
+            Text(PanelText.string("\(dhikr.name), sayım \(dhikr.count), hedef \(target), tamamlanan tur \(dhikr.rounds)", arguments: [.text("\(dhikr.name)"), .integer(dhikr.count), .integer(target), .integer(dhikr.rounds)]))
         } else {
-            Text("\(dhikr.name), sayım \(dhikr.count)")
+            Text(PanelText.string("\(dhikr.name), sayım \(dhikr.count)", arguments: [.text("\(dhikr.name)"), .integer(dhikr.count)]))
         }
     }
 }

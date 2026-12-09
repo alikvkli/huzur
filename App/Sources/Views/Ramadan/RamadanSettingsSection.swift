@@ -8,7 +8,7 @@ struct RamadanSettingsSection: View {
     private var modeSummary: String {
         let mode = model.ramadanMode
         let year = mode.relevantHijriYear(at: AppClock.now, timeZone: model.activeTimeZone)
-        return model.settings.isRamadanModeEnabled(hijriYear: year) ? String(localized: "Açık") : String(localized: "Kapalı")
+        return model.settings.isRamadanModeEnabled(hijriYear: year) ? PanelText.string("Açık") : PanelText.string("Kapalı")
     }
 
     var body: some View {
@@ -21,7 +21,7 @@ struct RamadanSettingsSection: View {
                         .foregroundStyle(.secondary)
                 } label: {
                     Label {
-                        Text("Ramazan")
+                        Text(PanelText.string("Ramazan"))
                             .foregroundStyle(.primary)
                     } icon: {
                         Image(systemName: "moon")
@@ -39,7 +39,7 @@ struct RamadanSettingsSection: View {
                     ImsakiyeView(model: model, period: period)
                 } label: {
                     Label {
-                        Text("İmsakiye")
+                        Text(PanelText.string("İmsakiye"))
                             .foregroundStyle(.primary)
                     } icon: {
                         Image(systemName: "tablecells")

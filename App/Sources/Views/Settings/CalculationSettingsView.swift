@@ -10,14 +10,14 @@ struct CalculationSettingsView: View {
             Section {
                 ForEach(CalculationMethod.allCases, id: \.self) { method in
                     SettingsSelectionRow(
-                        title: method.displayName,
+                        title: model.remote.calc?.methods.first { $0.id == method }?.name ?? method.displayName,
                         isSelected: model.settings.method == method
                     ) {
                         model.updateSettings { $0.method = method }
                     }
                 }
             } footer: {
-                Text("Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin.")
+                Text(PanelText.string("Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin."))
             }
 
             Section {
@@ -31,7 +31,7 @@ struct CalculationSettingsView: View {
                     }
                 }
             } header: {
-                Text("İkindi hesabı")
+                Text(PanelText.string("İkindi hesabı"))
             }
 
             Section {
@@ -45,13 +45,13 @@ struct CalculationSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Vakit hesaplama")
+        .navigationTitle(PanelText.string("Vakit hesaplama"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private var adjustmentSummary: String {
         let count = model.settings.adjustments.values.filter { $0 != 0 }.count
-        return count == 0 ? String(localized: "Yok") : String(localized: "\(count) vakit")
+        return count == 0 ? PanelText.string("Yok") : PanelText.string("\(count) vakit", arguments: [.integer(count)])
     }
 }
 
@@ -87,34 +87,34 @@ struct PrayerAdjustmentsView: View {
                                 .foregroundStyle(value == 0 ? Color.secondary : Color.primary)
                         }
                     }
-                    .accessibilityLabel("\(prayer.displayName) dakika ayarı")
+                    .accessibilityLabel(PanelText.string("\(prayer.displayName) dakika ayarı", arguments: [.text("\(prayer.displayName)")]))
                     .accessibilityValue(accessibilityOffset(value))
                 }
             } footer: {
-                Text("Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın.")
+                Text(PanelText.string("Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın."))
             }
 
             if model.settings.adjustments.values.contains(where: { $0 != 0 }) {
                 Section {
-                    Button("Hepsini sıfırla", role: .destructive) {
+                    Button(PanelText.string("Hepsini sıfırla"), role: .destructive) {
                         model.updateSettings { $0.adjustments = [:] }
                     }
                 }
             }
         }
-        .navigationTitle("Dakika ayarı")
+        .navigationTitle(PanelText.string("Dakika ayarı"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func formattedOffset(_ minutes: Int) -> String {
-        if minutes > 0 { return String(localized: "+\(minutes) dk") }
+        if minutes > 0 { return PanelText.string("+\(minutes) dk", arguments: [.integer(minutes)]) }
         if minutes < 0 { return String(localized: "\u{2212}\(abs(minutes)) dk") }
         return "0"
     }
 
     private func accessibilityOffset(_ minutes: Int) -> String {
-        if minutes > 0 { return String(localized: "artı \(minutes) dakika") }
-        if minutes < 0 { return String(localized: "eksi \(abs(minutes)) dakika") }
-        return String(localized: "0 dakika")
+        if minutes > 0 { return PanelText.string("artı \(minutes) dakika", arguments: [.integer(minutes)]) }
+        if minutes < 0 { return PanelText.string("eksi \(abs(minutes)) dakika", arguments: [.integer(abs(minutes))]) }
+        return PanelText.string("0 dakika")
     }
 }

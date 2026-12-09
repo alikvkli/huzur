@@ -25,7 +25,7 @@ struct PrayerTrackingView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if dynamicTypeSize.isAccessibilitySize {
-                        Text("Namaz takibi")
+                        Text(PanelText.string("Namaz takibi"))
                             .font(.largeTitle.bold())
                             .foregroundStyle(atmosphere.ink)
                             .accessibilityAddTraits(.isHeader)
@@ -37,7 +37,7 @@ struct PrayerTrackingView: View {
                     NavigationLink {
                         QadaView(model: model)
                     } label: {
-                        PrayerTrackingLinkLabel(title: "Kaza namazları", atmosphere: atmosphere)
+                        PrayerTrackingLinkLabel(title: PanelText.string("Kaza namazları"), atmosphere: atmosphere)
                     }
                     .buttonStyle(.plain)
                 }
@@ -46,7 +46,7 @@ struct PrayerTrackingView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : String(localized: "Namaz takibi"))
+        .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : PanelText.string("Namaz takibi"))
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
@@ -61,7 +61,7 @@ struct PrayerTrackingView: View {
             }
             .disabled(day == oldest)
             .opacity(day == oldest ? 0.3 : 1)
-            .accessibilityLabel("Önceki gün")
+            .accessibilityLabel(PanelText.string("Önceki gün"))
 
             Text(dayTitle(day, today: today))
                 .font(HuzurFont.rowName)
@@ -77,7 +77,7 @@ struct PrayerTrackingView: View {
             }
             .disabled(day == today)
             .opacity(day == today ? 0.3 : 1)
-            .accessibilityLabel("Sonraki gün")
+            .accessibilityLabel(PanelText.string("Sonraki gün"))
         }
         .buttonStyle(.plain)
     }
@@ -99,8 +99,8 @@ struct PrayerTrackingView: View {
             format = format.year()
         }
         let title = date?.formatted(format) ?? day.description
-        if day == today { return String(localized: "Bugün, \(title)") }
-        if day == today.adding(days: -1) { return String(localized: "Dün, \(title)") }
+        if day == today { return PanelText.string("Bugün, \(title)", arguments: [.text("\(title)")]) }
+        if day == today.adding(days: -1) { return PanelText.string("Dün, \(title)", arguments: [.text("\(title)")]) }
         return title
     }
 
@@ -136,7 +136,7 @@ struct PrayerTrackingView: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(spacing: 6))
             headerLayout {
-                Text(showsThirtyDays ? LocalizedStringKey("Son 30 gün") : LocalizedStringKey("Son 7 gün"))
+                Text(PanelText.string(showsThirtyDays ? "Son 30 gün" : "Son 7 gün"))
                     .foregroundStyle(atmosphere.inkSecondary)
                     .accessibilityAddTraits(.isHeader)
                 if !dynamicTypeSize.isAccessibilitySize {
@@ -147,7 +147,7 @@ struct PrayerTrackingView: View {
                 Button {
                     showsThirtyDays.toggle()
                 } label: {
-                    Text(showsThirtyDays ? LocalizedStringKey("7 gün") : LocalizedStringKey("30 gün"))
+                    Text(PanelText.string(showsThirtyDays ? "7 gün" : "30 gün"))
                         .foregroundStyle(atmosphere.accent)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -159,11 +159,11 @@ struct PrayerTrackingView: View {
             divider
             ForEach(ObligatoryPrayer.allCases) { prayer in
                 if let count = stats.perPrayer[prayer] {
-                    statisticRow(prayer.trackingName, value: Text("\(count.performed) / \(count.total)"))
+                    statisticRow(prayer.trackingName, value: Text(PanelText.string("\(count.performed) / \(count.total)", arguments: [.integer(count.performed), .integer(count.total)])))
                     divider
                 }
             }
-            statisticRow(String(localized: "Toplam"), value: Text(
+            statisticRow(PanelText.string("Toplam"), value: Text(
                 (stats.ratio ?? 0).formatted(.percent.precision(.fractionLength(0)).locale(locale))
             ))
             .fontWeight(.semibold)

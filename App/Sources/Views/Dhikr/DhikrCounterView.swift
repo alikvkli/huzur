@@ -32,14 +32,14 @@ struct DhikrCounterView: View {
         VStack(spacing: 0) {
             HStack {
                 Button(action: { dismiss() }) {
-                    Label("Geri", systemImage: "chevron.left")
+                    Label(PanelText.string("Geri"), systemImage: "chevron.left")
                         .frame(minHeight: 44)
                 }
                 Spacer()
                 Button {
                     showingList = true
                 } label: {
-                    Text("Zikirler").frame(minHeight: 44)
+                    Text(PanelText.string("Zikirler")).frame(minHeight: 44)
                 }
             }
             .font(HuzurFont.rowName)
@@ -63,9 +63,9 @@ struct DhikrCounterView: View {
 
                         if let target = dhikr.target {
                             if dhikr.rounds > 0 {
-                                Text("/ \(target) · \(dhikr.rounds). tur")
+                                Text(PanelText.string("/ \(target) · \(dhikr.rounds). tur", arguments: [.integer(target), .integer(dhikr.rounds)]))
                             } else {
-                                Text("/ \(target)")
+                                Text(PanelText.string("/ \(target)", arguments: [.integer(target)]))
                             }
                         }
                     }
@@ -77,7 +77,7 @@ struct DhikrCounterView: View {
                     .contentShape(Rectangle())
                 }
                 .foregroundStyle(atmosphere.ink)
-                .accessibilityLabel("Say")
+                .accessibilityLabel(PanelText.string("Say"))
                 .accessibilityValue(countAccessibilityValue(dhikr))
                 .accessibilityIdentifier("dhikr.count")
 
@@ -89,7 +89,7 @@ struct DhikrCounterView: View {
                         model.updateDhikr(reloadWidget: false) { $0.updateSelected { $0.decrement() } }
                         needsWidgetReload = true
                     } label: {
-                        Text("Bir azalt").frame(minHeight: 44)
+                        Text(PanelText.string("Bir azalt")).frame(minHeight: 44)
                     }
                     .disabled(dhikr.count == 0)
                     .opacity(dhikr.count == 0 ? 0.5 : 1)
@@ -101,7 +101,7 @@ struct DhikrCounterView: View {
                     Button {
                         confirmingReset = true
                     } label: {
-                        Text("Sıfırla").frame(minHeight: 44)
+                        Text(PanelText.string("Sıfırla")).frame(minHeight: 44)
                     }
                     .disabled(dhikr.count == 0 && dhikr.rounds == 0)
                     .opacity(dhikr.count == 0 && dhikr.rounds == 0 ? 0.5 : 1)
@@ -110,7 +110,7 @@ struct DhikrCounterView: View {
                 .font(HuzurFont.rowName)
                 .foregroundStyle(atmosphere.accent)
             } else {
-                Button("Yeni zikir ekle") { showingEditor = true }
+                Button(PanelText.string("Yeni zikir ekle")) { showingEditor = true }
                     .font(HuzurFont.rowName)
                     .foregroundStyle(atmosphere.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -126,12 +126,12 @@ struct DhikrCounterView: View {
         .sheet(isPresented: $showingEditor) {
             DhikrEditView(model: model, atmosphere: atmosphere)
         }
-        .confirmationDialog("Zikir sıfırlansın mı?", isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button("Sıfırla", role: .destructive) {
+        .confirmationDialog(PanelText.string("Zikir sıfırlansın mı?"), isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button(PanelText.string("Sıfırla"), role: .destructive) {
                 model.updateDhikr(reloadWidget: false) { $0.updateSelected { $0.reset() } }
                 needsWidgetReload = true
             }
-            Button("Vazgeç", role: .cancel) {}
+            Button(PanelText.string("Vazgeç"), role: .cancel) {}
         }
         .onChange(of: isCounterVisible, initial: true) { _, visible in
             if visible {
@@ -157,15 +157,15 @@ struct DhikrCounterView: View {
             }
         }
         if event == .targetReached, UIAccessibility.isVoiceOverRunning {
-            AccessibilityNotification.Announcement(String(localized: "Hedefe ulaşıldı")).post()
+            AccessibilityNotification.Announcement(PanelText.string("Hedefe ulaşıldı")).post()
         }
     }
 
     private func countAccessibilityValue(_ dhikr: Dhikr) -> Text {
         if let target = dhikr.target {
-            Text("Sayım \(dhikr.count), hedef \(target), tamamlanan tur \(dhikr.rounds)")
+            Text(PanelText.string("Sayım \(dhikr.count), hedef \(target), tamamlanan tur \(dhikr.rounds)", arguments: [.integer(dhikr.count), .integer(target), .integer(dhikr.rounds)]))
         } else {
-            Text("Sayım \(dhikr.count)")
+            Text(PanelText.string("Sayım \(dhikr.count)", arguments: [.integer(dhikr.count)]))
         }
     }
 

@@ -21,7 +21,9 @@ extension DailyContentSelector {
 extension EffectiveRemoteConfig {
     /// App Group önbelleğinden (yoksa gömülüden) salt okuma; ağ yok (RC-NFR-003).
     public static func loadShared() -> EffectiveRemoteConfig {
-        load(cache: RemoteCache.appGroup())
+        let remote = load(cache: RemoteCache.appGroup())
+        PanelText.update(remote.remoteCopy)
+        return remote
     }
 
     /// Birleşik Ramazan dönemleriyle mod (bayraktan bağımsız; ayarlar ekranı için).

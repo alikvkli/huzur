@@ -6,17 +6,17 @@ struct DhikrSettingsView: View {
 
     var body: some View {
         Form {
-            Toggle("Dokunsal geri bildirim", isOn: Binding(
+            Toggle(PanelText.string("Dokunsal geri bildirim"), isOn: Binding(
                 get: { model.dhikr.hapticsEnabled },
                 set: { enabled in model.updateDhikr { $0.hapticsEnabled = enabled } }
             ))
 
-            Button("Varsayılanları geri yükle") {
-                guard let catalog = try? DhikrCatalog.bundled() else { return }
+            Button(PanelText.string("Varsayılanları geri yükle")) {
+                guard let catalog = model.remote.dhikr?.catalog else { return }
                 model.updateDhikr { catalog.restoreDefaults(in: &$0) }
             }
         }
-        .navigationTitle("Zikirmatik")
+        .navigationTitle(PanelText.string("Zikirmatik"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

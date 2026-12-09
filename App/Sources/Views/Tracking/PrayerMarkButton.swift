@@ -33,12 +33,12 @@ struct PrayerMarkButton: View {
         .buttonStyle(.plain)
         .disabled(!canMark)
         .opacity(canMark ? 1 : 0.3)
-        .accessibilityLabel(isMarked ? Text("\(prayer.trackingName), kılındı") : Text("\(prayer.trackingName), kılınmadı"))
+        .accessibilityLabel(isMarked ? Text(PanelText.string("\(prayer.trackingName), kılındı", arguments: [.text("\(prayer.trackingName)")])) : Text(PanelText.string("\(prayer.trackingName), kılınmadı", arguments: [.text("\(prayer.trackingName)")])))
     }
 }
 
 struct PrayerTrackingLinkLabel: View {
-    let title: LocalizedStringKey
+    let title: String
     let atmosphere: Atmosphere
 
     var body: some View {
@@ -58,11 +58,11 @@ struct PrayerTrackingLinkLabel: View {
 extension ObligatoryPrayer {
     var trackingName: String {
         switch self {
-        case .sabah: String(localized: "Sabah")
-        case .ogle: String(localized: "Öğle")
-        case .ikindi: String(localized: "İkindi")
-        case .aksam: String(localized: "Akşam")
-        case .yatsi: String(localized: "Yatsı")
+        case .sabah: PanelText.string("Sabah")
+        case .ogle: PanelText.string("Öğle")
+        case .ikindi: PanelText.string("İkindi")
+        case .aksam: PanelText.string("Akşam")
+        case .yatsi: PanelText.string("Yatsı")
         }
     }
 }

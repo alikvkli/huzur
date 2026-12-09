@@ -165,24 +165,16 @@ struct RamadanNotificationsTests {
         #expect(outside.filter { $0.prayer == .aksam }.allSatisfy { $0.title == "Akşam vakti" })
     }
 
-    @Test("AC-9 / RM-FR-050: Onaysızken bildirimlerde Sahur/bayram/gün metni görünmez; onaylıyken görünür")
-    func ac9_noUnreviewedTextInNotifications() {
+    @Test("Ramazan bildirimleri katalogdaki sahur metnini kullanır")
+    func catalogTextInNotifications() {
         let settings = Self.fullSettings()
         let now = RamadanTests.date(2027, 2, 10, 1, 0)
         let days = Self.days(from: RamadanTests.date(2027, 2, 10), count: 3)
         var planner = NotificationPlanner(horizonDays: 3)
         planner.budget = 1_000
-        let shipped = planner.plan(now: now, days: days, settings: settings, timeZone: Self.tz, content: Self.sampleItem, ramadan: Self.ramadanClosure())
-        let texts = shipped.flatMap { [$0.title, $0.body] }
-        for banned in ["Sahur", "sahur", "Ramazan'ın", "bayram", "Kadir"] {
-            #expect(!texts.contains { $0.contains(banned) }, "\(banned)")
-        }
-        let sahur = shipped.filter { $0.kind == .sahur }
-        #expect(sahur.allSatisfy { $0.title == "İmsak vaktine 45 dakika kaldı" && $0.body.hasPrefix("İmsak ") })
-
-        let reviewed = planner.plan(now: now, days: days, settings: settings, timeZone: Self.tz, content: Self.sampleItem,
-                                    ramadan: Self.ramadanClosure(), copy: RamadanCopy(reviewedKeys: Set(RamadanCopy.Key.allCases)))
-        #expect(reviewed.contains { $0.kind == .sahur && $0.title == "Sahur için 45 dakika kaldı" })
-        #expect(reviewed.contains { $0.prayer == .imsak && $0.kind == .prayer && $0.body.hasPrefix("Sahur sona erdi · ") })
+        let notifications = planner.plan(now: now, days: days, settings: settings, timeZone: Self.tz,
+                                         content: Self.sampleItem, ramadan: Self.ramadanClosure())
+        #expect(notifications.contains { $0.kind == .sahur && $0.title == "Sahur için 45 dakika kaldı" })
+        #expect(notifications.contains { $0.prayer == .imsak && $0.kind == .prayer && $0.body.hasPrefix("Sahur sona erdi · ") })
     }
 }

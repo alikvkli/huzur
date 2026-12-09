@@ -41,8 +41,8 @@ struct PrayerTimelineEntry: TimelineEntry {
         let verse = selector.item(.ayet, on: now) ?? DailyItem(
             id: "a003",
             kind: .ayet,
-            text: String(localized: "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur."),
-            reference: String(localized: "Ra'd 13:28"),
+            text: PanelText.string("Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur."),
+            reference: PanelText.string("Ra'd 13:28"),
             reviewed: true
         )
         return PrayerTimelineEntry(
@@ -65,22 +65,24 @@ struct PrayerTimelineProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PrayerTimelineEntry) -> Void) {
-        let settings = SettingsStore().load()
+        let remote = EffectiveRemoteConfig.loadShared()
+        let settings = SettingsStore().load(calc: remote.calc)
         if context.isPreview && settings.location == nil {
             completion(.sample())
             return
         }
-        completion(Self.makeEntry(at: .now, settings: settings))
+        completion(Self.makeEntry(at: .now, settings: settings, remote: remote))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerTimelineEntry>) -> Void) {
         let now = Date.now
-        let settings = SettingsStore().load()
+        let remote = EffectiveRemoteConfig.loadShared()
+        let settings = SettingsStore().load(calc: remote.calc)
 
-        guard let location = settings.location,
+        guard remote.flags.widgets, let location = settings.location,
               let schedule = settings.safeSchedule()
         else {
-            let entry = Self.makeEntry(at: now, settings: settings)
+            let entry = Self.makeEntry(at: now, settings: settings, remote: remote)
             let retryDate = now.addingTimeInterval(3600)
             completion(Timeline(entries: [entry], policy: .after(retryDate)))
             return
@@ -105,7 +107,6 @@ struct PrayerTimelineProvider: TimelineProvider {
 
         let sortedDates = transitionDates.sorted()
         // RC-NFR-003: widget yalnızca App Group önbelleğini okur; ağ isteği yapmaz.
-        let remote = EffectiveRemoteConfig.loadShared()
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
 
         let mode = remote.activeRamadanMode(settings: settings)
@@ -113,7 +114,7 @@ struct PrayerTimelineProvider: TimelineProvider {
             let dayTimes = schedule.day(entryDate)
             let current = schedule.current(at: entryDate)
             let next = schedule.next(after: entryDate)
-            let verse = selector.item(.ayet, on: entryDate)
+            let verse = remote.flags.dailyContent ? selector.item(.ayet, on: entryDate) : nil
             return PrayerTimelineEntry(
                 date: entryDate,
                 locationName: location.name,
@@ -124,7 +125,7 @@ struct PrayerTimelineProvider: TimelineProvider {
                 nextPrayer: next.prayer,
                 nextPrayerDate: next.date,
                 verse: verse,
-                ramadan: RamadanDisplay(snapshot: mode?.snapshot(at: entryDate, schedule: schedule))
+                ramadan: RamadanDisplay(snapshot: mode?.snapshot(at: entryDate, schedule: schedule), copy: remote.ramadanCopy)
             )
         }
 
@@ -132,13 +133,12 @@ struct PrayerTimelineProvider: TimelineProvider {
         completion(Timeline(entries: entries, policy: .after(lastDate)))
     }
 
-    private static func makeEntry(at date: Date, settings: UserSettings) -> PrayerTimelineEntry {
+    private static func makeEntry(at date: Date, settings: UserSettings, remote: EffectiveRemoteConfig) -> PrayerTimelineEntry {
         let timeZone = settings.location?.timeZone ?? .current
-        let remote = EffectiveRemoteConfig.loadShared()
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
-        let verse = selector.item(.ayet, on: date)
+        let verse = remote.flags.widgets && remote.flags.dailyContent ? selector.item(.ayet, on: date) : nil
 
-        guard let location = settings.location,
+        guard remote.flags.widgets, let location = settings.location,
               let schedule = settings.safeSchedule()
         else {
             return PrayerTimelineEntry(
@@ -167,7 +167,7 @@ struct PrayerTimelineProvider: TimelineProvider {
             nextPrayer: next.prayer,
             nextPrayerDate: next.date,
             verse: verse,
-            ramadan: RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: date, schedule: schedule))
+            ramadan: RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: date, schedule: schedule), copy: remote.ramadanCopy)
         )
     }
 }

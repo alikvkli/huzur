@@ -15,6 +15,8 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
     public let copy: CopyBundle?
     public let announcements: AnnouncementsBundle?
     public let cities: CitiesBundle?
+    public let calc: CalcBundle?
+    public let dhikr: DhikrBundle?
 
     public init(values: RemoteValues, embedded: EmbeddedDefaults = .standard) {
         let embeddedConfig = try? ConfigBundle.decode(embedded.data(for: .config))
@@ -28,6 +30,8 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         copy = Self.decode(CopyBundle.self, values, embedded)
         announcements = Self.decode(AnnouncementsBundle.self, values, embedded)
         cities = Self.decode(CitiesBundle.self, values, embedded)
+        calc = Self.decode(CalcBundle.self, values, embedded)
+        dhikr = Self.decode(DhikrBundle.self, values, embedded)
     }
 
     /// Yalnızca gömülü varsayılanlar (önbellek yok ya da uzak kapı kapalı).
@@ -42,6 +46,10 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
 
     // MARK: - Birleşik değerler
 
+    public var kerahatCalculator: KerahatCalculator {
+        KerahatCalculator(configuration: calc?.kerahat ?? .default)
+    }
+
     public var cityOverrides: CityOverrides { CityOverrides(bundle: cities) }
 
     /// Gömülü havuzla birleşik içerik (RC-FR-032).
@@ -54,9 +62,9 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         RamadanCalendar.mergedPeriods(remote: ramadan)
     }
 
-    /// Onay kapısı uzak onaylarla açılmış Ramazan metinleri (RC-FR-034).
+    public var remoteCopy: RemoteCopy { RemoteCopy(bundle: copy) }
     public var ramadanCopy: RamadanCopy {
-        RamadanCopy.shipped.merged(with: copy)
+        RamadanCopy(bundle: copy)
     }
 
     /// Uygulama sürümü desteklenen en düşük sürümden eskiyse güncelleme notu (RC-FR-031).
@@ -66,7 +74,8 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
 
     /// Gösterilecek duyuru (RC-FR-035).
     public func announcement(at date: Date, appVersion: AppVersion, dismissed: Set<String>) -> Announcement? {
-        AnnouncementPicker(bundle: announcements).current(at: date, appVersion: appVersion, dismissed: dismissed)
+        guard flags.announcements else { return nil }
+        return AnnouncementPicker(bundle: announcements).current(at: date, appVersion: appVersion, dismissed: dismissed)
     }
 
     private static func decode<B: RemoteBundle>(_ type: B.Type, _ values: RemoteValues, _ embedded: EmbeddedDefaults) -> B? {
@@ -87,6 +96,8 @@ extension RemoteBundleValidation {
         case .ramadan: (try? RamadanBundle.decode(data)) != nil
         case .copy: (try? CopyBundle.decode(data)) != nil
         case .announcements: (try? AnnouncementsBundle.decode(data)) != nil
+        case .calc: (try? CalcBundle.decode(data)) != nil
+        case .dhikr: (try? DhikrBundle.decode(data)) != nil
         case .cities: (try? CitiesBundle.decode(data)) != nil
         }
     }

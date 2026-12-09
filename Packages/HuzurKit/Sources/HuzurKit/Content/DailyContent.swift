@@ -2,7 +2,7 @@ import Foundation
 
 /// Ayet veya hadis. (FR-030…FR-033, Anayasa III)
 public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
-    public enum Kind: String, Codable, Sendable { case ayet, hadis }
+    public enum Kind: String, Codable, Sendable { case ayet, hadis, dua }
 
     public let id: String
     public let kind: Kind
@@ -11,16 +11,24 @@ public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
     public let reference: String
     /// İlmi kontrolden geçti mi? `false` ise asla gösterilmez. (FR-033)
     public let reviewed: Bool
+    public let date: CivilDate?
 
-    public init(id: String, kind: Kind, text: String, reference: String, reviewed: Bool) {
+    public init(id: String, kind: Kind, text: String, reference: String, reviewed: Bool, date: CivilDate? = nil) {
         self.id = id
         self.kind = kind
         self.text = text
         self.reference = reference
         self.reviewed = reviewed
+        self.date = date
     }
 
-    public var title: String { kind == .ayet ? String(localized: "Günün Ayeti") : String(localized: "Günün Hadisi") }
+    public var title: String {
+        switch kind {
+        case .ayet: PanelText.string("Günün Ayeti")
+        case .hadis: PanelText.string("Günün Hadisi")
+        case .dua: PanelText.string("Günün Duası")
+        }
+    }
 
     public var shareText: String { "\(text)\n\(reference)" }
 
@@ -42,13 +50,10 @@ public struct ContentRepository: Sendable {
         self.items = items.filter(\.isPublishable)
     }
 
-    /// Paket içindeki `content_tr.json` dosyasından yükler.
+    /// Gömülü içerik paketinden yükler.
     public static func bundled() throws -> ContentRepository {
-        guard let url = Bundle.module.url(forResource: "content_tr", withExtension: "json") else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        let data = try Data(contentsOf: url)
-        return ContentRepository(items: try JSONDecoder().decode([DailyItem].self, from: data))
+        let bundle = try ContentBundle.decode(EmbeddedDefaults.standard.data(for: .content))
+        return ContentRepository(items: bundle.items.map(\.dailyItem))
     }
 
     public func items(of kind: DailyItem.Kind) -> [DailyItem] {
@@ -73,7 +78,10 @@ public struct DailyContentSelector: Sendable {
     }
 
     public func item(_ kind: DailyItem.Kind, on date: Date) -> DailyItem? {
-        let pool = repository.items(of: kind)
+        let civilDate = CivilDate(date, timeZone: timeZone)
+        let items = repository.items(of: kind)
+        if let pinned = items.first(where: { $0.date == civilDate }) { return pinned }
+        let pool = items.filter { $0.date == nil }
         guard !pool.isEmpty else { return nil }
         let n = pool.count
         let d = ((dayIndex(date) % n) + n) % n

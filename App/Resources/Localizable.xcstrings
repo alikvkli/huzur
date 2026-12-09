@@ -431,6 +431,9 @@
     "Günün Ayeti" : {
       "extractionState" : "manual"
     },
+    "Günün Duası" : {
+      "extractionState" : "manual"
+    },
     "Günün Hadisi" : {
       "extractionState" : "manual"
     },
@@ -559,6 +562,9 @@
     },
     "Kaza sayısını düzenler" : {
 
+    },
+    "Kerahat vakti" : {
+      "extractionState" : "manual"
     },
     "Kilit ekranı" : {
 

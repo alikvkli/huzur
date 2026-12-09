@@ -14,7 +14,7 @@ struct PrayerTrackingSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Toggle("Namaz takibi", isOn: Binding(
+                Toggle(PanelText.string("Namaz takibi"), isOn: Binding(
                     get: { model.tracking.enabled },
                     set: { enabled in
                         let today = DayKey(date: AppClock.now, timeZone: model.activeTimeZone)
@@ -32,7 +32,7 @@ struct PrayerTrackingSettingsView: View {
                 Button {
                     confirmsDeletion = true
                 } label: {
-                    Text("Tüm takip verisini sil")
+                    Text(PanelText.string("Tüm takip verisini sil"))
                         .foregroundStyle(atmosphere.accent)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -44,16 +44,16 @@ struct PrayerTrackingSettingsView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle("Namaz takibi")
+        .navigationTitle(PanelText.string("Namaz takibi"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
-        .alert("Tüm takip verisi silinsin mi?", isPresented: $confirmsDeletion) {
-            Button("İptal", role: .cancel) {}
-            Button("Sil", role: .destructive) {
+        .alert(PanelText.string("Tüm takip verisi silinsin mi?"), isPresented: $confirmsDeletion) {
+            Button(PanelText.string("İptal"), role: .cancel) {}
+            Button(PanelText.string("Sil"), role: .destructive) {
                 model.deleteTrackingData()
             }
         } message: {
-            Text("Namaz işaretleri ve kaza sayıları silinecek.")
+            Text(PanelText.string("Namaz işaretleri ve kaza sayıları silinecek."))
         }
     }
 }

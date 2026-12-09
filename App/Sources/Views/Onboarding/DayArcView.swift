@@ -38,7 +38,7 @@ struct DayArcView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Prayer.allCases, id: \.self) { prayer in
                         let clock = clocks?[prayer]
-                        Text("\(prayer.displayName) \(clock ?? "--:--")")
+                        Text(PanelText.string("\(prayer.displayName) \(clock ?? "--:--")", arguments: [.text("\(prayer.displayName)"), .text("\(clock ?? "--:--")")]))
                             .font(.body.weight(prayer == next ? .semibold : .regular))
                             .foregroundStyle(atmosphere.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -193,9 +193,9 @@ struct DayArcView: View {
 
     private func spokenTime(_ prayer: Prayer, clock: String?) -> String {
         if let clock {
-            return String(localized: "\(prayer.displayName) \(clock)")
+            return PanelText.string("\(prayer.displayName) \(clock)", arguments: [.text("\(prayer.displayName)"), .text("\(clock)")])
         }
-        return String(localized: "\(prayer.displayName) henüz hesaplanmadı")
+        return PanelText.string("\(prayer.displayName) henüz hesaplanmadı", arguments: [.text("\(prayer.displayName)")])
     }
 }
 

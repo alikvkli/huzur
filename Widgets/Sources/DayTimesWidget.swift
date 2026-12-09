@@ -10,8 +10,8 @@ struct DayTimesWidget: Widget {
         StaticConfiguration(kind: kind, provider: PrayerTimelineProvider()) { entry in
             DayTimesWidgetView(entry: entry)
         }
-        .configurationDisplayName("Bugünün vakitleri")
-        .description("Günün altı vaktini ve sıradakini gösterir.")
+        .configurationDisplayName(PanelText.string("Bugünün vakitleri"))
+        .description(PanelText.string("Günün altı vaktini ve sıradakini gösterir."))
         .supportedFamilies([
             .systemMedium,
         ])

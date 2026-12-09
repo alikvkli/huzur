@@ -31,13 +31,42 @@ public struct CityOverride: Sendable, Hashable, Decodable {
 public struct CitiesBundle: RemoteBundle, Hashable {
     public static let kind = BundleKind.cities
 
+    public struct Item: Sendable, Hashable, Decodable, Identifiable {
+        public let plateCode: Int
+        public let name: String
+        public let featured: Bool
+        public let coordinates: Coordinates
+        public var id: Int { plateCode }
+
+        private enum CodingKeys: String, CodingKey { case name, featured }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let location = try CityOverride(from: decoder)
+            plateCode = location.plateCode
+            coordinates = location.coordinates
+            name = try c.decodeNonBlankString(forKey: .name)
+            featured = try c.decode(Bool.self, forKey: .featured)
+        }
+    }
+
+    public let items: [Item]
     public let overrides: [CityOverride]
 
-    private enum CodingKeys: String, CodingKey { case overrides }
+    private enum CodingKeys: String, CodingKey { case items, overrides }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        overrides = try c.decode([LossyElement<CityOverride>].self, forKey: .overrides).compactMap(\.value)
+        if c.contains(.items) {
+            items = try c.decode([Item].self, forKey: .items)
+            guard Set(items.map(\.plateCode)) == Set(CityOverride.plateCodeRange), items.count == 81 else {
+                throw RemoteBundleValidationError("Şehir paketi 81 benzersiz il içermeli")
+            }
+            overrides = []
+        } else {
+            items = []
+            overrides = try c.decode([LossyElement<CityOverride>].self, forKey: .overrides).compactMap(\.value)
+        }
     }
 }
 
@@ -52,6 +81,7 @@ public struct CityOverrides: Sendable, Hashable {
         for item in bundle?.overrides ?? [] where map[item.plateCode] == nil {
             map[item.plateCode] = item.coordinates
         }
+        for item in bundle?.items ?? [] { map[item.plateCode] = item.coordinates }
         byPlate = map
     }
 

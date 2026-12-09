@@ -125,8 +125,8 @@ public struct NotificationPlanner: Sendable {
                 guard pref.enabled else { continue }
                 let clock = time.string(from: date)
                 let place = if let locationName { "\(locationName) · \(clock)" } else { clock }
-                var title = prayer == .gunes ? String(localized: "Güneş doğdu") : String(localized: "\(prayer.displayName) vakti")
-                var body = prayer == .gunes ? String(localized: "\(place) · Kerahat vakti başladı.") : place
+                var title = prayer == .gunes ? PanelText.string("Güneş doğdu") : PanelText.string("\(prayer.displayName) vakti", arguments: [.text("\(prayer.displayName)")])
+                var body = prayer == .gunes ? PanelText.string("\(place) · Kerahat vakti başladı.", arguments: [.text("\(place)")]) : place
                 if isRamadanDay, prayer == .aksam {
                     (title, body) = copy.iftarNotification(place: place)
                 } else if isRamadanDay, prayer == .imsak {
@@ -147,7 +147,7 @@ public struct NotificationPlanner: Sendable {
                         id: "reminder-\(prayer.rawValue)-\(key)",
                         kind: .reminder,
                         fireDate: date.addingTimeInterval(-Double(pref.reminderMinutes) * 60),
-                        title: String(localized: "\(prayer.displayName) vaktine \(pref.reminderMinutes) dakika kaldı"),
+                        title: PanelText.string("\(prayer.displayName) vaktine \(pref.reminderMinutes) dakika kaldı", arguments: [.text("\(prayer.displayName)"), .integer(pref.reminderMinutes)]),
                         body: place,
                         sound: pref.sound == .silent ? .silent : .system,
                         isTimeSensitive: true,
@@ -186,8 +186,8 @@ public struct NotificationPlanner: Sendable {
             id: "fallback",
             kind: .fallback,
             fireDate: last.fireDate.addingTimeInterval(60),
-            title: String(localized: "Bildirimler yakında duracak"),
-            body: String(localized: "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın."),
+            title: PanelText.string("Bildirimler yakında duracak"),
+            body: PanelText.string("Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın."),
             sound: .system,
             isTimeSensitive: true,
             prayer: nil

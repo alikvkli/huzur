@@ -10,8 +10,8 @@ struct NextPrayerWidget: Widget {
         StaticConfiguration(kind: kind, provider: PrayerTimelineProvider()) { entry in
             NextPrayerWidgetView(entry: entry)
         }
-        .configurationDisplayName("Sıradaki vakit")
-        .description("Sıradaki namaz vaktini ve ne kadar kaldığını gösterir.")
+        .configurationDisplayName(PanelText.string("Sıradaki vakit"))
+        .description(PanelText.string("Sıradaki namaz vaktini ve ne kadar kaldığını gösterir."))
         .supportedFamilies([
             .accessoryInline,
             .accessoryCircular,

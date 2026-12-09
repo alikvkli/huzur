@@ -35,12 +35,8 @@ public struct DhikrCatalog: Sendable {
         self.init(entries: try JSONDecoder().decode([DhikrCatalogEntry].self, from: data))
     }
 
-    /// Paket içindeki `dhikr_tr.json` dosyasından yükler.
     public static func bundled() throws -> DhikrCatalog {
-        guard let url = Bundle.module.url(forResource: "dhikr_tr", withExtension: "json") else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        return try DhikrCatalog(data: Data(contentsOf: url))
+        try DhikrBundle.decode(EmbeddedDefaults.standard.data(for: .dhikr)).catalog
     }
 
     /// Katalogdaki zikirler, sıfır sayımla.

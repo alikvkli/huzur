@@ -21,6 +21,9 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
     public var onLocationEmitted: (@MainActor (SavedLocation) -> Void)?
 
     @ObservationIgnored
+    var cities = TurkishCities.all
+
+    @ObservationIgnored
     private let manager = CLLocationManager()
     @ObservationIgnored
     private var lastBaselineCoordinates: Coordinates?
@@ -68,7 +71,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
         case .denied, .restricted:
             isRequestingLocation = false
             forceNextEmission = false
-            lastErrorMessage = String(localized: "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz.")
+            lastErrorMessage = PanelText.string("Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz.")
         @unknown default:
             isRequestingLocation = false
             forceNextEmission = false
@@ -93,7 +96,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
                 pendingAuthorizationLocationRequest = false
                 isRequestingLocation = false
                 forceNextEmission = false
-                lastErrorMessage = String(localized: "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz.")
+                lastErrorMessage = PanelText.string("Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz.")
             }
         default:
             break
@@ -112,7 +115,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
             return
         }
 
-        let placeName = TurkishCities.offlineLocationName(for: latest)
+        let placeName = TurkishCities.offlineLocationName(for: latest, cities: cities)
         let safeElevation = max(0, latest.verticalAccuracy >= 0 ? latest.altitude : 0)
         let coordinates = Coordinates(
             latitude: latest.coordinate.latitude,
@@ -134,7 +137,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
         }
         isRequestingLocation = false
         forceNextEmission = false
-        lastErrorMessage = String(localized: "Konum alınamadı. Şehir seçerek devam edebilirsiniz.")
+        lastErrorMessage = PanelText.string("Konum alınamadı. Şehir seçerek devam edebilirsiniz.")
     }
 
     public static func shouldEmit(

@@ -83,11 +83,14 @@ struct HomeView: View {
             }
             .environment(\.colorScheme, systemColorScheme)
         }
-        .sheet(isPresented: $showingFavorites) {
+        .sheet(isPresented: Binding(
+            get: { showingFavorites && model.remote.flags.favorites },
+            set: { showingFavorites = $0 }
+        )) {
             DailyFavoritesView(model: model, atmosphere: atmosphere)
         }
         .sheet(isPresented: $showingCityPicker) {
-            CityPickerView(selectedLocationName: model.settings.location?.name) { city in
+            CityPickerView(cities: model.cityItems, selectedLocationName: model.settings.location?.name) { city in
                 model.selectCity(city)
             }
             .environment(\.colorScheme, systemColorScheme)
@@ -151,8 +154,8 @@ struct HomeView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Şehir: \(cityName)")
-            .accessibilityHint("Şehri değiştirmek için dokunun")
+            .accessibilityLabel(PanelText.string("Şehir: \(cityName)", arguments: [.text("\(cityName)")]))
+            .accessibilityHint(PanelText.string("Şehri değiştirmek için dokunun"))
         }
     }
 
@@ -171,7 +174,7 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Zikirmatik")
+                .accessibilityLabel(PanelText.string("Zikirmatik"))
                 .accessibilityIdentifier("home.dhikr")
             }
 
@@ -189,23 +192,25 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Kıble")
+                .accessibilityLabel(PanelText.string("Kıble"))
                 .accessibilityIdentifier("home.qibla")
             }
 
-            Button {
-                showingFavorites = true
-            } label: {
-                Image(systemName: "bookmark")
-                    .accessibilityHidden(true)
-                    .font(.body)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .foregroundStyle(atmosphere.ink)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            if model.remote.flags.favorites {
+                Button {
+                    showingFavorites = true
+                } label: {
+                    Image(systemName: "bookmark")
+                        .accessibilityHidden(true)
+                        .font(.body)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .foregroundStyle(atmosphere.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(PanelText.string("Favoriler"))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Favoriler")
 
             Button {
                 showingSettings = true
@@ -219,7 +224,7 @@ struct HomeView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Ayarlar")
+            .accessibilityLabel(PanelText.string("Ayarlar"))
         }
     }
 
@@ -269,8 +274,18 @@ struct HomeView: View {
                 .padding(.top, 36)
         }
 
+        if model.remote.flags.kerahat,
+           let today = model.todayTimes,
+           let interval = model.remote.kerahatCalculator.intervals(for: today).first(where: { $0.contains(now) }) {
+            Text(PanelText.string("Kerahat vakti"))
+                .font(HuzurFont.sectionLabel)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .accessibilityValue(PrayerTimeFormat.clockString(for: interval.end, timeZone: model.activeTimeZone))
+                .padding(.top, 12)
+        }
+
         if let verse = model.todayVerse {
-            DailyTextSection("Günün ayeti", item: verse, model: model, atmosphere: atmosphere)
+            DailyTextSection(PanelText.string("Günün ayeti"), item: verse, model: model, atmosphere: atmosphere)
                 .padding(.top, 40)
         }
 
@@ -283,8 +298,13 @@ struct HomeView: View {
                     .accessibilityHidden(true)
             }
 
-            DailyTextSection("Günün hadisi", item: hadith, model: model, atmosphere: atmosphere)
+            DailyTextSection(PanelText.string("Günün hadisi"), item: hadith, model: model, atmosphere: atmosphere)
                 .padding(.top, model.todayVerse != nil ? 32 : 40)
+        }
+
+        if let dua = model.todayDua {
+            DailyTextSection(dua.title, item: dua, model: model, atmosphere: atmosphere)
+                .padding(.top, 40)
         }
     }
 
@@ -294,7 +314,7 @@ struct HomeView: View {
         let spokenRemaining = RemainingTimeFormatter.accessibilityString(from: now, to: next.date)
 
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Sıradaki vakit")
+            Text(PanelText.string("Sıradaki vakit"))
                 .font(HuzurFont.heroLabel)
                 .foregroundStyle(atmosphere.inkSecondary)
 
@@ -314,7 +334,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(spokenRemaining)")
+        .accessibilityLabel(PanelText.string("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(spokenRemaining)", arguments: [.text("\(next.prayer.displayName)"), .text("\(clockText)"), .text("\(spokenRemaining)")]))
         .accessibilityIdentifier("home.nextPrayer")
     }
 
@@ -353,11 +373,11 @@ struct HomeView: View {
                     .accessibilityHidden(true)
             }
 
-            if model.tracking.enabled {
+            if model.remote.flags.tracking && model.tracking.enabled {
                 NavigationLink {
                     PrayerTrackingView(model: model)
                 } label: {
-                    PrayerTrackingLinkLabel(title: "Namaz takibi", atmosphere: atmosphere)
+                    PrayerTrackingLinkLabel(title: PanelText.string("Namaz takibi"), atmosphere: atmosphere)
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
@@ -376,7 +396,7 @@ struct HomeView: View {
         HStack(spacing: 10) {
             prayerRowDetails(prayer: prayer, timeString: timeString, isCurrent: isCurrent, isPast: isPast)
 
-            if model.tracking.enabled {
+            if model.remote.flags.tracking && model.tracking.enabled {
                 if let trackedPrayer = ObligatoryPrayer(prayer) {
                     PrayerMarkButton(
                         prayer: trackedPrayer,
@@ -450,22 +470,22 @@ struct HomeView: View {
 
     private func rowAccessibilityLabel(prayer: Prayer, timeString: String, isCurrent: Bool, isPast: Bool) -> String {
         if isCurrent {
-            return String(localized: "\(prayer.displayName), saat \(timeString), şu anki vakit")
+            return PanelText.string("\(prayer.displayName), saat \(timeString), şu anki vakit", arguments: [.text("\(prayer.displayName)"), .text("\(timeString)")])
         }
         if isPast {
-            return String(localized: "\(prayer.displayName), saat \(timeString), geçti")
+            return PanelText.string("\(prayer.displayName), saat \(timeString), geçti", arguments: [.text("\(prayer.displayName)"), .text("\(timeString)")])
         }
-        return String(localized: "\(prayer.displayName), saat \(timeString)")
+        return PanelText.string("\(prayer.displayName), saat \(timeString)", arguments: [.text("\(prayer.displayName)"), .text("\(timeString)")])
     }
 
     private var emptyStateContent: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Şehrinizi seçin")
+            Text(PanelText.string("Şehrinizi seçin"))
                 .font(HuzurFont.heroName)
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin.")
+            Text(PanelText.string("Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin."))
                 .font(.body)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -473,7 +493,7 @@ struct HomeView: View {
             Button {
                 showingCityPicker = true
             } label: {
-                Text("Şehir seçin")
+                Text(PanelText.string("Şehir seçin"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(atmosphere.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 50)

@@ -8,11 +8,11 @@ public enum ObligatoryPrayer: String, CaseIterable, Codable, CodingKeyRepresenta
 
     public var displayName: String {
         switch self {
-        case .sabah: "Sabah"
-        case .ogle: "Öğle"
-        case .ikindi: "İkindi"
-        case .aksam: "Akşam"
-        case .yatsi: "Yatsı"
+        case .sabah: PanelText.string("Sabah")
+        case .ogle: PanelText.string("Öğle")
+        case .ikindi: PanelText.string("İkindi")
+        case .aksam: PanelText.string("Akşam")
+        case .yatsi: PanelText.string("Yatsı")
         }
     }
 

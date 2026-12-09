@@ -105,21 +105,21 @@ enum QiblaStrings {
     static func direction(relative: Double) -> String {
         switch QiblaDirection(relative: relative) {
         case .facing:
-            String(localized: "Kıbleye dönüksünüz")
+            PanelText.string("Kıbleye dönüksünüz")
         case let .right(degrees):
-            String(localized: "Kıble sağınızda, \(degrees) derece")
+            PanelText.string("Kıble sağınızda, \(degrees) derece", arguments: [.integer(degrees)])
         case let .left(degrees):
-            String(localized: "Kıble solunuzda, \(degrees) derece")
+            PanelText.string("Kıble solunuzda, \(degrees) derece", arguments: [.integer(degrees)])
         case .behind:
-            String(localized: "Kıble arkanızda")
+            PanelText.string("Kıble arkanızda")
         }
     }
 
     static func accuracy(_ accuracy: HeadingAccuracy) -> String {
         switch accuracy {
-        case .good: String(localized: "Pusula doğruluğu iyi")
-        case .weak: String(localized: "Pusula doğruluğu zayıf")
-        case .unreliable: String(localized: "Pusula doğruluğu güvenilmez")
+        case .good: PanelText.string("Pusula doğruluğu iyi")
+        case .weak: PanelText.string("Pusula doğruluğu zayıf")
+        case .unreliable: PanelText.string("Pusula doğruluğu güvenilmez")
         }
     }
 }
@@ -141,9 +141,9 @@ enum QiblaLocationSource: Equatable {
     var caption: String {
         switch self {
         case .device:
-            String(localized: "Bulunduğunuz konuma göre")
+            PanelText.string("Bulunduğunuz konuma göre")
         case let .city(name, _):
-            String(localized: "Seçili şehir: \(name)")
+            PanelText.string("Seçili şehir: \(name)", arguments: [.text("\(name)")])
         }
     }
 

@@ -11,17 +11,17 @@ public enum AsrMethod: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .standard: String(localized: "Asr-ı evvel (Diyanet)")
-        case .hanafi: String(localized: "Asr-ı sânî")
+        case .standard: PanelText.string("Asr-ı evvel (Diyanet)")
+        case .hanafi: PanelText.string("Asr-ı sânî")
         }
     }
 
     public var caption: String {
         switch self {
         case .standard:
-            String(localized: "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.")
+            PanelText.string("İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.")
         case .hanafi:
-            String(localized: "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.")
+            PanelText.string("İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.")
         }
     }
 }
@@ -76,11 +76,11 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
 
     public var displayName: String {
         switch self {
-        case .diyanet: String(localized: "Diyanet İşleri Başkanlığı (Türkiye)")
-        case .muslimWorldLeague: String(localized: "Muslim World League")
-        case .isna: String(localized: "ISNA (Kuzey Amerika)")
-        case .ummAlQura: String(localized: "Ümmü'l-Kurâ (Mekke)")
-        case .egypt: String(localized: "Mısır Genel Araştırma Kurumu")
+        case .diyanet: PanelText.string("Diyanet İşleri Başkanlığı (Türkiye)")
+        case .muslimWorldLeague: PanelText.string("Muslim World League")
+        case .isna: PanelText.string("ISNA (Kuzey Amerika)")
+        case .ummAlQura: PanelText.string("Ümmü'l-Kurâ (Mekke)")
+        case .egypt: PanelText.string("Mısır Genel Araştırma Kurumu")
         }
     }
 

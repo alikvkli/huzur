@@ -2,11 +2,6 @@ import Foundation
 
 /// Her `kind` için uygulama paketine gömülü varsayılan paket gövdesi (Anayasa II, RC-FR-023).
 ///
-/// Gövdeler sözleşme §3.2 paket biçimindedir (`Resources/remote_defaults/remote_default_{kind}.json`).
-/// `content`, `ramadan`, `copy` için gömülü varsayılan "uzak ek yok"tur (`items`/`years`/`strings` boş):
-/// bu türlerin asıl gömülü verisi (`content_tr.json`, `ramadan_tr.json`, `RamadanCopy`) yerinde kalır ve
-/// Faz C birleştiricileri uzak paketi onunla birleştirir (RC-FR-032…034).
-/// `config.flags.metrics` gömülü değeri Açık soru 1 karara bağlanana kadar `false`tur (RC-FR-055).
 public struct EmbeddedDefaults: Sendable, Equatable {
     private let bundles: [BundleKind: Data]
 
@@ -20,16 +15,7 @@ public struct EmbeddedDefaults: Sendable, Equatable {
     }
 
     /// HuzurKit kaynaklarındaki gömülü varsayılanlar.
-    public static let standard: EmbeddedDefaults = {
-        var bundles: [BundleKind: Data] = [:]
-        for kind in BundleKind.allCases {
-            if let url = Bundle.module.url(forResource: "remote_default_\(kind.rawValue)", withExtension: "json"),
-               let data = try? Data(contentsOf: url) {
-                bundles[kind] = data
-            }
-        }
-        return EmbeddedDefaults(bundles: bundles)
-    }()
+    public static let standard = EmbeddedDefaults(bundles: embeddedSeed)
 }
 
 /// Tüm `kind`'lar için etkin değerler (RC-FR-023). Öncelik: geçerli önbellek → gömülü varsayılan.
