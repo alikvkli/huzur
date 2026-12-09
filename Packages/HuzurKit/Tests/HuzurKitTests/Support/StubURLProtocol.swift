@@ -79,6 +79,8 @@ final class StubServer: Sendable {
     func makeSession(timeouts: RemoteConfigClient.Timeouts = .standard) -> URLSession {
         let configuration = RemoteConfigClient.makeSessionConfiguration(timeouts: timeouts)
         configuration.protocolClasses = [StubURLProtocol.self]
+        // Tur süresinden bağımsız: zaman aşımı testleri URLSession'ın kendi kaynak zaman aşımına yarışmasın.
+        configuration.timeoutIntervalForResource = 30
         return URLSession(configuration: configuration)
     }
 

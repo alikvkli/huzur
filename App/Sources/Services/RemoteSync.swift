@@ -18,12 +18,17 @@ enum AppRemote {
 
     static let cache = RemoteCache.appGroup()
 
+    /// Etkin ezan sesi adının tek kaynağı (§8.5): planlayıcılar adı buradan alır.
+    static let adhanStore = AdhanSoundStore.library(defaults: groupDefaults)
+
     static let sync = RemoteSync(
         endpoints: endpoints,
         cache: cache,
         appVersion: appVersion,
         stateStore: UserDefaultsRemoteSyncStateStore(defaults: groupDefaults),
-        metricsPersistence: UserDefaultsMetricsPersistence(defaults: groupDefaults)
+        metricsPersistence: UserDefaultsMetricsPersistence(defaults: groupDefaults),
+        adhanStore: adhanStore,
+        adhanConvert: AdhanSoundStore.convertWithAVFoundation
     )
 
     /// App, widget ve arka plan görevinin paylaştığı `UserDefaults`.

@@ -233,6 +233,7 @@ struct DependencyAuditTests {
             "ActivityKit",
             "AlarmKit",
             "AppIntents",
+            "AVFoundation",
             "BackgroundTasks",
             "CoreLocation",
             "HuzurKit",

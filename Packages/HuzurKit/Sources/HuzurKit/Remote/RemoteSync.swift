@@ -113,6 +113,8 @@ public actor RemoteSync {
     private let client: RemoteConfigClient?
     private let metrics: MetricsClient?
     private let cache: RemoteCache?
+    private let adhan: (store: AdhanSoundStore, convert: AdhanSoundStore.Convert)?
+    private let baseURL: URL?
     private let stateStore: any RemoteSyncStateStore
     private let now: @Sendable () -> Date
 
@@ -130,6 +132,8 @@ public actor RemoteSync {
         verifier: SignatureVerifier = TrustedKeys.production,
         stateStore: any RemoteSyncStateStore,
         metricsPersistence: any MetricsPersistence,
+        adhanStore: AdhanSoundStore? = nil,
+        adhanConvert: AdhanSoundStore.Convert? = nil,
         configSession: URLSession? = nil,
         metricsSession: URLSession? = nil,
         timeouts: RemoteConfigClient.Timeouts = .standard,
@@ -160,6 +164,8 @@ public actor RemoteSync {
             metrics = nil
         }
         self.cache = cache
+        if let adhanStore, let adhanConvert { adhan = (adhanStore, adhanConvert) } else { adhan = nil }
+        baseURL = endpoints.configBaseURL
         self.stateStore = stateStore
         self.now = now
         schedule = stateStore.load()
@@ -205,7 +211,7 @@ public actor RemoteSync {
         isRefreshing = true
         defer { isRefreshing = false }
 
-        let outcome = await withTaskCancellationHandler {
+        var outcome = await withTaskCancellationHandler {
             await client.refresh(policy: policy)
         } onCancel: {
             Task { await client.cancel() }
@@ -225,7 +231,24 @@ public actor RemoteSync {
         if !outcome.updated.isEmpty {
             flags = EffectiveRemoteConfig.load(cache: cache).flags
         }
+        if case .failed = outcome.status {} else {
+            outcome.adhanChanged = await syncAdhanSound(allowDownload: policy == .full)
+        }
         return .ran(outcome)
+    }
+
+    /// Panelden gelen ezan sesini indirir/çevirir (§8.5). Sonuç `AdhanSoundStore.currentName`'e yansır.
+    @discardableResult
+    func syncAdhanSound(allowDownload: Bool = true) async -> Bool {
+        guard let adhan, let baseURL, let client, !Task.isCancelled else { return false }
+        let audio = EffectiveRemoteConfig.load(cache: cache).config?.audio?.adhan
+        return await adhan.store.update(
+            audio: audio,
+            baseURL: baseURL,
+            allowDownload: allowDownload,
+            fetch: { url in try await client.downloadFile(url) },
+            convert: adhan.convert
+        )
     }
 
     // MARK: - Metrik (RC-FR-050…056)
