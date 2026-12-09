@@ -314,9 +314,6 @@
     "Diyanet" : {
 
     },
-    "Diyanet İşleri Başkanlığı (Türkiye)" : {
-      "extractionState" : "manual"
-    },
     "Dokunsal geri bildirim" : {
 
     },
@@ -485,9 +482,6 @@
     "ISNA" : {
 
     },
-    "ISNA (Kuzey Amerika)" : {
-      "extractionState" : "manual"
-    },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
     },
@@ -608,14 +602,8 @@
     "Metni paylaş, %@" : {
 
     },
-    "Muslim World League" : {
-      "extractionState" : "manual"
-    },
     "Mısır" : {
 
-    },
-    "Mısır Genel Araştırma Kurumu" : {
-      "extractionState" : "manual"
     },
     "Namaz işaretleri ve kaza sayıları silinecek." : {
 
@@ -891,9 +879,6 @@
     },
     "Ümmü'l-Kurâ" : {
 
-    },
-    "Ümmü'l-Kurâ (Mekke)" : {
-      "extractionState" : "manual"
     },
     "İftar" : {
       "extractionState" : "manual"

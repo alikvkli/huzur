@@ -129,24 +129,23 @@ public struct RamadanPeriod: Sendable, Hashable {
 
 /// Cihaz üzerinde Ramazan aralığı tespiti; ağ erişimi yoktur. (RM-FR-001…003, Kararlar 8)
 public struct RamadanCalendar: Sendable {
-    /// Yöntem Diyanet ise kullanılan, onaylı gömülü kayıtlar (hicri yıl → aralık).
+    /// Kullanılabilir onaylı kayıtlar (hicri yıl → aralık).
     public let bundled: [Int: RamadanPeriod]
 
     /// - Parameters:
-    ///   - bundled: Onaylı gömülü kayıtlar. Yalnızca `method == .diyanet` iken kullanılır.
-    ///   - method: Hesaplama yöntemi; Diyanet değilse doğrudan Ümmü'l-Kura kullanılır (ülkeden bağımsız).
+    ///   - bundled: Onaylı panel ve gömülü kayıtlar.
+    ///   - method: Gömülü kayıtlar yalnızca Diyanet yöntemiyle kullanılır.
     public init(
         bundled: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
         method: CalculationMethod = .diyanet
     ) {
-        if method == .diyanet {
-            self.bundled = Dictionary(bundled.map { ($0.hijriYear, $0) }, uniquingKeysWith: { first, _ in first })
-        } else {
-            self.bundled = [:]
-        }
+        let eligible = bundled.filter { $0.source == .remote || method == .diyanet }
+        self.bundled = Dictionary(eligible.map { ($0.hijriYear, $0) }, uniquingKeysWith: { first, next in
+            first.source != .remote && next.source == .remote ? next : first
+        })
     }
 
-    /// Verilen hicri yılın Ramazan'ı: önce gömülü kayıt, yoksa Ümmü'l-Kura; 
+    /// Verilen hicri yılın Ramazan'ı: önce panel kaydı, sonra uygun gömülü kayıt, yoksa Ümmü'l-Kura.
     public func period(hijriYear: Int) -> RamadanPeriod {
         bundled[hijriYear] ?? Self.ummAlQuraPeriod(hijriYear: hijriYear)
     }

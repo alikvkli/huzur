@@ -58,16 +58,6 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
 
     public var id: String { rawValue }
 
-    public var displayName: String {
-        switch self {
-        case .diyanet: PanelText.string("Diyanet İşleri Başkanlığı (Türkiye)")
-        case .muslimWorldLeague: PanelText.string("Muslim World League")
-        case .isna: PanelText.string("ISNA (Kuzey Amerika)")
-        case .ummAlQura: PanelText.string("Ümmü'l-Kurâ (Mekke)")
-        case .egypt: PanelText.string("Mısır Genel Araştırma Kurumu")
-        }
-    }
-
     public var parameters: CalculationParameters {
         switch self {
         case .diyanet:
