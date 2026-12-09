@@ -1,3 +1,4 @@
+import HuzurKit
 import SwiftUI
 
 /// Üçüncü adımın hero görseli: kilit ekranında vakit bildirimi örneği.
@@ -15,7 +16,7 @@ struct LockScreenPreview: View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: 8) {
-                    Text("\(prayerName) vakti")
+                    Text(PanelText.string("\(prayerName) vakti", arguments: [.text("\(prayerName)")]))
                         .font(.headline)
                     Text(detail)
                         .font(.body)
@@ -28,7 +29,7 @@ struct LockScreenPreview: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Örnek bildirim: \(prayerName) vakti, \(detail.replacingOccurrences(of: " · ", with: ", "))")
+        .accessibilityLabel(PanelText.string("Örnek bildirim: \(prayerName) vakti, \(detail.replacingOccurrences(of: " · ", with: ", "))", arguments: [.text("\(prayerName)"), .text("\(detail.replacingOccurrences(of: " · ", with: ", "))")]))
     }
 
     private var illustratedPreview: some View {
@@ -121,15 +122,15 @@ private struct LockScreenIllustration: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text("Huzur")
+                    Text(PanelText.string("Huzur"))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.white)
                     Spacer(minLength: 8)
-                    Text("şimdi")
+                    Text(PanelText.string("şimdi"))
                         .font(.caption)
                         .foregroundStyle(Color.white.opacity(0.6))
                 }
-                Text("\(prayerName) vakti")
+                Text(PanelText.string("\(prayerName) vakti", arguments: [.text("\(prayerName)")]))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.white)
                 Text(detail)

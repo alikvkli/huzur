@@ -24,11 +24,11 @@
 - [ ] PV-T31 [T] e2e: giriş → düzenle → kaydet → "Uygulama güncel"
 
 ## Faz D — iOS (huzur) [P]
-- [ ] PV-T40 [T] `DhikrBundle`, `CalcBundle`, `CitiesBundle.items`, `ContentBundle.date`
-- [ ] PV-T41 [T] `calc` paketini vakit, kerahat ve varsayılan ayarlara bağla (kullanıcı ayarı önceliklidir)
-- [ ] PV-T42 [T] `RemoteCopy`: her anahtar için uzak metin, yoksa katalog. `RamadanCopy` onay kapısını kaldır
-- [ ] PV-T43 [T] Yeni bayraklarla ekranları aç/kapat
-- [ ] PV-T44 Derlemede gömülü varsayılan paketleri üret. Elle yazılmış JSON'ları ve `TurkishCities.swift`'i kaldır
+- [x] PV-T40 [T] `DhikrBundle`, `CalcBundle`, `CitiesBundle.items`, `ContentBundle.date`
+- [x] PV-T41 [T] `calc` paketini vakit, kerahat ve varsayılan ayarlara bağla (kullanıcı ayarı önceliklidir)
+- [x] PV-T42 [T] `RemoteCopy`: her anahtar için uzak metin, yoksa katalog. `RamadanCopy` onay kapısını kaldır
+- [x] PV-T43 [T] Yeni bayraklarla ekranları aç/kapat
+- [x] PV-T44 Derlemede gömülü varsayılan paketleri üret. Elle yazılmış JSON'ları ve `TurkishCities.swift`'i kaldır
 
 ## Faz E — Dağıtım
 - [ ] PV-T50 Dokploy dağıtımı ve uçtan uca duman testi

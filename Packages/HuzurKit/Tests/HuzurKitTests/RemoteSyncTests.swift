@@ -263,7 +263,7 @@ struct EffectiveRemoteConfigTests {
         let e = EffectiveRemoteConfig.embedded
         #expect(e.flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false))
         #expect(e.updateNotice(for: AppVersion("1.0.0")!) == nil)
-        #expect(e.cityOverrides.plateCodes.isEmpty)
+        #expect(e.cities?.items.count == 81)
     }
 
     @Test("Eksik bayrak gömülü değeri alır; tipli doğrulayıcı bozuk paketi reddeder")

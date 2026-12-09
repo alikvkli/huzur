@@ -21,9 +21,9 @@ struct NotificationSettingsView: View {
                     }
                 }
             } header: {
-                Text("Vakitler")
+                Text(PanelText.string("Vakitler"))
             } footer: {
-                Text("Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz.")
+                Text(PanelText.string("Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz."))
             }
 
             Section {
@@ -32,7 +32,7 @@ struct NotificationSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Bildirimler")
+        .navigationTitle(PanelText.string("Bildirimler"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await model.refreshHealthOnly()
@@ -41,18 +41,18 @@ struct NotificationSettingsView: View {
 
     private func shortSoundName(_ sound: NotificationSound) -> String {
         switch sound {
-        case .adhan: String(localized: "Ezan")
-        case .system: String(localized: "Sistem sesi")
-        case .silent: String(localized: "Sessiz")
+        case .adhan: PanelText.string("Ezan")
+        case .system: PanelText.string("Sistem sesi")
+        case .silent: PanelText.string("Sessiz")
         }
     }
 
     private func summaryText(for prayer: Prayer) -> String {
         let pref = model.settings.preference(for: prayer)
-        guard pref.enabled else { return String(localized: "Kapalı") }
-        var parts = [isAlarm(prayer) ? String(localized: "Alarm") : shortSoundName(pref.sound)]
+        guard pref.enabled else { return PanelText.string("Kapalı") }
+        var parts = [isAlarm(prayer) ? PanelText.string("Alarm") : shortSoundName(pref.sound)]
         if pref.reminderMinutes > 0 {
-            parts.append(String(localized: "\(pref.reminderMinutes) dk önce"))
+            parts.append(PanelText.string("\(pref.reminderMinutes) dk önce", arguments: [.integer(pref.reminderMinutes)]))
         }
         return parts.joined(separator: " · ")
     }
@@ -75,7 +75,7 @@ private struct PrayerPreferenceDetailView: View {
         Form {
             Section {
                 Toggle(
-                    "Bildirim",
+                    PanelText.string("Bildirim"),
                     isOn: Binding(
                         get: { preference.enabled },
                         set: { enabled in
@@ -85,7 +85,7 @@ private struct PrayerPreferenceDetailView: View {
                 )
 
                 Picker(
-                    "Hatırlatma",
+                    PanelText.string("Hatırlatma"),
                     selection: Binding(
                         get: { preference.reminderMinutes },
                         set: { minutes in
@@ -93,7 +93,7 @@ private struct PrayerPreferenceDetailView: View {
                         }
                     )
                 ) {
-                    ForEach(PrayerPreference.reminderOptions, id: \.self) { option in
+                    ForEach((model.remote.calc?.reminderOptions ?? PrayerPreference.reminderOptions), id: \.self) { option in
                         reminderOptionText(option)
                             .tag(option)
                     }
@@ -101,7 +101,7 @@ private struct PrayerPreferenceDetailView: View {
                 .pickerStyle(.navigationLink)
                 .disabled(!preference.enabled)
             } footer: {
-                Text("Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı).")
+                Text(PanelText.string("Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)."))
             }
 
             if #available(iOS 26.0, *) {
@@ -110,7 +110,7 @@ private struct PrayerPreferenceDetailView: View {
 
             Section {
                 Picker(
-                    "Ses",
+                    PanelText.string("Ses"),
                     selection: Binding(
                         get: { preference.sound },
                         set: { sound in
@@ -126,7 +126,7 @@ private struct PrayerPreferenceDetailView: View {
                 .labelsHidden()
                 .disabled(!preference.enabled)
             } header: {
-                Text("Ses")
+                Text(PanelText.string("Ses"))
             }
         }
         .navigationTitle(prayer.displayName)
@@ -134,7 +134,7 @@ private struct PrayerPreferenceDetailView: View {
     }
 
     private func reminderOptionText(_ option: Int) -> Text {
-        option == 0 ? Text("Yok") : Text("\(option) dakika önce")
+        option == 0 ? Text(PanelText.string("Yok")) : Text(PanelText.string("\(option) dakika önce", arguments: [.integer(option)]))
     }
 
     private func updatePreference(_ mutate: (inout PrayerPreference) -> Void) {
@@ -168,13 +168,13 @@ private struct PrayerAlarmSection: View {
                     }
                 )
             ) {
-                Text("Alarm olarak çal")
-                Text("Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez.")
+                Text(PanelText.string("Alarm olarak çal"))
+                Text(PanelText.string("Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez."))
             }
             .disabled(!notificationsEnabled)
         } footer: {
             if permissionDenied {
-                Text("Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin.")
+                Text(PanelText.string("Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin."))
             }
         }
     }

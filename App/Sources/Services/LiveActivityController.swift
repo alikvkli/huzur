@@ -24,7 +24,7 @@ public final class LiveActivityController {
         let next = schedule.next(after: now)
         let current = schedule.current(at: now)
         // RM-FR-023: mod etkinse etkinlik Ramazan hedefini gösterir; hedef saat `staleDate` olur.
-        let ramadan = RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: now, schedule: schedule))
+        let ramadan = RamadanDisplay(snapshot: remote.activeRamadanMode(settings: settings)?.snapshot(at: now, schedule: schedule), copy: remote.ramadanCopy)
         let state = PrayerActivityAttributes.ContentState(
             locationName: location.name,
             nextPrayer: next.prayer,

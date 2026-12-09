@@ -17,14 +17,3 @@ extension RamadanCalendar {
         return byYear.values.sorted { $0.hijriYear < $1.hijriYear }
     }
 }
-
-extension RamadanCopy {
-    /// Uzak `copy` paketindeki onaylı anahtarları açar. Uzak paket bir anahtarı kapatamaz; uygulamada tanımlı olmayan
-    /// anahtarlar yok sayılır. (RC-FR-034, RM-FR-050)
-    ///
-    /// `RamadanCopy` anahtarları parametreli metin gruplarıdır; uzak `tr` metni bu gruplarda kullanılmaz, yalnızca onay açılır.
-    public func merged(with bundle: CopyBundle?) -> RamadanCopy {
-        let remoteKeys = (bundle?.reviewedStrings.keys).map { $0.compactMap(Key.init(rawValue:)) } ?? []
-        return RamadanCopy(reviewedKeys: reviewedKeys.union(remoteKeys))
-    }
-}

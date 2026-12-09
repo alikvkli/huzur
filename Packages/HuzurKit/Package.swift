@@ -7,7 +7,8 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [.library(name: "HuzurKit", targets: ["HuzurKit"])],
     targets: [
-        .target(name: "HuzurKit", resources: [.process("Resources")]),
+        .target(name: "HuzurKit", plugins: ["EmbedDefaultBundles"]),
+        .plugin(name: "EmbedDefaultBundles", capability: .buildTool()),
         .testTarget(name: "HuzurKitTests", dependencies: ["HuzurKit"], exclude: ["Fixtures"]),
     ]
 )

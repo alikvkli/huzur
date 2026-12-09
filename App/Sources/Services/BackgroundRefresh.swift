@@ -64,9 +64,10 @@ public enum BackgroundRefresh {
 
     private static func planLocally(now: Date) async {
         let store = SettingsStore()
-        var settings = store.load()
         let remote = AppRemote.loadEffective()
-        if let corrected = CityCorrection.corrected(settings.location, overrides: remote.cityOverrides) {
+        PanelText.update(remote.remoteCopy)
+        var settings = store.load(calc: remote.calc)
+        if let corrected = CityCorrection.corrected(settings.location, remote: remote) {
             settings.location = corrected
             store.save(settings)
         }
@@ -76,7 +77,7 @@ public enum BackgroundRefresh {
         let planned = NotificationPlanner().plan(
             now: now,
             settings: settings,
-            content: selector,
+            content: remote.flags.dailyContent ? selector : nil,
             ramadanPeriods: remote.ramadanPeriods,
             ramadanEnabled: remote.flags.ramadanMode,
             copy: remote.ramadanCopy
@@ -89,7 +90,7 @@ public enum BackgroundRefresh {
 
         WidgetCenter.shared.reloadAllTimelines()
 
-        let todayVerse = selector.item(.ayet, on: now)
+        let todayVerse = remote.flags.dailyContent ? selector.item(.ayet, on: now) : nil
         await LiveActivityController.shared.sync(settings: settings, now: now, verse: todayVerse, remote: remote)
     }
 }

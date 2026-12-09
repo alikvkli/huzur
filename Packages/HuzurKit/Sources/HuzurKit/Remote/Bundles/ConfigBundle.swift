@@ -8,16 +8,28 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
     public var metrics: Bool
     /// Zikirmatik. Kapalıyken giriş noktaları gizlenir, kayıtlı sayımlar silinmez. (ZK-FR-042)
     public var dhikr: Bool
+    public var tracking: Bool
+    public var kerahat: Bool
+    public var dailyContent: Bool
+    public var favorites: Bool
+    public var widgets: Bool
+    public var announcements: Bool
 
-    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool, dhikr: Bool = true) {
+    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool, dhikr: Bool = true, tracking: Bool = true, kerahat: Bool = false, dailyContent: Bool = true, favorites: Bool = true, widgets: Bool = true, announcements: Bool = true) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
         self.metrics = metrics
         self.dhikr = dhikr
+        self.tracking = tracking
+        self.kerahat = kerahat
+        self.dailyContent = dailyContent
+        self.favorites = favorites
+        self.widgets = widgets
+        self.announcements = announcements
     }
 
-    private enum CodingKeys: String, CodingKey { case ramadanMode, liveActivity, qibla, metrics, dhikr }
+    private enum CodingKeys: String, CodingKey { case ramadanMode, liveActivity, qibla, metrics, dhikr, tracking, kerahat, dailyContent, favorites, widgets, announcements }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -27,6 +39,12 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
         metrics = try c.decode(Bool.self, forKey: .metrics)
         // Eski kayıtlarda yoktur; gömülü varsayılan açık.
         dhikr = try c.decodeIfPresent(Bool.self, forKey: .dhikr) ?? true
+        tracking = try c.decodeIfPresent(Bool.self, forKey: .tracking) ?? true
+        kerahat = try c.decodeIfPresent(Bool.self, forKey: .kerahat) ?? false
+        dailyContent = try c.decodeIfPresent(Bool.self, forKey: .dailyContent) ?? true
+        favorites = try c.decodeIfPresent(Bool.self, forKey: .favorites) ?? true
+        widgets = try c.decodeIfPresent(Bool.self, forKey: .widgets) ?? true
+        announcements = try c.decodeIfPresent(Bool.self, forKey: .announcements) ?? true
     }
 }
 
@@ -37,13 +55,25 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
     public let qibla: Bool?
     public let metrics: Bool?
     public let dhikr: Bool?
+    public let tracking: Bool?
+    public let kerahat: Bool?
+    public let dailyContent: Bool?
+    public let favorites: Bool?
+    public let widgets: Bool?
+    public let announcements: Bool?
 
-    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil, dhikr: Bool? = nil) {
+    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil, dhikr: Bool? = nil, tracking: Bool? = nil, kerahat: Bool? = nil, dailyContent: Bool? = nil, favorites: Bool? = nil, widgets: Bool? = nil, announcements: Bool? = nil) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
         self.metrics = metrics
         self.dhikr = dhikr
+        self.tracking = tracking
+        self.kerahat = kerahat
+        self.dailyContent = dailyContent
+        self.favorites = favorites
+        self.widgets = widgets
+        self.announcements = announcements
     }
 
     /// Paketteki bayrakları gömülü varsayılanların üzerine uygular.
@@ -53,7 +83,13 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
             liveActivity: liveActivity ?? defaults.liveActivity,
             qibla: qibla ?? defaults.qibla,
             metrics: metrics ?? defaults.metrics,
-            dhikr: dhikr ?? defaults.dhikr
+            dhikr: dhikr ?? defaults.dhikr,
+            tracking: tracking ?? defaults.tracking,
+            kerahat: kerahat ?? defaults.kerahat,
+            dailyContent: dailyContent ?? defaults.dailyContent,
+            favorites: favorites ?? defaults.favorites,
+            widgets: widgets ?? defaults.widgets,
+            announcements: announcements ?? defaults.announcements
         )
     }
 }

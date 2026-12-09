@@ -88,7 +88,7 @@ struct ContentBundleTests {
       {"id": "a902", "kind": "ayet", "text": "Künyesiz", "reference": " ", "source": "Diyanet Meali", "reviewed": true},
       {"id": "a903", "kind": "ayet", "text": "Kaynaksız", "reference": "Fâtiha 1:2", "source": "", "reviewed": true},
       {"id": "a904", "kind": "ayet", "text": "Kaynak alanı yok", "reference": "Fâtiha 1:3", "reviewed": true},
-      {"id": "d001", "kind": "dua", "text": "Bilinmeyen tür", "reference": "X", "source": "Y", "reviewed": true},
+      {"id": "d001", "kind": "unknown", "text": "Bilinmeyen tür", "reference": "X", "source": "Y", "reviewed": true},
       {"id": "a905", "kind": "ayet", "text": "Zaman damgası Z'siz", "reference": "Fâtiha 1:4", "source": "Y", "reviewed": true, "reviewedAt": "2026-12-08T10:00:00+03:00"},
       {"id": "h900", "kind": "hadis", "text": "Uzak hadis", "reference": "Müslim, Birr 32", "source": "Sahîh-i Müslim", "reviewed": true}
     ]}
@@ -206,39 +206,14 @@ struct RamadanBundleTests {
 
 // MARK: - RC-T13 copy
 
-@Suite("RC-T13 CopyBundle + RamadanCopy onay kapısı (RC-FR-034, RC-AC-9)")
+@Suite("CopyBundle ve Ramazan metinleri")
 struct CopyBundleTests {
-    static let bundleJSON = """
-    {"strings": {
-      "bayramGreeting": {"tr": "Ramazan bayramınız mübarek olsun", "reviewed": true, "yeniAlan": 1},
-      "dayOrdinal": {"tr": "Ramazan'ın günü", "reviewed": false},
-      "specialDays": {"reviewed": true},
-      "sahurEndsAtImsak": {"tr": "", "reviewed": true},
-      "tanimsizAnahtar": {"tr": "x", "reviewed": true}
-    }}
-    """
-
-    @Test("RC-AC-9: gömülü onaysız anahtar uzak reviewed: true ile açılır, reviewed: false ile açılmaz")
-    func remoteApprovalUnlocks() throws {
-        let bundle = try CopyBundle.decode(json(Self.bundleJSON))
-        #expect(bundle.reviewedStrings == [
-            "bayramGreeting": "Ramazan bayramınız mübarek olsun",
-            "tanimsizAnahtar": "x",
-        ])
-        let copy = RamadanCopy.shipped.merged(with: bundle)
-        #expect(copy.isReviewed(.bayramGreeting))
-        #expect(!copy.isReviewed(.dayOrdinal))
-        #expect(!copy.isReviewed(.specialDays))
-        #expect(!copy.isReviewed(.sahurEndsAtImsak))
-        #expect(copy.bayramGreeting == "Ramazan bayramınız mübarek olsun")
-    }
-
-    @Test("Uzak paket gömülü onaylı anahtarı kapatamaz (Açık soru 5)")
-    func remoteCannotLock() throws {
-        let shipped = RamadanCopy(reviewedKeys: [.dayOrdinal])
-        let copy = shipped.merged(with: try CopyBundle.decode(json(Self.bundleJSON)))
-        #expect(copy.isReviewed(.dayOrdinal))
-        #expect(copy.reviewedKeys == [.dayOrdinal, .bayramGreeting])
+    @Test func remoteTextOverridesCatalog() throws {
+        let data = json(#"{"strings":{"Sahur sonu":{"tr":"Sahur bitişi","group":"Ramazan"},"Ramazan'ın %lld. günü":{"tr":"Ramazan günü %lld","group":"Ramazan"}}}"#)
+        let copy = RamadanCopy(bundle: try CopyBundle.decode(data))
+        #expect(copy.targetLabel(.sahur) == "Sahur bitişi")
+        #expect(copy.dayLine(12) == "Ramazan günü 12")
+        #expect(copy.targetLabel(.iftar) == "İftar")
     }
 
     @Test("strings alanı yoksa paket reddedilir")

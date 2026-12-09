@@ -10,7 +10,7 @@ struct AnnouncementRow: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        HomeNoticeLine(atmosphere: atmosphere, dismissLabel: "Duyuruyu kapat", onDismiss: onDismiss) {
+        HomeNoticeLine(atmosphere: atmosphere, dismissLabel: PanelText.string("Duyuruyu kapat"), onDismiss: onDismiss) {
             Text(verbatim: announcement.text)
         }
         .accessibilityIdentifier("home.announcement")

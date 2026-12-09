@@ -6,12 +6,13 @@ Kullanım: python3 scripts/export-seed.py            # dosyaları yazar
 Yalnızca standart kütüphane. Kaynaklar HuzurKit/Resources, App/Widgets String Catalog'ları ve
 CalculationMethod/Kerahat/UserSettings kaynak kodudur.
 """
-import json, re, sys
+import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / "Packages/HuzurKit/Sources/HuzurKit"
 OUT = ROOT / "docs/platform/seed"
+CATALOG_ROOT = ROOT
 REVIEWED_AT = "2026-12-09T00:00:00Z"
 
 
@@ -117,7 +118,7 @@ def copy():
              for p in sorted((ROOT / base).rglob("*.swift"))]
     strings = {}
     for cat in ("App/Resources/Localizable.xcstrings", "Widgets/Resources/Localizable.xcstrings"):
-        for key, v in load(ROOT / cat)["strings"].items():
+        for key, v in load(CATALOG_ROOT / cat)["strings"].items():
             loc = v.get("localizations", {}).get("tr", {}).get("stringUnit", {}).get("value", key)
             needle = key.split("%")[0].split("\n")[0]
             group = "Genel"
@@ -127,6 +128,8 @@ def copy():
                     group = next((g for part, g in GROUPS if part in hit), "Genel")
             elif cat.startswith("Widgets"):
                 group = "Widget"
+            if key in {"Günün Duası", "Kerahat vakti"}:
+                group = "Günün içeriği" if key == "Günün Duası" else "Kerahat"
             if key not in strings:
                 strings[key] = {"tr": loc, "group": group}
     return {"strings": dict(sorted(strings.items()))}
@@ -143,6 +146,20 @@ def config():
 
 
 def main():
+    global ROOT, KIT
+    if (KIT / "Resources/content_tr.json").exists():
+        write_seed()
+        return
+    # v2 builds consume the seed. Re-export the one-time migration from its original source.
+    with tempfile.TemporaryDirectory() as directory:
+        archive = subprocess.check_output(["git", "archive", "09fe386"], cwd=ROOT)
+        subprocess.run(["tar", "-xf", "-", "-C", directory], input=archive, check=True)
+        ROOT = Path(directory)
+        KIT = ROOT / "Packages/HuzurKit/Sources/HuzurKit"
+        write_seed()
+
+
+def write_seed():
     check = "--check" in sys.argv
     OUT.mkdir(parents=True, exist_ok=True)
     bad = []

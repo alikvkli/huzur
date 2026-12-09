@@ -90,11 +90,13 @@ enum RemoteDismissals {
 
 /// Listeden seçilmiş şehre uzak koordinat düzeltmesi (RC-FR-036). Cihaz konumu (plaka yok) değişmez.
 enum CityCorrection {
-    static func corrected(_ location: SavedLocation?, overrides: CityOverrides) -> SavedLocation? {
-        guard let location, let plate = location.plateCode, let city = TurkishCities.city(plateCode: plate) else {
-            return nil
-        }
-        return location.applyingCityOverrides(overrides, base: city.baseCoordinates)
+    static func corrected(_ location: SavedLocation?, remote: EffectiveRemoteConfig) -> SavedLocation? {
+        guard let location, let plate = location.plateCode,
+              let bundled = TurkishCities.city(plateCode: plate) else { return nil }
+        let city = remote.cities?.items.first { $0.plateCode == plate } ?? bundled
+        var corrected = location.applyingCityOverrides(remote.cityOverrides, base: city.coordinates) ?? location
+        corrected.name = city.name
+        return corrected == location ? nil : corrected
     }
 
     /// Bu sürümden önce listeden seçilmiş şehir kaydına plaka kodu ekler: ad ve koordinat listedekiyle birebir aynıysa.

@@ -86,7 +86,7 @@ struct QiblaView: View {
         .onChange(of: scenePhase) { _, _ in updateRunning() }
         .onChange(of: state) { _, _ in updateRunning() }
         .sheet(isPresented: $showingCityPicker) {
-            CityPickerView(selectedLocationName: model.settings.location?.name) { city in
+            CityPickerView(cities: model.cityItems, selectedLocationName: model.settings.location?.name) { city in
                 model.selectCity(city)
             }
             .environment(\.colorScheme, systemColorScheme)
@@ -111,12 +111,12 @@ struct QiblaView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            Text("Kıble")
+            Text(PanelText.string("Kıble"))
                 .font(.headline)
                 .foregroundStyle(atmosphere.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button("Kapat") {
+            Button(PanelText.string("Kapat")) {
                 dismiss()
             }
             .font(.body)
@@ -145,12 +145,12 @@ struct QiblaView: View {
     /// K-FR-031, K-FR-032
     private var needsCityContent: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Kıbleyi bulmak için şehrinizi seçin")
+            Text(PanelText.string("Kıbleyi bulmak için şehrinizi seçin"))
                 .font(.title3)
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Button("Şehir seçin") {
+            Button(PanelText.string("Şehir seçin")) {
                 showingCityPicker = true
             }
             .font(.body.weight(.semibold))
@@ -159,7 +159,7 @@ struct QiblaView: View {
 
             // Konum isteği yalnızca izin henüz sorulmamışsa ve kullanıcı isterse yapılır.
             if model.locationService.authorizationStatus == .notDetermined {
-                Button("Konumumu kullan") {
+                Button(PanelText.string("Konumumu kullan")) {
                     model.locationService.requestCurrentLocation()
                 }
                 .font(.body)
@@ -174,7 +174,7 @@ struct QiblaView: View {
     /// K-FR-003
     private func nearKaabaContent(source: QiblaLocationSource) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Kâbe'nin yakınındasınız")
+            Text(PanelText.string("Kâbe'nin yakınındasınız"))
                 .font(.title3)
                 .foregroundStyle(atmosphere.ink)
             Text(source.caption)
@@ -190,12 +190,12 @@ struct QiblaView: View {
         let degrees = Int(bearing.rounded()) % 360
         return VStack(alignment: .center, spacing: 12) {
             angleText(degrees)
-            Text("Kıble, kuzeyden saat yönünde \(degrees)°")
+            Text(PanelText.string("Kıble, kuzeyden saat yönünde \(degrees)°", arguments: [.integer(degrees)]))
                 .font(.body)
                 .foregroundStyle(atmosphere.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz.")
+            Text(PanelText.string("Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz."))
                 .font(.footnote)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .multilineTextAlignment(.center)
@@ -212,7 +212,7 @@ struct QiblaView: View {
     private func compassContent(bearing: Double, source: QiblaLocationSource) -> some View {
         let degrees = Int(bearing.rounded()) % 360
         let showAligned = compass.isAligned && compass.accuracy != .unreliable
-        let directionText = compass.relative.map(QiblaStrings.direction(relative:)) ?? String(localized: "Pusula hazırlanıyor")
+        let directionText = compass.relative.map(QiblaStrings.direction(relative:)) ?? PanelText.string("Pusula hazırlanıyor")
 
         return VStack(alignment: .center, spacing: 0) {
             QiblaDial(
@@ -223,7 +223,7 @@ struct QiblaView: View {
                 size: dialSize
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Kıble pusulası"))
+            .accessibilityLabel(Text(PanelText.string("Kıble pusulası")))
             .accessibilityValue(Text(directionText))
             .accessibilityIdentifier("qibla.dial")
 
@@ -233,7 +233,7 @@ struct QiblaView: View {
             VStack(spacing: 6) {
                 Text(source.caption)
                 if compass.isMagnetic {
-                    Text("Manyetik kuzeye göre")
+                    Text(PanelText.string("Manyetik kuzeye göre"))
                 }
                 if compass.heading != nil {
                     Text(QiblaStrings.accuracy(compass.accuracy))
@@ -247,7 +247,7 @@ struct QiblaView: View {
             .accessibilityElement(children: .combine)
 
             if compass.heading != nil, compass.accuracy.needsCalibrationHint {
-                Text("Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın.")
+                Text(PanelText.string("Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın."))
                     .font(.footnote)
                     .foregroundStyle(atmosphere.ink)
                     .multilineTextAlignment(.center)
@@ -265,7 +265,7 @@ struct QiblaView: View {
             .foregroundStyle(atmosphere.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .accessibilityLabel(Text("Kıble açısı \(degrees) derece"))
+            .accessibilityLabel(Text(PanelText.string("Kıble açısı \(degrees) derece", arguments: [.integer(degrees)])))
             .accessibilityIdentifier("qibla.angle")
     }
 }

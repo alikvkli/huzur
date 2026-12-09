@@ -34,9 +34,9 @@ public enum NotificationSound: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .adhan: String(localized: "Ezan (kısa)")
-        case .system: String(localized: "Sistem sesi")
-        case .silent: String(localized: "Sessiz")
+        case .adhan: PanelText.string("Ezan (kısa)")
+        case .system: PanelText.string("Sistem sesi")
+        case .silent: PanelText.string("Sessiz")
         }
     }
 }
@@ -66,16 +66,32 @@ public struct TimeOfDay: Codable, Sendable, Hashable {
 /// Kalıcı kullanıcı ayarları. Yeni alanlar eklendiğinde eski veriler varsayılanla açılır.
 public struct UserSettings: Codable, Sendable, Hashable {
     public var location: SavedLocation?
-    public var method: CalculationMethod = .diyanet
-    public var asrMethod: AsrMethod = .standard
+    private var storedMethod: CalculationMethod?
+    public var method: CalculationMethod {
+        get { storedMethod ?? (calc ?? CalcBundle.bundled)?.defaults.method ?? .diyanet }
+        set { storedMethod = newValue }
+    }
+    private var storedAsrMethod: AsrMethod?
+    public var asrMethod: AsrMethod {
+        get { storedAsrMethod ?? (calc ?? CalcBundle.bundled)?.defaults.asr ?? .standard }
+        set { storedAsrMethod = newValue }
+    }
     public var adjustments: [Prayer: Int] = [:]
     public var prayerPreferences: [Prayer: PrayerPreference] = Dictionary(
         uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: $0.isObligatoryPrayer)) }
     )
     public var verseEnabled = true
-    public var verseTime = TimeOfDay(hour: 8, minute: 0)
+    private var storedVerseTime: TimeOfDay?
+    public var verseTime: TimeOfDay {
+        get { storedVerseTime ?? (calc ?? CalcBundle.bundled)?.defaults.verseTime ?? TimeOfDay(hour: 8, minute: 0) }
+        set { storedVerseTime = newValue }
+    }
     public var hadithEnabled = true
-    public var hadithTime = TimeOfDay(hour: 20, minute: 0)
+    private var storedHadithTime: TimeOfDay?
+    public var hadithTime: TimeOfDay {
+        get { storedHadithTime ?? (calc ?? CalcBundle.bundled)?.defaults.hadithTime ?? TimeOfDay(hour: 20, minute: 0) }
+        set { storedHadithTime = newValue }
+    }
     public var liveActivityEnabled = false
     public var contentSeed = Int.random(in: 0..<10_000)
     public var onboardingCompleted = false
@@ -95,6 +111,8 @@ public struct UserSettings: Codable, Sendable, Hashable {
 
     public static let sahurReminderOptions = [0, 30, 45, 60, 90]
 
+    public var calc: CalcBundle?
+
     public init() {}
 
     public func preference(for prayer: Prayer) -> PrayerPreference {
@@ -105,7 +123,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         guard let location else { return nil }
         return PrayerTimeCalculator(
             coordinates: location.coordinates,
-            parameters: method.parameters,
+            parameters: (calc ?? CalcBundle.bundled)?.parameters(for: method) ?? method.parameters,
             asrMethod: asrMethod,
             adjustments: adjustments.mapValues { max(-30, min(30, $0)) },
             timeZone: location.timeZone
@@ -117,8 +135,12 @@ public struct UserSettings: Codable, Sendable, Hashable {
     // MARK: Codable — eksik alanlar için varsayılan
 
     private enum CodingKeys: String, CodingKey {
-        case location, method, asrMethod, adjustments, prayerPreferences, verseEnabled, verseTime
-        case hadithEnabled, hadithTime, liveActivityEnabled, contentSeed, onboardingCompleted
+        case storedMethod = "method"
+        case storedAsrMethod = "asrMethod"
+        case storedVerseTime = "verseTime"
+        case storedHadithTime = "hadithTime"
+        case location, adjustments, prayerPreferences, verseEnabled
+        case hadithEnabled, liveActivityEnabled, contentSeed, onboardingCompleted
         case ramadanModeEnabled, ramadanModeDisabledYear, ramadanOffset, sahurReminderMinutes, sahurPromptShown
     }
 
@@ -126,14 +148,14 @@ public struct UserSettings: Codable, Sendable, Hashable {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
         location = try c.decodeIfPresent(SavedLocation.self, forKey: .location)
-        method = try c.decodeIfPresent(CalculationMethod.self, forKey: .method) ?? method
-        asrMethod = try c.decodeIfPresent(AsrMethod.self, forKey: .asrMethod) ?? asrMethod
+        storedMethod = try c.decodeIfPresent(CalculationMethod.self, forKey: .storedMethod)
+        storedAsrMethod = try c.decodeIfPresent(AsrMethod.self, forKey: .storedAsrMethod)
         adjustments = try c.decodeIfPresent([Prayer: Int].self, forKey: .adjustments) ?? adjustments
         prayerPreferences = try c.decodeIfPresent([Prayer: PrayerPreference].self, forKey: .prayerPreferences) ?? prayerPreferences
         verseEnabled = try c.decodeIfPresent(Bool.self, forKey: .verseEnabled) ?? verseEnabled
-        verseTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .verseTime) ?? verseTime
+        storedVerseTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .storedVerseTime)
         hadithEnabled = try c.decodeIfPresent(Bool.self, forKey: .hadithEnabled) ?? hadithEnabled
-        hadithTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .hadithTime) ?? hadithTime
+        storedHadithTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .storedHadithTime)
         liveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .liveActivityEnabled) ?? liveActivityEnabled
         contentSeed = try c.decodeIfPresent(Int.self, forKey: .contentSeed) ?? contentSeed
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? onboardingCompleted
@@ -155,15 +177,17 @@ public struct SettingsStore: @unchecked Sendable {
         self.defaults = defaults ?? .standard
     }
 
-    public func load() -> UserSettings {
+    public func load(calc: CalcBundle? = nil) -> UserSettings {
         guard let data = defaults.data(forKey: Self.key),
-              let settings = try? JSONDecoder().decode(UserSettings.self, from: data)
+              var settings = try? JSONDecoder().decode(UserSettings.self, from: data)
         else {
             // İlk açılış: rastgele contentSeed'i hemen kalıcı yap ki app ve widget aynı içeriği görsün.
-            let fresh = UserSettings()
+            var fresh = UserSettings()
+            fresh.calc = calc
             save(fresh)
             return fresh
         }
+        settings.calc = calc
         return settings
     }
 

@@ -188,7 +188,7 @@ struct RemoteValuesTests {
         let data = EmbeddedDefaults.standard.data(for: .config)
         let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let flags = try #require(object["flags"] as? [String: Bool])
-        #expect(Set(flags.keys) == ["ramadanMode", "liveActivity", "qibla", "metrics"])
+        #expect(Set(flags.keys) == ["ramadanMode", "liveActivity", "qibla", "metrics", "tracking", "kerahat", "dailyContent", "favorites", "widgets", "announcements", "dhikr"])
         #expect(object["minSupportedAppVersion"] as? String == "1.0.0")
     }
 

@@ -41,7 +41,7 @@ struct OnboardingView: View {
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.selection, trigger: step)
         .sheet(isPresented: $showingCityPicker) {
-            CityPickerView(selectedLocationName: model.settings.location?.name) { city in
+            CityPickerView(cities: model.cityItems, selectedLocationName: model.settings.location?.name) { city in
                 model.selectCity(city)
             }
             .environment(\.colorScheme, systemColorScheme)
@@ -76,7 +76,7 @@ struct OnboardingView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Adım \(step) / \(totalSteps)")
+            .accessibilityLabel(PanelText.string("Adım \(step) / \(totalSteps)", arguments: [.integer(step), .integer(totalSteps)]))
 
             HStack {
                 Button {
@@ -90,7 +90,7 @@ struct OnboardingView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Geri")
+                .accessibilityLabel(PanelText.string("Geri"))
                 .opacity(step > 1 ? 1 : 0)
                 .disabled(step == 1)
                 .accessibilityHidden(step == 1)
@@ -114,8 +114,8 @@ struct OnboardingView: View {
 
     /// Hero + ortalı metin bloğu; boşluk esnek, Dynamic Type büyüdükçe kaydırılır.
     private func stepLayout<Hero: View, Extra: View>(
-        title: LocalizedStringKey,
-        body bodyText: LocalizedStringKey,
+        title: String,
+        body bodyText: String,
         @ViewBuilder hero: () -> Hero,
         @ViewBuilder extra: () -> Extra
     ) -> some View {
@@ -149,7 +149,7 @@ struct OnboardingView: View {
 
     private var locationStep: some View {
         stepLayout(
-            title: model.settings.location == nil ? "Hangi şehirdesiniz?" : "Vakitleriniz hazır",
+            title: PanelText.string(model.settings.location == nil ? "Hangi şehirdesiniz?" : "Vakitleriniz hazır"),
             body: locationBody
         ) {
             VStack(spacing: 8) {
@@ -174,11 +174,12 @@ struct OnboardingView: View {
         }
     }
 
-    private var locationBody: LocalizedStringKey {
+    private var locationBody: String {
         if let location = model.settings.location {
-            return "Bugünün vakitleri \(location.name) için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz."
+            return PanelText.string("Bugünün vakitleri \(location.name) için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz.",
+                                    arguments: [.text(location.name)])
         }
-        return "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez."
+        return PanelText.string("Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez.")
     }
 
     private var arcClocks: [Prayer: String]? {
@@ -235,22 +236,22 @@ struct OnboardingView: View {
         Button {
             showingCityPicker = true
         } label: {
-            Text("Değiştir")
+            Text(PanelText.string("Değiştir"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(atmosphere.inkSecondary)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Şehri değiştir")
+        .accessibilityLabel(PanelText.string("Şehri değiştir"))
     }
 
     // MARK: - Step 2: Bildirim
 
     private var notificationStep: some View {
         stepLayout(
-            title: "Vakit girince haber verelim mi?",
-            body: "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz."
+            title: PanelText.string("Vakit girince haber verelim mi?"),
+            body: PanelText.string("Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz.")
         ) {
             LockScreenPreview(
                 atmosphere: atmosphere,
@@ -263,7 +264,7 @@ struct OnboardingView: View {
             )
         } extra: {
             if isDenied {
-                Text("Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz.")
+                Text(PanelText.string("Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz."))
                     .font(.footnote)
                     .foregroundStyle(atmosphere.inkSecondary)
                     .multilineTextAlignment(.center)
@@ -277,9 +278,9 @@ struct OnboardingView: View {
     private var previewDetail: String {
         if let next = model.nextPrayer, let location = model.settings.location {
             let clock = PrayerTimeFormat.clockString(for: next.date, timeZone: model.activeTimeZone)
-            return String(localized: "\(location.name) · \(clock)")
+            return PanelText.string("\(location.name) · \(clock)", arguments: [.text("\(location.name)"), .text("\(clock)")])
         }
-        return String(localized: "İstanbul · 13:00")
+        return PanelText.string("İstanbul · 13:00")
     }
 
     private var isDenied: Bool {
@@ -295,20 +296,20 @@ struct OnboardingView: View {
             case 1:
                 if model.settings.location == nil {
                     primaryButton(
-                        title: "Konumumu kullan",
+                        title: PanelText.string("Konumumu kullan"),
                         isLoading: model.locationService.isRequestingLocation
                     ) {
                         model.locationService.requestCurrentLocation(forceEmit: true)
                     }
                     .disabled(model.locationService.isRequestingLocation)
-                    .accessibilityHint("Cihazınızın konumunu kullanarak vakitleri hesaplar")
+                    .accessibilityHint(PanelText.string("Cihazınızın konumunu kullanarak vakitleri hesaplar"))
 
-                    secondaryButton(title: "Şehri listeden seç") {
+                    secondaryButton(title: PanelText.string("Şehri listeden seç")) {
                         showingCityPicker = true
                     }
-                    .accessibilityHint("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar")
+                    .accessibilityHint(PanelText.string("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar"))
                 } else {
-                    primaryButton(title: "Devam et") { go(to: 2) }
+                    primaryButton(title: PanelText.string("Devam et")) { go(to: 2) }
                 }
             default:
                 notificationActions
@@ -334,24 +335,24 @@ struct OnboardingView: View {
     @ViewBuilder
     private var notificationActions: some View {
         if model.healthSnapshot.isAuthorized {
-            primaryButton(title: "Başla") { model.completeOnboarding() }
+            primaryButton(title: PanelText.string("Başla")) { model.completeOnboarding() }
         } else if isDenied {
-            primaryButton(title: "Başla") { model.completeOnboarding() }
-            secondaryButton(title: "Ayarlar'ı aç") {
+            primaryButton(title: PanelText.string("Başla")) { model.completeOnboarding() }
+            secondaryButton(title: PanelText.string("Ayarlar'ı aç")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     openURL(url)
                 }
             }
         } else {
             primaryButton(
-                title: "Bildirimlere izin ver",
+                title: PanelText.string("Bildirimlere izin ver"),
                 isLoading: isRequestingNotifications
             ) {
                 requestNotifications()
             }
             .disabled(isRequestingNotifications)
 
-            secondaryButton(title: "Şimdi değil") { model.completeOnboarding() }
+            secondaryButton(title: PanelText.string("Şimdi değil")) { model.completeOnboarding() }
                 .disabled(isRequestingNotifications)
         }
     }
@@ -370,7 +371,7 @@ struct OnboardingView: View {
     }
 
     private func primaryButton(
-        title: LocalizedStringKey,
+        title: String,
         isLoading: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
@@ -395,7 +396,7 @@ struct OnboardingView: View {
         .buttonStyle(.plain)
     }
 
-    private func secondaryButton(title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func secondaryButton(title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.body.weight(.medium))

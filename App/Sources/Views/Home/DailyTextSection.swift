@@ -2,12 +2,12 @@ import HuzurKit
 import SwiftUI
 
 struct DailyTextSection: View {
-    let heading: LocalizedStringKey
+    let heading: String
     let item: DailyItem
     let model: AppModel
     let atmosphere: Atmosphere
 
-    init(_ heading: LocalizedStringKey, item: DailyItem, model: AppModel, atmosphere: Atmosphere) {
+    init(_ heading: String, item: DailyItem, model: AppModel, atmosphere: Atmosphere) {
         self.heading = heading
         self.item = item
         self.model = model
@@ -18,8 +18,8 @@ struct DailyTextSection: View {
         DailyFavoritesStore.contains(item, in: model.dailyFavorites)
     }
 
-    private var favoriteTitle: LocalizedStringKey {
-        isFavorite ? "Favorilerden çıkar" : "Favorilere ekle"
+    private var favoriteTitle: String {
+        PanelText.string(isFavorite ? "Favorilerden çıkar" : "Favorilere ekle")
     }
 
     var body: some View {
@@ -51,27 +51,29 @@ struct DailyTextSection: View {
 
     @ViewBuilder
     private var actions: some View {
-        Button {
-            model.setFavorite(item, isFavorite: !isFavorite)
-        } label: {
-            actionLabel(favoriteTitle)
+        if model.remote.flags.favorites {
+            Button {
+                model.setFavorite(item, isFavorite: !isFavorite)
+            } label: {
+                actionLabel(favoriteTitle)
+            }
+            .accessibilityLabel(isFavorite
+                ? "Favorilerden çıkar, \(item.reference)"
+                : "Favorilere ekle, \(item.reference)")
         }
-        .accessibilityLabel(isFavorite
-            ? "Favorilerden çıkar, \(item.reference)"
-            : "Favorilere ekle, \(item.reference)")
 
         ShareLink(item: item.shareText) {
-            actionLabel("Metni paylaş")
+            actionLabel(PanelText.string("Metni paylaş"))
         }
-        .accessibilityLabel("Metni paylaş, \(item.reference)")
+        .accessibilityLabel(PanelText.string("Metni paylaş, \(item.reference)", arguments: [.text("\(item.reference)")]))
 
         ShareLink(item: DailyShareCard(item: item), preview: SharePreview(item.reference)) {
-            actionLabel("Görseli paylaş")
+            actionLabel(PanelText.string("Görseli paylaş"))
         }
-        .accessibilityLabel("Görseli paylaş, \(item.reference)")
+        .accessibilityLabel(PanelText.string("Görseli paylaş, \(item.reference)", arguments: [.text("\(item.reference)")]))
     }
 
-    private func actionLabel(_ title: LocalizedStringKey) -> some View {
+    private func actionLabel(_ title: String) -> some View {
         Text(title)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: 44, alignment: .leading)

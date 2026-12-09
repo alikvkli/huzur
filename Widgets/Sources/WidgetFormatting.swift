@@ -3,26 +3,26 @@ import HuzurKit
 import SwiftUI
 
 enum WidgetCopy {
-    static var appName: String { String(localized: "Huzur") }
-    static var emptyLocation: String { String(localized: "Şehrinizi seçmek için dokunun") }
-    static var emptyLocationInline: String { String(localized: "Huzur · Şehir seçin") }
-    static var emptyLocationShort: String { String(localized: "Şehir seçin") }
+    static var appName: String { PanelText.string("Huzur") }
+    static var emptyLocation: String { PanelText.string("Şehrinizi seçmek için dokunun") }
+    static var emptyLocationInline: String { PanelText.string("Huzur · Şehir seçin") }
+    static var emptyLocationShort: String { PanelText.string("Şehir seçin") }
 
-    static var nextShortLabel: String { String(localized: "Sıradaki") }
+    static var nextShortLabel: String { PanelText.string("Sıradaki") }
 
-    static var dailyVerseTitle: String { String(localized: "Günün ayeti") }
-    static var dailyVerseReadMore: String { String(localized: "Okumak için dokunun") }
-    static var dailyVerseEmpty: String { String(localized: "Günün ayeti için Huzur'u açın") }
+    static var dailyVerseTitle: String { PanelText.string("Günün ayeti") }
+    static var dailyVerseReadMore: String { PanelText.string("Okumak için dokunun") }
+    static var dailyVerseEmpty: String { PanelText.string("Günün ayeti için Huzur'u açın") }
 
     /// Bir vakit satırının VoiceOver etiketi: "Öğle, 13:05, sıradaki vakit".
     static func rowAccessibilityLabel(prayer: Prayer, clock: String, isNext: Bool, isPast: Bool) -> String {
         if isNext {
-            return String(localized: "\(prayer.displayName), \(clock), sıradaki vakit")
+            return PanelText.string("\(prayer.displayName), \(clock), sıradaki vakit", arguments: [.text("\(prayer.displayName)"), .text("\(clock)")])
         }
         if isPast {
-            return String(localized: "\(prayer.displayName), \(clock), geçti")
+            return PanelText.string("\(prayer.displayName), \(clock), geçti", arguments: [.text("\(prayer.displayName)"), .text("\(clock)")])
         }
-        return String(localized: "\(prayer.displayName), \(clock)")
+        return PanelText.string("\(prayer.displayName), \(clock)", arguments: [.text("\(prayer.displayName)"), .text("\(clock)")])
     }
 }
 

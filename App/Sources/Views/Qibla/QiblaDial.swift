@@ -47,7 +47,7 @@ struct QiblaDial: View {
                     .rotationEffect(.degrees(Double(index) * 30))
             }
 
-            Text("K")
+            Text(PanelText.string("K"))
                 .font(.footnote)
                 // Kadran içindeki işaret; AX boyutlarında kadranı taşırmasın.
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)

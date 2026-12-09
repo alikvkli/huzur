@@ -19,6 +19,7 @@ public final class AppModel {
     public private(set) var imsakiyePeriod: RamadanPeriod?
     public private(set) var todayVerse: DailyItem?
     public private(set) var todayHadith: DailyItem?
+    public private(set) var todayDua: DailyItem?
     private(set) var dailyFavorites: [DailyItem]
     public private(set) var healthSnapshot: NotificationHealthSnapshot = .initial
     /// "Alarm olarak çal" açık vakitler (iOS 26+). (AK-FR-002)
@@ -74,9 +75,10 @@ public final class AppModel {
         self.dailyFavoritesStore = dailyFavoritesStore
         self.dailyFavorites = dailyFavoritesStore.load()
         self.scheduler = scheduler
-        var loaded = store.load()
         let remote = AppRemote.loadEffective()
+        var loaded = store.load(calc: remote.calc)
         self.remote = remote
+        PanelText.update(remote.remoteCopy)
         self.metricsEnabled = AppRemote.metricsEnabled
         self.dismissedAnnouncementIDs = RemoteDismissals.announcementIDs
         self.dismissedUpdateNoteVersion = RemoteDismissals.updateNoteVersion
@@ -84,7 +86,7 @@ public final class AppModel {
         if let migrated = CityCorrection.migratingPlateCode(loaded.location) {
             loaded.location = migrated
         }
-        if let corrected = CityCorrection.corrected(loaded.location, overrides: remote.cityOverrides) {
+        if let corrected = CityCorrection.corrected(loaded.location, remote: remote) {
             loaded.location = corrected
         }
         // İlk açılışta üretilen rastgele `contentSeed`'i kalıcılaştır ki App ve Widget aynı içeriği seçsin.
@@ -92,7 +94,7 @@ public final class AppModel {
         self.settings = loaded
 
         var dhikr = dhikrStore.load()
-        if !dhikr.didSeedDefaults, let catalog = try? DhikrCatalog.bundled() {
+        if !dhikr.didSeedDefaults, let catalog = remote.dhikr?.catalog, !catalog.entries.isEmpty {
             catalog.seedIfNeeded(&dhikr)
             dhikrStore.save(dhikr)
         }
@@ -102,6 +104,7 @@ public final class AppModel {
         self.tracking = trackingStore.load(today: today)
 
         let locService = locationService ?? LocationService()
+        locService.cities = Self.cityItemsFor(remote)
         locService.setBaseline(loaded.location?.coordinates)
         self.locationService = locService
 
@@ -113,6 +116,15 @@ public final class AppModel {
                 settings.location = newLocation
             }
         }
+    }
+
+    public var cityItems: [TurkishCity] {
+        Self.cityItemsFor(remote)
+    }
+
+    private static func cityItemsFor(_ remote: EffectiveRemoteConfig) -> [TurkishCity] {
+        if let items = remote.cities?.items, !items.isEmpty { return items }
+        return TurkishCities.all
     }
 
     public var activeTimeZone: TimeZone {
@@ -135,8 +147,9 @@ public final class AppModel {
     public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
-        todayVerse = selector.item(.ayet, on: now)
-        todayHadith = selector.item(.hadis, on: now)
+        todayVerse = remote.flags.dailyContent ? selector.item(.ayet, on: now) : nil
+        todayHadith = remote.flags.dailyContent ? selector.item(.hadis, on: now) : nil
+        todayDua = remote.flags.dailyContent ? selector.item(.dua, on: now) : nil
 
         if let schedule = settings.safeSchedule() {
             todayTimes = schedule.day(now)
@@ -201,7 +214,7 @@ public final class AppModel {
     }
 
     func toggleTrackedPrayer(_ prayer: ObligatoryPrayer, on day: DayKey) {
-        guard tracking.enabled, let schedule = settings.safeSchedule(),
+        guard remote.flags.tracking, tracking.enabled, let schedule = settings.safeSchedule(),
               PrayerLog.canMark(prayer, on: day, now: AppClock.now, schedule: schedule) else { return }
         updateTracking { $0.log.toggle(prayer, on: day) }
     }
@@ -214,7 +227,7 @@ public final class AppModel {
     public func selectCity(_ city: TurkishCity) {
         let location = city.savedLocation
         updateSettings { settings in
-            settings.location = CityCorrection.corrected(location, overrides: remote.cityOverrides) ?? location
+            settings.location = CityCorrection.corrected(location, remote: remote) ?? location
         }
     }
 
@@ -289,7 +302,7 @@ public final class AppModel {
         let planned = NotificationPlanner().plan(
             now: now,
             settings: currentSettings,
-            content: selector,
+            content: currentRemote.flags.dailyContent ? selector : nil,
             ramadanPeriods: currentRemote.ramadanPeriods,
             ramadanEnabled: currentRemote.flags.ramadanMode,
             copy: currentRemote.ramadanCopy
@@ -322,7 +335,13 @@ public final class AppModel {
     public func applyRemote(_ newRemote: EffectiveRemoteConfig) async {
         guard newRemote != remote else { return }
         remote = newRemote
-        if let corrected = CityCorrection.corrected(settings.location, overrides: newRemote.cityOverrides) {
+        PanelText.update(newRemote.remoteCopy)
+        settings.calc = newRemote.calc
+        locationService.cities = cityItems
+        if !dhikr.didSeedDefaults, let catalog = newRemote.dhikr?.catalog, !catalog.entries.isEmpty {
+            updateDhikr { catalog.seedIfNeeded(&$0) }
+        }
+        if let corrected = CityCorrection.corrected(settings.location, remote: newRemote) {
             var copy = settings
             copy.location = corrected
             settings = copy

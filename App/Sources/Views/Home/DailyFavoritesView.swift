@@ -1,3 +1,4 @@
+import HuzurKit
 import SwiftUI
 
 struct DailyFavoritesView: View {
@@ -11,7 +12,7 @@ struct DailyFavoritesView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 24) {
                     if model.dailyFavorites.isEmpty {
-                        Text("Henüz favorilere ayet veya hadis eklemediniz.")
+                        Text(PanelText.string("Henüz favorilere ayet veya hadis eklemediniz."))
                             .font(HuzurFont.rowName)
                             .foregroundStyle(atmosphere.inkSecondary)
                     } else {
@@ -35,11 +36,11 @@ struct DailyFavoritesView: View {
                 .padding(24)
             }
             .background(atmosphere.top.ignoresSafeArea())
-            .navigationTitle("Favoriler")
+            .navigationTitle(PanelText.string("Favoriler"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") { dismiss() }
+                    Button(PanelText.string("Kapat")) { dismiss() }
                         .tint(atmosphere.ink)
                 }
             }

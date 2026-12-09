@@ -13,14 +13,14 @@ struct DhikrListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Kapat") { dismiss() }
+                Button(PanelText.string("Kapat")) { dismiss() }
                     .frame(minHeight: 44)
                 Spacer()
                 if !model.dhikr.items.isEmpty {
                     Button {
                         withAnimation { editMode = editMode.isEditing ? .inactive : .active }
                     } label: {
-                        Text(editMode.isEditing ? "Bitti" : "Düzenle")
+                        Text(PanelText.string(editMode.isEditing ? "Bitti" : "Düzenle"))
                             .frame(minHeight: 44)
                     }
                 }
@@ -29,7 +29,7 @@ struct DhikrListView: View {
             .foregroundStyle(atmosphere.accent)
             .padding(.horizontal, 24)
 
-            Text("Zikirler")
+            Text(PanelText.string("Zikirler"))
                 .font(HuzurFont.heroName)
                 .foregroundStyle(atmosphere.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -51,7 +51,7 @@ struct DhikrListView: View {
                 Button {
                     showingAdd = true
                 } label: {
-                    Text("Yeni zikir ekle")
+                    Text(PanelText.string("Yeni zikir ekle"))
                         .font(HuzurFont.rowName)
                         .foregroundStyle(atmosphere.accent)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -105,9 +105,9 @@ struct DhikrListView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(dhikr.name))
-        .accessibilityValue(dhikr.target.map { Text("Hedef \($0)") } ?? Text("Hedef yok"))
+        .accessibilityValue(dhikr.target.map { Text(PanelText.string("Hedef \($0)", arguments: [.integer($0)])) } ?? Text(PanelText.string("Hedef yok")))
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityHint(editMode.isEditing ? Text("Zikri düzenler") : Text("Zikri seçer"))
+        .accessibilityHint(editMode.isEditing ? Text(PanelText.string("Zikri düzenler")) : Text(PanelText.string("Zikri seçer")))
     }
 
     private func delete(at offsets: IndexSet) {

@@ -16,11 +16,11 @@ struct UpdateNoteRow: View {
         if let title = notice.title, let body = notice.body {
             return Text(verbatim: title).fontWeight(.medium) + Text(verbatim: " \(body)")
         }
-        return Text("Huzur'un yeni bir sürümü var.")
+        return Text(PanelText.string("Huzur'un yeni bir sürümü var."))
     }
 
     var body: some View {
-        HomeNoticeLine(atmosphere: atmosphere, dismissLabel: "Güncelleme notunu kapat", onDismiss: onDismiss) {
+        HomeNoticeLine(atmosphere: atmosphere, dismissLabel: PanelText.string("Güncelleme notunu kapat"), onDismiss: onDismiss) {
             if let url = notice.url {
                 Button {
                     openURL(url)
@@ -33,7 +33,7 @@ struct UpdateNoteRow: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("App Store'da açar")
+                .accessibilityHint(PanelText.string("App Store'da açar"))
             } else {
                 message
             }
@@ -45,7 +45,7 @@ struct UpdateNoteRow: View {
 /// Ana ekrandaki tek satırlık bilgi satırı: metin (en fazla 2 satır) ve sağda kapatma düğmesi.
 struct HomeNoticeLine<Content: View>: View {
     let atmosphere: Atmosphere
-    let dismissLabel: LocalizedStringKey
+    let dismissLabel: String
     let onDismiss: () -> Void
     @ViewBuilder let content: Content
 

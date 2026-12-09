@@ -524,6 +524,10 @@
       "tr": "Günün Ayeti",
       "group": "Günün içeriği"
     },
+    "Günün Duası": {
+      "tr": "Günün Duası",
+      "group": "Günün içeriği"
+    },
     "Günün Hadisi": {
       "tr": "Günün Hadisi",
       "group": "Günün içeriği"
@@ -695,6 +699,10 @@
     "Kaza sayısını düzenler": {
       "tr": "Kaza sayısını düzenler",
       "group": "Namaz takibi"
+    },
+    "Kerahat vakti": {
+      "tr": "Kerahat vakti",
+      "group": "Kerahat"
     },
     "Kilit ekranı": {
       "tr": "Kilit ekranı",

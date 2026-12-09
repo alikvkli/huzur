@@ -8,6 +8,8 @@ public enum BundleKind: String, Codable, CaseIterable, Sendable, Hashable {
     case copy
     case announcements
     case cities
+    case dhikr
+    case calc
 }
 
 /// Manifest içindeki tek bir paket girişi (sözleşme §3.1).

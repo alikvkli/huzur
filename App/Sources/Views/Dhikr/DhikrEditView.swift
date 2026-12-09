@@ -30,10 +30,10 @@ struct DhikrEditView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Vazgeç") { dismiss() }
+                Button(PanelText.string("Vazgeç")) { dismiss() }
                     .frame(minHeight: 44)
                 Spacer()
-                Button("Kaydet", action: save)
+                Button(PanelText.string("Kaydet"), action: save)
                     .frame(minHeight: 44)
                     .disabled(draft == nil)
                     .opacity(draft == nil ? 0.5 : 1)
@@ -43,7 +43,7 @@ struct DhikrEditView: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 24)
 
-            Text(dhikr == nil ? "Yeni zikir" : "Zikri düzenle")
+            Text(PanelText.string(dhikr == nil ? "Yeni zikir" : "Zikri düzenle"))
                 .font(HuzurFont.heroName)
                 .foregroundStyle(atmosphere.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -53,7 +53,7 @@ struct DhikrEditView: View {
 
             List {
                 Section {
-                    TextField("Zikir adı", text: $name)
+                    TextField(PanelText.string("Zikir adı"), text: $name)
                         .onChange(of: name) { _, value in
                             if value.count > Dhikr.maxNameLength {
                                 name = String(value.prefix(Dhikr.maxNameLength))
@@ -61,12 +61,12 @@ struct DhikrEditView: View {
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparatorTint(atmosphere.separator)
-                    TextField("Hedef (isteğe bağlı)", text: $targetText)
+                    TextField(PanelText.string("Hedef (isteğe bağlı)"), text: $targetText)
                         .keyboardType(.numberPad)
                         .listRowBackground(Color.clear)
                         .listRowSeparatorTint(atmosphere.separator)
                 } footer: {
-                    Text("Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı.")
+                    Text(PanelText.string("Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı."))
                         .font(HuzurFont.heroLabel)
                         .foregroundStyle(atmosphere.inkSecondary)
                 }

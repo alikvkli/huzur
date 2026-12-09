@@ -2,6 +2,7 @@ import HuzurKit
 import SwiftUI
 
 struct CityPickerView: View {
+    let cities: [TurkishCity]
     let selectedLocationName: String?
     let onSelect: (TurkishCity) -> Void
 
@@ -9,28 +10,28 @@ struct CityPickerView: View {
     @State private var searchText = ""
 
     private var filteredCities: [TurkishCity] {
-        TurkishCities.search(searchText)
+        TurkishCities.search(searchText, cities: cities)
     }
 
     var body: some View {
         NavigationStack {
             List {
                 if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Section("Büyükşehirler") {
-                        ForEach(TurkishCities.featured) { city in
+                    Section(PanelText.string("Büyükşehirler")) {
+                        ForEach(cities.filter(\.featured)) { city in
                             cityRow(city)
                         }
                     }
 
-                    Section("Tüm iller") {
-                        ForEach(TurkishCities.sortedAlphabetically) { city in
+                    Section(PanelText.string("Tüm iller")) {
+                        ForEach(TurkishCities.sortedAlphabetically(cities)) { city in
                             cityRow(city)
                         }
                     }
                 } else if filteredCities.isEmpty {
                     ContentUnavailableView.search(text: searchText)
                 } else {
-                    Section("Sonuçlar") {
+                    Section(PanelText.string("Sonuçlar")) {
                         ForEach(filteredCities) { city in
                             cityRow(city)
                         }
@@ -39,16 +40,16 @@ struct CityPickerView: View {
             }
             .listStyle(.plain)
             .tint(.primary)
-            .navigationTitle("Şehir seçin")
+            .navigationTitle(PanelText.string("Şehir seçin"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Şehir ya da plaka"
+                prompt: PanelText.string("Şehir ya da plaka")
             )
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Kapat") {
+                    Button(PanelText.string("Kapat")) {
                         dismiss()
                     }
                 }
@@ -86,7 +87,7 @@ struct CityPickerView: View {
         }
         // Liste satırları vurgu rengini (yeşil) almasın; metin her zaman birincil renkte kalır.
         .buttonStyle(.plain)
-        .accessibilityLabel("\(city.name), plaka \(city.plateCode)")
+        .accessibilityLabel(PanelText.string("\(city.name), plaka \(city.plateCode)", arguments: [.text("\(city.name)"), .integer(city.plateCode)]))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

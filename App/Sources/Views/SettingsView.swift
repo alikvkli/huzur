@@ -13,31 +13,35 @@ struct SettingsView: View {
                 NavigationLink {
                     LocationSettingsView(model: model)
                 } label: {
-                    SettingsRootRow(title: "Konum", systemImage: "location", value: locationSummary)
+                    SettingsRootRow(title: PanelText.string("Konum"), systemImage: "location", value: locationSummary)
                 }
 
                 NavigationLink {
                     NotificationSettingsView(model: model)
                 } label: {
-                    SettingsRootRow(title: "Bildirimler", systemImage: "bell", value: notificationsSummary)
+                    SettingsRootRow(title: PanelText.string("Bildirimler"), systemImage: "bell", value: notificationsSummary)
                 }
 
-                NavigationLink {
-                    DailyContentSettingsView(model: model)
-                } label: {
-                    SettingsRootRow(title: "Günün ayeti ve hadisi", systemImage: "book", value: dailyContentSummary)
+                if model.remote.flags.dailyContent {
+                    NavigationLink {
+                        DailyContentSettingsView(model: model)
+                    } label: {
+                        SettingsRootRow(title: PanelText.string("Günün ayeti ve hadisi"), systemImage: "book", value: dailyContentSummary)
+                    }
                 }
 
-                NavigationLink {
-                    PrayerTrackingSettingsView(model: model)
-                } label: {
-                    SettingsRootRow(
-                        title: "Namaz takibi",
-                        systemImage: "checkmark.circle",
-                        value: model.tracking.enabled ? String(localized: "Açık") : String(localized: "Kapalı")
-                    )
+                if model.remote.flags.tracking {
+                    NavigationLink {
+                        PrayerTrackingSettingsView(model: model)
+                    } label: {
+                        SettingsRootRow(
+                            title: PanelText.string("Namaz takibi"),
+                            systemImage: "checkmark.circle",
+                            value: model.tracking.enabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
+                        )
+                    }
+                    .accessibilityIdentifier("settings.prayerTracking")
                 }
-                .accessibilityIdentifier("settings.prayerTracking")
 
                 // RC-FR-030: Canlı Etkinlik uzaktan kapatılabilir; bayrak yalnızca satırı gizler.
                 if model.remote.flags.liveActivity {
@@ -45,9 +49,9 @@ struct SettingsView: View {
                         LockScreenSettingsView(model: model)
                     } label: {
                         SettingsRootRow(
-                            title: "Kilit ekranı",
+                            title: PanelText.string("Kilit ekranı"),
                             systemImage: "lock",
-                            value: model.settings.liveActivityEnabled ? String(localized: "Açık") : String(localized: "Kapalı")
+                            value: model.settings.liveActivityEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
                         )
                     }
                 }
@@ -56,7 +60,7 @@ struct SettingsView: View {
                     NavigationLink {
                         DhikrSettingsView(model: model)
                     } label: {
-                        SettingsRootRow(title: "Zikirmatik", systemImage: "circle.dotted", value: "")
+                        SettingsRootRow(title: PanelText.string("Zikirmatik"), systemImage: "circle.dotted", value: "")
                     }
                 }
             }
@@ -71,29 +75,29 @@ struct SettingsView: View {
                     CalculationSettingsView(model: model)
                 } label: {
                     SettingsRootRow(
-                        title: "Vakit hesaplama",
+                        title: PanelText.string("Vakit hesaplama"),
                         systemImage: "clock",
                         value: model.settings.method.shortName
                     )
                 }
             } footer: {
-                Text("Çoğu kullanıcının bunları değiştirmesi gerekmez.")
+                Text(PanelText.string("Çoğu kullanıcının bunları değiştirmesi gerekmez."))
             }
 
             UsageStatisticsSection(model: model)
 
             Section {
             } footer: {
-                Text("Huzur \(appVersion) · Verileriniz bu cihazda kalır.")
+                Text(PanelText.string("Huzur \(appVersion) · Verileriniz bu cihazda kalır.", arguments: [.text("\(appVersion)")]))
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
             }
         }
-        .navigationTitle("Ayarlar")
+        .navigationTitle(PanelText.string("Ayarlar"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Tamam") {
+                Button(PanelText.string("Tamam")) {
                     dismiss()
                 }
             }
@@ -104,22 +108,22 @@ struct SettingsView: View {
     }
 
     private var locationSummary: String {
-        model.settings.location?.name ?? String(localized: "Seçilmedi")
+        model.settings.location?.name ?? PanelText.string("Seçilmedi")
     }
 
     private var notificationsSummary: String {
         if model.healthSnapshot.authorizationStatus == .denied {
-            return String(localized: "İzin kapalı")
+            return PanelText.string("İzin kapalı")
         }
         let count = Prayer.allCases.filter { model.settings.preference(for: $0).enabled }.count
-        return count == 0 ? String(localized: "Kapalı") : String(localized: "\(count) vakit açık")
+        return count == 0 ? PanelText.string("Kapalı") : PanelText.string("\(count) vakit açık", arguments: [.integer(count)])
     }
 
     private var dailyContentSummary: String {
         var times: [String] = []
         if model.settings.verseEnabled { times.append(model.settings.verseTime.settingsText) }
         if model.settings.hadithEnabled { times.append(model.settings.hadithTime.settingsText) }
-        return times.isEmpty ? String(localized: "Kapalı") : times.joined(separator: " · ")
+        return times.isEmpty ? PanelText.string("Kapalı") : times.joined(separator: " · ")
     }
 
     private var appVersion: String {
@@ -143,8 +147,8 @@ private struct UsageStatisticsSection: View {
             .accessibilityIdentifier("settings.usageStatistics")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez.")
-                Text("Açıksa günde bir kez yalnızca şu toplamlar gönderilir:")
+                Text(PanelText.string("Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez."))
+                Text(PanelText.string("Açıksa günde bir kez yalnızca şu toplamlar gönderilir:"))
                     .padding(.top, 4)
                 ForEach(MetricsCounter.allCases, id: \.self) { counter in
                     Text(verbatim: "• \(counter.plainDescription)")
@@ -158,18 +162,18 @@ extension MetricsCounter {
     /// Ayarlar'daki sade açıklama; izin listesindeki her sayaç için bir satır (RC-FR-071).
     var plainDescription: String {
         switch self {
-        case .appOpen: String(localized: "Uygulamanın kaç kez açıldığı")
-        case .notifPermissionOn: String(localized: "Bildirim izninin açık olup olmadığı")
-        case .ramadanModeOn: String(localized: "Ramazan modunun açık olup olmadığı")
-        case .widgetInstalled: String(localized: "Ana ekranda Huzur widget'ı olup olmadığı")
-        case .qiblaOpen: String(localized: "Kıble ekranının kaç kez açıldığı")
+        case .appOpen: PanelText.string("Uygulamanın kaç kez açıldığı")
+        case .notifPermissionOn: PanelText.string("Bildirim izninin açık olup olmadığı")
+        case .ramadanModeOn: PanelText.string("Ramazan modunun açık olup olmadığı")
+        case .widgetInstalled: PanelText.string("Ana ekranda Huzur widget'ı olup olmadığı")
+        case .qiblaOpen: PanelText.string("Kıble ekranının kaç kez açıldığı")
         }
     }
 }
 
 /// Kök ekran satırı: tek renkli küçük simge, başlık ve sağda ikincil özet.
 private struct SettingsRootRow: View {
-    let title: LocalizedStringKey
+    let title: String
     let systemImage: String
     let value: String
 
@@ -223,11 +227,11 @@ extension CalculationMethod {
     /// Dar alanlar için kısa ad. (UX-FR-022)
     var shortName: String {
         switch self {
-        case .diyanet: String(localized: "Diyanet")
-        case .muslimWorldLeague: String(localized: "MWL")
-        case .isna: String(localized: "ISNA")
-        case .ummAlQura: String(localized: "Ümmü'l-Kurâ")
-        case .egypt: String(localized: "Mısır")
+        case .diyanet: PanelText.string("Diyanet")
+        case .muslimWorldLeague: PanelText.string("MWL")
+        case .isna: PanelText.string("ISNA")
+        case .ummAlQura: PanelText.string("Ümmü'l-Kurâ")
+        case .egypt: PanelText.string("Mısır")
         }
     }
 }

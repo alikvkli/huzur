@@ -13,24 +13,25 @@ public struct ContentBundle: RemoteBundle, Hashable {
         public let source: String
         public let reviewed: Bool
         public let reviewedAt: Date?
+        public let date: CivilDate?
 
-        private enum CodingKeys: String, CodingKey { case id, kind, text, reference, source, reviewed, reviewedAt }
+        private enum CodingKeys: String, CodingKey { case id, kind, text, reference, source, reviewed, reviewedAt, date }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decodeNonBlankString(forKey: .id)
-            // Bilinmeyen tür (ör. ileride "dua") bu öğeyi düşürür.
             kind = try c.decode(DailyItem.Kind.self, forKey: .kind)
             text = try c.decodeNonBlankString(forKey: .text)
             reference = try c.decodeNonBlankString(forKey: .reference)
             source = try c.decodeNonBlankString(forKey: .source)
             reviewed = try c.decode(Bool.self, forKey: .reviewed)
             // Uygulama kullanmaz; varsa biçimi doğrulanır (RC-FR-073).
-            reviewedAt = c.contains(.reviewedAt) ? try c.decodeUTCTimestamp(forKey: .reviewedAt) : nil
+            reviewedAt = try c.decodeIfPresent(String.self, forKey: .reviewedAt).map { _ in try c.decodeUTCTimestamp(forKey: .reviewedAt) }
+            date = try c.decodeIfPresent(String.self, forKey: .date).map { _ in try c.decodeCalendarDay(forKey: .date) }
         }
 
         public var dailyItem: DailyItem {
-            DailyItem(id: id, kind: kind, text: text, reference: reference, reviewed: reviewed)
+            DailyItem(id: id, kind: kind, text: text, reference: reference, reviewed: reviewed, date: date)
         }
     }
 
