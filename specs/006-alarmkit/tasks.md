@@ -8,4 +8,4 @@
 - [x] AK-T06 Vakit detayında "Alarm olarak çal" satırı + String Catalog — AK-FR-001, AK-FR-003, AC-1
 - [x] AK-T07 `NSAlarmKitUsageDescription`
 - [ ] AK-T08 Gerçek cihazda sessiz modda alarm denemesi — AC-4
-- [ ] AK-T09 `PrayerAlarmPlan.split` testlerini `HuzurKit`'e taşı (paket serbest kaldığında) — AC-2, AC-3
+- [x] AK-T09 `PrayerAlarmPlan.split` testlerini `HuzurKit`'e taşı (paket serbest kaldığında) — AC-2, AC-3

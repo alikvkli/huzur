@@ -274,6 +274,7 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Sıradaki vakit \(next.prayer.displayName), saat \(clockText), \(remainingText)")
+        .accessibilityIdentifier("home.nextPrayer")
     }
 
     private func prayerListSection(today: DayPrayerTimes, now: Date) -> some View {
