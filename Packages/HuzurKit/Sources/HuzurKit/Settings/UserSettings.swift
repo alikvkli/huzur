@@ -66,17 +66,14 @@ public struct TimeOfDay: Codable, Sendable, Hashable {
 /// Kalıcı kullanıcı ayarları. Yeni alanlar eklendiğinde eski veriler varsayılanla açılır.
 public struct UserSettings: Codable, Sendable, Hashable {
     public var location: SavedLocation?
-    private var storedMethod: CalculationMethod?
+    /// Hesaplama yöntemi kullanıcı ayarı değildir; panelin calc paketinden gelir (yoksa Diyanet).
     public var method: CalculationMethod {
-        get { storedMethod ?? (calc ?? CalcBundle.bundled)?.defaults.method ?? .diyanet }
-        set { storedMethod = newValue }
+        (calc ?? CalcBundle.bundled)?.defaults.method ?? .diyanet
     }
-    private var storedAsrMethod: AsrMethod?
+    /// İkindi hesabı kullanıcı ayarı değildir; calc paketinden gelir (yoksa standart).
     public var asrMethod: AsrMethod {
-        get { storedAsrMethod ?? (calc ?? CalcBundle.bundled)?.defaults.asr ?? .standard }
-        set { storedAsrMethod = newValue }
+        (calc ?? CalcBundle.bundled)?.defaults.asr ?? .standard
     }
-    public var adjustments: [Prayer: Int] = [:]
     public var prayerPreferences: [Prayer: PrayerPreference] = Dictionary(
         uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: $0.isObligatoryPrayer)) }
     )
@@ -96,14 +93,8 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var contentSeed = Int.random(in: 0..<10_000)
     public var onboardingCompleted = false
 
-    // MARK: Ramazan (RM-FR-003, RM-FR-005, RM-FR-032, RM-FR-036)
+    // MARK: Ramazan (RM-FR-032, RM-FR-036) — mod ve tarihler panelden gelir; yalnızca sahur tercihi kullanıcıdadır.
 
-    /// Ramazan modu açık mı? Kapatma yalnızca `ramadanModeDisabledYear` yılı için geçerlidir.
-    public var ramadanModeEnabled = true
-    /// Kullanıcının modu kapattığı hicri yıl; sonraki yıl mod yeniden açılır.
-    public var ramadanModeDisabledYear: Int?
-    /// Hicri yıl → başlangıç kaydırması (−1…+1 gün). Yalnızca o yılın Ramazan'ı için geçerlidir.
-    public var ramadanOffset: [Int: Int] = [:]
     /// Sahur hatırlatması İmsak'tan kaç dakika önce; 0 = kapalı.
     public var sahurReminderMinutes = 0
     /// İlk Ramazan gününde sahur sorusu bir kez gösterildi mi?
@@ -127,7 +118,6 @@ public struct UserSettings: Codable, Sendable, Hashable {
             coordinates: location.coordinates,
             parameters: (calc ?? CalcBundle.bundled)?.parameters(for: method) ?? method.parameters,
             asrMethod: asrMethod,
-            adjustments: adjustments.mapValues { max(-30, min(30, $0)) },
             timeZone: location.timeZone
         )
     }
@@ -137,22 +127,17 @@ public struct UserSettings: Codable, Sendable, Hashable {
     // MARK: Codable — eksik alanlar için varsayılan
 
     private enum CodingKeys: String, CodingKey {
-        case storedMethod = "method"
-        case storedAsrMethod = "asrMethod"
         case storedVerseTime = "verseTime"
         case storedHadithTime = "hadithTime"
-        case location, adjustments, prayerPreferences, verseEnabled
+        case location, prayerPreferences, verseEnabled
         case hadithEnabled, liveActivityEnabled, contentSeed, onboardingCompleted
-        case ramadanModeEnabled, ramadanModeDisabledYear, ramadanOffset, sahurReminderMinutes, sahurPromptShown, kerahatNotificationsEnabled
+        case sahurReminderMinutes, sahurPromptShown, kerahatNotificationsEnabled
     }
 
     public init(from decoder: Decoder) throws {
         self.init()
         let c = try decoder.container(keyedBy: CodingKeys.self)
         location = try c.decodeIfPresent(SavedLocation.self, forKey: .location)
-        storedMethod = try c.decodeIfPresent(CalculationMethod.self, forKey: .storedMethod)
-        storedAsrMethod = try c.decodeIfPresent(AsrMethod.self, forKey: .storedAsrMethod)
-        adjustments = try c.decodeIfPresent([Prayer: Int].self, forKey: .adjustments) ?? adjustments
         prayerPreferences = try c.decodeIfPresent([Prayer: PrayerPreference].self, forKey: .prayerPreferences) ?? prayerPreferences
         verseEnabled = try c.decodeIfPresent(Bool.self, forKey: .verseEnabled) ?? verseEnabled
         storedVerseTime = try c.decodeIfPresent(TimeOfDay.self, forKey: .storedVerseTime)
@@ -161,9 +146,6 @@ public struct UserSettings: Codable, Sendable, Hashable {
         liveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .liveActivityEnabled) ?? liveActivityEnabled
         contentSeed = try c.decodeIfPresent(Int.self, forKey: .contentSeed) ?? contentSeed
         onboardingCompleted = try c.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? onboardingCompleted
-        ramadanModeEnabled = try c.decodeIfPresent(Bool.self, forKey: .ramadanModeEnabled) ?? ramadanModeEnabled
-        ramadanModeDisabledYear = try c.decodeIfPresent(Int.self, forKey: .ramadanModeDisabledYear)
-        ramadanOffset = try c.decodeIfPresent([Int: Int].self, forKey: .ramadanOffset) ?? ramadanOffset
         sahurReminderMinutes = try c.decodeIfPresent(Int.self, forKey: .sahurReminderMinutes) ?? sahurReminderMinutes
         sahurPromptShown = try c.decodeIfPresent(Bool.self, forKey: .sahurPromptShown) ?? sahurPromptShown
         kerahatNotificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .kerahatNotificationsEnabled) ?? kerahatNotificationsEnabled

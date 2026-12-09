@@ -26,7 +26,7 @@ B + C + D ─> E Dağıtım ve uçtan uca duman testi
 
 ## D. iOS
 - `DhikrBundle`, `CalcBundle` eklenir, `CitiesBundle.items` desteklenir. `copy` her anahtar için metin taşır (`RemoteCopy.string(key, default:)`), `RamadanCopy` onay kapısı kalkar.
-- Hesaplama: `CalculationMethod` tablosu, `Kerahat` süreleri ve `UserSettings` varsayılanları `calc` paketinden gelir. Kullanıcının kendi ayarı her zaman önceliklidir.
+- Hesaplama: `CalculationMethod` tablosu, `Kerahat` süreleri ve `UserSettings` varsayılanları `calc` paketinden gelir. Yöntem, ikindi hesabı, temkin/açı, Ramazan modu ve Ramazan tarihleri kullanıcı ayarı değildir; yalnızca panelden (`calc`, `flags.ramadanMode`) gelir (#117). Kişisel tercihler (bildirim, hatırlatma, şehir, görünüm) kullanıcıda kalır.
 - `ContentBundle.date` ile o güne sabitlenmiş içerik.
 - Yeni bayraklar ilgili ekranları açıp kapatır.
 - `scripts/fetch-default-bundles.sh`: derlemede `remote_defaults/*.json` backend'den (ya da tohumdan) üretilir. `content_tr.json`, `ramadan_tr.json`, `dhikr_tr.json`, `TurkishCities.swift` kaldırılır.

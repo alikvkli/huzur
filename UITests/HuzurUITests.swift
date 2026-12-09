@@ -52,7 +52,6 @@ final class HuzurUITests: XCTestCase {
 
         let imsakRow = app.descendants(matching: .any)["home.prayerRow.imsak"]
         XCTAssertTrue(imsakRow.waitForExistence(timeout: 10))
-        let imsakBefore = imsakRow.label
 
         let baseline = waitForIdleRescheduleCount(greaterThan: 0)
 
@@ -66,33 +65,24 @@ final class HuzurUITests: XCTestCase {
             "Değişiklik olmadan yeniden planlama yapıldı"
         )
 
-        // Hesaplama yöntemini değiştir.
+        // Kişisel bir tercihi (İmsak bildirimi) değiştir; hesaplama yöntemi artık panelden gelir.
         openSettings()
-        let methodRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Vakit hesaplama")).firstMatch
-        XCTAssertTrue(methodRow.waitForExistence(timeout: 10))
-        methodRow.tap()
-
-        let isna = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "ISNA")).firstMatch
-        XCTAssertTrue(isna.waitForExistence(timeout: 10))
-        isna.tap()
-        wait(
-            for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: isna)],
-            timeout: 5
-        )
-
+        let notificationsRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Bildirimler")).firstMatch
+        XCTAssertTrue(notificationsRow.waitForExistence(timeout: 10))
+        notificationsRow.tap()
+        let imsakPref = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "İmsak")).firstMatch
+        XCTAssertTrue(imsakPref.waitForExistence(timeout: 10))
+        imsakPref.tap()
+        let toggle = app.switches.firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap() // Ayarlar köküne dön
-        let updatedMethodRow = app.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Vakit hesaplama", "ISNA")
-        ).firstMatch
-        XCTAssertTrue(updatedMethodRow.waitForExistence(timeout: 10), "Ayarlar özeti ISNA olarak güncellenmedi")
         dismissSettings()
 
-        // Yeniden planlama gözlemlenir: sayaç artar ve ana ekrandaki imsak vakti yeni yönteme göre değişir.
+        // Yeniden planlama gözlemlenir: sayaç artar.
         XCTAssertTrue(imsakRow.waitForExistence(timeout: 10))
         waitForIdleRescheduleCount(greaterThan: baseline)
-
-        let changed = NSPredicate(format: "label != %@", imsakBefore)
-        wait(for: [XCTNSPredicateExpectation(predicate: changed, object: imsakRow)], timeout: 10)
     }
 
     // MARK: - Helpers

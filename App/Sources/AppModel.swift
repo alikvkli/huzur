@@ -418,10 +418,8 @@ public final class AppModel {
         let enabled = metricsEnabled
         await AppRemote.sync.setState(.notifPermissionOn, healthSnapshot.isAuthorized, enabled: enabled)
 
-        let mode = ramadanMode
-        let year = mode.relevantHijriYear(at: now, timeZone: activeTimeZone)
-        let ramadanOn = isRamadanFeatureAvailable && settings.isRamadanModeEnabled(hijriYear: year)
-        await AppRemote.sync.setState(.ramadanModeOn, ramadanOn, enabled: enabled)
+        let ramadanActive = isRamadanFeatureAvailable && ramadanMode.activePeriod(at: now, timeZone: activeTimeZone) != nil
+        await AppRemote.sync.setState(.ramadanModeOn, ramadanActive, enabled: enabled)
 
         let widgets = (try? await WidgetCenter.shared.currentConfigurations()) ?? []
         await AppRemote.sync.setState(.widgetInstalled, !widgets.isEmpty, enabled: enabled)

@@ -70,20 +70,6 @@ struct SettingsView: View {
                 RamadanSettingsSection(model: model)
             }
 
-            Section {
-                NavigationLink {
-                    CalculationSettingsView(model: model)
-                } label: {
-                    SettingsRootRow(
-                        title: PanelText.string("Vakit hesaplama"),
-                        systemImage: "clock",
-                        value: model.settings.method.shortName
-                    )
-                }
-            } footer: {
-                Text(PanelText.string("Çoğu kullanıcının bunları değiştirmesi gerekmez."))
-            }
-
             UsageStatisticsSection(model: model)
 
             Section {

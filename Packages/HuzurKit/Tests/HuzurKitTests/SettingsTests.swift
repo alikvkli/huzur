@@ -12,9 +12,6 @@ struct SettingsTests {
             coordinates: Coordinates(latitude: 39.9334, longitude: 32.8597, elevation: 938),
             timeZoneIdentifier: "Europe/Istanbul"
         )
-        original.method = .ummAlQura
-        original.asrMethod = .hanafi
-        original.adjustments = [.imsak: -5, .ogle: 2, .aksam: 4]
         original.prayerPreferences = [
             .imsak: PrayerPreference(enabled: true, reminderMinutes: 15, sound: .adhan),
             .gunes: PrayerPreference(enabled: true, reminderMinutes: 5, sound: .system),
@@ -44,7 +41,6 @@ struct SettingsTests {
         #expect(decoded.location == nil)
         #expect(decoded.method == .diyanet)
         #expect(decoded.asrMethod == .standard)
-        #expect(decoded.adjustments.isEmpty)
         #expect(!decoded.preference(for: .gunes).enabled)
         for prayer in [Prayer.imsak, .ogle, .ikindi, .aksam, .yatsi] {
             let pref = decoded.preference(for: prayer)
@@ -61,21 +57,6 @@ struct SettingsTests {
         #expect(!decoded.onboardingCompleted)
     }
 
-    @Test("FR-003: UserSettings.calculator() clamps per-prayer adjustments to [-30, +30] minutes")
-    func userSettings_calculatorClampsAdjustments() throws {
-        var settings = UserSettings()
-        settings.location = SavedLocation(
-            name: "İstanbul",
-            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
-            timeZoneIdentifier: "Europe/Istanbul"
-        )
-        settings.adjustments = [.ogle: 90, .ikindi: -75]
-
-        let calc = try #require(settings.calculator())
-        #expect(calc.adjustments[.ogle] == 30)
-        #expect(calc.adjustments[.ikindi] == -30)
-    }
-
     @Test("SettingsStore persists and reloads UserSettings via isolated UserDefaults")
     func settingsStore_saveAndLoad() throws {
         let suiteName = "com.huzur.tests.\(UUID().uuidString)"
@@ -84,7 +65,6 @@ struct SettingsTests {
 
         let store = SettingsStore(defaults: defaults)
         var settings = UserSettings()
-        settings.method = .muslimWorldLeague
         settings.contentSeed = 888
         settings.onboardingCompleted = true
 

@@ -1,14 +1,13 @@
 import HuzurKit
 import SwiftUI
 
-/// Ayarlar kök ekranındaki "Ramazan · Açık" ve "İmsakiye" satırları. (RM-FR-005, RM-FR-010, Kararlar 3)
+/// Ayarlar kök ekranındaki "Ramazan · sahur özeti" ve "İmsakiye" satırları. (RM-FR-005, RM-FR-010, Kararlar 3)
 struct RamadanSettingsSection: View {
     let model: AppModel
 
-    private var modeSummary: String {
-        let mode = model.ramadanMode
-        let year = mode.relevantHijriYear(at: AppClock.now, timeZone: model.activeTimeZone)
-        return model.settings.isRamadanModeEnabled(hijriYear: year) ? PanelText.string("Açık") : PanelText.string("Kapalı")
+    private var sahurSummary: String {
+        let minutes = model.settings.sahurReminderMinutes
+        return minutes == 0 ? PanelText.string("Kapalı") : PanelText.string("İmsak'tan \(minutes) dk önce", arguments: [.integer(minutes)])
     }
 
     var body: some View {
@@ -17,7 +16,7 @@ struct RamadanSettingsSection: View {
                 RamadanSettingsView(model: model)
             } label: {
                 LabeledContent {
-                    Text(modeSummary)
+                    Text(sahurSummary)
                         .foregroundStyle(.secondary)
                 } label: {
                     Label {

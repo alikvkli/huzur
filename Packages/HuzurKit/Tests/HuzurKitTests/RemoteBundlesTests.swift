@@ -165,6 +165,22 @@ struct RamadanBundleTests {
         ])
     }
 
+    @Test("ISNA onaylı panel kaydını kullanır, panel kaydı yoksa tahmine döner")
+    func remoteReviewedRecordAppliesToISNA() throws {
+        let bundle = try RamadanBundle.decode(json("""
+        {"years": [
+          {"hijriYear": 1448, "start": "2027-02-09", "end": "2027-03-10", "reviewed": true}
+        ]}
+        """))
+        let reviewedPeriod = try #require(bundle.years.first?.period)
+        let merged = RamadanCalendar.mergedPeriods(embedded: Self.embedded, remote: bundle)
+        let calendar = RamadanCalendar(bundled: merged, method: .isna)
+        #expect(calendar.period(containing: reviewedPeriod.end) == reviewedPeriod)
+
+        let withoutRemote = RamadanCalendar(bundled: Self.embedded, method: .isna)
+        #expect(withoutRemote.period(hijriYear: 1448) == RamadanCalendar.ummAlQuraPeriod(hijriYear: 1448))
+    }
+
     @Test("Onaysız, geçersiz süreli ya da YYYY-MM-DD dışı kayıt reddedilir; gömülü kayıt kalır (RC-AC-15)")
     func invalidRecordsRejected() throws {
         let bundle = try RamadanBundle.decode(json("""
