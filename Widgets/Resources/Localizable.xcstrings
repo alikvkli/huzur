@@ -21,6 +21,24 @@
         }
       }
     },
+    "%@, sayım %lld" : {
+
+    },
+    "%@, sayım %lld, hedef %lld, tamamlanan tur %lld" : {
+
+    },
+    "%lld / %lld" : {
+
+    },
+    "%lld / %lld · %lld. tur" : {
+
+    },
+    "/ %lld" : {
+
+    },
+    "/%lld" : {
+
+    },
     "Bugünün vakitleri" : {
 
     },
@@ -45,6 +63,12 @@
     "Okumak için dokunun" : {
 
     },
+    "Say" : {
+
+    },
+    "Seçili zikri gösterir. Saymak için dokunun." : {
+
+    },
     "Sıradaki" : {
 
     },
@@ -52,6 +76,12 @@
 
     },
     "Sıradaki vakit" : {
+
+    },
+    "Zikir" : {
+
+    },
+    "Zikirmatik" : {
 
     },
     "Şehir seçin" : {

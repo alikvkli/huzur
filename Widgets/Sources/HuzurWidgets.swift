@@ -7,6 +7,7 @@ struct HuzurWidgetBundle: WidgetBundle {
         NextPrayerWidget()
         DayTimesWidget()
         DailyVerseWidget()
+        DhikrWidget()
         PrayerLiveActivity()
     }
 }
