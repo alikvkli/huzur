@@ -39,6 +39,8 @@
 	<string>1</string>
 	<key>HuzurRemoteBaseURL</key>
 	<string>$(HUZUR_REMOTE_BASE_URL)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

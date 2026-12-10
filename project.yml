@@ -58,6 +58,8 @@ targets:
           - CFBundleURLName: com.huzur.app
             CFBundleURLSchemes:
               - huzur
+        # Yalnızca HTTPS ve imza doğrulaması: muaf şifreleme (App Store Connect sorusunu atlar).
+        ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
         NSPhotoLibraryAddUsageDescription: "Tebrikleri Fotoğraflar’a kaydetmek için izin gerekiyor."
         NSSupportsLiveActivities: true
