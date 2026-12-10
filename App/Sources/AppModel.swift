@@ -110,10 +110,11 @@ public final class AppModel {
         store.save(loaded)
         self.settings = loaded
 
-        var dhikr = dhikrStore.load()
-        if !dhikr.didSeedDefaults, let catalog = remote.dhikr?.catalog, !catalog.entries.isEmpty {
-            catalog.seedIfNeeded(&dhikr)
-            dhikrStore.save(dhikr)
+        let storedDhikr = dhikrStore.load()
+        var dhikr = storedDhikr
+        if let catalog = remote.dhikr?.catalog {
+            catalog.sync(into: &dhikr)
+            if dhikr != storedDhikr { dhikrStore.save(dhikr) }
         }
         self.dhikr = dhikr
         let now = AppClock.now
@@ -450,8 +451,8 @@ public final class AppModel {
         PanelText.update(newRemote.remoteCopy)
         settings.calc = newRemote.calc
         locationService.cities = cityItems
-        if !dhikr.didSeedDefaults, let catalog = newRemote.dhikr?.catalog, !catalog.entries.isEmpty {
-            updateDhikr { catalog.seedIfNeeded(&$0) }
+        if let catalog = newRemote.dhikr?.catalog {
+            updateDhikr { catalog.sync(into: &$0) }
         }
         let location = settings.location
         let migrated = CityCorrection.migratingPlateCode(location, cities: cityItems) ?? location

@@ -6,8 +6,9 @@ public struct DhikrState: Codable, Sendable, Hashable {
     /// Son kullanılan zikir; sayaç ekranı onunla açılır. (ZK-FR-023)
     public var selectedID: UUID?
     public var hapticsEnabled: Bool
-    /// Gömülü başlangıç listesi bir kez kuruldu mu (kullanıcının sildiği zikirler geri gelmesin diye).
+    /// Gömülü başlangıç listesi daha önce kuruldu mu.
     public var didSeedDefaults: Bool
+    public var hiddenBuiltInKeys: Set<String> = []
 
     public init(items: [Dhikr] = [], selectedID: UUID? = nil, hapticsEnabled: Bool = true, didSeedDefaults: Bool = false) {
         self.items = items
@@ -28,7 +29,14 @@ public struct DhikrState: Codable, Sendable, Hashable {
         return body(&items[index])
     }
 
-    private enum CodingKeys: String, CodingKey { case items, selectedID, hapticsEnabled, didSeedDefaults }
+    public mutating func removeItems(withIDs ids: Set<UUID>) {
+        let removed = items.filter { ids.contains($0.id) }
+        hiddenBuiltInKeys.formUnion(removed.compactMap(\.builtInKey))
+        items.removeAll { ids.contains($0.id) }
+        selectedID = selected?.id
+    }
+
+    private enum CodingKeys: String, CodingKey { case items, selectedID, hapticsEnabled, didSeedDefaults, hiddenBuiltInKeys }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -36,6 +44,7 @@ public struct DhikrState: Codable, Sendable, Hashable {
         selectedID = try c.decodeIfPresent(UUID.self, forKey: .selectedID)
         hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
         didSeedDefaults = try c.decodeIfPresent(Bool.self, forKey: .didSeedDefaults) ?? false
+        hiddenBuiltInKeys = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenBuiltInKeys) ?? []
     }
 }
 

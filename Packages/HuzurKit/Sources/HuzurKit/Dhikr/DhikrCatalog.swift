@@ -47,8 +47,35 @@ public struct DhikrCatalog: Sendable {
         state.didSeedDefaults = true
     }
 
+    /// Panel zikirlerini katalog sırasıyla eşler ve kullanıcı zikirlerini korur.
+    public func sync(into state: inout DhikrState) {
+        var existing: [String: Dhikr] = [:]
+        for item in state.items {
+            if let key = item.builtInKey, existing[key] == nil {
+                existing[key] = item
+            }
+        }
+
+        let visibleEntries = entries.filter { !state.hiddenBuiltInKeys.contains($0.key) }
+        var builtIns = visibleEntries.map { entry in
+            var item = existing[entry.key] ?? Dhikr(name: entry.name, builtInKey: entry.key)
+            item.name = entry.name
+            item.target = entry.target
+            return item
+        }[...]
+
+        // Panel zikirlerini mevcut panel yuvalarına yerleştirerek kullanıcı sırasını koru.
+        let items = state.items.compactMap { item in
+            item.builtInKey == nil ? item : builtIns.popFirst()
+        }
+        state.items = items + builtIns
+        state.selectedID = state.selected?.id
+        state.didSeedDefaults = true
+    }
+
     /// Eksik gömülü zikirleri sona ekler; var olanlara ve kullanıcı zikirlerine dokunmaz. (ZK-FR-022)
     public func restoreDefaults(in state: inout DhikrState) {
+        state.hiddenBuiltInKeys.removeAll()
         let present = Set(state.items.compactMap(\.builtInKey))
         state.items += makeDefaults().filter { !present.contains($0.builtInKey ?? "") }
         if state.selectedID == nil || !state.items.contains(where: { $0.id == state.selectedID }) {

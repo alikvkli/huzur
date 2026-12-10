@@ -34,7 +34,7 @@ Kullanıcı tesbihatı ya da gün içindeki zikrini saymak için ayrı bir zikir
 ### Zikir listesi ve hedef
 - **ZK-FR-020** Uygulama gömülü bir başlangıç listesiyle gelir (ör. Sübhânallah, Elhamdülillah, Allahu ekber, Lâ ilâhe illallah, Estağfirullah). Liste ve varsayılan hedefler **ilmi inceleme sonrası** `reviewed: true` olarak girer (Anayasa III; Açık soru 1).
 - **ZK-FR-021** Kullanıcı kendi zikrini ekleyebilir: ad (zorunlu, en fazla 40 karakter) ve hedef (isteğe bağlı, 1–9999).
-- **ZK-FR-022** Kullanıcı zikrin adını/hedefini düzenleyebilir, silebilir ve sırasını değiştirebilir. Gömülü zikirler silinebilir; "Varsayılanları geri yükle" ile geri gelir.
+- **ZK-FR-022** Kullanıcı zikrin adını/hedefini düzenleyebilir, silebilir ve sırasını değiştirebilir. Panel kataloğu senkronlandığında panel zikirleri güncel ad, hedef ve sırayı alır, sayımları korunur. Kullanıcının sildiği panel zikirleri gizli kalır. "Varsayılanları geri yükle" ile gizlilik kaldırılır.
 - **ZK-FR-023** Seçili (son kullanılan) zikir hatırlanır; sayaç ekranı onunla açılır.
 - **ZK-FR-024** Hedefe ulaşıldığında sayım sıfırdan devam eder ve tur sayısı 1 artar; hedef anında güçlü haptik verilir (ZK-FR-011). Otomatik sonraki zikre geçiş yoktur.
 
