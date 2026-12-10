@@ -46,6 +46,7 @@ targets:
           EXCLUDED_SOURCE_FILE_NAMES: "NextPrayerWidget.swift DayTimesWidget.swift DailyVerseWidget.swift PrayerLiveActivity.swift PrayerTimelineProvider.swift WidgetFormatting.swift WidgetGalleryView.swift"
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app
+        TARGETED_DEVICE_FAMILY: "1"
         # AlarmKit yalnızca iOS 26+; iOS 18–25'te açılışta yüklenmesin.
         OTHER_LDFLAGS: "$(inherited) -weak_framework AlarmKit"
         INFOPLIST_KEY_CFBundleDisplayName: Vakit
@@ -98,6 +99,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.widgets
+        TARGETED_DEVICE_FAMILY: "1"
         INFOPLIST_KEY_CFBundleDisplayName: Vakit
         SKIP_INSTALL: YES
     info:
@@ -127,6 +129,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.tests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: Vakit
@@ -142,6 +145,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.uitests
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Vakit
     dependencies:

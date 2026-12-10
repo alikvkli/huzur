@@ -1,18 +1,30 @@
 {
-  "sourceLanguage": "tr",
-  "strings": {
-    "CFBundleDisplayName": {
-      "comment": "Widget galerisinde görünen uzantı adı.",
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vakit"
+  "sourceLanguage" : "tr",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Widget galerisinde görünen uzantı adı.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vakit"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "VakitWidgets"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
