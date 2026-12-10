@@ -41,6 +41,10 @@ public enum NotificationSound: String, Codable, CaseIterable, Sendable {
     }
 }
 
+public enum AppAppearance: String, Sendable {
+    case system, light, dark
+}
+
 /// Vakit başına bildirim tercihi. (FR-021)
 public struct PrayerPreference: Codable, Sendable, Hashable {
     public var enabled: Bool
@@ -157,11 +161,17 @@ public struct UserSettings: Codable, Sendable, Hashable {
 /// App, widget ve Live Activity arasında App Group üzerinden paylaşılan ayar deposu.
 public struct SettingsStore: @unchecked Sendable {
     public static let appGroup = "group.com.vakit.app"
+    public static let appearanceKey = "vakit.appearance.v1"
     private static let key = "vakit.settings.v1"
     private let defaults: UserDefaults
 
     public init(defaults: UserDefaults? = UserDefaults(suiteName: SettingsStore.appGroup)) {
         self.defaults = defaults ?? .standard
+    }
+
+    public var appearance: AppAppearance {
+        get { defaults.string(forKey: Self.appearanceKey).flatMap(AppAppearance.init(rawValue:)) ?? .system }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Self.appearanceKey) }
     }
 
     public func load(calc: CalcBundle? = nil) -> UserSettings {

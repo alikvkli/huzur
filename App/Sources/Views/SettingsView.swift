@@ -8,6 +8,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             prayerTimesSection
+            appearanceSection
 
             // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.
             if model.isRamadanFeatureAvailable {
@@ -22,6 +23,20 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.large)
         .task {
             await model.refreshHealthOnly()
+        }
+    }
+
+    private var appearanceSection: some View {
+        @Bindable var model = model
+
+        return Section(PanelText.string("Görünüm")) {
+            Picker(PanelText.string("Görünüm"), selection: $model.appearance) {
+                Text(PanelText.string("Sistem")).tag(AppAppearance.system)
+                Text(PanelText.string("Açık")).tag(AppAppearance.light)
+                Text(PanelText.string("Koyu")).tag(AppAppearance.dark)
+            }
+            .pickerStyle(.menu)
+            .accessibilityIdentifier("settings.appearance")
         }
     }
 

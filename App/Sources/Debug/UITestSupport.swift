@@ -87,10 +87,12 @@ enum UITestSupport {
             groupDefaults.removePersistentDomain(forName: SettingsStore.appGroup)
             // Ad hoc imzalı simülatör derlemelerinde alan silme her zaman yansımayabilir; ayar anahtarını ayrıca sil.
             groupDefaults.removeObject(forKey: settingsKey)
+            groupDefaults.removeObject(forKey: SettingsStore.appearanceKey)
             groupDefaults.removeObject(forKey: TrackingStore.key)
             groupDefaults.synchronize()
         }
         UserDefaults.standard.removeObject(forKey: settingsKey)
+        UserDefaults.standard.removeObject(forKey: SettingsStore.appearanceKey)
         UserDefaults.standard.removeObject(forKey: TrackingStore.key)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
 

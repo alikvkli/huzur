@@ -72,4 +72,19 @@ struct SettingsTests {
         let loaded = store.load()
         #expect(loaded == settings)
     }
+
+    @Test("Appearance follows the system by default and persists each selection")
+    func settingsStore_appearance() throws {
+        let suiteName = "com.vakit.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SettingsStore(defaults: defaults)
+        #expect(store.appearance == .system)
+
+        for appearance in [AppAppearance.dark, .light, .system] {
+            store.appearance = appearance
+            #expect(SettingsStore(defaults: defaults).appearance == appearance)
+        }
+    }
 }
