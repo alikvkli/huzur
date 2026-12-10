@@ -19,8 +19,31 @@ enum UITestSupport {
     }
 
     static var stubsRemoteConfig: Bool {
-        isRemoteOffline || ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"] != nil
+        isRemoteOffline || bootstrapPreview != nil || ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"] != nil
     }
+
+    enum BootstrapPreview: String {
+        case loading, offline, error
+
+        func makeState() -> RemoteBootstrapState {
+            var state = RemoteBootstrapState(cacheReady: false)
+            switch self {
+            case .loading:
+                state.updateProgress(.init(completed: 5, total: 8))
+            case .offline:
+                state.finish(cacheReady: false, isOffline: true)
+            case .error:
+                for _ in 0..<5 { state.finish(cacheReady: false, isOffline: false) }
+            }
+            return state
+        }
+    }
+
+    static let bootstrapPreview: BootstrapPreview? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-uiTestBootstrapState"), args.indices.contains(index + 1) else { return nil }
+        return BootstrapPreview(rawValue: args[index + 1])
+    }()
 
     static let remoteFixture: EffectiveRemoteConfig? = {
         guard !isRemoteOffline,

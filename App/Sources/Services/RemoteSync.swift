@@ -46,11 +46,11 @@ enum AppRemote {
         return EffectiveRemoteConfig.load(cache: cache)
     }
 
-    static func bootstrap() async -> RemoteConfigClient.RefreshOutcome {
+    static func bootstrap(onProgress: RemoteConfigClient.ProgressHandler?) async -> RemoteConfigClient.RefreshOutcome {
         #if DEBUG
         if UITestSupport.isRemoteOffline { return .init(status: .failed(.offline)) }
         #endif
-        return await sync.bootstrap()
+        return await sync.bootstrap(onProgress: onProgress)
     }
 
     static var isResourceConstrained: Bool {
