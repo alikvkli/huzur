@@ -38,15 +38,19 @@ struct NextPrayerWidgetView: View {
 
     var body: some View {
         Group {
-            switch family {
-            case .accessoryInline:
-                inlineView
-            case .accessoryCircular:
-                circularView
-            case .accessoryRectangular:
-                rectangularView
-            default:
-                smallView
+            if !entry.isContentReady {
+                WidgetContentPlaceholder()
+            } else {
+                switch family {
+                case .accessoryInline:
+                    inlineView
+                case .accessoryCircular:
+                    circularView
+                case .accessoryRectangular:
+                    rectangularView
+                default:
+                    smallView
+                }
             }
         }
         .widgetURL(WidgetDeepLink.nextPrayer)

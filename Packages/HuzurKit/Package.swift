@@ -7,8 +7,7 @@ let package = Package(
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [.library(name: "HuzurKit", targets: ["HuzurKit"])],
     targets: [
-        .target(name: "HuzurKit", plugins: ["EmbedDefaultBundles"]),
-        .plugin(name: "EmbedDefaultBundles", capability: .buildTool()),
-        .testTarget(name: "HuzurKitTests", dependencies: ["HuzurKit"], exclude: ["Fixtures"]),
+        .target(name: "HuzurKit"),
+        .testTarget(name: "HuzurKitTests", dependencies: ["HuzurKit"], exclude: ["Fixtures/diyanet_81_il.json"], resources: [.copy("Fixtures/RemoteBundles")]),
     ]
 )

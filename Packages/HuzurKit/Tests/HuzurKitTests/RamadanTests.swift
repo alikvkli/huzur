@@ -61,7 +61,7 @@ struct RamadanTests {
         #expect(inside.hijriYear == 1448)
     }
 
-    @Test("Kararlar 8 / RM-FR-002: Yöntem Diyanet değilse gömülü kayıt yok sayılır, Ümmü'l-Kura kullanılır")
+    @Test("Kararlar 8 / RM-FR-002: Yöntem Diyanet değilse eski Diyanet kaydı yok sayılır, Ümmü'l-Kura kullanılır")
     func sourceSelectedByMethodNotCountry() {
         for method in CalculationMethod.allCases {
             let p = RamadanCalendar(bundled: [Self.bundled1448], method: method).period(hijriYear: 1448)
@@ -69,31 +69,25 @@ struct RamadanTests {
         }
     }
 
-    @Test("RM-T17 / RM-FR-050: ramadan_tr.json 1448–1452'yi içerir; onaysız kayıtlar yüklenmez")
-    func bundledJSONLoaderSkipsUnreviewed() throws {
-        let records = try RamadanCalendar.loadBundledRecords()
-        #expect(Set(records.map(\.hijriYear)) == Set(1448...1452))
-        #expect(records.allSatisfy { !$0.source.isEmpty })
-        #expect(RamadanCalendar.periods(from: records, includeUnreviewed: true).count == records.count)
-        let reviewed = records.filter(\.reviewed)
-        #expect(RamadanCalendar.bundledPeriods.count == reviewed.count)
-        // Onaysızken uygulama Ümmü'l-Kura tahminine düşer ve "Tarihler tahminidir" notu gösterilir.
-        if reviewed.isEmpty {
-            #expect(RamadanCalendar().period(hijriYear: 1448).isEstimated)
-        }
-
-        let mixed = [
-            BundledRamadanRecord(hijriYear: 1448, start: "2027-02-08", end: "2027-03-09", source: "Diyanet", reviewed: true),
-            BundledRamadanRecord(hijriYear: 1449, start: "2028-01-28", end: "2028-02-25", source: "Diyanet", reviewed: false),
-            BundledRamadanRecord(hijriYear: 1450, start: "2029-01-16", end: "2029-01-17", source: "Diyanet", reviewed: true),
-        ]
-        #expect(RamadanCalendar.periods(from: mixed).map(\.hijriYear) == [1448])
+    @Test("RM-T17 / RM-FR-050: Ramazan paketinde onaysız kayıtlar kullanılmaz")
+    func remoteFixtureSkipsUnreviewed() throws {
+        let bundle = try RamadanBundle.decode(RemoteFixture.data(.ramadan))
+        #expect(bundle.years.allSatisfy { $0.reviewed })
+        #expect(RamadanCalendar().period(hijriYear: 1448).isEstimated)
     }
 
-    @Test("RM-T11 / AC-3: Ümmü'l-Kura, tabular ve gömülü takvim arasındaki fark raporlanır (≤ 1 gün)")
+    @Test("RM-T11 / AC-3: Ümmü'l-Kura, tabular ve panel takvimi arasındaki fark raporlanır (≤ 1 gün)")
     func ac3_deviationReport() throws {
-        let records = try RamadanCalendar.loadBundledRecords()
-        let bundled = Dictionary(uniqueKeysWithValues: RamadanCalendar.periods(from: records, includeUnreviewed: true).map { ($0.hijriYear, $0) })
+        struct Record: Decodable {
+            let hijriYear: Int
+            let start: String
+        }
+        struct Fixture: Decodable { let years: [Record] }
+        let fixture = try JSONDecoder().decode(Fixture.self, from: RemoteFixture.data(.ramadan))
+        let dates = try Dictionary(uniqueKeysWithValues: fixture.years.map {
+            ($0.hijriYear, try #require(CivilDate(strictISO: $0.start)))
+        })
+        #expect(Set(dates.keys) == Set(1448...1452))
         for year in 1448...1452 {
             let uq = RamadanCalendar.ummAlQuraPeriod(hijriYear: year)
             let tab = RamadanCalendar.hijriMonthRange(hijriYear: year, month: 9, calendar: .islamicTabular)
@@ -101,10 +95,10 @@ struct RamadanTests {
             if tabDiff != 0 {
                 print("AC-3 rapor: \(year) Ümmü'l-Kura \(uq.start) / tabular \(tab.start) → \(tabDiff) gün")
             }
-            if let b = bundled[year] {
-                let diff = b.start.days(to: uq.start)
-                if diff != 0 { print("AC-3 rapor: \(year) gömülü \(b.start) / Ümmü'l-Kura \(uq.start) → \(diff) gün") }
-                #expect(abs(diff) <= 1, "\(year): gömülü ile Ümmü'l-Kura arasında \(diff) gün")
+            if let date = dates[year] {
+                let diff = date.days(to: uq.start)
+                if diff != 0 { print("AC-3 rapor: \(year) panel \(date) / Ümmü'l-Kura \(uq.start) → \(diff) gün") }
+                #expect(abs(diff) <= 1, "\(year): panel ile Ümmü'l-Kura arasında \(diff) gün")
             }
         }
     }

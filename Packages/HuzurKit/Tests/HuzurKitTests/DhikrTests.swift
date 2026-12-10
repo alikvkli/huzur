@@ -190,7 +190,7 @@ struct DhikrCatalogTests {
 
     @Test("Gömülü dhikr_tr.json yüklenir; onaysız kayıtlar sunulmaz (Anayasa III)")
     func bundledCatalogLoadsAndGatesReview() throws {
-        let catalog = try DhikrCatalog.bundled()
+        let catalog = try DhikrBundle.decode(RemoteFixture.data(.dhikr)).catalog
         let allReviewed = catalog.entries.allSatisfy { $0.reviewed }
         #expect(allReviewed)
     }

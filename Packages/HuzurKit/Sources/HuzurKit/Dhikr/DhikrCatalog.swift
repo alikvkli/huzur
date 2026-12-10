@@ -35,10 +35,6 @@ public struct DhikrCatalog: Sendable {
         self.init(entries: try JSONDecoder().decode([DhikrCatalogEntry].self, from: data))
     }
 
-    public static func bundled() throws -> DhikrCatalog {
-        try DhikrBundle.decode(EmbeddedDefaults.standard.data(for: .dhikr)).catalog
-    }
-
     /// Katalogdaki zikirler, sıfır sayımla.
     public func makeDefaults() -> [Dhikr] {
         entries.map { Dhikr(name: $0.name, target: $0.target, builtInKey: $0.key) }

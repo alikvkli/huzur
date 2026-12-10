@@ -10,6 +10,7 @@ import Testing
 @Suite("Bildirim planı — gerçek merkez (simülatör)", .serialized)
 @MainActor
 struct NotificationDeviceFreeTests {
+    private final class BundleMarker {}
     private static func fullSettings() -> UserSettings {
         var settings = UserSettings()
         settings.location = SavedLocation(
@@ -31,7 +32,12 @@ struct NotificationDeviceFreeTests {
     private static func makePlan(now: Date = .now) throws -> [PlannedNotification] {
         let settings = fullSettings()
         let location = try #require(settings.location)
-        let selector = DailyContentSelector(repository: try ContentRepository.bundled(), seed: settings.contentSeed, timeZone: location.timeZone)
+        let fixture = try #require(Bundle(for: BundleMarker.self).url(
+            forResource: "content", withExtension: "json", subdirectory: "RemoteBundles"
+        ))
+        let content = try ContentBundle.decode(Data(contentsOf: fixture))
+        let selector = DailyContentSelector(repository: ContentRepository(bundle: content),
+                                            seed: settings.contentSeed, timeZone: location.timeZone)
         return NotificationPlanner().plan(now: now, settings: settings, content: selector, kerahat: KerahatCalculator())
     }
 

@@ -71,14 +71,8 @@ struct ConfigBundleTests {
 
 // MARK: - RC-T11 content
 
-@Suite("RC-T11 ContentBundle + ContentRepository.merged (RC-FR-013, 032, RC-AC-8)")
+@Suite("RC-T11 ContentBundle + ContentRepository(bundle:) (RC-FR-013, 032, RC-AC-8)")
 struct ContentBundleTests {
-    static let embedded = ContentRepository(items: [
-        DailyItem(id: "a001", kind: .ayet, text: "Gömülü 1", reference: "Bakara 2:286", reviewed: true),
-        DailyItem(id: "a002", kind: .ayet, text: "Gömülü 2", reference: "İnşirâh 94:5-6", reviewed: true),
-        DailyItem(id: "h001", kind: .hadis, text: "Gömülü hadis", reference: "Buhârî, Îmân 4", reviewed: true),
-    ])
-
     static let bundleJSON = """
     {"items": [
       {"id": "a002", "kind": "ayet", "text": "Uzak 2", "reference": "İnşirâh 94:5-6", "source": "Diyanet Meali", "reviewed": true, "reviewedAt": "2026-12-08T10:00:00Z", "yeniAlan": 1},
@@ -101,21 +95,21 @@ struct ContentBundleTests {
         #expect(bundle.items.allSatisfy { $0.reviewed })
     }
 
-    @Test("RC-AC-8: aynı id uzak sürümle değişir, yeni id eklenir, onaysız uzak öğe gömülüyü bozmaz")
-    func mergeReplacesAndAdds() throws {
-        let merged = Self.embedded.merged(with: try ContentBundle.decode(json(Self.bundleJSON)))
-        #expect(merged.items(of: .ayet).map(\.id) == ["a001", "a002", "a900"])
-        #expect(merged.items(of: .ayet).map(\.text) == ["Gömülü 1", "Uzak 2", "Uzak yeni"])
-        #expect(merged.items(of: .hadis).map(\.id) == ["h001", "h900"])
+    @Test("RC-AC-8: içerik havuzu etkin paketteki onaylı öğeleri kullanır")
+    func repositoryUsesPublishedItems() throws {
+        let repository = ContentRepository(bundle: try ContentBundle.decode(json(Self.bundleJSON)))
+        #expect(repository.items(of: .ayet).map(\.id) == ["a002", "a900"])
+        #expect(repository.items(of: .ayet).map(\.text) == ["Uzak 2", "Uzak yeni"])
+        #expect(repository.items(of: .hadis).map(\.id) == ["h900"])
     }
 
-    @Test("RC-AC-8: birleşik havuzda seçici aynı tarih için deterministik kalır")
-    func selectorDeterministicOnMergedPool() throws {
-        let merged = Self.embedded.merged(with: try ContentBundle.decode(json(Self.bundleJSON)))
+    @Test("RC-AC-8: etkin havuzda seçici aynı tarih için deterministik kalır")
+    func selectorDeterministicOnRemotePool() throws {
+        let repository = ContentRepository(bundle: try ContentBundle.decode(json(Self.bundleJSON)))
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         let tz = TimeZone(identifier: "Europe/Istanbul")!
-        let a = DailyContentSelector(repository: merged, seed: 7, timeZone: tz).item(.ayet, on: date)
-        let b = DailyContentSelector(repository: merged, seed: 7, timeZone: tz).item(.ayet, on: date)
+        let a = DailyContentSelector(repository: repository, seed: 7, timeZone: tz).item(.ayet, on: date)
+        let b = DailyContentSelector(repository: repository, seed: 7, timeZone: tz).item(.ayet, on: date)
         #expect(a != nil && a == b)
     }
 
@@ -130,13 +124,8 @@ struct ContentBundleTests {
 
 @Suite("RC-T12 RamadanBundle + takvim birleştirme (RC-FR-033, 073, RC-AC-9, RC-AC-15)")
 struct RamadanBundleTests {
-    static let embedded = [
-        RamadanPeriod(hijriYear: 1448, start: CivilDate(year: 2027, month: 2, day: 8),
-                      end: CivilDate(year: 2027, month: 3, day: 8), source: .bundled),
-    ]
-
-    @Test("RC-AC-9: uzak onaylı kayıt aynı hicri yılın gömülü kaydının yerine geçer; end Bayram günüdür")
-    func remoteReviewedRecordReplacesEmbedded() throws {
+    @Test("RC-AC-9: takvim uzak onaylı kaydı kullanır; end Bayram günüdür")
+    func calendarUsesReviewedRecord() throws {
         let bundle = try RamadanBundle.decode(json("""
         {"years": [
           {"hijriYear": 1448, "start": "2027-02-09", "end": "2027-03-10",
@@ -145,8 +134,7 @@ struct RamadanBundleTests {
           {"hijriYear": 1449, "start": "2028-01-28", "end": "2028-02-26", "reviewed": true}
         ]}
         """))
-        let merged = RamadanCalendar.mergedPeriods(embedded: Self.embedded, remote: bundle)
-        let calendar = RamadanCalendar(bundled: merged)
+        let calendar = RamadanCalendar(bundled: bundle.years.map(\.period))
 
         let p1448 = calendar.period(hijriYear: 1448)
         #expect(p1448.start == CivilDate(year: 2027, month: 2, day: 9))
@@ -173,15 +161,14 @@ struct RamadanBundleTests {
         ]}
         """))
         let reviewedPeriod = try #require(bundle.years.first?.period)
-        let merged = RamadanCalendar.mergedPeriods(embedded: Self.embedded, remote: bundle)
-        let calendar = RamadanCalendar(bundled: merged, method: .isna)
+        let calendar = RamadanCalendar(bundled: bundle.years.map(\.period), method: .isna)
         #expect(calendar.period(containing: reviewedPeriod.end) == reviewedPeriod)
 
-        let withoutRemote = RamadanCalendar(bundled: Self.embedded, method: .isna)
+        let withoutRemote = RamadanCalendar(method: .isna)
         #expect(withoutRemote.period(hijriYear: 1448) == RamadanCalendar.ummAlQuraPeriod(hijriYear: 1448))
     }
 
-    @Test("Onaysız, geçersiz süreli ya da YYYY-MM-DD dışı kayıt reddedilir; gömülü kayıt kalır (RC-AC-15)")
+    @Test("Onaysız, geçersiz süreli ya da YYYY-MM-DD dışı kayıt reddedilir (RC-AC-15)")
     func invalidRecordsRejected() throws {
         let bundle = try RamadanBundle.decode(json("""
         {"years": [
@@ -197,8 +184,6 @@ struct RamadanBundleTests {
         ]}
         """))
         #expect(bundle.years.isEmpty)
-        let merged = RamadanCalendar.mergedPeriods(embedded: Self.embedded, remote: bundle)
-        #expect(merged == Self.embedded)
     }
 
     @Test("30 günlük Ramazan: end − start = 30 kabul edilir")
@@ -214,7 +199,7 @@ struct RamadanBundleTests {
     @Test("Takvim kaydı yoksa tahmin yolu aynen kalır; years alanı yoksa paket reddedilir")
     func fallbackAndRejection() throws {
         let empty = try RamadanBundle.decode(json(#"{"years": []}"#))
-        #expect(RamadanCalendar.mergedPeriods(embedded: [], remote: empty).isEmpty)
+        #expect(empty.years.isEmpty)
         #expect(RamadanCalendar(bundled: []).period(hijriYear: 1451).isEstimated)
         #expect(throws: (any Error).self) { try RamadanBundle.decode(json("{}")) }
     }

@@ -50,12 +50,6 @@ public struct ContentRepository: Sendable {
         self.items = items.filter(\.isPublishable)
     }
 
-    /// Gömülü içerik paketinden yükler.
-    public static func bundled() throws -> ContentRepository {
-        let bundle = try ContentBundle.decode(EmbeddedDefaults.standard.data(for: .content))
-        return ContentRepository(items: bundle.items.map(\.dailyItem))
-    }
-
     public func items(of kind: DailyItem.Kind) -> [DailyItem] {
         items.filter { $0.kind == kind }.sorted { $0.id < $1.id }
     }

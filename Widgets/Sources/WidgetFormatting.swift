@@ -2,6 +2,15 @@ import Foundation
 import HuzurKit
 import SwiftUI
 
+struct WidgetContentPlaceholder: View {
+    var body: some View {
+        Text("İçerik bekleniyor")
+            .font(HuzurFont.heroLabel)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(.secondary)
+    }
+}
+
 enum WidgetCopy {
     static var appName: String { PanelText.string("Huzur") }
     static var emptyLocation: String { PanelText.string("Şehrinizi seçmek için dokunun") }

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Değerler yalnızca derleme ayarından (xcconfig → `Info.plist`) gelir; koda adres yazılmaz.
 /// Boş, `https` olmayan ya da host'suz değer "kapalı" demektir: o kapı için hiçbir ağ isteği yapılmaz
-/// ve uygulama gömülü varsayılanlarla çalışır (Anayasa II).
+/// (Anayasa II).
 public struct RemoteEndpoints: Sendable, Equatable {
     /// `Info.plist` anahtarı: manifest/paket kökü (`PUBLIC_BASE_URL`, CDN).
     public static let configInfoKey = "HuzurRemoteBaseURL"

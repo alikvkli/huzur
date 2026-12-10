@@ -24,7 +24,6 @@ struct HuzurApp: App {
         WindowGroup {
             RootContentView(model: model)
                 .task {
-                    model.startRemoteObservation()
                     await model.handleForeground()
                 }
                 .onChange(of: scenePhase) { _, newPhase in
@@ -67,10 +66,15 @@ private struct RootContentView: View {
     @ViewBuilder
     private var content: some View {
         Group {
-            if model.needsOnboarding {
-                OnboardingView(model: model)
-            } else {
-                HomeView(model: model)
+            switch model.bootstrap.phase {
+            case .ready:
+                if model.needsOnboarding {
+                    OnboardingView(model: model)
+                } else {
+                    HomeView(model: model)
+                }
+            case .loading, .waitingForNetwork:
+                RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
             }
         }
         #if DEBUG

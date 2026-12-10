@@ -10,7 +10,7 @@ struct SettingsRemovedOptionsTests {
     )
 
     private static func calcBundle(method: String, asr: String) throws -> CalcBundle {
-        let original = try #require(String(data: EmbeddedDefaults.standard.data(for: .calc), encoding: .utf8))
+        let original = try #require(String(data: RemoteFixture.data(.calc), encoding: .utf8))
         let edited = original
             .replacingOccurrences(of: #""method": "diyanet""#, with: #""method": "\#(method)""#)
             .replacingOccurrences(of: #""asr": "standard""#, with: #""asr": "\#(asr)""#)

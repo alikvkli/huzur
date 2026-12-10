@@ -14,6 +14,7 @@ struct PrayerTimelineEntry: TimelineEntry {
     let verse: DailyItem?
     /// Ramazan modu etkinse hedef. (RM-FR-022)
     var ramadan: RamadanDisplay? = nil
+    var isContentReady = true
 
     var hasLocation: Bool {
         locationName != nil && nextPrayer != nil && nextPrayerDate != nil
@@ -25,6 +26,22 @@ struct PrayerTimelineEntry: TimelineEntry {
     /// İlerleme başlangıcı: Ramazan'da İmsak→Akşam ya da Akşam→İmsak, değilse içinde bulunulan vakit.
     var progressStart: Date? { ramadan == nil ? currentPrayerDate : ramadan?.intervalStart }
 
+    static func pending(at date: Date = .now) -> PrayerTimelineEntry {
+        PrayerTimelineEntry(
+            date: date,
+            locationName: nil,
+            timeZone: .current,
+            dayTimes: nil,
+            currentPrayer: nil,
+            currentPrayerDate: nil,
+            nextPrayer: nil,
+            nextPrayerDate: nil,
+            verse: nil,
+            isContentReady: false
+        )
+    }
+
+    #if DEBUG
     static func sample(at now: Date = .now) -> PrayerTimelineEntry {
         let timeZone = TimeZone(identifier: "Europe/Istanbul") ?? .current
         let calc = PrayerTimeCalculator(
@@ -37,14 +54,6 @@ struct PrayerTimelineEntry: TimelineEntry {
         let dayTimes = schedule.day(now)
         let current = schedule.current(at: now)
         let next = schedule.next(after: now)
-        let selector = DailyContentSelector(seed: 42, timeZone: timeZone)
-        let verse = selector.item(.ayet, on: now) ?? DailyItem(
-            id: "a003",
-            kind: .ayet,
-            text: PanelText.string("Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur."),
-            reference: PanelText.string("Ra'd 13:28"),
-            reviewed: true
-        )
         return PrayerTimelineEntry(
             date: now,
             locationName: "İstanbul",
@@ -54,23 +63,20 @@ struct PrayerTimelineEntry: TimelineEntry {
             currentPrayerDate: current.date,
             nextPrayer: next.prayer,
             nextPrayerDate: next.date,
-            verse: verse
+            verse: nil
         )
     }
+    #endif
 }
 
 struct PrayerTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> PrayerTimelineEntry {
-        .sample()
+        .pending()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PrayerTimelineEntry) -> Void) {
         let remote = EffectiveRemoteConfig.loadShared()
         let settings = SettingsStore().load(calc: remote.calc)
-        if context.isPreview && settings.location == nil {
-            completion(.sample())
-            return
-        }
         completion(Self.makeEntry(at: .now, settings: settings, remote: remote))
     }
 
@@ -79,7 +85,7 @@ struct PrayerTimelineProvider: TimelineProvider {
         let remote = EffectiveRemoteConfig.loadShared()
         let settings = SettingsStore().load(calc: remote.calc)
 
-        guard remote.flags.widgets, let location = settings.location,
+        guard remote.isReady, remote.flags.widgets, let location = settings.location,
               let schedule = settings.safeSchedule()
         else {
             let entry = Self.makeEntry(at: now, settings: settings, remote: remote)
@@ -134,6 +140,7 @@ struct PrayerTimelineProvider: TimelineProvider {
     }
 
     private static func makeEntry(at date: Date, settings: UserSettings, remote: EffectiveRemoteConfig) -> PrayerTimelineEntry {
+        guard remote.isReady else { return .pending(at: date) }
         let timeZone = settings.location?.timeZone ?? .current
         let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
         let verse = remote.flags.widgets && remote.flags.dailyContent ? selector.item(.ayet, on: date) : nil

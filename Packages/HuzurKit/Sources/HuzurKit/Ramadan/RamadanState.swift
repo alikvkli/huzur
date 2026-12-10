@@ -88,7 +88,7 @@ public struct RamadanMode: Sendable {
     public let calendar: RamadanCalendar
     public let settings: UserSettings
 
-    public init(settings: UserSettings, bundled: [RamadanPeriod] = RamadanCalendar.bundledPeriods) {
+    public init(settings: UserSettings, bundled: [RamadanPeriod] = []) {
         self.settings = settings
         self.calendar = RamadanCalendar(bundled: bundled, method: settings.method)
     }

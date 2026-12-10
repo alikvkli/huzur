@@ -3,13 +3,21 @@ import Testing
 @testable import HuzurKit
 
 struct PanelV2Tests {
-    @Test func embeddedV2Bundles() throws {
-        let remote = EffectiveRemoteConfig.embedded
+    @Test func fixtureV2Bundles() throws {
+        let remote = try RemoteFixture.effective()
+        #expect(remote.isReady)
         #expect(remote.cities?.items.count == 81)
         #expect(remote.content?.items.count == 28)
         let calc = try #require(remote.calc)
         #expect(calc.parameters(for: .diyanet)?.temkin[.gunes] == -7)
         #expect(calc.defaults.verseTime == TimeOfDay(hour: 8, minute: 0))
+    }
+
+    @Test func legacyCityOverridesDoNotProvideTheCityDirectory() throws {
+        let oldCities = Data(#"{"overrides":[]}"#.utf8)
+        let remote = try RemoteFixture.effective(replacing: [.cities: oldCities])
+        #expect(remote.cities != nil)
+        #expect(!remote.isReady)
     }
 
     @Test func copyUsesCatalogFallback() throws {
@@ -22,8 +30,8 @@ struct PanelV2Tests {
     }
 
     @Test func calcOverridesDefaultsAndDurations() throws {
-        let embedded = EmbeddedDefaults.standard.data(for: .calc)
-        let original = try #require(String(data: embedded, encoding: .utf8))
+        let fixture = try RemoteFixture.data(.calc)
+        let original = try #require(String(data: fixture, encoding: .utf8))
         let edited = original.replacingOccurrences(of: #""08:00""#, with: #""09:30""#)
             .replacingOccurrences(of: #""afterSunrise": 45"#, with: #""afterSunrise": 20"#)
             .replacingOccurrences(of: #""fajrAngle": 18.0"#, with: #""fajrAngle": 16.0"#)
@@ -44,7 +52,7 @@ struct PanelV2Tests {
         #expect(!RemoteBundleValidation.typed(.calc, Data(invalid.utf8)))
     }
 
-    @Test func explicitFeatureFlagsOverrideEmbeddedDefaults() {
+    @Test func explicitFeatureFlagsOverrideLocalBehavior() {
         let data = Data(#"{"flags":{"kerahat":true,"dailyContent":false,"tracking":false,"widgets":false},"minSupportedAppVersion":"1.0.0"}"#.utf8)
         let remote = EffectiveRemoteConfig(values: RemoteValues(values: [.config: .init(data: data, source: .cache(version: 2))]))
         #expect(remote.flags.kerahat)

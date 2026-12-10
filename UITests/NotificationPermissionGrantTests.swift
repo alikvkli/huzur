@@ -7,6 +7,7 @@ final class NotificationPermissionGrantTests: XCTestCase {
         continueAfterFailure = false
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let app = XCUIApplication()
+        try app.useRemoteFixture()
         app.launchArguments += ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR", "-uiTestRequestNotifications"]
         app.launch()
         // Daha önce verilmişse diyalog çıkmaz; bu durumda test geçer.

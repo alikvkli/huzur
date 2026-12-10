@@ -21,7 +21,10 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
     public var onLocationEmitted: (@MainActor (SavedLocation) -> Void)?
 
     @ObservationIgnored
-    var cities = TurkishCities.all
+    var cities: [TurkishCity] = []
+
+    @ObservationIgnored
+    var isLocationEnabled = false
 
     @ObservationIgnored
     private let manager = CLLocationManager()
@@ -50,12 +53,13 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
 
     /// Mevcut izin varsa significant-change izlemesini başlatır.
     public func resumeMonitoringIfAuthorized() {
-        guard isAuthorized, CLLocationManager.significantLocationChangeMonitoringAvailable() else { return }
+        guard isLocationEnabled, isAuthorized, CLLocationManager.significantLocationChangeMonitoringAvailable() else { return }
         manager.startMonitoringSignificantLocationChanges()
     }
 
     /// Kullanıcının "Konumumu Kullan" aksiyonu için tek seferlik konum ister.
     public func requestCurrentLocation(forceEmit: Bool = true) {
+        guard isLocationEnabled else { return }
         lastErrorMessage = nil
         forceNextEmission = forceEmit
 
@@ -104,7 +108,7 @@ public final class LocationService: NSObject, @preconcurrency CLLocationManagerD
     }
 
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let latest = locations.last else { return }
+        guard isLocationEnabled, let latest = locations.last else { return }
         isRequestingLocation = false
         lastErrorMessage = nil
 

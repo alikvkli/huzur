@@ -2,7 +2,6 @@ import Foundation
 
 public struct CalcBundle: RemoteBundle, Hashable {
     public static let kind = BundleKind.calc
-    static let bundled = try? decode(EmbeddedDefaults.standard.data(for: .calc))
 
     public struct Method: Decodable, Sendable, Hashable {
         public let id: CalculationMethod

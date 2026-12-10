@@ -8,7 +8,7 @@ Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin panel
 |---|---|---|
 | `huzur-admin-api` | Java 21, Spring Boot 3, PostgreSQL (Flyway), Redis, S3 (MinIO) | Yönetim API'si, yayın (paket üretme + imzalama), anonim metrik toplama |
 | `huzur-admin-web` | React 18, TypeScript, Vite, Ant Design 5 (+ ProComponents), TanStack Query | Tek yöneticili panel; nginx ile servis edilir |
-| `huzur` (iOS) | HuzurKit `RemoteConfigClient`, `MetricsClient` (yalnızca URLSession) | Paket indirme, imza doğrulama, önbellek, gömülü varsayılan; günlük sayaç gönderimi |
+| `huzur` (iOS) | HuzurKit `RemoteConfigClient`, `MetricsClient` (yalnızca URLSession) | Paket indirme, imza doğrulama, önbellek, ilk indirme; günlük sayaç gönderimi |
 | Dağıtım | Docker, Dokploy | `api` ve `web` iki ayrı servis |
 
 Gizli bilgiler (DB, Redis, S3, imza özel anahtarı, admin parolası) **yalnızca Dokploy ortam değişkenlerinde** durur; repoda, spec'te, örnek dosyada gerçek değer bulunmaz. Örnek dosyalar `.env.example` biçiminde yalnızca anahtar adlarını içerir.
@@ -47,7 +47,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 - Canonical JSON: anahtarlar alfabetik sıralı, boşluksuz, UTF-8 (RFC 8785 JCS). Ortak test vektörü: `docs/platform/test-vectors/manifest-v1.json`.
 - Uygulama gömülü açık anahtar(lar)la `keyId` üzerinden doğrular. Anahtar rotasyonu için uygulamada en fazla 2 açık anahtar bulunur.
 - Paket dosyasının SHA-256'sı manifest'teki değerle eşleşmezse paket reddedilir.
-- `minAppVersion` uygulamanın sürümünden büyükse paket yok sayılır (o kind için önceki önbellek/gömülü varsayılan kullanılır).
+- `minAppVersion` uygulamanın sürümünden büyükse paket yok sayılır (o tür için varsa önceki geçerli önbellek kullanılır).
 
 ### 3.2 Paket içerikleri (özet şema)
 
@@ -179,9 +179,9 @@ Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. 
 
 İstemci tanımadığı türü yok sayar. Doğrulanamayan paket olursa son geçerli paketi kullanır.
 
-### 8.3 Tohum verisi ve gömülü paketler
+### 8.3 Tohum verisi ve ilk indirme
 - `docs/platform/seed/*.json` uygulamanın bugünkü verisidir. API tablo boşsa bu veriyi yükler.
-- Uygulamaya gömülü varsayılan paketler derleme sırasında üretilir. Elle yazılmış JSON kalmaz.
+- iOS geçerli önbelleği kullanır. Önbellek hazır değilse imzalı manifest ve paketler indirilir. Ağ yoksa uygulama bağlantının dönmesini bekler.
 
 ### 8.4 Ses
 §7.5'teki lisans belgesi şartı kaldırılmıştır. Ses kaydı yalnızca dosya (m4a, en fazla 5 MB) ve addan oluşur.

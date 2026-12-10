@@ -25,7 +25,7 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "18.0"
-    # RC-FR-001: uzak taban adresler yalnızca xcconfig → Info.plist; repoda boş.
+    # RC-FR-001: uzak taban adresler yalnızca xcconfig → Info.plist.
     configFiles:
       Debug: Config/Remote.xcconfig
       Release: Config/Remote.xcconfig
@@ -112,6 +112,9 @@ targets:
     platform: iOS
     sources:
       - path: Tests
+      - path: Packages/HuzurKit/Tests/HuzurKitTests/Fixtures/RemoteBundles
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.tests
@@ -124,6 +127,9 @@ targets:
     deploymentTarget: "18.0"
     sources:
       - path: UITests
+      - path: Packages/HuzurKit/Tests/HuzurKitTests/Fixtures/RemoteBundles
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.uitests

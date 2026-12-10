@@ -18,19 +18,16 @@ private struct DhikrTimelineEntry: TimelineEntry {
     let date: Date
     let isEnabled: Bool
     let dhikr: Dhikr?
+    var isContentReady = true
 }
 
 private struct DhikrTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> DhikrTimelineEntry {
-        DhikrTimelineEntry(
-            date: .now,
-            isEnabled: true,
-            dhikr: Dhikr(name: PanelText.string("Zikir"), target: 33, count: 12, rounds: 2)
-        )
+        DhikrTimelineEntry(date: .now, isEnabled: false, dhikr: nil, isContentReady: false)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DhikrTimelineEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : currentEntry())
+        completion(currentEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DhikrTimelineEntry>) -> Void) {
@@ -38,12 +35,13 @@ private struct DhikrTimelineProvider: TimelineProvider {
     }
 
     private func currentEntry() -> DhikrTimelineEntry {
-        let flags = EffectiveRemoteConfig.loadShared().flags
-        let isEnabled = flags.widgets && flags.dhikr
+        let remote = EffectiveRemoteConfig.loadShared()
+        let isEnabled = remote.isReady && remote.flags.widgets && remote.flags.dhikr
         return DhikrTimelineEntry(
             date: .now,
             isEnabled: isEnabled,
-            dhikr: isEnabled ? DhikrStore().load().selected : nil
+            dhikr: isEnabled ? DhikrStore().load().selected : nil,
+            isContentReady: remote.isReady
         )
     }
 }
@@ -57,7 +55,9 @@ private struct DhikrWidgetView: View {
 
     var body: some View {
         Group {
-            if let dhikr = entry.dhikr {
+            if !entry.isContentReady {
+                WidgetContentPlaceholder()
+            } else if let dhikr = entry.dhikr {
                 Button(intent: IncrementDhikrIntent()) {
                     display(dhikr)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

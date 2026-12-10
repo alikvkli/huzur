@@ -13,7 +13,7 @@ Bu ilkeler tüm spec, plan ve görevlerin üstündedir. Bir spec bunlarla çeli�
 
 ## II. Güvenilirlik Bir Özelliktir
 - Vakit bildirimi kaçırmak kritik hatadır. Bildirim planlayıcı iOS'un 64 bekleyen bildirim sınırını **açıkça modeller** ve test edilir.
-- Uygulama çevrimdışı tam işlevlidir. Her uzak ayarın uygulamaya gömülü bir varsayılanı vardır; ağ yoksa son geçerli önbellek, o da yoksa gömülü varsayılan kullanılır. Vakit hesabı ve bildirim planlaması hiçbir zaman ağa bağlı değildir.
+- Uygulama, imzalı uzak paketlerin geçerli önbelleği hazır olduğunda çevrimdışı tam işlevlidir. Uygulama uzak config veya içerik paketi taşımaz. Geçerli önbellek yoksa ilk indirme yapılır. Ağ yokken bekleme ekranı gösterilir ve bağlantı gelince indirme kendiliğinden sürer. Vakit hesabı ve bildirim planlaması her zaman yereldir ve ağ isteği beklemez.
 
 ## III. Doğrulanmış Dini İçerik
 - Her ayetin sure:ayet künyesi, her hadisin kaynak künyesi (eser, bölüm, numara) zorunludur.

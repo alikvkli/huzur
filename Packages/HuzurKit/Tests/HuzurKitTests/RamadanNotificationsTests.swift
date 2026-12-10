@@ -38,7 +38,7 @@ struct RamadanNotificationsTests {
         let planned = NotificationPlanner(budget: 64, horizonDays: 14).plan(
             now: now,
             settings: settings,
-            content: DailyContentSelector(repository: try ContentRepository.bundled(), seed: 1, timeZone: Self.tz)
+            content: DailyContentSelector(repository: try RemoteFixture.content(), seed: 1, timeZone: Self.tz)
         )
         #expect(planned.count == 64)
         #expect(planned.last?.kind == .fallback)

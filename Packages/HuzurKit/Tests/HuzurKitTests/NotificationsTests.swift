@@ -42,7 +42,7 @@ struct NotificationsTests {
             }
         )
 
-        let repo = try ContentRepository.bundled()
+        let repo = try RemoteFixture.content()
         let selector = DailyContentSelector(repository: repo, seed: settings.contentSeed, timeZone: tz)
         let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
 
@@ -95,7 +95,7 @@ struct NotificationsTests {
             }
         )
 
-        let repo = try ContentRepository.bundled()
+        let repo = try RemoteFixture.content()
         let selector = DailyContentSelector(repository: repo, seed: 99, timeZone: tz)
         let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
 
@@ -213,7 +213,7 @@ struct NotificationsTests {
         settings.prayerPreferences[.ikindi] = PrayerPreference(enabled: false, reminderMinutes: 15, sound: .adhan)
         settings.prayerPreferences[.ogle] = PrayerPreference(enabled: true, reminderMinutes: 10, sound: .adhan)
 
-        let repo = try ContentRepository.bundled()
+        let repo = try RemoteFixture.content()
         let selector = DailyContentSelector(repository: repo, seed: 1, timeZone: tz)
         let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: tz)
 
@@ -355,7 +355,7 @@ struct NotificationsTests {
             uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: true, reminderMinutes: 15, sound: .system)) }
         )
         let now = Self.makeDate(year: 2026, month: 12, day: 9, hour: hour, minute: minute, timeZone: tz)
-        let content = try DailyContentSelector(repository: ContentRepository.bundled(), seed: settings.contentSeed, timeZone: tz)
+        let content = try DailyContentSelector(repository: RemoteFixture.content(), seed: settings.contentSeed, timeZone: tz)
         let plan = NotificationPlanner().plan(now: now, settings: settings, content: content, kerahat: KerahatCalculator())
 
         #expect(plan.count == NotificationPlanner.systemLimit)

@@ -14,9 +14,25 @@ enum UITestSupport {
         ProcessInfo.processInfo.arguments.contains(resetArgument)
     }
 
-    static var usesEmbeddedRemoteConfig: Bool {
-        ProcessInfo.processInfo.arguments.contains("-uiTestUseEmbeddedRemoteConfig")
+    static var isRemoteOffline: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uiTestRemoteOffline")
     }
+
+    static var stubsRemoteConfig: Bool {
+        isRemoteOffline || ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"] != nil
+    }
+
+    static let remoteFixture: EffectiveRemoteConfig? = {
+        guard !isRemoteOffline,
+              let fixture = ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"],
+              let bundles = try? JSONDecoder().decode([String: Data].self, from: Data(fixture.utf8))
+        else { return nil }
+
+        let values = Dictionary(uniqueKeysWithValues: BundleKind.allCases.compactMap { kind in
+            bundles[kind.rawValue].map { (kind, RemoteValues.Value(data: $0, source: .fixture)) }
+        })
+        return EffectiveRemoteConfig(values: RemoteValues(values: values))
+    }()
 
     /// `-uiTestNow 2027-02-15T12:00:00+03:00` verildiyse gerçek saatle enjekte edilen an arasındaki fark (RM-T41).
     /// Saat akmaya devam eder; yalnızca başlangıç noktası kaydırılır.
@@ -52,7 +68,7 @@ enum UITestSupport {
         UserDefaults.standard.removeObject(forKey: TrackingStore.key)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
 
-        if let cityName = injectedCityName, let city = TurkishCities.all.first(where: { $0.name == cityName }) {
+        if let cityName = injectedCityName, let city = remoteFixture?.cities?.items.first(where: { $0.name == cityName }) {
             let store = SettingsStore()
             var settings = store.load()
             settings.location = city.savedLocation

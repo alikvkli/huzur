@@ -9,6 +9,7 @@ final class HuzurUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        try app.useRemoteFixture()
         // Her test temiz bir durumla başlar (yalnızca Debug derlemesinde etkin).
         app.launchArguments += ["-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
     }
@@ -16,6 +17,25 @@ final class HuzurUITests: XCTestCase {
     override func tearDownWithError() throws {
         app?.terminate()
         app = nil
+    }
+
+    func testFirstLaunchOfflineShowsWaitingScreenBeforeOnboarding() {
+        app.launchEnvironment.removeValue(forKey: "HUZUR_UI_TEST_REMOTE_FIXTURE")
+        app.launchArguments.append("-uiTestRemoteOffline")
+        app.launch()
+
+        let title = app.staticTexts["remoteBootstrap.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "İnternet bağlantısı bekleniyor")
+        XCTAssertTrue(app.staticTexts[
+            "Huzur ilk açılışta içeriğini bir kez indirir. Bağlantı gelince kendiliğinden devam eder."
+        ].exists)
+        XCTAssertFalse(app.buttons["Şehri listeden seç"].exists)
+
+        let retry = app.buttons["Tekrar dene"]
+        XCTAssertTrue(retry.exists)
+        retry.tap()
+        XCTAssertTrue(title.exists)
     }
 
     // MARK: - (a) Onboarding
@@ -47,6 +67,7 @@ final class HuzurUITests: XCTestCase {
     // MARK: - (b) Ayarlar → yeniden planlama
 
     func testSettingsChangeTriggersReschedule() throws {
+        app.launchArguments += ["-uiTestNow", "2027-01-15T14:00:00+03:00"]
         app.launch()
         completeOnboarding(city: "Ankara")
 
@@ -73,9 +94,16 @@ final class HuzurUITests: XCTestCase {
         let imsakPref = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "İmsak")).firstMatch
         XCTAssertTrue(imsakPref.waitForExistence(timeout: 10))
         imsakPref.tap()
-        let toggle = app.switches.firstMatch
+        let toggle = app.switches["Bildirim"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        toggle.tap()
+        let initialToggleValue = try XCTUnwrap(toggle.value as? String)
+        // Form satırının dokunma alanı anahtarı da kapsar. Anahtar sağ uçtadır.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        let changed = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value != %@", initialToggleValue),
+            object: toggle
+        )
+        wait(for: [changed], timeout: 5)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap() // Ayarlar köküne dön
         dismissSettings()
@@ -192,7 +220,8 @@ final class HuzurUITests: XCTestCase {
             return true
         }
         let exp = XCTNSPredicateExpectation(predicate: predicate, object: probe)
-        wait(for: [exp], timeout: timeout)
+        let result = XCTWaiter.wait(for: [exp], timeout: timeout)
+        XCTAssertEqual(result, .completed, "Beklenen sayaç > \(minimumCount), sonda: \(probe.value ?? "yok")")
         return observedCount
     }
 }
@@ -210,11 +239,11 @@ final class RamadanUITests: XCTestCase {
         app = nil
     }
 
-    private func launch(at isoDate: String, city: String = "İstanbul") {
+    private func launch(at isoDate: String, city: String = "İstanbul") throws {
         app = XCUIApplication()
+        try app.useRemoteFixture()
         app.launchArguments += [
             "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
-            "-uiTestUseEmbeddedRemoteConfig",
             "-uiTestCity", city, "-uiTestNow", isoDate,
         ]
         app.launch()
@@ -226,7 +255,7 @@ final class RamadanUITests: XCTestCase {
 
     /// AC-5: Ramazan günü öğlen → "İftar" hedefi; gömülü kayıt onaysız olduğundan "Tarihler tahminidir" notu.
     func testRamadanDayShowsIftarCountdown() throws {
-        launch(at: "2027-02-15T12:00:00+03:00")
+        try launch(at: "2027-02-15T12:00:00+03:00")
 
         let hero = element("home.ramadanHero")
         XCTAssertTrue(hero.waitForExistence(timeout: 10), "Ramazan kahraman alanı görünmüyor")
@@ -244,7 +273,7 @@ final class RamadanUITests: XCTestCase {
 
     /// AC-5: gece 03:00 → gömülü "Sahur sonu" etiketiyle İmsak vaktine geri sayım.
     func testRamadanNightCountsDownToImsak() throws {
-        launch(at: "2027-02-15T03:00:00+03:00")
+        try launch(at: "2027-02-15T03:00:00+03:00")
 
         let hero = element("home.ramadanHero")
         XCTAssertTrue(hero.waitForExistence(timeout: 10), "Ramazan kahraman alanı görünmüyor")
@@ -257,7 +286,7 @@ final class RamadanUITests: XCTestCase {
 
     /// AC-6: imsakiye bugünün satırını işaretler ve VoiceOver etiketini taşır.
     func testImsakiyeMarksToday() throws {
-        launch(at: "2027-02-15T12:00:00+03:00")
+        try launch(at: "2027-02-15T12:00:00+03:00")
 
         let link = element("home.imsakiyeLink")
         XCTAssertTrue(link.waitForExistence(timeout: 10), "İmsakiye bağlantısı yok")
@@ -276,7 +305,7 @@ final class RamadanUITests: XCTestCase {
 
     /// RM-FR-010: Ramazan dışında normal görünüm; Ayarlar'da Ramazan ve İmsakiye satırları yok (30 günden uzak).
     func testOutsideRamadanShowsNormalHero() throws {
-        launch(at: "2026-12-07T12:00:00+03:00")
+        try launch(at: "2026-12-07T12:00:00+03:00")
 
         XCTAssertTrue(app.staticTexts["Sıradaki vakit"].waitForExistence(timeout: 10))
         XCTAssertFalse(element("home.ramadanHero").exists)
@@ -289,7 +318,7 @@ final class RamadanUITests: XCTestCase {
 
     /// Kararlar 3: Ramazan'a 30 gün kala Ayarlar'da İmsakiye satırı görünür.
     func testImsakiyeRowVisibleThirtyDaysBefore() throws {
-        launch(at: "2027-01-20T12:00:00+03:00")
+        try launch(at: "2027-01-20T12:00:00+03:00")
 
         XCTAssertTrue(app.buttons["Ayarlar"].waitForExistence(timeout: 10))
         app.buttons["Ayarlar"].tap()
