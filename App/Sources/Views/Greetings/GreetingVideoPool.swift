@@ -38,14 +38,16 @@ final class GreetingVideoPool {
         }
 
         func preload() {
+            // KVO ve bildirimler arka plan kuyruğundan gelebilir: kapanışlardan önce ana kuyruğa geç.
             prerollObservation = player.publisher(for: \.status)
+                .receive(on: DispatchQueue.main)
                 .filter { $0 == .readyToPlay }
                 .prefix(1)
                 .sink { [weak self] _ in
-                    Task { @MainActor [weak self] in
-                        guard let self, prerollObservation != nil else { return }
-                        player.rate = 0
-                        player.preroll(atRate: 1)
+                    MainActor.assumeIsolated {
+                        guard let self, self.prerollObservation != nil else { return }
+                        self.player.rate = 0
+                        self.player.preroll(atRate: 1)
                     }
                 }
         }
@@ -79,22 +81,28 @@ final class GreetingVideoPool {
             self.looper = looper
 
             failureObservation = player.publisher(for: \.currentItem)
+                .receive(on: DispatchQueue.main)
                 .map { item in
                     item?.publisher(for: \.status).eraseToAnyPublisher()
                         ?? Just(AVPlayerItem.Status.unknown).eraseToAnyPublisher()
                 }
                 .switchToLatest()
+                .merge(with: looper.publisher(for: \.status).receive(on: DispatchQueue.main)
+                    .compactMap { $0 == .failed ? AVPlayerItem.Status.failed : nil })
+                .receive(on: DispatchQueue.main)
                 .filter { $0 == .failed }
-                .merge(with: looper.publisher(for: \.status).filter { $0 == .failed }.map { _ in .failed })
                 .sink { [weak self] _ in
-                    Task { @MainActor [weak self] in self?.hasFailed = true }
+                    MainActor.assumeIsolated { self?.hasFailed = true }
                 }
 
             playbackFailure = NotificationCenter.default.publisher(for: .AVPlayerItemFailedToPlayToEndTime)
+                .receive(on: DispatchQueue.main)
                 .sink { [weak self] notification in
-                    guard let item = notification.object as? AVPlayerItem else { return }
-                    Task { @MainActor [weak self] in
-                        if self?.player.currentItem === item { self?.hasFailed = true }
+                    MainActor.assumeIsolated {
+                        guard let item = notification.object as? AVPlayerItem,
+                              self?.player.currentItem === item
+                        else { return }
+                        self?.hasFailed = true
                     }
                 }
         }

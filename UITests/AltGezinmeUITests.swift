@@ -5,15 +5,15 @@ final class AltGezinmeUITests: XCTestCase {
     func testEnabledGreetingsOpensItsTab() throws {
         let app = try launch(flags: ["greetings": true])
         let tabs = app.tabBars.firstMatch
-        let times = tabs.buttons["tab.times"]
-        let greetings = tabs.buttons["tab.greetings"]
+        let times = tabs.buttons["Vakitler"]
+        let greetings = tabs.buttons["Tebrikler"]
         XCTAssertTrue(times.waitForExistence(timeout: 10))
         XCTAssertTrue(times.isSelected)
-        XCTAssertTrue(tabs.buttons["tab.dhikr"].exists)
+        XCTAssertTrue(tabs.buttons["Zikirmatik"].exists)
 
         greetings.tap()
 
-        XCTAssertTrue(app.staticTexts["Tebrikler yakında"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["greetings.category"].waitForExistence(timeout: 5))
         XCTAssertTrue(greetings.isSelected)
 
         XCUIDevice.shared.press(.home)
@@ -37,6 +37,8 @@ final class AltGezinmeUITests: XCTestCase {
         app.launchArguments = [
             "-uiTestReset", "-uiTestCity", "İstanbul",
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            // Önceki testin seçili sekmesi (SceneStorage) geri yüklenmesin.
+            "-ApplePersistenceIgnoreState", "YES",
         ]
         app.launch()
         return app

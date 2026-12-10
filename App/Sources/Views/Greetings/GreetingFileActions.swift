@@ -85,13 +85,18 @@ final class GreetingFileActions {
             return
         }
         do {
-            try await PHPhotoLibrary.shared().performChanges {
-                PHAssetCreationRequest.forAsset().addResource(with: isVideo ? .video : .photo, fileURL: file, options: nil)
-            }
+            try await Self.addToLibrary(file, isVideo: isVideo)
             savedID = UUID()
             AccessibilityNotification.Announcement(String(localized: "Fotoğraflara kaydedildi")).post()
         } catch {
             issue = .save
+        }
+    }
+
+    /// Photos değişiklik bloğu kendi kuyruğunda çalışır; ana aktöre bağlı olmamalıdır.
+    private nonisolated static func addToLibrary(_ file: URL, isVideo: Bool) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCreationRequest.forAsset().addResource(with: isVideo ? .video : .photo, fileURL: file, options: nil)
         }
     }
 
@@ -111,7 +116,7 @@ final class GreetingFileActions {
                 .task(id: savedID) {
                     do {
                         try await Task.sleep(for: .seconds(2))
-                        dismissSavedFeedback()
+                        self.dismissSavedFeedback()
                     } catch {}
                 }
         }

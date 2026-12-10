@@ -48,8 +48,11 @@ enum UITestSupport {
     static let remoteFixture: EffectiveRemoteConfig? = {
         guard !isRemoteOffline,
               let fixture = ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"],
-              let bundles = try? JSONDecoder().decode([String: Data].self, from: Data(fixture.utf8))
+              var bundles = try? JSONDecoder().decode([String: Data].self, from: Data(fixture.utf8))
         else { return nil }
+        if GreetingsFixture.isEnabled {
+            bundles[BundleKind.greetings.rawValue] = GreetingsFixture.seedBundle()
+        }
 
         let values = Dictionary(uniqueKeysWithValues: BundleKind.allCases.compactMap { kind in
             bundles[kind.rawValue].map { (kind, RemoteValues.Value(data: $0, source: .fixture)) }

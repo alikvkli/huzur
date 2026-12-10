@@ -15,9 +15,12 @@ struct GreetingPage: View {
     let isFavorite: Bool
     let playback: GreetingVideoPool.Slot?
     let canPlayVideo: Bool
+    /// Kendiliğinden oynatma açıkken oynat düğmesi gösterilmez.
+    let autoplays: Bool
     let fileActionInProgress: Bool
     let toggleFavorite: () -> Void
     let startVideo: () -> Void
+    let setZooming: (Bool) -> Void
     let performFileAction: (GreetingFileActions.Action) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -57,8 +60,8 @@ struct GreetingPage: View {
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                caption
                 playbackControls
+                caption
                 if isCurrent, let video, !video.hasFailed {
                     progress(for: video)
                 }
@@ -74,6 +77,7 @@ struct GreetingPage: View {
                 soundFeedback = nil
             } catch {}
         }
+        .onChange(of: magnification > 1) { _, zooming in setZooming(zooming) }
         .onChange(of: isCurrent) { _, current in
             if !current { soundFeedback = nil }
         }
@@ -141,12 +145,13 @@ struct GreetingPage: View {
                 }
                 .disabled(fileActionInProgress)
             }
+            // Çok büyük yazıda sütun alt metni ezmesin; düğmelerin erişilebilirlik etiketi vardır.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.leading, 20)
         .padding(.trailing, 18)
         .padding(.bottom, bottomInset + 18)
         .frame(maxHeight: .infinity, alignment: .bottom)
-        .accessibilityHidden(!isCurrent)
     }
 
     private func actionButton(
@@ -217,7 +222,7 @@ struct GreetingPage: View {
                 .padding(16)
                 .background(.black.opacity(0.76), in: RoundedRectangle(cornerRadius: 20))
                 .padding(.horizontal, 36)
-            } else if greeting.isVideo, canPlayVideo || hasCachedVideo {
+            } else if greeting.isVideo, !autoplays, canPlayVideo || hasCachedVideo {
                 glassButton("play.fill", label: "Videoyu oynat", action: startVideo)
                     .accessibilityIdentifier("greetings.play")
             }

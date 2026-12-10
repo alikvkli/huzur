@@ -26,10 +26,18 @@ struct GreetingsView: View {
     @State private var manuallyStartedID: String?
     @State private var players = GreetingVideoPool()
     @State private var actions = GreetingFileActions()
+    @State private var isZooming = false
+    /// Akışı başa almak için artar.
+    @State private var generation = 0
 
-    private static let files = AppRemote.endpoints.configBaseURL.map {
-        GreetingFileStore.caches(downloader: RemoteFileDownloader(baseURL: $0))
-    }
+    private static let files: GreetingFileStore? = {
+        var baseURL = AppRemote.endpoints.configBaseURL
+        #if DEBUG
+        // Fikstür dosyaları önbellektedir; bu adrese istek gitmez.
+        if GreetingsFixture.isEnabled { baseURL = URL(string: "https://fixture.invalid") }
+        #endif
+        return baseURL.map { GreetingFileStore.caches(downloader: RemoteFileDownloader(baseURL: $0)) }
+    }()
 
     private enum Filter: Equatable {
         case all, category(String), favorites
@@ -51,6 +59,7 @@ struct GreetingsView: View {
         let favoriteIDs: Set<String>
         let offline: Bool
         let refreshVersion: Int
+        let generation: Int
     }
 
     private struct PlaybackRequest: Equatable {
@@ -65,8 +74,8 @@ struct GreetingsView: View {
     }
 
     private var upcoming: ArraySlice<Greeting> {
-        guard let position else { return [] }
-        return feed.upcoming(after: position).prefix(3)
+        guard let anchor = position ?? current?.id else { return [] }
+        return feed.upcoming(after: anchor).prefix(3)
     }
 
     private var allowsAutoplay: Bool {
@@ -92,8 +101,21 @@ struct GreetingsView: View {
             filter: filter,
             favoriteIDs: filter == .favorites ? favorites : [],
             offline: !connection.isOnline,
-            refreshVersion: refreshVersion
+            refreshVersion: refreshVersion,
+            generation: generation
         )
+    }
+
+    /// Görünür sayfa, bir öncekisi ve sıradakiler: yalnızca bunlar görsel tutar (TB-NFR-003).
+    private var nearbyIDs: Set<String> {
+        guard let anchor = position ?? current?.id ?? feed.items.first?.id,
+              let index = feed.items.firstIndex(where: { $0.id == anchor })
+        else { return [] }
+        var ids = Set(feed.upcoming(after: anchor).prefix(3).map(\.id))
+        ids.insert(anchor)
+        if index > feed.items.startIndex { ids.insert(feed.items[index - 1].id) }
+        if let current { ids.insert(current.id) }
+        return ids
     }
 
     var body: some View {
@@ -147,7 +169,9 @@ struct GreetingsView: View {
             if let bundle = model.remote.greetings {
                 favorites = GreetingFavoritesStore().prune(keeping: bundle)
             }
+            applyPendingCategory()
         }
+        .onChange(of: model.pendingGreetingCategory) { applyPendingCategory() }
         .onDisappear {
             isPresented = false
             manuallyStartedID = nil
@@ -178,7 +202,7 @@ struct GreetingsView: View {
         .task { await monitorConnection() }
         .task(id: feedRequest) { [request = feedRequest] in await loadFeed(request) }
         .task(id: playbackRequest) { [request = playbackRequest] in await play(request) }
-        .task(id: position) { await prefetch() }
+        .task(id: upcoming.map(\.id)) { await prefetch() }
         .task(id: connection) {
             if connection.isOnline { await prefetch() }
         }
@@ -186,18 +210,16 @@ struct GreetingsView: View {
     }
 
     private func pages(bottomInset: CGFloat) -> some View {
-        ScrollView(.vertical) {
+        let nearby = nearbyIDs
+        return ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
                 ForEach(feed.items) { greeting in
                     let isCurrent = greeting.id == current?.id
-                    let isNearby = position == nil
-                        ? greeting.id == feed.items.first?.id
-                        : isCurrent || greeting.id == position || upcoming.contains(where: { $0.id == greeting.id })
                     GreetingPage(
                         greeting: greeting,
                         category: categories.first { $0.key == greeting.category }?.name ?? "",
                         files: Self.files,
-                        loadsMedia: isNearby,
+                        loadsMedia: nearby.contains(greeting.id),
                         online: connection.isOnline,
                         refreshVersion: refreshVersion,
                         bottomInset: bottomInset,
@@ -205,9 +227,11 @@ struct GreetingsView: View {
                         isFavorite: favorites.contains(greeting.id),
                         playback: isCurrent ? players.active : nil,
                         canPlayVideo: connection.isOnline,
+                        autoplays: allowsAutoplay,
                         fileActionInProgress: actions.isWorking,
                         toggleFavorite: { toggleFavorite(greeting) },
                         startVideo: { manuallyStartedID = greeting.id },
+                        setZooming: { isZooming = $0 },
                         performFileAction: { action in
                             actions.perform(action, greeting: greeting, files: Self.files, online: connection.isOnline)
                         }
@@ -221,6 +245,8 @@ struct GreetingsView: View {
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $position)
+        .scrollDisabled(isZooming)
+        .id(generation)
         .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.6) { visibleIDs = $0 }
         .onChange(of: position) { _, id in
             if let id { feed.loadMoreIfNeeded(visible: id, threshold: 3) }
@@ -291,12 +317,22 @@ struct GreetingsView: View {
         .accessibilityAddTraits(filter == option ? .isSelected : [])
     }
 
+    /// Pakette bu filtreye uyan tebrik varken akış boşsa, indirilmedikleri içindir.
+    private var hasUndownloadedItems: Bool {
+        let selection: GreetingFilter = switch filter {
+        case .all: .all
+        case .category(let key): .category(key)
+        case .favorites: .favorites(favorites)
+        }
+        return !GreetingFeed(bundle: model.remote.greetings, today: today).items(selection).isEmpty
+    }
+
     private var emptyState: some View {
         VStack(spacing: 16) {
-            if connection == .offline {
+            if connection == .offline, model.remote.greetings == nil || hasUndownloadedItems {
                 Text("Tebrikler yüklenemedi. İnternet bağlantınızı kontrol edin.")
                 retryButton
-            } else if model.remote.greetings == nil || didRefreshFail {
+            } else if model.remote.greetings == nil {
                 Text("Tebrikler yüklenemedi. Biraz sonra tekrar deneyin.")
                 retryButton
             } else if filter == .favorites {
@@ -305,6 +341,9 @@ struct GreetingsView: View {
             } else if filter != .all {
                 Text("Bu kategoride henüz tebrik yok.")
                 Button("Tüm tebrikleri göster") { select(.all) }
+            } else if didRefreshFail {
+                Text("Tebrikler yüklenemedi. Biraz sonra tekrar deneyin.")
+                retryButton
             } else {
                 Text("Henüz tebrik yok.")
                 retryButton
@@ -328,12 +367,25 @@ struct GreetingsView: View {
 
     private func select(_ option: Filter) {
         guard filter != option else { return }
+        restart(with: option)
+    }
+
+    private func restart(with option: Filter) {
         filter = option
         position = nil
         visibleIDs = []
         manuallyStartedID = nil
+        isZooming = false
         feed = GreetingPager([])
         isPreparingFeed = true
+        generation += 1
+    }
+
+    /// Ana sayfa öneri satırından gelen kategori (TB-FR-060). Aynı kategori seçiliyse de akış başa döner.
+    private func applyPendingCategory() {
+        guard let key = model.pendingGreetingCategory else { return }
+        model.pendingGreetingCategory = nil
+        restart(with: .category(key))
     }
 
     private func toggleFavorite(_ greeting: Greeting) {
@@ -394,6 +446,13 @@ struct GreetingsView: View {
     }
 
     private func monitorConnection() async {
+        #if DEBUG
+        // Simülatör, ana makinenin ağını kısıtlı bildirebilir; fikstürde ağ durumu sabittir.
+        if GreetingsFixture.isEnabled {
+            connection = .online(constrained: GreetingsFixture.isLowData)
+            return
+        }
+        #endif
         let monitor = NWPathMonitor()
         let (paths, continuation) = AsyncStream<Connection>.makeStream(bufferingPolicy: .bufferingNewest(1))
         monitor.pathUpdateHandler = { path in
