@@ -214,6 +214,7 @@ final class RamadanUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments += [
             "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-uiTestUseEmbeddedRemoteConfig",
             "-uiTestCity", city, "-uiTestNow", isoDate,
         ]
         app.launch()
@@ -241,15 +242,17 @@ final class RamadanUITests: XCTestCase {
         XCTAssertTrue(no.waitForNonExistence(timeout: 5), "Sahur sorusu kapanmadı")
     }
 
-    /// AC-5: gece 03:00 → İmsak hedefi; "Sahur sonu" metni #39 onayı olmadan gösterilmez (AC-9).
-    func testRamadanNightShowsImsakTargetWithNeutralCopy() throws {
+    /// AC-5: gece 03:00 → gömülü "Sahur sonu" etiketiyle İmsak vaktine geri sayım.
+    func testRamadanNightCountsDownToImsak() throws {
         launch(at: "2027-02-15T03:00:00+03:00")
 
         let hero = element("home.ramadanHero")
         XCTAssertTrue(hero.waitForExistence(timeout: 10), "Ramazan kahraman alanı görünmüyor")
-        XCTAssertTrue(hero.label.hasPrefix("İmsak, saat "), "Beklenmeyen etiket: \(hero.label)")
-        XCTAssertFalse(app.staticTexts["Sahur sonu"].exists)
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Ramazan'ın")).firstMatch.exists)
+        let imsak = element("home.prayerRow.imsak")
+        XCTAssertTrue(imsak.exists, "İmsak satırı görünmüyor")
+        let imsakTime = try XCTUnwrap(imsak.label.split(separator: ",").dropFirst().first)
+        XCTAssertTrue(hero.label.hasPrefix("Sahur sonu,\(imsakTime), "), "Beklenmeyen etiket: \(hero.label)")
+        XCTAssertTrue(hero.label.hasSuffix("sonra"), "Kalan süre yok: \(hero.label)")
     }
 
     /// AC-6: imsakiye bugünün satırını işaretler ve VoiceOver etiketini taşır.

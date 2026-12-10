@@ -9,7 +9,14 @@ import os
 ///   Boşsa hiçbir ağ isteği yapılmaz ve uygulama gömülü varsayılanlarla çalışır.
 /// - Konum, şehir ya da kimlik hiçbir isteğe girmez (Anayasa I).
 enum AppRemote {
-    static let endpoints = RemoteEndpoints(infoDictionary: Bundle.main.infoDictionary)
+    static let endpoints: RemoteEndpoints = {
+        #if DEBUG
+        if UITestSupport.usesEmbeddedRemoteConfig {
+            return RemoteEndpoints(configBaseURL: nil, metricsBaseURL: nil)
+        }
+        #endif
+        return RemoteEndpoints(infoDictionary: Bundle.main.infoDictionary)
+    }()
 
     static let appVersion: AppVersion = {
         let raw = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -37,7 +44,10 @@ enum AppRemote {
 
     /// Önbellekten (yoksa gömülüden) etkin değerler; ağsız.
     static func loadEffective() -> EffectiveRemoteConfig {
-        EffectiveRemoteConfig.load(cache: cache)
+        #if DEBUG
+        if UITestSupport.usesEmbeddedRemoteConfig { return .embedded }
+        #endif
+        return EffectiveRemoteConfig.load(cache: cache)
     }
 
     /// Düşük Güç ya da Düşük Veri modunda yalnızca manifest denetlenir, metrik gönderilmez (RC-FR-062).
