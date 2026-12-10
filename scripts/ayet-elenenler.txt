@@ -75,14 +75,44 @@
 # Günlük kart için uygun değil
 3:14 dünyevî arzular sıralaması; kartta yanlış anlaşılabilir
 31:19 «eşekler sesi» ifadesi
-21:83 Arapça dua çevrilmeden bırakılmış
-21:87 Arapça dua çevrilmeden bırakılmış
 21:88 21:87'nin devamı
-21:89 Arapça dua çevrilmeden bırakılmış
-55:29 Arapça ibare çevrilmeden bırakılmış
-# Metin şüphesi (iki kaynakta ortak eksik/hata olabilir; basılı nüshadan bakılmalı)
-3:159 «Deme ki» ifadesi şüpheli
-23:12-14 ara cümle eksik görünüyor
-29:62 cümlede eksik/bozuk ifade
-48:4 ayetin ikinci yarısı eksik
-51:22 cümle eksik görünüyor
+# Sadeleştirilmiş metinde dizgi bozukluğu (metin düzeltilmez, ayet alınmaz)
+7:42 cümle bozuk («bulunanlarki»)
+18:109 yazım bozukluğu («Deki»)
+20:7 yazım bozukluğu («bilki», çift noktalama)
+49:6 yazım bozukluğu («getirirsen»)
+49:11 yazım bozukluğu («İmandan sora»)
+50:39-40 yazım bozukluğu («namazalarını»)
+76:25-26 yazım bozukluğu («Sabahakşam»)
+# Sadeleştirilmiş metinde bağlama muhtaç
+2:128 duanın devamı («bizim ikimizi»)
+3:16 öncesine bağlı («Onlar ki ... derler»)
+3:136 «İşte onların» öncesine bağlı
+4:114 «onların» öncesine bağlı
+4:146 istisna cümlesi («Ancak ... müstesna»)
+5:16 «o kitabla» öncesine bağlı
+6:127 «Onlar için» öncesine bağlı
+7:43 «Orada» öncesine bağlı
+9:112 «(Bunlar)» ile öncesine bağlı sıralama
+13:22 öncesine bağlı sıralama
+25:64 öncesine bağlı sıralama
+25:65 öncesine bağlı sıralama
+25:67 öncesine bağlı sıralama
+25:72 öncesine bağlı sıralama
+32:16 «Onların» öncesine bağlı
+33:71 «Ki ...» ile öncesine bağlı
+35:6 «Çünkü» ile öncesine bağlı
+36:58 «(Onlara)» ile öncesine bağlı
+39:9 «Yoksa» ile öncesine bağlı
+39:18 «O kullarımı ki» öncesine bağlı
+39:54 «Onun için» ile öncesine bağlı
+42:23 «bununla» öncesine bağlı
+59:10 «Onlardan sonra» öncesine bağlı
+# Kıssa anlatımı / diyaloğu (sadeleştirilmiş metinle yeniden giren adaylar)
+7:23 kıssa diyaloğu («Dediler ki»)
+11:61 Salih kıssası
+12:86 kıssa diyaloğu («Dedi ki»)
+27:40 Süleyman kıssası
+38:35 Süleyman kıssası
+# Günlük kart için uygun değil
+4:36 kölelikten söz ediyor; kartta yanlış anlaşılabilir
