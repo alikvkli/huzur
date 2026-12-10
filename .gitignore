@@ -1,5 +1,5 @@
 # Generated Xcode project
-Huzur.xcodeproj/
+Vakit.xcodeproj/
 *.xcworkspace/
 xcuserdata/
 
@@ -13,8 +13,8 @@ build/
 
 # Swift Package Manager
 .swiftpm/
-Packages/HuzurKit/.build/
-Packages/HuzurKit/.swiftpm/
+Packages/VakitKit/.build/
+Packages/VakitKit/.swiftpm/
 
 # macOS
 .DS_Store

@@ -1,6 +1,6 @@
-name: Huzur
+name: Vakit
 options:
-  bundleIdPrefix: com.huzur
+  bundleIdPrefix: com.vakit
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: tr
@@ -18,10 +18,10 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 packages:
-  HuzurKit:
-    path: Packages/HuzurKit
+  VakitKit:
+    path: Packages/VakitKit
 targets:
-  Huzur:
+  Vakit:
     type: application
     platform: iOS
     deploymentTarget: "18.0"
@@ -36,28 +36,28 @@ targets:
       # Yalnızca Debug: widget görünümleri geliştirme önizleme galerisinde çizilir (#41).
       - path: Widgets/Sources
         excludes:
-          - HuzurWidgets.swift
+          - VakitWidgets.swift
           - DhikrWidget.swift
     settings:
       configs:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: "NextPrayerWidget.swift DayTimesWidget.swift DailyVerseWidget.swift PrayerLiveActivity.swift PrayerTimelineProvider.swift WidgetFormatting.swift WidgetGalleryView.swift"
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app
         # AlarmKit yalnızca iOS 26+; iOS 18–25'te açılışta yüklenmesin.
         OTHER_LDFLAGS: "$(inherited) -weak_framework AlarmKit"
-        INFOPLIST_KEY_CFBundleDisplayName: Huzur
+        INFOPLIST_KEY_CFBundleDisplayName: Vakit
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Huzur
+        CFBundleDisplayName: Vakit
         CFBundleDevelopmentRegion: tr
         CFBundleURLTypes:
-          - CFBundleURLName: com.huzur.app
+          - CFBundleURLName: com.vakit.app
             CFBundleURLSchemes:
-              - huzur
+              - vakit
         # Yalnızca HTTPS ve imza doğrulaması: muaf şifreleme (App Store Connect sorusunu atlar).
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
@@ -66,26 +66,26 @@ targets:
         # AK-FR-003: iOS 26+ "Alarm olarak çal" izni.
         NSAlarmKitUsageDescription: "Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir."
         BGTaskSchedulerPermittedIdentifiers:
-          - com.huzur.app.refresh
+          - com.vakit.app.refresh
         UIBackgroundModes:
           - fetch
         # Boşsa ağ isteği yapılmaz (Anayasa I/II); değerler Config/Remote.xcconfig'ten.
-        HuzurRemoteBaseURL: $(HUZUR_REMOTE_BASE_URL)
+        VakitRemoteBaseURL: $(VAKIT_REMOTE_BASE_URL)
         API_BASE_URL: $(API_BASE_URL)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
     entitlements:
-      path: App/Huzur.entitlements
+      path: App/Vakit.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.huzur.app
+          - group.com.vakit.app
         com.apple.developer.usernotifications.time-sensitive: true
     dependencies:
-      - package: HuzurKit
-      - target: HuzurWidgets
+      - package: VakitKit
+      - target: VakitWidgets
         embed: true
-  HuzurWidgets:
+  VakitWidgets:
     type: app-extension
     platform: iOS
     deploymentTarget: "18.0"
@@ -95,67 +95,67 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.widgets
-        INFOPLIST_KEY_CFBundleDisplayName: Huzur
+        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.widgets
+        INFOPLIST_KEY_CFBundleDisplayName: Vakit
         SKIP_INSTALL: YES
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: Huzur
+        CFBundleDisplayName: Vakit
         CFBundleDevelopmentRegion: tr
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: Widgets/HuzurWidgets.entitlements
+      path: Widgets/VakitWidgets.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.huzur.app
+          - group.com.vakit.app
     dependencies:
-      - package: HuzurKit
+      - package: VakitKit
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
-  HuzurTests:
+  VakitTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: Tests
-      - path: Packages/HuzurKit/Tests/HuzurKitTests/Fixtures/RemoteBundles
+      - path: Packages/VakitKit/Tests/VakitKitTests/Fixtures/RemoteBundles
         type: folder
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.tests
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
-      - target: Huzur
-  HuzurUITests:
+      - target: Vakit
+  VakitUITests:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "18.0"
     sources:
       - path: UITests
-      - path: Packages/HuzurKit/Tests/HuzurKitTests/Fixtures/RemoteBundles
+      - path: Packages/VakitKit/Tests/VakitKitTests/Fixtures/RemoteBundles
         type: folder
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.huzur.app.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Huzur
+        TEST_TARGET_NAME: Vakit
     dependencies:
-      - target: Huzur
+      - target: Vakit
 schemes:
-  Huzur:
+  Vakit:
     build:
       targets:
-        Huzur: all
-        HuzurWidgets: all
-        HuzurTests: [test]
-        HuzurUITests: [test]
+        Vakit: all
+        VakitWidgets: all
+        VakitTests: [test]
+        VakitUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - HuzurTests
-        - HuzurUITests
+        - VakitTests
+        - VakitUITests

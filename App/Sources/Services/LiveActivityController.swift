@@ -1,6 +1,6 @@
 @preconcurrency import ActivityKit
 import Foundation
-import HuzurKit
+import VakitKit
 
 /// Kilit ekranı ve Dynamic Island Canlı Etkinlik yöneticisi. (T-032, FR-043)
 @MainActor

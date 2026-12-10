@@ -1,10 +1,10 @@
 # App Store metinleri (tr)
 
-App Store Connect → Uygulama Bilgileri / Sürüm sayfasına olduğu gibi kopyalanır. Karakter sınırları başlıklarda; tümü sınır içinde (ad 22, alt başlık 29, tanıtım 130, anahtar kelime 99, açıklama 2366, sürüm notu 226 — 2026-12-10).
+App Store Connect → Uygulama Bilgileri / Sürüm sayfasına olduğu gibi kopyalanır. “Vakit: Namaz Vakitleri” 22 karakterdir. Diğer alanlar da sınırlar içinde (alt başlık 29, tanıtım 130, anahtar kelime 99, açıklama 2366, sürüm notu 226 — 2026-12-10).
 Uygulamada olmayan bir özellik buraya yazılmaz (ör. Apple Watch #34).
 
 ## Ad (≤30)
-Huzur: Namaz Vakitleri
+Vakit: Namaz Vakitleri
 
 ## Alt başlık (≤30)
 Ezan vakti, kıble ve imsakiye
@@ -16,7 +16,7 @@ Namaz vakitleri, ezan bildirimi, kıble, widget'lar ve dini günler tek yerde. R
 iftar,sahur,ramazan,diyanet,ayet,hadis,dua,zikirmatik,tesbih,kandil,bayram,cuma,hicri,pusula,widget
 
 ## Açıklama (≤4000)
-Huzur, namaz vakitlerini sade ve sakin bir ekranda gösterir. Reklam yok, hesap açmak yok, konumunuz telefonunuzdan çıkmaz.
+Vakit, namaz vakitlerini sade ve sakin bir ekranda gösterir. Reklam yok, hesap açmak yok, konumunuz telefonunuzdan çıkmaz.
 
 DİYANET'LE UYUMLU VAKİTLER
 • Bulunduğunuz yerin imsak, güneş, öğle, ikindi, akşam ve yatsı vakitleri
@@ -69,7 +69,7 @@ GİZLİLİĞE SAYGI
 Gizlilik politikası: https://app.huzur.cloudkit.com.tr/gizlilik/
 
 ## Bu sürümdeki yenilikler (ilk sürüm)
-Huzur'un ilk sürümü. Namaz vakitleri, ezan bildirimleri ve alarm, kerahat vakti, kıble, widget'lar ve Live Activity, Ramazan imsakiyesi, namaz takibi, zikirmatik, günün ayeti, hadisi ve duası, tebrikler ve dini günler takvimi.
+Vakit'in ilk sürümü. Namaz vakitleri, ezan bildirimleri ve alarm, kerahat vakti, kıble, widget'lar ve Live Activity, Ramazan imsakiyesi, namaz takibi, zikirmatik, günün ayeti, hadisi ve duası, tebrikler ve dini günler takvimi.
 
 ## Diğer alanlar
 - Kategori: Lifestyle (birincil), Reference (ikincil)

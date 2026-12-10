@@ -1,4 +1,4 @@
-# Huzur — Proje Anayasası
+# Vakit — Proje Anayasası
 
 Bu ilkeler tüm spec, plan ve görevlerin üstündedir. Bir spec bunlarla çelişirse spec değişir.
 
@@ -26,7 +26,7 @@ Bu ilkeler tüm spec, plan ve görevlerin üstündedir. Bir spec bunlarla çeli�
 - Spec'te olmayan davranış koda girmez; önce spec güncellenir.
 
 ## V. Test Önceliği
-- İş mantığı (vakit hesabı, bildirim planlama, içerik seçimi) UI'dan bağımsız `HuzurKit` paketinde yaşar ve `swift test` ile çalışır.
+- İş mantığı (vakit hesabı, bildirim planlama, içerik seçimi) UI'dan bağımsız `VakitKit` paketinde yaşar ve `swift test` ile çalışır.
 - Önce test, sonra uygulama (kırmızı → yeşil → refactor).
 
 ## VI. Sadelik

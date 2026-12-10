@@ -4,7 +4,7 @@ Elle/cihazda yapılacak adımlar; işaretlenmemiştir, yayın sahibi tamamlar.
 
 ## Otomatik (CI + yerel)
 `scripts/check-dependencies.sh` (CI: `dependency-scan`): paket bağımlılığı yok, yalnızca Apple import'ları, PrayerTimes/Notifications → Remote yok, `URLSession` yalnızca Remote istemcilerinde, Privacy Manifest'ler App Privacy yanıtlarıyla tutarlı.
-Ek olarak: `cd Packages/HuzurKit && swift test`, `xcodegen generate && xcodebuild … build`.
+Ek olarak: `cd Packages/VakitKit && swift test`, `xcodegen generate && xcodebuild … build`.
 
 ## App Store Connect girişi
 - [ ] Ad, alt başlık, tanıtım, anahtar kelimeler, açıklama, sürüm notu: `docs/app-store/metadata-tr.md`
@@ -21,7 +21,7 @@ Ek olarak: `cd Packages/HuzurKit && swift test`, `xcodegen generate && xcodebuil
 - [x] İmzalı manifest ve paketler — Simülatör canlı CDN manifestini (`2026-12` anahtarı) kabul edip kaydetti. Kısıtlı ağda sekiz paket ertelendi. Canlı CDN'den alınan paketlerin sekizi de `URLProtocol` ile beslenen istemci turunda kabul edildi. Değiştirilmiş manifest önbelleği bozmadan reddedildi. Staging ortamı kurulu değil (`api-staging` DNS/TLS yok, uygulama kullanmıyor); tur canlı uç noktaya karşı yapıldı.
 - [x] Çevrimdışı açılış — Geçici simülatör derlemesinde erişilemeyen uç nokta `offline` üretti. Boş önbellekle gömülü içerik, doğrulanmış paketlerle önbellek kullanıldı. Her iki açılışta vakitler göründü, çökme veya hata döngüsü gözlenmedi. Bildirim teslimi gerçek cihaz kontrolünde.
 - [x] Düşük Veri modu — RC-FR-062 testi manifest isteğinin kısıtlı ağa açık kaldığını, paket isteğinin atlandığını ve tam turdaki paket isteğinde `allowsConstrainedNetworkAccess = false` olduğunu doğruladı. Hücresel (pahalı) ağ bilinçli olarak kısıtlanmaz; RC-FR-062 yalnızca Düşük Veri Modu'nu (`isConstrained`) kapsar (spec netleştirildi).
-- [ ] Anonim istatistik kapalıyken (varsayılan) ağ trafiğinde `/metrics` isteği yok; açınca günde en fazla 1 istek
+- [ ] Anonim kullanım istatistiği yeni kurulumda açık ve `/metrics` isteği günde en fazla bir kez gönderiliyor. Ayarlar'dan kapatıldığında `/metrics` isteği gönderilmiyor.
 - [ ] Konum izni verilmeden şehir seçerek kullanım; konum hiçbir isteğe girmiyor (proxy ile doğrula)
 - [ ] Bildirim, widget ve Live Activity gerçek cihazda
 
@@ -38,11 +38,11 @@ Hazırlık: gerçek iPhone'a Debug/TestFlight derlemesi kur, bildirim iznini ver
 
 **Günlerce açmama / yedek bildirim**
 - [ ] Planı kur, uygulamayı 7+ gün açma (veya saati plan sonuna yakın bir güne ilerlet, uygulamayı açma)
-- [ ] Son vakit bildirimlerinden sonra "Bildirimler yakında duracak — Huzur'u bir kez açın" bildirimi geliyor
+- [ ] Son vakit bildirimlerinden sonra "Bildirimler yakında duracak — Vakit'i bir kez açın" bildirimi geliyor
 - [ ] Bildirime dokununca uygulama açılıyor ve plan yenileniyor (sayı tekrar ≈ 64, yedek ileri taşınıyor)
 
 **Odak modu / sessiz mod**
-- [ ] Ayarlar → Bildirimler → Huzur: "Zamana duyarlı bildirimler" açık; Bildirim durumu satırı bunu doğruluyor
+- [ ] Ayarlar → Bildirimler → Vakit: "Zamana duyarlı bildirimler" açık; Bildirim durumu satırı bunu doğruluyor
 - [ ] Odak (Rahatsız Etme) açıkken: vakit, hatırlatma ve yedek bildirimi (zamana duyarlı) görünüyor/ses çıkarıyor
 - [ ] Aynı Odak modunda ayet/hadis ve kerahat bildirimi (normal seviye) sessize düşüyor, Bildirim Merkezi'nde birikiyor
 - [ ] "Zamana duyarlı" izni kapatılınca vakit bildirimi Odak'ta bastırılıyor; uygulamadaki sağlık satırı uyarı veriyor
@@ -50,4 +50,4 @@ Hazırlık: gerçek iPhone'a Debug/TestFlight derlemesi kur, bildirim iznini ver
 
 **Arka plan yenileme (BGAppRefresh)**
 - [ ] Ayarlar → Genel → Arka Plan Uygulama Yenileme açık; 1-2 gün uygulamayı açmadan kullan, ardından Bildirim durumunda "son bildirim tarihi" ilerlemiş (kendiliğinden yenilenmiş)
-- [ ] (İsteğe bağlı, Xcode bağlıyken) LLDB: `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.huzur.app.refresh"` → plan yenilenir
+- [ ] (İsteğe bağlı, Xcode bağlıyken) LLDB: `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.vakit.app.refresh"` → plan yenilenir

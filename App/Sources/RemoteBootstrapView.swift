@@ -112,7 +112,7 @@ struct RemoteBootstrapView: View {
 
     private var title: LocalizedStringKey {
         switch state.phase {
-        case .ready, .loading: "Huzur hazırlanıyor"
+        case .ready, .loading: "Vakit hazırlanıyor"
         case .waitingForNetwork: "İnternete bağlanın"
         case .serverError: "İndirme tamamlanamadı"
         }
@@ -121,7 +121,7 @@ struct RemoteBootstrapView: View {
     private var message: LocalizedStringKey {
         switch state.phase {
         case .ready, .loading: "Namaz vakitleri ve günlük içerikler indiriliyor. Bu işlem yalnızca ilk açılışta yapılır."
-        case .waitingForNetwork: "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz."
+        case .waitingForNetwork: "İlk kurulum için internet gerekiyor. Sonrasında Vakit’i çevrimdışı da kullanabilirsiniz."
         case .serverError: "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor."
         }
     }

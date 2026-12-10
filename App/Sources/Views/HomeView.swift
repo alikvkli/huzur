@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct HomeView: View {
@@ -9,7 +9,7 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize
+    @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = VakitFont.heroClockSize
 
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
@@ -221,7 +221,7 @@ struct HomeView: View {
            let schedule = model.settings.schedule(),
            let minutes = model.remote.kerahatCalculator.status(at: now, schedule: schedule).remainingMinutes(at: now) {
             Text(PanelText.string("Kerahat vakti · bitişe \(minutes) dk", arguments: [.integer(minutes)]))
-                .font(HuzurFont.sectionLabel)
+                .font(VakitFont.sectionLabel)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .accessibilityIdentifier("home.kerahat")
                 .padding(.top, 12)
@@ -291,21 +291,21 @@ struct HomeView: View {
 
         return VStack(alignment: .leading, spacing: 6) {
             Text(PanelText.string("Sıradaki vakit"))
-                .font(HuzurFont.heroLabel)
+                .font(VakitFont.heroLabel)
                 .foregroundStyle(atmosphere.inkSecondary)
 
             Text(next.prayer.displayName)
-                .font(HuzurFont.heroName)
+                .font(VakitFont.heroName)
                 .foregroundStyle(atmosphere.ink)
 
             Text(clockText)
-                .font(HuzurFont.heroClock(size: heroClockSize))
+                .font(VakitFont.heroClock(size: heroClockSize))
                 .foregroundStyle(atmosphere.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
             Text(remainingText)
-                .font(HuzurFont.remaining)
+                .font(VakitFont.remaining)
                 .foregroundStyle(atmosphere.inkSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -408,26 +408,26 @@ struct HomeView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(prayer.displayName)
-                        .font(HuzurFont.rowName)
+                        .font(VakitFont.rowName)
                         .fontWeight(isCurrent ? .semibold : .regular)
                         .foregroundStyle(atmosphere.ink)
 
                     Spacer(minLength: 16)
 
                     Text(timeString)
-                        .font(HuzurFont.rowTime)
+                        .font(VakitFont.rowTime)
                         .fontWeight(isCurrent ? .semibold : .regular)
                         .foregroundStyle(atmosphere.ink)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(prayer.displayName)
-                        .font(HuzurFont.rowName)
+                        .font(VakitFont.rowName)
                         .fontWeight(isCurrent ? .semibold : .regular)
                         .foregroundStyle(atmosphere.ink)
 
                     Text(timeString)
-                        .font(HuzurFont.rowTime)
+                        .font(VakitFont.rowTime)
                         .fontWeight(isCurrent ? .semibold : .regular)
                         .foregroundStyle(atmosphere.ink)
                 }
@@ -455,7 +455,7 @@ struct HomeView: View {
     private var emptyStateContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(PanelText.string("Şehrinizi seçin"))
-                .font(HuzurFont.heroName)
+                .font(VakitFont.heroName)
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -494,7 +494,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(PanelText.string("\(gregorian) · \(hijri)", arguments: [.text(gregorian), .text(hijri)]))
-                            .font(HuzurFont.reference)
+                            .font(VakitFont.reference)
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                             .accessibilityHidden(true)
@@ -503,7 +503,7 @@ struct HomeView: View {
 
                     if let nearest = calendar.nearest, nearest.daysUntil <= 14 {
                         Label(nearest.upcomingText(copy: model.remote.remoteCopy), systemImage: "moon")
-                            .font(HuzurFont.remaining.weight(.medium))
+                            .font(VakitFont.remaining.weight(.medium))
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                     }
@@ -516,7 +516,7 @@ struct HomeView: View {
             .accessibilityIdentifier("home.religiousDays")
         } else {
             Text(formattedDateLine(for: now, timeZone: model.activeTimeZone))
-                .font(HuzurFont.reference)
+                .font(VakitFont.reference)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .accessibilityIdentifier("home.prayerDate")
         }

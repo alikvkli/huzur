@@ -1,8 +1,8 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import Testing
 @preconcurrency import UserNotifications
-@testable import Huzur
+@testable import Vakit
 
 /// #27 (T-048): gerçek cihaz gerektirmeyen kısım. Simülatörde gerçek `UNUserNotificationCenter` kullanır.
 /// İzin, `scripts/test-notifications.sh` içinde `simctl privacy grant notifications` ile önceden verilir.
@@ -136,7 +136,7 @@ struct NotificationDeviceFreeTests {
         #expect(trigger.dateComponents.timeZone == ReligiousDaysCalendar.timeZone)
         #expect(trigger.dateComponents.day == 10)
         #expect(trigger.dateComponents.hour == 9)
-        #expect(request.content.threadIdentifier == "huzur.religiousDay")
+        #expect(request.content.threadIdentifier == "vakit.religiousDay")
         #expect(request.content.interruptionLevel == .active)
     }
 

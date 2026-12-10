@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Ramazan modunda ana ekranın kahraman alanı ve altındaki bilgi satırları. (RM-FR-020, RM-FR-021, RM-FR-036, RM-FR-040, RM-FR-060)
@@ -13,7 +13,7 @@ struct RamadanHomeSection: View {
     private var copy: RamadanCopy { model.ramadanCopy }
 
     @Environment(\.colorScheme) private var colorScheme
-    @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize
+    @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = VakitFont.heroClockSize
     @State private var showingImsakiye = false
 
     var body: some View {
@@ -59,18 +59,18 @@ struct RamadanHomeSection: View {
 
         return VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: label)
-                .font(HuzurFont.heroName)
+                .font(VakitFont.heroName)
                 .foregroundStyle(atmosphere.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(verbatim: clock)
-                .font(HuzurFont.heroClock(size: heroClockSize))
+                .font(VakitFont.heroClock(size: heroClockSize))
                 .foregroundStyle(atmosphere.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
             Text(verbatim: remaining)
-                .font(HuzurFont.remaining)
+                .font(VakitFont.remaining)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

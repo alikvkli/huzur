@@ -1,5 +1,5 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import WidgetKit
 
 struct PrayerTimelineEntry: TimelineEntry {

@@ -1,7 +1,7 @@
-# Huzur — Ajan Çalışma Kuralları
+# Vakit — Ajan Çalışma Kuralları
 
 ## İş akışı (issue-driven + spec-driven)
-- Roadmap: GitHub Project "Huzur Roadmap 3" → https://github.com/users/alikvkli/projects/4 (eski panolar: projects/3, projects/2) (Todo → In Progress → Done)
+- Roadmap: GitHub Project → https://github.com/users/alikvkli/projects/4 (eski panolar: projects/3, projects/2) (Todo → In Progress → Done)
 - Repo: https://github.com/alikvkli/huzur (private)
 - Her iş bir issue'dan başlar. Başlarken kartı **In Progress**'e çek, `issue/<no>-<kısa-ad>` dalı aç.
 - Yeni özellik ise önce `specs/00N-<ad>/` altında spec → plan → tasks yaz (bkz. `.specify/memory/constitution.md`).
@@ -14,17 +14,17 @@
 
 ## Doğrulama komutları
 ```bash
-cd Packages/HuzurKit && swift test
-xcodegen generate && xcodebuild -project Huzur.xcodeproj -scheme Huzur -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+cd Packages/VakitKit && swift test
+xcodegen generate && xcodebuild -project Vakit.xcodeproj -scheme Vakit -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
 ```
 
 ## Kurallar
 - Reklam/analitik SDK yok, konum cihazdan çıkmaz (Anayasa I). Ağ yalnızca docs/platform/contract.md kapsamında (imzalı paket + anonim metrik).
-- `HuzurKit` public API'si değişirse App ve Widgets derlemesi de doğrulanır.
+- `VakitKit` public API'si değişirse App ve Widgets derlemesi de doğrulanır.
 - Dini içerik `reviewed: true` olmadan yayına girmez.
 
 ## Platform (admin)
-- Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı "Huzur Roadmap 3" panosunda.
+- Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı GitHub Project panosunda.
 - Ortak sözleşme: `docs/platform/contract.md`. Değişiklik önce burada yapılır.
 - Gizli bilgiler yalnızca Dokploy ortam değişkenlerinde; repoya, spec'e, alt ajan talimatına yazılmaz.
 

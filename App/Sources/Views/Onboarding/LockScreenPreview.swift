@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Üçüncü adımın hero görseli: kilit ekranında vakit bildirimi örneği.
@@ -122,7 +122,7 @@ private struct LockScreenIllustration: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text(PanelText.string("Huzur"))
+                    Text(PanelText.string("Vakit"))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.white)
                     Spacer(minLength: 8)

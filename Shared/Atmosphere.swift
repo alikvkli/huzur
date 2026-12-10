@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Vakte göre sakin iki duraklı zemin geçişi ve mürekkep renkleri. (UX-FR-001, UX-NFR-001)

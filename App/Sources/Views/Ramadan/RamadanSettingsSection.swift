@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Ayarlar kök ekranındaki "Ramazan · sahur özeti" ve "İmsakiye" satırları.

@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Uygulama eskiyse ana ekranda tek satırlık, kapatılabilir güncelleme notu (RC-FR-031).
@@ -16,7 +16,7 @@ struct UpdateNoteRow: View {
         if let title = notice.title, let body = notice.body {
             return Text(verbatim: title).fontWeight(.medium) + Text(verbatim: " \(body)")
         }
-        return Text(PanelText.string("Huzur'un yeni bir sürümü var."))
+        return Text(PanelText.string("Vakit'in yeni bir sürümü var."))
     }
 
     var body: some View {

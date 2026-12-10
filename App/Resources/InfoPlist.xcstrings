@@ -8,7 +8,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Huzur"
+            "value" : "Vakit"
           }
         }
       }
@@ -20,7 +20,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Huzur"
+            "value" : "Vakit"
           }
         }
       }

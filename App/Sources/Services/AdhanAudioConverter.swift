@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import HuzurKit
+import VakitKit
 
 extension AdhanSoundStore {
     /// m4a baytlarını 16-bit lineer PCM caf'e çevirir (bildirim sesi için geçerli biçim).

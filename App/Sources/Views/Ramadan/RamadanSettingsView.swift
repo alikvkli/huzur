@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Ramazan ayarları: yalnızca sahur hatırlatması. Mod ve tarihler panelden gelir. (RM-FR-030, RM-FR-032)

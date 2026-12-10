@@ -9,7 +9,7 @@ Karar: #28. Gönderilecek yer: Diyanet İşleri Başkanlığı, Din İşleri Yü
 
 Konu: Kur'an Yolu Türkçe Meali'nden alıntı yapmak için kullanım izni talebi
 
-"Huzur" adında, ücretsiz ve reklamsız bir iOS uygulaması geliştiriyorum. Uygulama namaz vakitlerini gösteriyor ve kullanıcıya her gün bir ayet sunuyor. Uygulama kişisel veri toplamaz, reklam içermez ve içeriği ücretli olarak sunmaz.
+"Vakit" adında, ücretsiz ve reklamsız bir iOS uygulaması geliştiriyorum. Uygulama namaz vakitlerini gösteriyor ve kullanıcıya her gün bir ayet sunuyor. Uygulama kişisel veri toplamaz, reklam içermez ve içeriği ücretli olarak sunmaz.
 
 Başkanlığınızca yayımlanan *Kur'an Yolu Türkçe Meali*'nden aşağıdaki kapsamda alıntı yapmak için yazılı izninizi talep ederim:
 

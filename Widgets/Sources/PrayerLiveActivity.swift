@@ -1,5 +1,5 @@
 import ActivityKit
-import HuzurKit
+import VakitKit
 import SwiftUI
 import WidgetKit
 

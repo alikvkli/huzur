@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct LockScreenSettingsView: View {
@@ -21,7 +21,7 @@ struct LockScreenSettingsView: View {
             }
 
             Section {
-                Text(PanelText.string("Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin."))
+                Text(PanelText.string("Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Vakit'i seçin."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

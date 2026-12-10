@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// "Anonim kullanım istatistiği" anahtarı ve kısa açıklama (RC-FR-054).

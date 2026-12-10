@@ -1,7 +1,7 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import Testing
-@testable import Huzur
+@testable import Vakit
 
 @MainActor
 struct AppModelTests {

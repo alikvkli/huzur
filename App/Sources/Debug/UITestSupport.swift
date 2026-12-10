@@ -1,6 +1,6 @@
 #if DEBUG
 import Foundation
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UserNotifications
 
@@ -8,7 +8,7 @@ import UserNotifications
 enum UITestSupport {
     static let resetArgument = "-uiTestReset"
     /// `SettingsStore` içindeki kalıcı ayar anahtarı.
-    private static let settingsKey = "huzur.settings.v1"
+    private static let settingsKey = "vakit.settings.v1"
 
     static var isActive: Bool {
         ProcessInfo.processInfo.arguments.contains(resetArgument)
@@ -19,7 +19,7 @@ enum UITestSupport {
     }
 
     static var stubsRemoteConfig: Bool {
-        isRemoteOffline || bootstrapPreview != nil || ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"] != nil
+        isRemoteOffline || bootstrapPreview != nil || ProcessInfo.processInfo.environment["VAKIT_UI_TEST_REMOTE_FIXTURE"] != nil
     }
 
     enum BootstrapPreview: String {
@@ -47,7 +47,7 @@ enum UITestSupport {
 
     static let remoteFixture: EffectiveRemoteConfig? = {
         guard !isRemoteOffline,
-              let fixture = ProcessInfo.processInfo.environment["HUZUR_UI_TEST_REMOTE_FIXTURE"],
+              let fixture = ProcessInfo.processInfo.environment["VAKIT_UI_TEST_REMOTE_FIXTURE"],
               var bundles = try? JSONDecoder().decode([String: Data].self, from: Data(fixture.utf8))
         else { return nil }
         if GreetingsFixture.isEnabled {

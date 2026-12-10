@@ -27,10 +27,10 @@ import urllib.parse
 import urllib.request
 
 BASE = "https://namazvakitleri.diyanet.gov.tr"
-UA = "Mozilla/5.0 (HuzurKit regression fixture script)"
+UA = "Mozilla/5.0 (VakitKit regression fixture script)"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CITIES_SWIFT = ROOT / "App/Sources/Services/TurkishCities.swift"
-FIXTURE = ROOT / "Packages/HuzurKit/Tests/HuzurKitTests/Fixtures/diyanet_81_il.json"
+FIXTURE = ROOT / "Packages/VakitKit/Tests/VakitKitTests/Fixtures/diyanet_81_il.json"
 PRAYERS = ["imsak", "gunes", "ogle", "ikindi", "aksam", "yatsi"]
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",

@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UIKit
 
@@ -49,7 +49,7 @@ struct AboutView: View {
                     .padding(.bottom, 6)
                     .accessibilityHidden(true)
             }
-            Text(verbatim: "Huzur")
+            Text(verbatim: "Vakit")
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
             Text(versionText)

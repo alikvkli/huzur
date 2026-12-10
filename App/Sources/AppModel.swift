@@ -1,5 +1,5 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import Network
 import Observation
 import UIKit
@@ -371,7 +371,7 @@ public final class AppModel {
                 }
             }
             bootstrapMonitor = monitor
-            monitor.start(queue: DispatchQueue(label: "com.huzur.app.bootstrap"))
+            monitor.start(queue: DispatchQueue(label: "com.vakit.app.bootstrap"))
         }
 
         bootstrapRetry?.cancel()

@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// İkinci adımın hero görseli: güneşin gün yayı ve üzerinde altı vakit işareti.

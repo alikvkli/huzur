@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import HuzurKit
+import VakitKit
 
 public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
     public struct ContentState: Codable, Hashable, Sendable {

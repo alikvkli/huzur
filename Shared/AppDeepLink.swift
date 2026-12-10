@@ -7,11 +7,11 @@ enum AppDeepLink: String {
     case dhikr
 
     var url: URL? {
-        URL(string: "huzur://\(rawValue)")
+        URL(string: "vakit://\(rawValue)")
     }
 
     init?(url: URL) {
-        guard url.scheme == "huzur", let host = url.host else { return nil }
+        guard url.scheme == "vakit", let host = url.host else { return nil }
         self.init(rawValue: host)
     }
 }

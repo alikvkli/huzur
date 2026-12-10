@@ -1,5 +1,5 @@
 import CoreLocation
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UIKit
 

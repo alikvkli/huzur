@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct DailyTextSection: View {
@@ -60,14 +60,14 @@ struct DailyTextSection: View {
 
     private var title: some View {
         Text(heading)
-            .font(HuzurFont.sectionLabel)
+            .font(VakitFont.sectionLabel)
             .foregroundStyle(atmosphere.inkSecondary)
             .accessibilityAddTraits(.isHeader)
     }
 
     private var reference: some View {
         Text(item.reference)
-            .font(HuzurFont.reference)
+            .font(VakitFont.reference)
             .foregroundStyle(atmosphere.inkSecondary)
     }
 
@@ -138,13 +138,13 @@ struct DailyQuotation: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(item.text)
-                .font(HuzurFont.verse)
+                .font(VakitFont.verse)
                 .foregroundStyle(ink)
                 .lineSpacing(4)
 
             if showsReference {
                 Text(item.reference)
-                    .font(HuzurFont.reference)
+                    .font(VakitFont.reference)
                     .foregroundStyle(secondaryInk)
             }
         }

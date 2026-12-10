@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct ReligiousDaysView: View {
@@ -19,7 +19,7 @@ struct ReligiousDaysView: View {
                     .navigationBarTitleDisplayMode(.large)
             } else {
                 Text(PanelText.string("Yaklaşan dini gün bilgisi henüz yok."))
-                    .font(HuzurFont.rowName)
+                    .font(VakitFont.rowName)
                     .multilineTextAlignment(.center)
                     .padding(24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -38,13 +38,13 @@ struct ReligiousDaysView: View {
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(calendar.hijriDate(for: calendar.today))
-                    .font(HuzurFont.rowName)
+                    .font(VakitFont.rowName)
                     .foregroundStyle(atmosphere.inkSecondary)
                     .accessibilityIdentifier("religiousDays.todayHijri")
 
                 ForEach(months.keys.sorted(), id: \.self) { month in
                     Text(format(month, as: "MMMM yyyy"))
-                        .font(HuzurFont.sectionLabel.weight(.medium))
+                        .font(VakitFont.sectionLabel.weight(.medium))
                         .foregroundStyle(atmosphere.inkSecondary)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 24)
@@ -70,9 +70,9 @@ struct ReligiousDaysView: View {
         return layout {
             VStack(spacing: 2) {
                 Text(entry.visibleDate.day, format: .number)
-                    .font(HuzurFont.verse.weight(.semibold).monospacedDigit())
+                    .font(VakitFont.verse.weight(.semibold).monospacedDigit())
                 Text(format(entry.visibleDate, as: "EEE"))
-                    .font(HuzurFont.reference)
+                    .font(VakitFont.reference)
                     .foregroundStyle(atmosphere.inkSecondary)
             }
             .frame(minWidth: dateColumnWidth)
@@ -81,14 +81,14 @@ struct ReligiousDaysView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.item.name)
-                    .font(HuzurFont.rowName.weight(.medium))
+                    .font(VakitFont.rowName.weight(.medium))
                 Text(calendar.hijriDateLine(for: entry))
-                    .font(HuzurFont.reference)
+                    .font(VakitFont.reference)
                     .foregroundStyle(atmosphere.inkSecondary)
                 if let category = greetingCategory(for: entry, feed: feed) {
                     Button(PanelText.string("Tebrik gönder")) { openGreetings(category) }
                         .buttonStyle(.plain)
-                        .font(HuzurFont.rowName.weight(.medium))
+                        .font(VakitFont.rowName.weight(.medium))
                         .foregroundStyle(atmosphere.accent)
                         .padding(.top, 4)
                 }
@@ -99,7 +99,7 @@ struct ReligiousDaysView: View {
                 ? PanelText.string(entry.remainingLabel, arguments: [.integer(entry.daysUntil)])
                 : PanelText.string(entry.remainingLabel)
             Text(remaining)
-                .font(HuzurFont.remaining.weight(near ? .semibold : .regular).monospacedDigit())
+                .font(VakitFont.remaining.weight(near ? .semibold : .regular).monospacedDigit())
                 .foregroundStyle(near ? atmosphere.ink : atmosphere.inkSecondary)
                 .fixedSize(horizontal: true, vertical: false)
         }

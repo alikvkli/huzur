@@ -1,4 +1,4 @@
-# Huzur — UI ve CX Denetimi
+# Vakit — UI ve CX Denetimi
 
 Tarih: 2026-12-07 · Kapsam: `App/Sources/Views/*`, `Widgets/Sources/*`, bildirim metinleri (`NotificationPlanner`), içerik (`content_tr.json`).
 
@@ -12,7 +12,7 @@ Tek tek ekranlar hatalı değil, ama hepsi aynı kalıptan çıkmış gibi duruy
 | Vurgu rengi her yerde | İkon, sayaç, çip, çerçeve, satır zemini, paylaş butonu, "Şu an" etiketi | Her şey vurgulu, yani hiçbir şey vurgulu değil |
 | Her etiketin başında bir SF Symbol | `Label(...)` neredeyse her metinde; logo yerine `moon.stars.fill` | "İkon çorbası"; marka kimliği yok |
 | Başlık-değer gösterge paneli kalıbı | "Sonraki Vakit" / "Kalan Süre" küçük başlıklar | Bir fintech panosu gibi; bir ibadet uygulamasının sükûneti yok |
-| Saniye saniye akan sayaç (`style: .timer`) | Ana ekran, tüm widget'lar, Live Activity, Dynamic Island | Ürünün adı "Huzur" ama ekran sürekli acele ettiriyor |
+| Saniye saniye akan sayaç (`style: .timer`) | Ana ekran, tüm widget'lar, Live Activity, Dynamic Island | Sürekli değişen sayaç ekranda acele hissi yaratıyor |
 | Aynı bilgi tekrar ediyor | Konum hem toolbar'da hem kartta; "Diyanet" çipi her açılışta | Gürültü; kullanıcıların %95'i yöntemi değiştirmez |
 | Kapsül çipler ve rozetler | "Şu an", "Diyanet", "-10dk 🔔" | Şablon UI hissi |
 | Ayet ve hadis de sıradan bir kart | `DailyContentCard` | Kutsal metin, ayar satırıyla aynı tipografide |
@@ -68,7 +68,7 @@ Tek tek ekranlar hatalı değil, ama hepsi aynı kalıptan çıkmış gibi duruy
 ### 3.3 Mikro metin önerileri
 | Yer | Mevcut | Öneri |
 |---|---|---|
-| Onboarding başlık | Huzur'a Hoş Geldiniz | Vakitleriniz, sakin ve reklamsız. |
+| Onboarding başlık | Vakit'e Hoş Geldiniz | Vakitleriniz, sakin ve reklamsız. |
 | Onboarding alt metin | Diyanet uyumlu namaz vakitleri, kaçmayan ezan bildirimleri ve her gün doğrulanmış bir ayet ile hadis. | Diyanet hesabıyla namaz vakitleri, vakit girince bildirim ve her gün bir ayet ile hadis. |
 | Gizlilik | Reklamsız ve Takipsiz | Reklam yok, takip yok. Konumunuz telefonunuzdan çıkmaz. |
 | Konum | Şehir Seç (Konum İzni Olmadan) | Şehir listesinden seçin |
@@ -83,14 +83,14 @@ Tek tek ekranlar hatalı değil, ama hepsi aynı kalıptan çıkmış gibi duruy
 | Ayarlar | Bildirim Sağlığı | Bildirimler çalışıyor mu? |
 | Bildirim başlık/gövde | **Öğle Vakti** / Öğle vakti girdi (12:34). | **Öğle vakti** / İstanbul · 12:34 |
 | Hatırlatma | **Öğle yaklaşıyor** / Öğle vaktine 15 dakika kaldı (12:34). | **Öğle'ye 15 dakika** / İstanbul · 12:34'te |
-| Yedek bildirim | Vakit bildirimleri durmak üzere | Bildirimlerin sürmesi için Huzur'u bir kez açın |
-| Widget boş durum (5 farklı metin) | Konum seçin / Huzur · Konum Seçin / Konum seçmek için uygulamayı açın. / Vakitler için şehir seçin. / Altı vakti görmek için uygulamadan şehir seçin. | Tek metin: **"Şehrinizi seçmek için dokunun"** (inline: "Şehir seçin") |
+| Yedek bildirim | Vakit bildirimleri durmak üzere | Bildirimlerin sürmesi için Vakit'i bir kez açın |
+| Widget boş durum (5 farklı metin) | Konum seçin / Vakit · Konum Seçin / Konum seçmek için uygulamayı açın. / Vakitler için şehir seçin. / Altı vakti görmek için uygulamadan şehir seçin. | Tek metin: **"Şehrinizi seçmek için dokunun"** (inline: "Şehir seçin") |
 | Widget galeri | Vakitler ve Günün Ayeti · "…doğrulanmış ayetini…" | Günün ayeti · "Her gün bir ayet, meali ve künyesiyle." |
 
 ### 3.4 İçerik
 - **Uzunluk dağılımı:** 28 öğeden 8'i 95 karakterden uzun, h014 196 karakter. Widget ve bildirim için `short` (≤ 90 karakter) işareti ya da kısaltılmış, onaylı bir `excerpt` alanı gerekli. Otomatik kesme yapılmamalı.
 - **Bağlam:** Bazı ayetler ("Öyleyse yalnız beni anın…") bağlamsız okunduğunda eksik kalıyor. Havuz genişletilirken (T-041) "tek başına anlamlı mı?" ölçütü eklenmeli.
-- **Tekrar:** Bildirim, ana ekran ve widget aynı gün aynı ayeti gösteriyor. Bu bir tutarlılık, iyi. Ama paylaşım metnindeki "Huzur" imzası reklam gibi durabilir; App Store linki olmadan kaldırılmalı ya da sadeleştirilmeli.
+- **Tekrar:** Bildirim, ana ekran ve widget aynı gün aynı ayeti gösteriyor. Bu bir tutarlılık, iyi. Ama paylaşım metnindeki "Vakit" imzası reklam gibi durabilir; App Store linki olmadan kaldırılmalı ya da sadeleştirilmeli.
 
 ## 4. Önerilen tasarım ilkeleri
 1. **Tek kahraman:** Her ekranda ve widget'ta tek bir büyük bilgi olsun.

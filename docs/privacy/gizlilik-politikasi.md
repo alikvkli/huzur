@@ -1,8 +1,8 @@
-# Huzur Gizlilik Politikası
+# Vakit Gizlilik Politikası
 
 Son güncelleme: 8 Aralık 2026
 
-Huzur, namaz vakitlerini ve kıbleyi cihazınızda hesaplar. Sizi tanımlayan hiçbir bilgi toplamaz, hesap açmanızı istemez, reklam ya da izleme aracı içermez.
+Vakit, namaz vakitlerini ve kıbleyi cihazınızda hesaplar. Sizi tanımlayan hiçbir bilgi toplamaz, hesap açmanızı istemez, reklam ya da izleme aracı içermez.
 
 ## Konumunuz
 - Konum yalnızca namaz vakitlerini ve kıble yönünü hesaplamak için kullanılır.
@@ -13,13 +13,13 @@ Huzur, namaz vakitlerini ve kıbleyi cihazınızda hesaplar. Sizi tanımlayan hi
 Ezan ve hatırlatma bildirimleri cihazınızda planlanır. Bunun için hiçbir sunucuya bilgi gitmez.
 
 ## Uygulamanın internetten aldığı içerik
-Huzur, günün ayeti ve hadisi, dini gün takvimi, duyurular ve bazı ayarlar gibi içerikleri kendi sunucumuzdan indirir.
+Vakit, günün ayeti ve hadisi, dini gün takvimi, duyurular ve bazı ayarlar gibi içerikleri kendi sunucumuzdan indirir.
 - Bu istekte sizinle ilgili bir bilgi gönderilmez; tüm kullanıcılar aynı dosyayı alır.
 - İndirilen içerik dijital olarak imzalıdır; imzası doğrulanamayan içerik kullanılmaz.
 - İnternet yoksa ya da Düşük Veri modu açıksa uygulama cihazdaki son içerikle çalışmaya devam eder.
 
 ## Anonim kullanım istatistiği
-Ayarlar'daki "Anonim kullanım istatistiği" seçeneği **varsayılan olarak kapalıdır**. Açarsanız, uygulama günde en fazla bir kez önceki güne ait şu toplamları gönderir:
+"Anonim kullanım istatistiği" **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Ayar açıkken uygulama günde en fazla bir kez önceki güne ait şu toplamları gönderir:
 
 | Toplam | Anlamı |
 |---|---|
@@ -45,4 +45,4 @@ Uygulama her yaştan kullanıcıya uygundur ve çocuklardan bilerek bilgi toplam
 Bu metin değişirse güncel hâli bu sayfada ve uygulamanın Ayarlar ekranında yayımlanır.
 
 ## İletişim
-Sorularınız için https://app.huzur.cloudkit.com.tr/destek/ sayfasına bakabilir ya da App Store'daki Huzur sayfasında Değerlendirmeler bölümünden yazabilirsiniz.
+Sorularınız için https://app.huzur.cloudkit.com.tr/destek/ sayfasına bakabilir ya da App Store'daki Vakit sayfasında Değerlendirmeler bölümünden yazabilirsiniz.

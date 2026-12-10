@@ -1,5 +1,5 @@
 import CoreLocation
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Kıble pusulası ekranı. (K-T20…K-T23; spec 003)
