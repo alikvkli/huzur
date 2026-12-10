@@ -264,7 +264,7 @@ Türe bağlı alanlar (hepsi o tür için zorunlu; dosya alanları `{ sha256 (§
 - Favoriler yalnızca cihazdadır. Dosya isteklerinde kimlik, konum ya da cihaz bilgisi gönderilmez; paylaşım, indirme, izlenme ve favori sayısı sunucuya iletilmez (Anayasa I).
 
 ### 9.3 `config` bayrakları
-`flags` alanına iki anahtar eklenir; eksikse ikisi de `true` sayılır.
+`flags` alanına iki anahtar eklenir; eksikse ikisi de `false` sayılır (eski paketlerde ve içerik hazır olmadan Tebrikler gizli kalır).
 
 | Bayrak | `false` iken |
 |---|---|
