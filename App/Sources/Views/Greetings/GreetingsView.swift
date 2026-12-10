@@ -465,7 +465,7 @@ struct GreetingsView: View {
         monitor.pathUpdateHandler = { path in
             continuation.yield(path.status == .satisfied ? .online(constrained: path.isConstrained) : .offline)
         }
-        monitor.start(queue: DispatchQueue(label: "com.vakit.app.greetings.network", qos: .utility))
+        monitor.start(queue: DispatchQueue(label: "com.cloudkit.vakit.app.greetings.network", qos: .utility))
         defer { monitor.cancel() }
         for await path in paths { connection = path }
     }

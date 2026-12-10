@@ -79,7 +79,7 @@ final class NetworkConstraintMonitor: Sendable {
         monitor.pathUpdateHandler = { [constrained] path in
             constrained.withLock { $0 = path.isConstrained }
         }
-        monitor.start(queue: DispatchQueue(label: "com.vakit.app.network-constraint", qos: .utility))
+        monitor.start(queue: DispatchQueue(label: "com.cloudkit.vakit.app.network-constraint", qos: .utility))
     }
 
     var isConstrained: Bool { constrained.withLock { $0 } }

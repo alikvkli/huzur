@@ -375,7 +375,7 @@ public final class AppModel {
                 }
             }
             bootstrapMonitor = monitor
-            monitor.start(queue: DispatchQueue(label: "com.vakit.app.bootstrap"))
+            monitor.start(queue: DispatchQueue(label: "com.cloudkit.vakit.app.bootstrap"))
         }
 
         bootstrapRetry?.cancel()

@@ -160,7 +160,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
 
 /// App, widget ve Live Activity arasında App Group üzerinden paylaşılan ayar deposu.
 public struct SettingsStore: @unchecked Sendable {
-    public static let appGroup = "group.com.vakit.app"
+    public static let appGroup = "group.com.cloudkit.vakit.app"
     public static let appearanceKey = "vakit.appearance.v1"
     private static let key = "vakit.settings.v1"
     private let defaults: UserDefaults

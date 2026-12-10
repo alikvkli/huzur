@@ -40,7 +40,7 @@ public actor MetricsClient {
     private let persistence: any MetricsPersistence
     private var store: MetricsStore
 
-    private static let logger = Logger(subsystem: "com.vakit.kit", category: "metrics")
+    private static let logger = Logger(subsystem: "com.cloudkit.vakit.kit", category: "metrics")
     /// İstek zaman aşımı (saniye).
     static let timeout: TimeInterval = 15
 

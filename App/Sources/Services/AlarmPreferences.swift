@@ -6,7 +6,7 @@ enum AlarmPreferences {
     private static let key = "vakit.alarmPrayers"
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.vakit.app") ?? .standard
+        UserDefaults(suiteName: "group.com.cloudkit.vakit.app") ?? .standard
     }
 
     static func load() -> Set<Prayer> {
