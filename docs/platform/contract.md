@@ -315,7 +315,7 @@ Ayrıntı: `specs/014-dini-gunler/spec.md`. Değişiklik eklemelidir: `days` kin
 {
   "items": [
     { "id": "…", "name": "Regaip Kandili", "type": "kandil", "date": "2026-12-10", "greetingCategory": "kandil" },
-    { "id": "…", "name": "Kurban Bayramı", "type": "bayram", "date": "2027-05-17", "endDate": "2027-05-20", "greetingCategory": "bayram" }
+    { "id": "…", "name": "Kurban Bayramı", "type": "bayram", "date": "2027-05-16", "endDate": "2027-05-19", "greetingCategory": "bayram" }
   ]
 }
 ```
