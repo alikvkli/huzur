@@ -8,10 +8,27 @@ struct PrayerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PrayerActivityAttributes.self) { context in
             let atmosphere = Self.lockScreenAtmosphere(for: context.state)
-            LockScreenLiveActivityView(state: context.state, atmosphere: atmosphere)
-                .activityBackgroundTint(atmosphere.top)
-                .activitySystemActionForegroundColor(atmosphere.ink)
+            Group {
+                if EffectiveRemoteConfig.loadShared().isReady {
+                    LockScreenLiveActivityView(state: context.state, atmosphere: atmosphere)
+                } else {
+                    WidgetContentPlaceholder().padding()
+                }
+            }
+            .activityBackgroundTint(atmosphere.top)
+            .activitySystemActionForegroundColor(atmosphere.ink)
         } dynamicIsland: { context in
+            guard EffectiveRemoteConfig.loadShared().isReady else {
+                return DynamicIsland {
+                    DynamicIslandExpandedRegion(.center) { WidgetContentPlaceholder() }
+                } compactLeading: {
+                    Image(systemName: "clock")
+                } compactTrailing: {
+                    EmptyView()
+                } minimal: {
+                    Image(systemName: "clock")
+                }
+            }
             let atmosphere = Self.lockScreenAtmosphere(for: context.state)
             let clock = PrayerTimeFormat.clockString(
                 for: context.state.targetDate,

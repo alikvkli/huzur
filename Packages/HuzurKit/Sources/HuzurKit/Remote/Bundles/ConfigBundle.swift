@@ -37,7 +37,7 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
         liveActivity = try c.decode(Bool.self, forKey: .liveActivity)
         qibla = try c.decode(Bool.self, forKey: .qibla)
         metrics = try c.decode(Bool.self, forKey: .metrics)
-        // Eski kayıtlarda yoktur; gömülü varsayılan açık.
+        // Eski kayıtlarda yoktur; bayrak varsayılan olarak açık.
         dhikr = try c.decodeIfPresent(Bool.self, forKey: .dhikr) ?? true
         tracking = try c.decodeIfPresent(Bool.self, forKey: .tracking) ?? true
         kerahat = try c.decodeIfPresent(Bool.self, forKey: .kerahat) ?? false
@@ -48,7 +48,7 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
     }
 }
 
-/// `config.flags`: pakette bulunan bayraklar. Eksik bayrak `nil`dır ve gömülü varsayılanı alır; bilinmeyen bayrak yok sayılır.
+/// `config.flags`: pakette bulunan bayraklar. Eksik bayrak `nil`dır ve özelliğin yerel davranışını kullanır; bilinmeyen bayrak yok sayılır.
 public struct FlagOverrides: Sendable, Hashable, Decodable {
     public let ramadanMode: Bool?
     public let liveActivity: Bool?
@@ -76,7 +76,7 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
         self.announcements = announcements
     }
 
-    /// Paketteki bayrakları gömülü varsayılanların üzerine uygular.
+    /// Paketteki bayrakları yerel davranışın üzerine uygular.
     public func resolved(over defaults: FeatureFlags) -> FeatureFlags {
         FeatureFlags(
             ramadanMode: ramadanMode ?? defaults.ramadanMode,

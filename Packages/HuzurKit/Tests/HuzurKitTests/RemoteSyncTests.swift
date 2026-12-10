@@ -124,7 +124,7 @@ struct RemoteSyncFlowTests {
         var manifestRequests: Int { server.requests(to: TestBundles.manifestPath).count }
     }
 
-    @Test("Taban adresler boşsa hiçbir istek yapılmaz ve gömülü değerler kullanılır")
+    @Test("Taban adresler boşsa hiçbir istek yapılmaz ve etkin değer yoktur")
     func emptyBaseURLMakesNoRequests() async {
         let f = Fixture()
         f.publish([.config: (TestBundles.config(qibla: false), 2)])
@@ -132,7 +132,7 @@ struct RemoteSyncFlowTests {
 
         #expect(!sync.isConfigEnabled)
         #expect(!sync.isMetricsEnabled)
-        let result = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: true)
+        let result = await sync.run(trigger: .foreground, metricsEnabled: true)
         await sync.record(.appOpen, enabled: true)
         let flush = await sync.flushMetrics(enabled: true, isConstrained: false)
 
@@ -140,7 +140,7 @@ struct RemoteSyncFlowTests {
         #expect(flush == nil)
         #expect(f.server.requests.isEmpty)
         #expect(f.metrics.load() == MetricsStore())
-        #expect(EffectiveRemoteConfig.load(cache: f.cache) == .embedded)
+        #expect(EffectiveRemoteConfig.load(cache: f.cache, verifier: TestKeys.verifier) == .empty)
         #expect(await sync.changes() == nil)
     }
 
@@ -153,25 +153,38 @@ struct RemoteSyncFlowTests {
         #expect(RemoteEndpoints(configBaseURL: " https://cdn.example.com ", metricsBaseURL: nil).configBaseURL?.host == "cdn.example.com")
     }
 
+    @Test("İlk indirme ön plan bekleme aralığına bağlı değildir")
+    func bootstrapBypassesForegroundSchedule() async {
+        let f = Fixture()
+        let sync = f.sync()
+        f.server.respond(to: TestBundles.manifestPath, with: .failure(.notConnectedToInternet))
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
+
+        f.publish([.config: (TestBundles.config(), 1)])
+        let result = await sync.bootstrap()
+        #expect(result.updated == [.config])
+        #expect(f.manifestRequests == 2)
+    }
+
     @Test("Ön plan: başarılı turdan sonra 6 sa içinde ikinci istek yapılmaz, sonra yapılır")
     func foregroundThreshold() async {
         let f = Fixture()
         f.publish([.config: (TestBundles.config(qibla: false), 2)])
         let sync = f.sync()
 
-        let first = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        let first = await sync.run(trigger: .foreground, metricsEnabled: false)
         guard case .ran(let outcome) = first else { Issue.record("Tur çalışmadı: \(first)"); return }
         #expect(outcome.updated == [.config])
         #expect(f.manifestRequests == 1)
-        #expect(EffectiveRemoteConfig.load(cache: f.cache).flags.qibla == false)
+        #expect(EffectiveRemoteConfig.load(cache: f.cache, verifier: TestKeys.verifier).flags.qibla == false)
 
         f.clock.advance(hours: 5)
-        let second = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        let second = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(second == .notDue(next: Date(timeIntervalSince1970: 1_796_720_400 + 6 * 3600)))
         #expect(f.manifestRequests == 1)
 
         f.clock.advance(hours: 1)
-        let third = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        let third = await sync.run(trigger: .foreground, metricsEnabled: false)
         guard case .ran(let notModified) = third else { Issue.record("Tur çalışmadı: \(third)"); return }
         #expect(notModified.status == .notModified)
         #expect(f.manifestRequests == 2)
@@ -183,25 +196,25 @@ struct RemoteSyncFlowTests {
         f.server.respond(to: TestBundles.manifestPath, with: .failure(.notConnectedToInternet))
         let sync = f.sync()
 
-        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 1)
         #expect(await sync.currentSchedule.consecutiveFailures == 1)
 
         f.clock.advance(hours: 5.9)
-        #expect(await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false) != .disabled)
+        #expect(await sync.run(trigger: .foreground, metricsEnabled: false) != .disabled)
         #expect(f.manifestRequests == 1)
 
         f.clock.advance(hours: 0.1)
-        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 2)
         #expect(await sync.currentSchedule.consecutiveFailures == 2)
 
         f.clock.advance(hours: 11)
-        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 2)
 
         f.clock.advance(hours: 1)
-        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 3)
         #expect(f.state.load().consecutiveFailures == 3)
     }
@@ -224,12 +237,12 @@ struct RemoteSyncFlowTests {
             configSession: f.server.makeSession(), metricsSession: f.server.makeSession(),
             now: { [clock = f.clock] in clock.now }
         )
-        guard case .ran(let first) = await sync.run(trigger: .background, policy: .full, metricsEnabled: false) else {
+        guard case .ran(let first) = await sync.run(trigger: .background, metricsEnabled: false) else {
             Issue.record("Tur çalışmadı"); return
         }
         #expect(first.adhanChanged)
         #expect(store.currentName == "adhan-\(h.prefix(12)).caf")
-        guard case .ran(let second) = await sync.run(trigger: .background, policy: .full, metricsEnabled: false) else {
+        guard case .ran(let second) = await sync.run(trigger: .background, metricsEnabled: false) else {
             Issue.record("Tur çalışmadı"); return
         }
         #expect(!second.adhanChanged)
@@ -241,9 +254,9 @@ struct RemoteSyncFlowTests {
         f.publish([.config: (TestBundles.config(), 1)])
         let sync = f.sync()
 
-        _ = await sync.run(trigger: .foreground, policy: .full, metricsEnabled: false)
+        _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         f.clock.advance(hours: 1)
-        let result = await sync.run(trigger: .background, policy: .full, metricsEnabled: false)
+        let result = await sync.run(trigger: .background, metricsEnabled: false)
 
         guard case .ran = result else { Issue.record("Arka plan turu çalışmadı: \(result)"); return }
         #expect(f.manifestRequests == 2)
@@ -257,7 +270,7 @@ struct RemoteSyncFlowTests {
 
         let task = Task {
             withUnsafeCurrentTask { $0?.cancel() }
-            return await sync.run(trigger: .background, policy: .full, metricsEnabled: false)
+            return await sync.run(trigger: .background, metricsEnabled: false)
         }
         let result = await task.value
 
@@ -275,7 +288,7 @@ struct RemoteSyncFlowTests {
         f.server.respond(to: TestBundles.path(.config, 1), with: .ok(config))
         let sync = f.sync()
 
-        let task = Task { await sync.run(trigger: .background, policy: .full, metricsEnabled: false) }
+        let task = Task { await sync.run(trigger: .background, metricsEnabled: false) }
         try await Task.sleep(for: .milliseconds(300))
         task.cancel()
         let result = await task.value
@@ -288,21 +301,23 @@ struct RemoteSyncFlowTests {
 
 @Suite("Etkin uzak değerler (RC-T32, RC-T33)")
 struct EffectiveRemoteConfigTests {
-    @Test("Gömülü varsayılan: özellikler açık, metrik kapalı")
-    func embeddedDefaults() {
-        let e = EffectiveRemoteConfig.embedded
+    @Test("Boş önbellek ilk indirmeyi gerektirir ve metrik kapalıdır")
+    func emptyConfigIsNotReady() {
+        let e = EffectiveRemoteConfig.empty
         #expect(e.flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false))
         #expect(e.updateNotice(for: AppVersion("1.0.0")!) == nil)
-        #expect(e.cities?.items.count == 81)
+        #expect(!e.isReady)
+        #expect(e.cities == nil)
     }
 
-    @Test("Eksik bayrak gömülü değeri alır; tipli doğrulayıcı bozuk paketi reddeder")
-    func typedValidation() {
+    @Test("Eksik bayrak mevcut özellik davranışını korur; tipli doğrulayıcı bozuk paketi reddeder")
+    func typedValidation() throws {
         let partial = TestBundles.data(#"{"flags":{"qibla":false},"minSupportedAppVersion":"2.0.0"}"#)
         #expect(RemoteBundleValidation.typed(.config, partial))
         #expect(!RemoteBundleValidation.typed(.config, TestBundles.data(#"{"flags":{}}"#)))
         #expect(!RemoteBundleValidation.typed(.cities, TestBundles.data(#"{"items":[]}"#)))
-        #expect(RemoteBundleValidation.typed(.cities, TestBundles.cities()))
+        #expect(!RemoteBundleValidation.typed(.cities, TestBundles.cities()))
+        #expect(RemoteBundleValidation.typed(.cities, try RemoteFixture.data(.cities)))
 
         let e = EffectiveRemoteConfig(values: RemoteValues(values: [.config: .init(data: partial, source: .cache(version: 3))]))
         #expect(e.flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: false, metrics: false))
@@ -310,10 +325,10 @@ struct EffectiveRemoteConfigTests {
         #expect(e.updateNotice(for: AppVersion("2.0")!) == nil)
     }
 
-    @Test("Önbellekteki paket çözülemezse gömülü varsayılana düşülür")
-    func undecodableCacheFallsBack() {
+    @Test("Çözülemeyen paket etkin değer sağlamaz")
+    func undecodableCacheIsEmpty() {
         let broken = RemoteValues(values: [.config: .init(data: Data("{}".utf8), source: .cache(version: 9))])
-        #expect(EffectiveRemoteConfig(values: broken).flags == EffectiveRemoteConfig.embedded.flags)
+        #expect(EffectiveRemoteConfig(values: broken).flags == EffectiveRemoteConfig.empty.flags)
     }
 }
 

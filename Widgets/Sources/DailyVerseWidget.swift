@@ -39,11 +39,15 @@ struct DailyVerseWidgetView: View {
 
     var body: some View {
         Group {
-            switch family {
-            case .accessoryRectangular:
-                rectangularView
-            default:
-                mediumView
+            if !entry.isContentReady {
+                WidgetContentPlaceholder()
+            } else {
+                switch family {
+                case .accessoryRectangular:
+                    rectangularView
+                default:
+                    mediumView
+                }
             }
         }
         .widgetURL(WidgetDeepLink.dailyVerse)

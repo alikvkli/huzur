@@ -2,9 +2,10 @@ import XCTest
 
 final class NamazTakibiUITests: XCTestCase {
     @MainActor
-    func testTrackingVisibilityPersistenceAndPrayerTimeGate() {
+    func testTrackingVisibilityPersistenceAndPrayerTimeGate() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
+        try app.useRemoteFixture()
         defer { app.terminate() }
 
         // İstanbul: Öğle vakti geçmiş, Yatsı vakti henüz girmemiş.

@@ -1,5 +1,6 @@
 import Foundation
 import HuzurKit
+import Network
 import Observation
 import UIKit
 import WidgetKit
@@ -33,7 +34,9 @@ public final class AppModel {
     var activeOrPendingRescheduleCount: Int = 0
     #endif
 
-    /// Etkin uzak değerler: önbellek → gömülü varsayılan; ağsız yüklenir (RC-FR-023, RC-FR-025).
+    private(set) var bootstrap: RemoteBootstrapState
+
+    /// Etkin uzak değerler geçerli önbellekten gelir (RC-FR-023, RC-FR-025).
     public private(set) var remote: EffectiveRemoteConfig
     /// Ayarlar'daki "Anonim kullanım istatistiği" anahtarı (RC-FR-054).
     public private(set) var metricsEnabled: Bool
@@ -60,6 +63,14 @@ public final class AppModel {
     private var remoteObservationTask: Task<Void, Never>?
     @ObservationIgnored
     private var lastForegroundAt: Date?
+    @ObservationIgnored
+    private var bootstrapMonitor: NWPathMonitor?
+    @ObservationIgnored
+    private var bootstrapNetworkAvailable: Bool?
+    @ObservationIgnored
+    private var bootstrapDownload: Task<Void, Never>?
+    @ObservationIgnored
+    private var bootstrapRetry: Task<Void, Never>?
 
     public init(
         store: SettingsStore = SettingsStore(),
@@ -78,12 +89,13 @@ public final class AppModel {
         let remote = AppRemote.loadEffective()
         var loaded = store.load(calc: remote.calc)
         self.remote = remote
+        self.bootstrap = RemoteBootstrapState(cacheReady: remote.isReady)
         PanelText.update(remote.remoteCopy)
         self.metricsEnabled = AppRemote.metricsEnabled
         self.dismissedAnnouncementIDs = RemoteDismissals.announcementIDs
         self.dismissedUpdateNoteVersion = RemoteDismissals.updateNoteVersion
         // Listeden seçilmiş eski şehir kaydına plaka kodu ekle; önbellekte düzeltme varsa uygula (RC-FR-036).
-        if let migrated = CityCorrection.migratingPlateCode(loaded.location) {
+        if let migrated = CityCorrection.migratingPlateCode(loaded.location, cities: remote.cities?.items ?? []) {
             loaded.location = migrated
         }
         if let corrected = CityCorrection.corrected(loaded.location, remote: remote) {
@@ -104,7 +116,8 @@ public final class AppModel {
         self.tracking = trackingStore.load(today: today)
 
         let locService = locationService ?? LocationService()
-        locService.cities = Self.cityItemsFor(remote)
+        locService.cities = remote.cities?.items ?? []
+        locService.isLocationEnabled = remote.isReady
         locService.setBaseline(loaded.location?.coordinates)
         self.locationService = locService
 
@@ -119,12 +132,7 @@ public final class AppModel {
     }
 
     public var cityItems: [TurkishCity] {
-        Self.cityItemsFor(remote)
-    }
-
-    private static func cityItemsFor(_ remote: EffectiveRemoteConfig) -> [TurkishCity] {
-        if let items = remote.cities?.items, !items.isEmpty { return items }
-        return TurkishCities.all
+        remote.cities?.items ?? []
     }
 
     public var activeTimeZone: TimeZone {
@@ -317,6 +325,81 @@ public final class AppModel {
         rescheduleCount += 1
     }
 
+    func retryBootstrap() {
+        guard bootstrap.phase != .ready, bootstrapDownload == nil else { return }
+
+        if bootstrapMonitor == nil {
+            #if DEBUG
+            if UITestSupport.isRemoteOffline {
+                bootstrapNetworkAvailable = false
+                bootstrap.finish(cacheReady: false, isOffline: true)
+                return
+            }
+            #endif
+            let monitor = NWPathMonitor()
+            monitor.pathUpdateHandler = { [weak self] path in
+                let available = path.status == .satisfied
+                Task { @MainActor [weak self] in
+                    guard let self, self.bootstrap.phase != .ready else { return }
+                    let wasAvailable = self.bootstrapNetworkAvailable
+                    self.bootstrapNetworkAvailable = available
+                    if available, wasAvailable != true {
+                        self.retryBootstrap()
+                    } else if !available {
+                        self.bootstrapRetry?.cancel()
+                        self.bootstrap.finish(cacheReady: false, isOffline: true)
+                    }
+                }
+            }
+            bootstrapMonitor = monitor
+            monitor.start(queue: DispatchQueue(label: "com.huzur.app.bootstrap"))
+        }
+
+        bootstrapRetry?.cancel()
+        let cached = AppRemote.loadEffective()
+        if cached.isReady {
+            finishBootstrap(with: cached)
+            Task { await handleForeground() }
+            return
+        }
+        guard bootstrapNetworkAvailable != false else {
+            bootstrap.finish(cacheReady: false, isOffline: true)
+            return
+        }
+        bootstrap.begin()
+        bootstrapDownload = Task { [weak self] in
+            let outcome = await AppRemote.bootstrap()
+            guard let self else { return }
+            self.bootstrapDownload = nil
+            let cached = AppRemote.loadEffective()
+            if cached.isReady {
+                self.finishBootstrap(with: cached)
+                await self.handleForeground()
+            } else {
+                let offline = self.bootstrapNetworkAvailable == false || outcome.isOffline
+                self.bootstrap.finish(cacheReady: false, isOffline: offline)
+                if self.bootstrapNetworkAvailable != false {
+                    let delay = max(2, self.bootstrap.retryDelay)
+                    self.bootstrapRetry = Task { [weak self] in
+                        try? await Task.sleep(for: .seconds(delay))
+                        guard !Task.isCancelled else { return }
+                        self?.retryBootstrap()
+                    }
+                }
+            }
+        }
+    }
+
+    private func finishBootstrap(with cached: EffectiveRemoteConfig) {
+        installRemote(cached)
+        bootstrap.finish(cacheReady: true, isOffline: false)
+        locationService.isLocationEnabled = true
+        bootstrapMonitor?.cancel()
+        bootstrapMonitor = nil
+        bootstrapRetry?.cancel()
+        bootstrapRetry = nil
+    }
+
     // MARK: - Uzak yapılandırma (RC-T32, RC-FR-025, RC-FR-036)
 
     /// Etkin değer değişikliklerini dinlemeye başlar. Uzak yapılandırma kapalıysa (taban adres boş) bir şey yapmaz.
@@ -326,7 +409,8 @@ public final class AppModel {
             guard let stream = await AppRemote.sync.changes() else { return }
             for await change in stream {
                 guard let self else { return }
-                await self.applyRemote(EffectiveRemoteConfig(values: change.values))
+                let config = EffectiveRemoteConfig(values: change.values)
+                if config.isReady { await self.applyRemote(config) }
             }
         }
     }
@@ -335,6 +419,11 @@ public final class AppModel {
     /// widget zaman çizelgeleri ve Live Activity yenilenir.
     public func applyRemote(_ newRemote: EffectiveRemoteConfig) async {
         guard newRemote != remote else { return }
+        installRemote(newRemote)
+        await reschedule()
+    }
+
+    private func installRemote(_ newRemote: EffectiveRemoteConfig) {
         remote = newRemote
         PanelText.update(newRemote.remoteCopy)
         settings.calc = newRemote.calc
@@ -342,18 +431,24 @@ public final class AppModel {
         if !dhikr.didSeedDefaults, let catalog = newRemote.dhikr?.catalog, !catalog.entries.isEmpty {
             updateDhikr { catalog.seedIfNeeded(&$0) }
         }
-        if let corrected = CityCorrection.corrected(settings.location, remote: newRemote) {
-            var copy = settings
-            copy.location = corrected
-            settings = copy
-            store.save(copy)
-            locationService.setBaseline(corrected.coordinates)
+        let location = settings.location
+        let migrated = CityCorrection.migratingPlateCode(location, cities: cityItems) ?? location
+        let corrected = CityCorrection.corrected(migrated, remote: newRemote) ?? migrated
+        if corrected != location {
+            settings.location = corrected
+            store.save(settings)
+            locationService.setBaseline(corrected?.coordinates)
         }
-        await reschedule()
+        refreshDerivedState(now: AppClock.now)
     }
 
     /// Ön plana geliş: yerel yeniden plan, sayaçlar, sonra (eşik dolduysa) uzak tur ve metrik (RC-FR-060, RC-T35).
     public func handleForeground(now: Date = AppClock.now) async {
+        guard bootstrap.phase == .ready else {
+            retryBootstrap()
+            return
+        }
+        startRemoteObservation()
         reloadDhikr()
 
         // Soğuk açılışta `.task` ve `scenePhase` aynı anda tetiklenebilir; tek açılış sayılır.
@@ -363,7 +458,11 @@ public final class AppModel {
         await reschedule(now: now)
         await recordMetric(.appOpen)
         await refreshStateMetrics()
-        let result = await AppRemote.sync.run(trigger: .foreground, policy: AppRemote.currentPolicy(), metricsEnabled: metricsEnabled)
+        let result = await AppRemote.sync.run(
+            trigger: .foreground,
+            metricsEnabled: metricsEnabled,
+            isResourceConstrained: AppRemote.isResourceConstrained
+        )
         // Yeniden planı yalnız bu turu çalıştıran çağıran tetikler (başka turun sonucu `.alreadyRunning` döner).
         if case .ran(let outcome) = result, outcome.adhanChanged { await reschedule() }
     }

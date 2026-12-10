@@ -7,6 +7,11 @@ public struct AppVersion: Sendable, Equatable, Hashable, Comparable, LosslessStr
     public let minor: Int
     public let patch: Int
 
+    public static var current: AppVersion {
+        let raw = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        return AppVersion(raw) ?? AppVersion(major: 1)
+    }
+
     public init(major: Int, minor: Int = 0, patch: Int = 0) {
         precondition(major >= 0 && minor >= 0 && patch >= 0, "Sürüm bileşenleri negatif olamaz.")
         self.major = major

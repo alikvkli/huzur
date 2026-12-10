@@ -76,9 +76,9 @@ struct RemoteConfigClientTests {
         #expect(f.cache.loadIndex().appVersion == "1.0.0")
         #expect(f.manifestRequests.first?.headers["If-None-Match"] == nil)
 
-        let values = RemoteValues.load(cache: f.cache)
-        #expect(values[.config].source == .cache(version: 12))
-        #expect(values[.cities].source == .embedded)
+        let values = RemoteValues.load(cache: f.cache, verifier: TestKeys.verifier)
+        #expect(values[.config]?.source == .cache(version: 12))
+        #expect(values[.cities] == nil)
     }
 
     @Test("İstekler anonimdir: sorgu, çerez ya da If-None-Match dışında başlık yok (RC-FR-002)")
@@ -204,7 +204,7 @@ struct RemoteConfigClientTests {
         #expect(outcome.rejected == [.content: .hashMismatch])
         #expect(f.cache.bundleData(for: .content) == nil)
         #expect(f.cache.bundleData(for: .cities) == cities)
-        #expect(RemoteValues.load(cache: f.cache)[.content].source == .embedded)
+        #expect(RemoteValues.load(cache: f.cache, verifier: TestKeys.verifier)[.content] == nil)
     }
 
     @Test("Bozuk JSON ve eksik alanlı paket reddedilir; önceki sürüm etkin kalır (RC-AC-3, RC-FR-011)")
@@ -327,15 +327,15 @@ struct RemoteConfigClientTests {
         #expect(f.cache.etag() == "\"m1\"")
     }
 
-    @Test("Çevrimdışı ve önbellek yok: gömülü varsayılanlar döner")
-    func offlineWithoutCacheUsesEmbedded() async {
+    @Test("Çevrimdışı ve önbellek yok: etkin değer yoktur")
+    func offlineWithoutCacheHasNoValues() async {
         let f = Fixture()
         f.server.respond(to: TestBundles.manifestPath, with: .failure(.notConnectedToInternet))
         let client = f.client()
         #expect(await client.refresh().status == .failed(.offline))
         let values = await client.currentValues()
         for kind in BundleKind.allCases {
-            #expect(values[kind].source == .embedded)
+            #expect(values[kind] == nil)
         }
     }
 
@@ -414,30 +414,49 @@ struct RemoteConfigClientTests {
 
     // MARK: - Politika ve tekilleştirme (RC-AC-12)
 
-    @Test("Düşük Veri/Güç: yalnızca manifest denetlenir, paket isteği yapılmaz (RC-FR-062)")
-    func manifestOnlyPolicy() async {
+    @Test("Düşük Veri Modu'nda ilk indirme ve yenileme paketleri indirebilir (RC-FR-062)")
+    func downloadsAllowConstrainedNetworkAccess() async {
         let f = Fixture()
         f.publish([.config: (TestBundles.config(), 1)])
         let client = f.client()
+        #expect(await client.refresh().updated == [.config])
 
-        let outcome = await client.refresh(policy: .manifestOnly)
-        #expect(outcome.status == .checked)
-        #expect(outcome.deferred == [.config])
-        #expect(f.manifestRequests.map(\.allowsConstrainedNetworkAccess) == [true])
-        #expect(f.bundleRequests.isEmpty)
-        #expect(f.cache.etag() == nil)
-
-        let full = await client.refresh(policy: .full)
-        #expect(full.updated == [.config])
-        #expect(f.bundleRequests.allSatisfy { !$0.allowsConstrainedNetworkAccess })
+        f.publish([.config: (TestBundles.config(qibla: false), 2)], etag: "\"m2\"")
+        #expect(await client.refresh().updated == [.config])
+        #expect(f.manifestRequests.map(\.allowsConstrainedNetworkAccess) == [true, true])
+        #expect(f.bundleRequests.map(\.allowsConstrainedNetworkAccess) == [true, true])
     }
 
-    @Test("Politika cihaz durumundan seçilir")
-    func policySelection() {
-        typealias P = RemoteConfigClient.RefreshPolicy
-        #expect(P(isLowPowerMode: false, isConstrainedNetwork: false) == .full)
-        #expect(P(isLowPowerMode: true, isConstrainedNetwork: false) == .manifestOnly)
-        #expect(P(isLowPowerMode: false, isConstrainedNetwork: true) == .manifestOnly)
+    @Test("Bozuk paket aynı sürümle, saklı ETag kullanılmadan onarılır")
+    func corruptBundleIsDownloadedAgain() async throws {
+        let f = Fixture()
+        let config = TestBundles.config()
+        f.publish([.config: (config, 1)])
+        let client = f.client()
+        #expect(await client.refresh().updated == [.config])
+
+        try Data("bozuk".utf8).write(to: f.cache.bundleFileURL(for: .config, version: 1))
+        #expect(await client.currentValues()[.config] == nil)
+        #expect(await client.refresh().updated == [.config])
+        #expect(f.manifestRequests.map { $0.headers["If-None-Match"] } == [nil, nil])
+        #expect(await client.currentValues().data(for: .config) == config)
+    }
+
+    @Test("Tüm paketler geçerli olmadan ilk indirme hazır sayılmaz")
+    func bootstrapRequiresCompleteCache() async throws {
+        let f = Fixture()
+        let payload = try Dictionary(uniqueKeysWithValues: BundleKind.allCases.map { kind in
+            (kind, (data: try RemoteFixture.data(kind), version: 1))
+        })
+        f.publish(payload)
+        f.server.respond(to: TestBundles.path(.content, 1), with: .status(503))
+        let client = f.client(validator: RemoteBundleValidation.typed)
+
+        #expect(await client.refresh().deferred == [.content])
+        #expect(!EffectiveRemoteConfig(values: await client.currentValues()).isReady)
+        f.publish(payload)
+        #expect(await client.refresh().updated == [.content])
+        #expect(EffectiveRemoteConfig(values: await client.currentValues()).isReady)
     }
 
     @Test("İki eşzamanlı refresh() tek manifest isteği üretir (RC-FR-063)")

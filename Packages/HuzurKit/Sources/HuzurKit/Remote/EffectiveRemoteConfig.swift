@@ -1,12 +1,12 @@
 import Foundation
 
 /// `RemoteValues`'un tipli hâli: uygulamanın, widget'ın ve arka plan görevinin okuduğu etkin değerler
-/// (RC-FR-023, 025, 030…036). Saf ve ağsızdır; çözülemeyen uzak paket o `kind` için gömülü varsayılana düşer.
+/// (RC-FR-023, 025, 030…036). Saf ve ağsızdır.
 public struct EffectiveRemoteConfig: Sendable, Equatable {
-    /// Gömülü `config` de çözülemezse kullanılan son çare bayraklar: var olan özellikler açık, metrik kapalı.
+    /// Eksik bayraklara uygulanan davranış. Metrik için açık onay gerekir.
     public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true)
 
-    /// Bayraklar (uzak `config.flags`, eksikler gömülü varsayılandan).
+    /// Etkin özellik bayrakları.
     public let flags: FeatureFlags
     /// Etkin `config` paketi (güncelleme notu için).
     public let config: ConfigBundle?
@@ -18,30 +18,34 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
     public let calc: CalcBundle?
     public let dhikr: DhikrBundle?
 
-    public init(values: RemoteValues, embedded: EmbeddedDefaults = .standard) {
-        let embeddedConfig = try? ConfigBundle.decode(embedded.data(for: .config))
-        let embeddedFlags = embeddedConfig.map { $0.flags.resolved(over: Self.fallbackFlags) } ?? Self.fallbackFlags
-
-        let config = Self.decode(ConfigBundle.self, values, embedded) ?? embeddedConfig
+    public init(values: RemoteValues) {
+        let config = Self.decode(ConfigBundle.self, values)
         self.config = config
-        flags = config?.flags.resolved(over: embeddedFlags) ?? embeddedFlags
-        content = Self.decode(ContentBundle.self, values, embedded)
-        ramadan = Self.decode(RamadanBundle.self, values, embedded)
-        copy = Self.decode(CopyBundle.self, values, embedded)
-        announcements = Self.decode(AnnouncementsBundle.self, values, embedded)
-        cities = Self.decode(CitiesBundle.self, values, embedded)
-        calc = Self.decode(CalcBundle.self, values, embedded)
-        dhikr = Self.decode(DhikrBundle.self, values, embedded)
+        flags = config?.flags.resolved(over: Self.fallbackFlags) ?? Self.fallbackFlags
+        content = Self.decode(ContentBundle.self, values)
+        ramadan = Self.decode(RamadanBundle.self, values)
+        copy = Self.decode(CopyBundle.self, values)
+        announcements = Self.decode(AnnouncementsBundle.self, values)
+        cities = Self.decode(CitiesBundle.self, values)
+        calc = Self.decode(CalcBundle.self, values)
+        dhikr = Self.decode(DhikrBundle.self, values)
     }
 
-    /// Yalnızca gömülü varsayılanlar (önbellek yok ya da uzak kapı kapalı).
-    public static var embedded: EffectiveRemoteConfig {
+    public static var empty: EffectiveRemoteConfig {
         EffectiveRemoteConfig(values: RemoteValues(values: [:]))
     }
 
-    /// Önbellekten (yoksa gömülüden) senkron ve ağsız yükler. Widget eklentisi bunu kullanır (RC-NFR-003).
-    public static func load(cache: RemoteCache?) -> EffectiveRemoteConfig {
-        EffectiveRemoteConfig(values: RemoteValues.load(cache: cache))
+    public var isReady: Bool {
+        config != nil && content != nil && ramadan != nil && copy != nil
+            && announcements != nil && cities?.items.isEmpty == false && calc != nil && dhikr != nil
+    }
+
+    public static func load(
+        cache: RemoteCache?,
+        appVersion: AppVersion = .current,
+        verifier: SignatureVerifier = TrustedKeys.production
+    ) -> EffectiveRemoteConfig {
+        EffectiveRemoteConfig(values: RemoteValues.load(cache: cache, appVersion: appVersion, verifier: verifier))
     }
 
     // MARK: - Birleşik değerler
@@ -52,14 +56,12 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
 
     public var cityOverrides: CityOverrides { CityOverrides(bundle: cities) }
 
-    /// Gömülü havuzla birleşik içerik (RC-FR-032).
-    public func contentRepository(embedded: ContentRepository) -> ContentRepository {
-        embedded.merged(with: content)
+    public var contentRepository: ContentRepository {
+        ContentRepository(bundle: content)
     }
 
-    /// Gömülü kayıtlarla birleşik Ramazan dönemleri (RC-FR-033).
     public var ramadanPeriods: [RamadanPeriod] {
-        RamadanCalendar.mergedPeriods(remote: ramadan)
+        ramadan?.years.map(\.period) ?? []
     }
 
     public var remoteCopy: RemoteCopy { RemoteCopy(bundle: copy) }
@@ -78,12 +80,9 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         return AnnouncementPicker(bundle: announcements).current(at: date, appVersion: appVersion, dismissed: dismissed)
     }
 
-    private static func decode<B: RemoteBundle>(_ type: B.Type, _ values: RemoteValues, _ embedded: EmbeddedDefaults) -> B? {
-        let value = values[B.kind]
-        if let decoded = try? B.decode(value.data) { return decoded }
-        // Önbellekteki paket bu sürümde çözülemiyorsa gömülü varsayılana düş (RC-FR-011, 023).
-        guard value.source != .embedded else { return nil }
-        return try? B.decode(embedded.data(for: B.kind))
+    private static func decode<B: RemoteBundle>(_ type: B.Type, _ values: RemoteValues) -> B? {
+        guard let data = values[B.kind]?.data else { return nil }
+        return try? B.decode(data)
     }
 }
 
@@ -98,7 +97,7 @@ extension RemoteBundleValidation {
         case .announcements: (try? AnnouncementsBundle.decode(data)) != nil
         case .calc: (try? CalcBundle.decode(data)) != nil
         case .dhikr: (try? DhikrBundle.decode(data)) != nil
-        case .cities: (try? CitiesBundle.decode(data)) != nil
+        case .cities: (try? CitiesBundle.decode(data).items.isEmpty) == false
         }
     }
 }

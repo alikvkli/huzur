@@ -1,25 +1,14 @@
 import Foundation
 import HuzurKit
 
-extension ContentRepository {
-    /// Paket içindeki onaylı Türkçe ayet/hadis havuzu; süreç başına bir kez çözülür.
-    public static let embedded: ContentRepository = (try? ContentRepository.bundled()) ?? ContentRepository(items: [])
-}
-
 extension DailyContentSelector {
-    /// Paket içindeki onaylı Türkçe ayet/hadis havuzunu yükleyen kolaylık başlatıcısı.
-    public init(seed: Int, timeZone: TimeZone = .current) {
-        self.init(repository: .embedded, seed: seed, timeZone: timeZone)
-    }
-
-    /// Gömülü havuzu uzak onaylı içerikle birleştirerek kurar (RC-FR-032). App, widget ve arka plan aynı havuzu görür.
     public init(seed: Int, timeZone: TimeZone = .current, remote: EffectiveRemoteConfig) {
-        self.init(repository: remote.contentRepository(embedded: .embedded), seed: seed, timeZone: timeZone)
+        self.init(repository: remote.contentRepository, seed: seed, timeZone: timeZone)
     }
 }
 
 extension EffectiveRemoteConfig {
-    /// App Group önbelleğinden (yoksa gömülüden) salt okuma; ağ yok (RC-NFR-003).
+    /// App Group önbelleğinden salt okuma; ağ yok (RC-NFR-003).
     public static func loadShared() -> EffectiveRemoteConfig {
         let remote = load(cache: RemoteCache.appGroup())
         PanelText.update(remote.remoteCopy)

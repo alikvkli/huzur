@@ -1,0 +1,1344 @@
+{
+  "strings": {
+    "%@ %@": {
+      "tr": "%@ %@",
+      "group": "Genel"
+    },
+    "%@ dakika ayarı": {
+      "tr": "%@ dakika ayarı",
+      "group": "Genel"
+    },
+    "%@ henüz hesaplanmadı": {
+      "tr": "%@ henüz hesaplanmadı",
+      "group": "Genel"
+    },
+    "%@ için 0 ile 99999 arasında bir sayı girin.": {
+      "tr": "%@ için 0 ile 99999 arasında bir sayı girin.",
+      "group": "Genel"
+    },
+    "%@ kaza sayısı": {
+      "tr": "%@ kaza sayısı",
+      "group": "Genel"
+    },
+    "%@ metnini paylaş": {
+      "tr": "%@ metnini paylaş",
+      "group": "Genel"
+    },
+    "%@ vakti": {
+      "tr": "%@ vakti",
+      "group": "Genel"
+    },
+    "%@ vaktine %lld dakika kaldı": {
+      "tr": "%@ vaktine %lld dakika kaldı",
+      "group": "Genel"
+    },
+    "%@ · %@": {
+      "tr": "%@ · %@",
+      "group": "Genel"
+    },
+    "%@ · Kerahat vakti başladı.": {
+      "tr": "%@ · Kerahat vakti başladı.",
+      "group": "Genel"
+    },
+    "%@, %@": {
+      "tr": "%@, %@",
+      "group": "Genel"
+    },
+    "%@, %@, geçti": {
+      "tr": "%1$@, %2$@, geçti",
+      "group": "Genel"
+    },
+    "%@, %@, sıradaki vakit": {
+      "tr": "%1$@, %2$@, sıradaki vakit",
+      "group": "Genel"
+    },
+    "%@, %lld kaza kaldı": {
+      "tr": "%@, %lld kaza kaldı",
+      "group": "Genel"
+    },
+    "%@, 1 kaza kıldım": {
+      "tr": "%@, 1 kaza kıldım",
+      "group": "Genel"
+    },
+    "%@, kılındı": {
+      "tr": "%@, kılındı",
+      "group": "Genel"
+    },
+    "%@, kılınmadı": {
+      "tr": "%@, kılınmadı",
+      "group": "Genel"
+    },
+    "%@, plaka %lld": {
+      "tr": "%1$@, plaka %2$lld",
+      "group": "Genel"
+    },
+    "%@, saat %@": {
+      "tr": "%1$@, saat %2$@",
+      "group": "Genel"
+    },
+    "%@, saat %@, %@": {
+      "tr": "%@, saat %@, %@",
+      "group": "Genel"
+    },
+    "%@, saat %@, geçti": {
+      "tr": "%1$@, saat %2$@, geçti",
+      "group": "Genel"
+    },
+    "%@, saat %@, şu anki vakit": {
+      "tr": "%1$@, saat %2$@, şu anki vakit",
+      "group": "Genel"
+    },
+    "%@, sayım %lld": {
+      "tr": "%@, sayım %lld",
+      "group": "Widget"
+    },
+    "%@, sayım %lld, hedef %lld, tamamlanan tur %lld": {
+      "tr": "%@, sayım %lld, hedef %lld, tamamlanan tur %lld",
+      "group": "Widget"
+    },
+    "%@: %@": {
+      "tr": "%@: %@",
+      "group": "Genel"
+    },
+    "%@: 1 azaldı": {
+      "tr": "%@: 1 azaldı",
+      "group": "Genel"
+    },
+    "%@: 1 azaldı ·": {
+      "tr": "%@: 1 azaldı ·",
+      "group": "Genel"
+    },
+    "%lld / %lld": {
+      "tr": "%lld / %lld",
+      "group": "Genel"
+    },
+    "%lld / %lld · %lld. tur": {
+      "tr": "%lld / %lld · %lld. tur",
+      "group": "Widget"
+    },
+    "%lld dakika sonra": {
+      "tr": "%lld dakika sonra",
+      "group": "Genel"
+    },
+    "%lld dakika önce": {
+      "tr": "%lld dakika önce",
+      "group": "Genel"
+    },
+    "%lld dk sonra": {
+      "tr": "%lld dk sonra",
+      "group": "Genel"
+    },
+    "%lld dk önce": {
+      "tr": "%lld dk önce",
+      "group": "Genel"
+    },
+    "%lld sa %lld dk sonra": {
+      "tr": "%lld sa %lld dk sonra",
+      "group": "Genel"
+    },
+    "%lld sa sonra": {
+      "tr": "%lld sa sonra",
+      "group": "Genel"
+    },
+    "%lld saat %lld dakika sonra": {
+      "tr": "%lld saat %lld dakika sonra",
+      "group": "Genel"
+    },
+    "%lld saat sonra": {
+      "tr": "%lld saat sonra",
+      "group": "Genel"
+    },
+    "%lld vakit": {
+      "tr": "%lld vakit",
+      "group": "Genel"
+    },
+    "%lld vakit açık": {
+      "tr": "%lld vakit açık",
+      "group": "Genel"
+    },
+    "+%lld dk": {
+      "tr": "+%lld dk",
+      "group": "Genel"
+    },
+    "/ %lld": {
+      "tr": "/ %lld",
+      "group": "Genel"
+    },
+    "/ %lld · %lld. tur": {
+      "tr": "/ %lld · %lld. tur",
+      "group": "Genel"
+    },
+    "/%lld": {
+      "tr": "/%lld",
+      "group": "Genel"
+    },
+    "0 dakika": {
+      "tr": "0 dakika",
+      "group": "Ayarlar"
+    },
+    "1 dakikadan az": {
+      "tr": "1 dakikadan az",
+      "group": "Vakitler"
+    },
+    "30 gün": {
+      "tr": "30 gün",
+      "group": "Genel"
+    },
+    "7 gün": {
+      "tr": "7 gün",
+      "group": "Namaz takibi"
+    },
+    "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı.": {
+      "tr": "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı.",
+      "group": "Zikirmatik"
+    },
+    "Adım %lld / %lld": {
+      "tr": "Adım %1$lld / %2$lld",
+      "group": "Karşılama"
+    },
+    "Akşam": {
+      "tr": "Akşam",
+      "group": "Ramazan"
+    },
+    "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez.": {
+      "tr": "Akşam bildirimi kapalı olduğu için iftar bildirimi gönderilmez.",
+      "group": "Ramazan"
+    },
+    "Alarm": {
+      "tr": "Alarm",
+      "group": "Genel"
+    },
+    "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin.": {
+      "tr": "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin.",
+      "group": "Ayarlar"
+    },
+    "Alarm olarak çal": {
+      "tr": "Alarm olarak çal",
+      "group": "Genel"
+    },
+    "Ana ekranda Huzur widget'ı olup olmadığı": {
+      "tr": "Ana ekranda Huzur widget'ı olup olmadığı",
+      "group": "Ayarlar"
+    },
+    "Anonim kullanım istatistiği": {
+      "tr": "Anonim kullanım istatistiği",
+      "group": "Genel"
+    },
+    "App Store'da açar": {
+      "tr": "App Store'da açar",
+      "group": "Ana ekran"
+    },
+    "Arka planda yenileme": {
+      "tr": "Arka planda yenileme",
+      "group": "Ana ekran"
+    },
+    "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın.": {
+      "tr": "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın.",
+      "group": "Ana ekran"
+    },
+    "Asr-ı evvel (Diyanet)": {
+      "tr": "Asr-ı evvel (Diyanet)",
+      "group": "Vakitler"
+    },
+    "Asr-ı sânî": {
+      "tr": "Asr-ı sânî",
+      "group": "Vakitler"
+    },
+    "Ayarlar": {
+      "tr": "Ayarlar",
+      "group": "Genel"
+    },
+    "Ayarlar'da aç": {
+      "tr": "Ayarlar'da aç",
+      "group": "Ana ekran"
+    },
+    "Ayarlar'ı aç": {
+      "tr": "Ayarlar'ı aç",
+      "group": "Karşılama"
+    },
+    "Ayet": {
+      "tr": "Ayet",
+      "group": "Ana ekran"
+    },
+    "Ayrıntılar": {
+      "tr": "Ayrıntılar",
+      "group": "Ana ekran"
+    },
+    "Açık": {
+      "tr": "Açık",
+      "group": "Genel"
+    },
+    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:": {
+      "tr": "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:",
+      "group": "Ayarlar"
+    },
+    "Başla": {
+      "tr": "Başla",
+      "group": "Karşılama"
+    },
+    "Başlangıç": {
+      "tr": "Başlangıç",
+      "group": "Ramazan"
+    },
+    "Başlangıç %lld gün kaydırıldı": {
+      "tr": "Başlangıç %lld gün kaydırıldı",
+      "group": "Ramazan"
+    },
+    "Bildirim": {
+      "tr": "Bildirim",
+      "group": "Genel"
+    },
+    "Bildirim durumu belirlenemedi.": {
+      "tr": "Bildirim durumu belirlenemedi.",
+      "group": "Ana ekran"
+    },
+    "Bildirim gönder": {
+      "tr": "Bildirim gönder",
+      "group": "Ayarlar"
+    },
+    "Bildirim izni henüz verilmedi.": {
+      "tr": "Bildirim izni henüz verilmedi.",
+      "group": "Ana ekran"
+    },
+    "Bildirim izninin açık olup olmadığı": {
+      "tr": "Bildirim izninin açık olup olmadığı",
+      "group": "Ayarlar"
+    },
+    "Bildirimler": {
+      "tr": "Bildirimler",
+      "group": "Genel"
+    },
+    "Bildirimler %@ tarihine kadar planlı.": {
+      "tr": "Bildirimler %@ tarihine kadar planlı.",
+      "group": "Ana ekran"
+    },
+    "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin.": {
+      "tr": "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin.",
+      "group": "Ana ekran"
+    },
+    "Bildirimler yakında duracak": {
+      "tr": "Bildirimler yakında duracak",
+      "group": "Bildirimler"
+    },
+    "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz.": {
+      "tr": "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz.",
+      "group": "Karşılama"
+    },
+    "Bildirimlere izin ver": {
+      "tr": "Bildirimlere izin ver",
+      "group": "Karşılama"
+    },
+    "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.": {
+      "tr": "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.",
+      "group": "Widget"
+    },
+    "Bilinmiyor": {
+      "tr": "Bilinmiyor",
+      "group": "Bildirimler"
+    },
+    "Bir azalt": {
+      "tr": "Bir azalt",
+      "group": "Zikirmatik"
+    },
+    "Bir gün sonra": {
+      "tr": "Bir gün sonra",
+      "group": "Ramazan"
+    },
+    "Bir gün önce": {
+      "tr": "Bir gün önce",
+      "group": "Ramazan"
+    },
+    "Bitti": {
+      "tr": "Bitti",
+      "group": "Zikirmatik"
+    },
+    "Bu akşam Kadir Gecesi": {
+      "tr": "Bu akşam Kadir Gecesi",
+      "group": "Ramazan"
+    },
+    "Bu ay %lld kaza kılındı": {
+      "tr": "Bu ay %lld kaza kılındı",
+      "group": "Namaz takibi"
+    },
+    "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir.": {
+      "tr": "Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir.",
+      "group": "Ramazan"
+    },
+    "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz.": {
+      "tr": "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz.",
+      "group": "Kıble"
+    },
+    "Bugün, %@": {
+      "tr": "Bugün, %@",
+      "group": "Namaz takibi"
+    },
+    "Bugünün vakitleri": {
+      "tr": "Bugünün vakitleri",
+      "group": "Karşılama"
+    },
+    "Bugünün vakitleri %@ için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz.": {
+      "tr": "Bugünün vakitleri %@ için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz.",
+      "group": "Karşılama"
+    },
+    "Bulunduğum yeri kullan": {
+      "tr": "Bulunduğum yeri kullan",
+      "group": "Ayarlar"
+    },
+    "Bulunduğunuz konuma göre": {
+      "tr": "Bulunduğunuz konuma göre",
+      "group": "Kıble"
+    },
+    "Büyükşehirler": {
+      "tr": "Büyükşehirler",
+      "group": "Bildirimler"
+    },
+    "Canlı Etkinlik": {
+      "tr": "Canlı Etkinlik",
+      "group": "Genel"
+    },
+    "Cihazınızın konumunu kullanarak vakitleri hesaplar": {
+      "tr": "Cihazınızın konumunu kullanarak vakitleri hesaplar",
+      "group": "Karşılama"
+    },
+    "Dakika ayarı": {
+      "tr": "Dakika ayarı",
+      "group": "Ayarlar"
+    },
+    "Devam et": {
+      "tr": "Devam et",
+      "group": "Karşılama"
+    },
+    "Değiştir": {
+      "tr": "Değiştir",
+      "group": "Karşılama"
+    },
+    "Diyanet": {
+      "tr": "Diyanet",
+      "group": "Ramazan"
+    },
+    "Diyanet takvimi": {
+      "tr": "Diyanet takvimi",
+      "group": "Ramazan"
+    },
+    "Diyanet İşleri Başkanlığı (Türkiye)": {
+      "tr": "Diyanet İşleri Başkanlığı (Türkiye)",
+      "group": "Vakitler"
+    },
+    "Dokunsal geri bildirim": {
+      "tr": "Dokunsal geri bildirim",
+      "group": "Ayarlar"
+    },
+    "Durdur": {
+      "tr": "Durdur",
+      "group": "Bildirimler"
+    },
+    "Duyuruyu kapat": {
+      "tr": "Duyuruyu kapat",
+      "group": "Ana ekran"
+    },
+    "Dün, %@": {
+      "tr": "Dün, %@",
+      "group": "Namaz takibi"
+    },
+    "Düzenle": {
+      "tr": "Düzenle",
+      "group": "Zikirmatik"
+    },
+    "Evet": {
+      "tr": "Evet",
+      "group": "Ramazan"
+    },
+    "Ezan": {
+      "tr": "Ezan",
+      "group": "Ayarlar"
+    },
+    "Ezan (kısa)": {
+      "tr": "Ezan (kısa)",
+      "group": "Ayarlar"
+    },
+    "Favoriler": {
+      "tr": "Favoriler",
+      "group": "Ana ekran"
+    },
+    "Favorilerden çıkar": {
+      "tr": "Favorilerden çıkar",
+      "group": "Ana ekran"
+    },
+    "Favorilerden çıkar, %@": {
+      "tr": "Favorilerden çıkar, %@",
+      "group": "Ana ekran"
+    },
+    "Favorilere ekle": {
+      "tr": "Favorilere ekle",
+      "group": "Ana ekran"
+    },
+    "Favorilere ekle, %@": {
+      "tr": "Favorilere ekle, %@",
+      "group": "Ana ekran"
+    },
+    "Geri": {
+      "tr": "Geri",
+      "group": "Zikirmatik"
+    },
+    "Geri al": {
+      "tr": "Geri al",
+      "group": "Namaz takibi"
+    },
+    "Geçici izin": {
+      "tr": "Geçici izin",
+      "group": "Ana ekran"
+    },
+    "Geçici İzin": {
+      "tr": "Geçici İzin",
+      "group": "Bildirimler"
+    },
+    "Görseli paylaş": {
+      "tr": "Görseli paylaş",
+      "group": "Ana ekran"
+    },
+    "Görseli paylaş, %@": {
+      "tr": "Görseli paylaş, %@",
+      "group": "Ana ekran"
+    },
+    "Gün": {
+      "tr": "Gün",
+      "group": "Ana ekran"
+    },
+    "Gün %lld": {
+      "tr": "Gün %lld",
+      "group": "Ramazan"
+    },
+    "Güncelleme notunu kapat": {
+      "tr": "Güncelleme notunu kapat",
+      "group": "Ana ekran"
+    },
+    "Güneş": {
+      "tr": "Güneş",
+      "group": "Kerahat"
+    },
+    "Güneş doğdu": {
+      "tr": "Güneş doğdu",
+      "group": "Kerahat"
+    },
+    "Günün Ayeti": {
+      "tr": "Günün Ayeti",
+      "group": "Günün içeriği"
+    },
+    "Günün Duası": {
+      "tr": "Günün Duası",
+      "group": "Günün içeriği"
+    },
+    "Günün Hadisi": {
+      "tr": "Günün Hadisi",
+      "group": "Günün içeriği"
+    },
+    "Günün altı vaktini ve sıradakini gösterir.": {
+      "tr": "Günün altı vaktini ve sıradakini gösterir.",
+      "group": "Widget"
+    },
+    "Günün ayeti": {
+      "tr": "Günün ayeti",
+      "group": "Ana ekran"
+    },
+    "Günün ayeti bildirim saati": {
+      "tr": "Günün ayeti bildirim saati",
+      "group": "Ayarlar"
+    },
+    "Günün ayeti için Huzur'u açın": {
+      "tr": "Günün ayeti için Huzur'u açın",
+      "group": "Widget"
+    },
+    "Günün ayeti ve hadisi": {
+      "tr": "Günün ayeti ve hadisi",
+      "group": "Ayarlar"
+    },
+    "Günün hadisi": {
+      "tr": "Günün hadisi",
+      "group": "Ana ekran"
+    },
+    "Günün hadisi bildirim saati": {
+      "tr": "Günün hadisi bildirim saati",
+      "group": "Ayarlar"
+    },
+    "Hadis": {
+      "tr": "Hadis",
+      "group": "Ana ekran"
+    },
+    "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez.": {
+      "tr": "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez.",
+      "group": "Ayarlar"
+    },
+    "Hangi şehirdesiniz?": {
+      "tr": "Hangi şehirdesiniz?",
+      "group": "Karşılama"
+    },
+    "Hatırlatma": {
+      "tr": "Hatırlatma",
+      "group": "Ayarlar"
+    },
+    "Hayır": {
+      "tr": "Hayır",
+      "group": "Ramazan"
+    },
+    "Hedef %lld": {
+      "tr": "Hedef %lld",
+      "group": "Zikirmatik"
+    },
+    "Hedef (isteğe bağlı)": {
+      "tr": "Hedef (isteğe bağlı)",
+      "group": "Zikirmatik"
+    },
+    "Hedef yok": {
+      "tr": "Hedef yok",
+      "group": "Zikirmatik"
+    },
+    "Hedefe ulaşıldı": {
+      "tr": "Hedefe ulaşıldı",
+      "group": "Zikirmatik"
+    },
+    "Henüz Sorulmadı": {
+      "tr": "Henüz Sorulmadı",
+      "group": "Bildirimler"
+    },
+    "Henüz favorilere ayet veya hadis eklemediniz.": {
+      "tr": "Henüz favorilere ayet veya hadis eklemediniz.",
+      "group": "Ana ekran"
+    },
+    "Henüz planlanmadı": {
+      "tr": "Henüz planlanmadı",
+      "group": "Ana ekran"
+    },
+    "Henüz planlanmış bildirim bulunmuyor.": {
+      "tr": "Henüz planlanmış bildirim bulunmuyor.",
+      "group": "Ana ekran"
+    },
+    "Henüz sorulmadı": {
+      "tr": "Henüz sorulmadı",
+      "group": "Ana ekran"
+    },
+    "Hepsini sıfırla": {
+      "tr": "Hepsini sıfırla",
+      "group": "Ayarlar"
+    },
+    "Her gün bir ayet, meali ve künyesiyle.": {
+      "tr": "Her gün bir ayet, meali ve künyesiyle.",
+      "group": "Widget"
+    },
+    "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz.": {
+      "tr": "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz.",
+      "group": "Karşılama"
+    },
+    "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz.": {
+      "tr": "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz.",
+      "group": "Ayarlar"
+    },
+    "Hesaplanan tarih": {
+      "tr": "Hesaplanan tarih",
+      "group": "Ramazan"
+    },
+    "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın.": {
+      "tr": "Hesaplanan vakte en fazla 30 dakika ekleyebilir ya da çıkarabilirsiniz. Camiinizin takvimiyle küçük farkları gidermek için kullanın.",
+      "group": "Ayarlar"
+    },
+    "Huzur": {
+      "tr": "Huzur",
+      "group": "Genel"
+    },
+    "Huzur %@ · Verileriniz bu cihazda kalır.": {
+      "tr": "Huzur %@ · Verileriniz bu cihazda kalır.",
+      "group": "Ana ekran"
+    },
+    "Huzur · Şehir seçin": {
+      "tr": "Huzur · Şehir seçin",
+      "group": "Widget"
+    },
+    "Huzur'un yeni bir sürümü var.": {
+      "tr": "Huzur'un yeni bir sürümü var.",
+      "group": "Ana ekran"
+    },
+    "ISNA": {
+      "tr": "ISNA",
+      "group": "Ayarlar"
+    },
+    "ISNA (Kuzey Amerika)": {
+      "tr": "ISNA (Kuzey Amerika)",
+      "group": "Vakitler"
+    },
+    "K": {
+      "tr": "K",
+      "group": "Genel"
+    },
+    "Kalan kaza sayısı": {
+      "tr": "Kalan kaza sayısı",
+      "group": "Namaz takibi"
+    },
+    "Kalan toplam": {
+      "tr": "Kalan toplam",
+      "group": "Namaz takibi"
+    },
+    "Kapalı": {
+      "tr": "Kapalı",
+      "group": "Ana ekran"
+    },
+    "Kapat": {
+      "tr": "Kapat",
+      "group": "Genel"
+    },
+    "Kaydet": {
+      "tr": "Kaydet",
+      "group": "Zikirmatik"
+    },
+    "Kaza namazları": {
+      "tr": "Kaza namazları",
+      "group": "Namaz takibi"
+    },
+    "Kaza sayısını düzenle": {
+      "tr": "Kaza sayısını düzenle",
+      "group": "Namaz takibi"
+    },
+    "Kaza sayısını düzenler": {
+      "tr": "Kaza sayısını düzenler",
+      "group": "Namaz takibi"
+    },
+    "Kerahat vakti": {
+      "tr": "Kerahat vakti",
+      "group": "Kerahat"
+    },
+    "Kilit ekranı": {
+      "tr": "Kilit ekranı",
+      "group": "Genel"
+    },
+    "Konum": {
+      "tr": "Konum",
+      "group": "Genel"
+    },
+    "Konum alınamadı. Şehir seçerek devam edebilirsiniz.": {
+      "tr": "Konum alınamadı. Şehir seçerek devam edebilirsiniz.",
+      "group": "Bildirimler"
+    },
+    "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz.": {
+      "tr": "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz.",
+      "group": "Bildirimler"
+    },
+    "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz.": {
+      "tr": "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz.",
+      "group": "Bildirimler"
+    },
+    "Konumumu kullan": {
+      "tr": "Konumumu kullan",
+      "group": "Karşılama"
+    },
+    "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir.": {
+      "tr": "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir.",
+      "group": "Ayarlar"
+    },
+    "Kâbe'nin yakınındasınız": {
+      "tr": "Kâbe'nin yakınındasınız",
+      "group": "Kıble"
+    },
+    "Kıble": {
+      "tr": "Kıble",
+      "group": "Bildirimler"
+    },
+    "Kıble arkanızda": {
+      "tr": "Kıble arkanızda",
+      "group": "Kıble"
+    },
+    "Kıble açısı %lld derece": {
+      "tr": "Kıble açısı %lld derece",
+      "group": "Kıble"
+    },
+    "Kıble ekranının kaç kez açıldığı": {
+      "tr": "Kıble ekranının kaç kez açıldığı",
+      "group": "Ayarlar"
+    },
+    "Kıble pusulası": {
+      "tr": "Kıble pusulası",
+      "group": "Kıble"
+    },
+    "Kıble sağınızda, %lld derece": {
+      "tr": "Kıble sağınızda, %lld derece",
+      "group": "Kıble"
+    },
+    "Kıble solunuzda, %lld derece": {
+      "tr": "Kıble solunuzda, %lld derece",
+      "group": "Kıble"
+    },
+    "Kıble, kuzeyden saat yönünde %lld°": {
+      "tr": "Kıble, kuzeyden saat yönünde %lld°",
+      "group": "Kıble"
+    },
+    "Kıbleye dönüksünüz": {
+      "tr": "Kıbleye dönüksünüz",
+      "group": "Kıble"
+    },
+    "Kıbleyi bulmak için şehrinizi seçin": {
+      "tr": "Kıbleyi bulmak için şehrinizi seçin",
+      "group": "Kıble"
+    },
+    "Kıldım": {
+      "tr": "Kıldım",
+      "group": "Namaz takibi"
+    },
+    "Kısa Süreli İzin": {
+      "tr": "Kısa Süreli İzin",
+      "group": "Bildirimler"
+    },
+    "Kısa süreli izin": {
+      "tr": "Kısa süreli izin",
+      "group": "Ana ekran"
+    },
+    "Kısıtlı": {
+      "tr": "Kısıtlı",
+      "group": "Ana ekran"
+    },
+    "MWL": {
+      "tr": "MWL",
+      "group": "Ayarlar"
+    },
+    "Manyetik kuzeye göre": {
+      "tr": "Manyetik kuzeye göre",
+      "group": "Bildirimler"
+    },
+    "Metni paylaş": {
+      "tr": "Metni paylaş",
+      "group": "Ana ekran"
+    },
+    "Metni paylaş, %@": {
+      "tr": "Metni paylaş, %@",
+      "group": "Ana ekran"
+    },
+    "Muslim World League": {
+      "tr": "Muslim World League",
+      "group": "Vakitler"
+    },
+    "Mısır": {
+      "tr": "Mısır",
+      "group": "Ayarlar"
+    },
+    "Mısır Genel Araştırma Kurumu": {
+      "tr": "Mısır Genel Araştırma Kurumu",
+      "group": "Vakitler"
+    },
+    "Namaz işaretleri ve kaza sayıları silinecek.": {
+      "tr": "Namaz işaretleri ve kaza sayıları silinecek.",
+      "group": "Ayarlar"
+    },
+    "Namaz takibi": {
+      "tr": "Namaz takibi",
+      "group": "Ana ekran"
+    },
+    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez.": {
+      "tr": "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez.",
+      "group": "Karşılama"
+    },
+    "Okumak için dokunun": {
+      "tr": "Okumak için dokunun",
+      "group": "Widget"
+    },
+    "Paylaş": {
+      "tr": "Paylaş",
+      "group": "Ramazan"
+    },
+    "Planlı bildirim": {
+      "tr": "Planlı bildirim",
+      "group": "Ana ekran"
+    },
+    "Planı şimdi yenile": {
+      "tr": "Planı şimdi yenile",
+      "group": "Ana ekran"
+    },
+    "Pusula doğruluğu güvenilmez": {
+      "tr": "Pusula doğruluğu güvenilmez",
+      "group": "Kıble"
+    },
+    "Pusula doğruluğu iyi": {
+      "tr": "Pusula doğruluğu iyi",
+      "group": "Kıble"
+    },
+    "Pusula doğruluğu zayıf": {
+      "tr": "Pusula doğruluğu zayıf",
+      "group": "Kıble"
+    },
+    "Pusula hazırlanıyor": {
+      "tr": "Pusula hazırlanıyor",
+      "group": "Kıble"
+    },
+    "Ra'd 13:28": {
+      "tr": "Ra'd 13:28",
+      "group": "Widget"
+    },
+    "Ramazan": {
+      "tr": "Ramazan",
+      "group": "Genel"
+    },
+    "Ramazan bayramı arifesi": {
+      "tr": "Ramazan bayramı arifesi",
+      "group": "Ramazan"
+    },
+    "Ramazan bayramınız mübarek olsun": {
+      "tr": "Ramazan bayramınız mübarek olsun",
+      "group": "Ramazan"
+    },
+    "Ramazan modu": {
+      "tr": "Ramazan modu",
+      "group": "Genel"
+    },
+    "Ramazan modunun açık olup olmadığı": {
+      "tr": "Ramazan modunun açık olup olmadığı",
+      "group": "Ayarlar"
+    },
+    "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır.": {
+      "tr": "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır.",
+      "group": "Ramazan"
+    },
+    "Ramazan'ın %lld. günü": {
+      "tr": "Ramazan'ın %lld. günü",
+      "group": "Ramazan"
+    },
+    "Ramazan'ın tüm günlerinin vakitlerini gösterir": {
+      "tr": "Ramazan'ın tüm günlerinin vakitlerini gösterir",
+      "group": "Ramazan"
+    },
+    "Reddedildi": {
+      "tr": "Reddedildi",
+      "group": "Bildirimler"
+    },
+    "Saat": {
+      "tr": "Saat",
+      "group": "Genel"
+    },
+    "Sabah": {
+      "tr": "Sabah",
+      "group": "Namaz takibi"
+    },
+    "Sahur hatırlatması": {
+      "tr": "Sahur hatırlatması",
+      "group": "Ramazan"
+    },
+    "Sahur hatırlatması ister misiniz?": {
+      "tr": "Sahur hatırlatması ister misiniz?",
+      "group": "Ramazan"
+    },
+    "Sahur için %lld dakika kaldı": {
+      "tr": "Sahur için %lld dakika kaldı",
+      "group": "Ramazan"
+    },
+    "Sahur sona erdi · %@": {
+      "tr": "Sahur sona erdi · %@",
+      "group": "Ramazan"
+    },
+    "Sahur sonu": {
+      "tr": "Sahur sonu",
+      "group": "Widget"
+    },
+    "Say": {
+      "tr": "Say",
+      "group": "Zikirmatik"
+    },
+    "Sayım %lld": {
+      "tr": "Sayım %lld",
+      "group": "Zikirmatik"
+    },
+    "Sayım %lld, hedef %lld, tamamlanan tur %lld": {
+      "tr": "Sayım %lld, hedef %lld, tamamlanan tur %lld",
+      "group": "Zikirmatik"
+    },
+    "Ses": {
+      "tr": "Ses",
+      "group": "Bildirimler"
+    },
+    "Sessiz": {
+      "tr": "Sessiz",
+      "group": "Ayarlar"
+    },
+    "Seçili zikri gösterir. Saymak için dokunun.": {
+      "tr": "Seçili zikri gösterir. Saymak için dokunun.",
+      "group": "Widget"
+    },
+    "Seçili şehir: %@": {
+      "tr": "Seçili şehir: %@",
+      "group": "Kıble"
+    },
+    "Seçilmedi": {
+      "tr": "Seçilmedi",
+      "group": "Ayarlar"
+    },
+    "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir.": {
+      "tr": "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir.",
+      "group": "Ayarlar"
+    },
+    "Sil": {
+      "tr": "Sil",
+      "group": "Ayarlar"
+    },
+    "Sistem sesi": {
+      "tr": "Sistem sesi",
+      "group": "Ayarlar"
+    },
+    "Son 30 gün": {
+      "tr": "Son 30 gün",
+      "group": "Namaz takibi"
+    },
+    "Son 7 gün": {
+      "tr": "Son 7 gün",
+      "group": "Namaz takibi"
+    },
+    "Son planlanan": {
+      "tr": "Son planlanan",
+      "group": "Ana ekran"
+    },
+    "Sonraki gün": {
+      "tr": "Sonraki gün",
+      "group": "Namaz takibi"
+    },
+    "Sonuçlar": {
+      "tr": "Sonuçlar",
+      "group": "Ana ekran"
+    },
+    "Sorun giderme": {
+      "tr": "Sorun giderme",
+      "group": "Ana ekran"
+    },
+    "Sıfırla": {
+      "tr": "Sıfırla",
+      "group": "Zikirmatik"
+    },
+    "Sıradaki": {
+      "tr": "Sıradaki",
+      "group": "Ana ekran"
+    },
+    "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir.": {
+      "tr": "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir.",
+      "group": "Widget"
+    },
+    "Sıradaki vakit": {
+      "tr": "Sıradaki vakit",
+      "group": "Ana ekran"
+    },
+    "Sıradaki vakit %@, saat %@, %@": {
+      "tr": "Sıradaki vakit %1$@, saat %2$@, %3$@",
+      "group": "Ana ekran"
+    },
+    "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür.": {
+      "tr": "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür.",
+      "group": "Ayarlar"
+    },
+    "Tamam": {
+      "tr": "Tamam",
+      "group": "Genel"
+    },
+    "Tarih": {
+      "tr": "Tarih",
+      "group": "Ramazan"
+    },
+    "Tarihler tahminidir": {
+      "tr": "Tarihler tahminidir",
+      "group": "Ramazan"
+    },
+    "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir.": {
+      "tr": "Tarihler tahminidir. Diyanet'in ilan ettiği tarih bir gün farklıysa başlangıcı kaydırabilirsiniz. Bu ayar yalnızca bu yılın Ramazan'ı için geçerlidir.",
+      "group": "Ramazan"
+    },
+    "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez.": {
+      "tr": "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez.",
+      "group": "Ayarlar"
+    },
+    "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın.": {
+      "tr": "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın.",
+      "group": "Kıble"
+    },
+    "Toplam": {
+      "tr": "Toplam",
+      "group": "Namaz takibi"
+    },
+    "Tüm bildirimler uygulama ayarlarından kapatılmış.": {
+      "tr": "Tüm bildirimler uygulama ayarlarından kapatılmış.",
+      "group": "Ana ekran"
+    },
+    "Tüm iller": {
+      "tr": "Tüm iller",
+      "group": "Ana ekran"
+    },
+    "Tüm takip verisi silinsin mi?": {
+      "tr": "Tüm takip verisi silinsin mi?",
+      "group": "Ayarlar"
+    },
+    "Tüm takip verisini sil": {
+      "tr": "Tüm takip verisini sil",
+      "group": "Ayarlar"
+    },
+    "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin.": {
+      "tr": "Türkiye'de Diyanet takvimiyle aynı sonucu almak için Diyanet'i seçin.",
+      "group": "Ayarlar"
+    },
+    "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar": {
+      "tr": "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar",
+      "group": "Karşılama"
+    },
+    "Uygulamanın kaç kez açıldığı": {
+      "tr": "Uygulamanın kaç kez açıldığı",
+      "group": "Ayarlar"
+    },
+    "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı).": {
+      "tr": "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı).",
+      "group": "Ayarlar"
+    },
+    "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın.": {
+      "tr": "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın.",
+      "group": "Bildirimler"
+    },
+    "Vakit girince haber verelim mi?": {
+      "tr": "Vakit girince haber verelim mi?",
+      "group": "Karşılama"
+    },
+    "Vakit hesaplama": {
+      "tr": "Vakit hesaplama",
+      "group": "Ayarlar"
+    },
+    "Vakitler": {
+      "tr": "Vakitler",
+      "group": "Ana ekran"
+    },
+    "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin.": {
+      "tr": "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin.",
+      "group": "Ana ekran"
+    },
+    "Vakitleriniz hazır": {
+      "tr": "Vakitleriniz hazır",
+      "group": "Karşılama"
+    },
+    "Varsayılanları geri yükle": {
+      "tr": "Varsayılanları geri yükle",
+      "group": "Ayarlar"
+    },
+    "Vazgeç": {
+      "tr": "Vazgeç",
+      "group": "Zikirmatik"
+    },
+    "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin.": {
+      "tr": "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin.",
+      "group": "Ayarlar"
+    },
+    "Yatsı": {
+      "tr": "Yatsı",
+      "group": "Namaz takibi"
+    },
+    "Yeni zikir": {
+      "tr": "Yeni zikir",
+      "group": "Zikirmatik"
+    },
+    "Yeni zikir ekle": {
+      "tr": "Yeni zikir ekle",
+      "group": "Zikirmatik"
+    },
+    "Yok": {
+      "tr": "Yok",
+      "group": "Bildirimler"
+    },
+    "Zamana Duyarlı": {
+      "tr": "Zamana Duyarlı",
+      "group": "Ana ekran"
+    },
+    "Zikir": {
+      "tr": "Zikir",
+      "group": "Zikirmatik"
+    },
+    "Zikir adı": {
+      "tr": "Zikir adı",
+      "group": "Zikirmatik"
+    },
+    "Zikir sıfırlansın mı?": {
+      "tr": "Zikir sıfırlansın mı?",
+      "group": "Zikirmatik"
+    },
+    "Zikirler": {
+      "tr": "Zikirler",
+      "group": "Zikirmatik"
+    },
+    "Zikirmatik": {
+      "tr": "Zikirmatik",
+      "group": "Ana ekran"
+    },
+    "Zikri düzenle": {
+      "tr": "Zikri düzenle",
+      "group": "Zikirmatik"
+    },
+    "Zikri düzenler": {
+      "tr": "Zikri düzenler",
+      "group": "Zikirmatik"
+    },
+    "Zikri seçer": {
+      "tr": "Zikri seçer",
+      "group": "Zikirmatik"
+    },
+    "artı %lld dakika": {
+      "tr": "artı %lld dakika",
+      "group": "Ayarlar"
+    },
+    "bugün": {
+      "tr": "bugün",
+      "group": "Genel"
+    },
+    "eksi %lld dakika": {
+      "tr": "eksi %lld dakika",
+      "group": "Ayarlar"
+    },
+    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler.": {
+      "tr": "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler.",
+      "group": "Ana ekran"
+    },
+    "Çoğu kullanıcının bunları değiştirmesi gerekmez.": {
+      "tr": "Çoğu kullanıcının bunları değiştirmesi gerekmez.",
+      "group": "Ayarlar"
+    },
+    "Önceki gün": {
+      "tr": "Önceki gün",
+      "group": "Namaz takibi"
+    },
+    "Örnek bildirim: %@ vakti, %@": {
+      "tr": "Örnek bildirim: %1$@ vakti, %2$@",
+      "group": "Karşılama"
+    },
+    "Öğle": {
+      "tr": "Öğle",
+      "group": "Namaz takibi"
+    },
+    "Ümmü'l-Kurâ": {
+      "tr": "Ümmü'l-Kurâ",
+      "group": "Ayarlar"
+    },
+    "Ümmü'l-Kurâ (Mekke)": {
+      "tr": "Ümmü'l-Kurâ (Mekke)",
+      "group": "Vakitler"
+    },
+    "İftar": {
+      "tr": "İftar",
+      "group": "Ramazan"
+    },
+    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir.": {
+      "tr": "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir.",
+      "group": "Ramazan"
+    },
+    "İftar vakti": {
+      "tr": "İftar vakti",
+      "group": "Ramazan"
+    },
+    "İkindi": {
+      "tr": "İkindi",
+      "group": "Ayarlar"
+    },
+    "İkindi hesabı": {
+      "tr": "İkindi hesabı",
+      "group": "Ayarlar"
+    },
+    "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.": {
+      "tr": "İkindi, gölge boyun bir katı olunca girer. Diyanet bu hesabı kullanır.",
+      "group": "Vakitler"
+    },
+    "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.": {
+      "tr": "İkindi, gölge boyun iki katı olunca girer. Diyanet takviminden daha geç çıkar.",
+      "group": "Vakitler"
+    },
+    "İmsak": {
+      "tr": "İmsak",
+      "group": "Genel"
+    },
+    "İmsak vakti": {
+      "tr": "İmsak vakti",
+      "group": "Ramazan"
+    },
+    "İmsak'tan %lld dk önce": {
+      "tr": "İmsak'tan %lld dk önce",
+      "group": "Ramazan"
+    },
+    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz.": {
+      "tr": "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz.",
+      "group": "Ramazan"
+    },
+    "İmsakiye": {
+      "tr": "İmsakiye",
+      "group": "Genel"
+    },
+    "İmsakiye · %@": {
+      "tr": "İmsakiye · %@",
+      "group": "Ramazan"
+    },
+    "İptal": {
+      "tr": "İptal",
+      "group": "Ayarlar"
+    },
+    "İstanbul · 13:00": {
+      "tr": "İstanbul · 13:00",
+      "group": "Karşılama"
+    },
+    "İzin": {
+      "tr": "İzin",
+      "group": "Bildirimler"
+    },
+    "İzin Verildi": {
+      "tr": "İzin Verildi",
+      "group": "Bildirimler"
+    },
+    "İzin kapalı": {
+      "tr": "İzin kapalı",
+      "group": "Ayarlar"
+    },
+    "İzin ver": {
+      "tr": "İzin ver",
+      "group": "Ana ekran"
+    },
+    "Şehir": {
+      "tr": "Şehir",
+      "group": "Bildirimler"
+    },
+    "Şehir listesinden seçin": {
+      "tr": "Şehir listesinden seçin",
+      "group": "Ayarlar"
+    },
+    "Şehir seçin": {
+      "tr": "Şehir seçin",
+      "group": "Ana ekran"
+    },
+    "Şehir ya da plaka": {
+      "tr": "Şehir ya da plaka",
+      "group": "Ana ekran"
+    },
+    "Şehir: %@": {
+      "tr": "Şehir: %@",
+      "group": "Ana ekran"
+    },
+    "Şehri değiştir": {
+      "tr": "Şehri değiştir",
+      "group": "Ana ekran"
+    },
+    "Şehri değiştirmek için dokunun": {
+      "tr": "Şehri değiştirmek için dokunun",
+      "group": "Ana ekran"
+    },
+    "Şehri listeden seç": {
+      "tr": "Şehri listeden seç",
+      "group": "Karşılama"
+    },
+    "Şehrinizi seçin": {
+      "tr": "Şehrinizi seçin",
+      "group": "Ana ekran"
+    },
+    "Şehrinizi seçmek için dokunun": {
+      "tr": "Şehrinizi seçmek için dokunun",
+      "group": "Widget"
+    },
+    "Şimdi değil": {
+      "tr": "Şimdi değil",
+      "group": "Karşılama"
+    },
+    "şimdi": {
+      "tr": "şimdi",
+      "group": "Bildirimler"
+    },
+    "−%lld dk": {
+      "tr": "−%lld dk",
+      "group": "Kıble"
+    }
+  }
+}

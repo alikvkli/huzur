@@ -68,11 +68,11 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var location: SavedLocation?
     /// Hesaplama yöntemi kullanıcı ayarı değildir; panelin calc paketinden gelir (yoksa Diyanet).
     public var method: CalculationMethod {
-        (calc ?? CalcBundle.bundled)?.defaults.method ?? .diyanet
+        calc?.defaults.method ?? .diyanet
     }
     /// İkindi hesabı kullanıcı ayarı değildir; calc paketinden gelir (yoksa standart).
     public var asrMethod: AsrMethod {
-        (calc ?? CalcBundle.bundled)?.defaults.asr ?? .standard
+        calc?.defaults.asr ?? .standard
     }
     public var prayerPreferences: [Prayer: PrayerPreference] = Dictionary(
         uniqueKeysWithValues: Prayer.allCases.map { ($0, PrayerPreference(enabled: $0.isObligatoryPrayer)) }
@@ -80,13 +80,13 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var verseEnabled = true
     private var storedVerseTime: TimeOfDay?
     public var verseTime: TimeOfDay {
-        get { storedVerseTime ?? (calc ?? CalcBundle.bundled)?.defaults.verseTime ?? TimeOfDay(hour: 8, minute: 0) }
+        get { storedVerseTime ?? calc?.defaults.verseTime ?? TimeOfDay(hour: 8, minute: 0) }
         set { storedVerseTime = newValue }
     }
     public var hadithEnabled = true
     private var storedHadithTime: TimeOfDay?
     public var hadithTime: TimeOfDay {
-        get { storedHadithTime ?? (calc ?? CalcBundle.bundled)?.defaults.hadithTime ?? TimeOfDay(hour: 20, minute: 0) }
+        get { storedHadithTime ?? calc?.defaults.hadithTime ?? TimeOfDay(hour: 20, minute: 0) }
         set { storedHadithTime = newValue }
     }
     public var liveActivityEnabled = false
@@ -116,7 +116,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         guard let location else { return nil }
         return PrayerTimeCalculator(
             coordinates: location.coordinates,
-            parameters: (calc ?? CalcBundle.bundled)?.parameters(for: method) ?? method.parameters,
+            parameters: calc?.parameters(for: method) ?? method.parameters,
             asrMethod: asrMethod,
             timeZone: location.timeZone
         )

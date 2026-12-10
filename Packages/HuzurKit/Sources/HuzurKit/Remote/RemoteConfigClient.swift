@@ -80,18 +80,6 @@ public actor RemoteConfigClient {
         public static let standard = Timeouts(manifest: 10, bundle: 15, round: 30)
     }
 
-    /// Tur kapsamı (RC-FR-062).
-    public enum RefreshPolicy: Sendable, Equatable {
-        /// Manifest ve değişen paketler.
-        case full
-        /// Yalnızca manifest denetlenir; paketler sonraki uygun tura ertelenir (Düşük Güç / Düşük Veri).
-        case manifestOnly
-
-        public init(isLowPowerMode: Bool, isConstrainedNetwork: Bool) {
-            self = (isLowPowerMode || isConstrainedNetwork) ? .manifestOnly : .full
-        }
-    }
-
     /// Bir yenileme turunun sonucu.
     public struct RefreshOutcome: Sendable, Equatable {
         public enum Status: Sendable, Equatable {
@@ -112,6 +100,9 @@ public actor RemoteConfigClient {
         public var deferred: Set<BundleKind>
         /// Bu turda ezan sesi değişti (çağıran bildirim/alarm planını yeniden kurar).
         public var adhanChanged = false
+        var deferredForConnectivity = false
+
+        public var isOffline: Bool { status == .failed(.offline) || deferredForConnectivity }
 
         public init(
             status: Status,
@@ -142,7 +133,6 @@ public actor RemoteConfigClient {
     private let verifier: SignatureVerifier
     private let appVersion: AppVersion
     private let session: URLSession
-    private let embedded: EmbeddedDefaults
     private let timeouts: Timeouts
     private let validator: BundleValidator
     private let now: @Sendable () -> Date
@@ -160,7 +150,6 @@ public actor RemoteConfigClient {
         verifier: SignatureVerifier,
         appVersion: AppVersion,
         session: URLSession? = nil,
-        embedded: EmbeddedDefaults = .standard,
         timeouts: Timeouts = .standard,
         validator: @escaping BundleValidator = RemoteBundleValidation.isJSONObject,
         now: @escaping @Sendable () -> Date = { Date() }
@@ -171,7 +160,6 @@ public actor RemoteConfigClient {
         self.verifier = verifier
         self.appVersion = appVersion
         self.session = session ?? URLSession(configuration: Self.makeSessionConfiguration(timeouts: timeouts))
-        self.embedded = embedded
         self.timeouts = timeouts
         self.validator = validator
         self.now = now
@@ -212,13 +200,13 @@ public actor RemoteConfigClient {
     /// Bir yenileme turu çalıştırır; süren bir tur varsa onu bekler (RC-FR-063).
     ///
     /// Çağıranın görevinin iptali turu iptal etmez (tur diğer bekleyenlerle paylaşılır); turu durdurmak için `cancel()`.
-    public func refresh(policy: RefreshPolicy = .full) async -> RefreshOutcome {
+    public func refresh() async -> RefreshOutcome {
         if let currentRound {
             return await currentRound.task.value
         }
         let id = UUID()
         let task = Task { () -> RefreshOutcome in
-            let outcome = await self.performRound(policy: policy)
+            let outcome = await self.performRound()
             self.finishRound(id)
             return outcome
         }
@@ -231,9 +219,9 @@ public actor RemoteConfigClient {
         currentRound?.task.cancel()
     }
 
-    /// Önbellekten (yoksa gömülü varsayılandan) etkin değerler; ağsız (RC-FR-023).
+    /// Önbellekten etkin değerler; ağsız (RC-FR-023).
     public func currentValues() -> RemoteValues {
-        RemoteValues.load(cache: cache, embedded: embedded)
+        RemoteValues.load(cache: cache, appVersion: appVersion, verifier: verifier)
     }
 
     /// Son başarılı manifest denetimi (`200` ya da `304`); ön plan eşiği/geri çekilme için (RC-FR-060, 064).
@@ -267,11 +255,27 @@ public actor RemoteConfigClient {
         subscribers[id] = nil
     }
 
-    private func performRound(policy: RefreshPolicy) async -> RefreshOutcome {
-        let index = cache.loadIndex()
-        // ETag yalnızca aynı uygulama sürümüyle tam işlenmiş bir manifest için gönderilir; sürüm değişince
-        // (yeni doğrulayıcı/minAppVersion) manifest yeniden değerlendirilir.
-        let etag = (index.appVersion == appVersion.description && cache.manifestData() != nil) ? cache.etag() : nil
+    private func performRound() async -> RefreshOutcome {
+        var index = cache.loadIndex()
+        let previousManifestData = cache.manifestData()
+        let previousManifest = previousManifestData.flatMap { try? verifier.verify(manifestData: $0) }
+        let proofs = cache.verifiedProofs(index: index, verifier: verifier)
+        index.bundles = index.bundles.filter { kind, entry in
+            previousManifest?.bundles[kind] == entry || proofs[kind]?.bundles[kind] == entry
+        }
+
+        let usableKinds = Set(index.bundles.compactMap { kind, entry -> BundleKind? in
+            guard entry.isCompatible(with: appVersion),
+                  let data = cache.bundleData(for: kind, index: index, removeCorruptFile: true),
+                  validator(kind, data)
+            else { return nil }
+            return kind
+        })
+        let matchesLatestManifest = previousManifest?.bundles.allSatisfy { kind, entry in
+            !entry.isCompatible(with: appVersion) || (usableKinds.contains(kind) && index.bundles[kind] == entry)
+        } ?? false
+        let etag = (index.appVersion == appVersion.description && matchesLatestManifest
+                    && usableKinds.count == index.bundles.count) ? cache.etag() : nil
         let round = NetworkRound(
             baseURL: baseURL,
             session: session,
@@ -279,8 +283,8 @@ public actor RemoteConfigClient {
             appVersion: appVersion,
             timeouts: timeouts,
             validator: validator,
-            policy: policy,
             index: index,
+            usableKinds: usableKinds,
             etag: etag
         )
 
@@ -293,11 +297,16 @@ public actor RemoteConfigClient {
             Self.logger.notice("Uzak yapılandırma turu başarısız: \(String(describing: mapped), privacy: .private)")
             return .failed(mapped)
         }
-        return commit(result, index: index)
+        return commit(result, index: index, previousManifest: previousManifest, previousManifestData: previousManifestData)
     }
 
     /// Ağ aşaması bittikten sonra önbelleğe yazar: önce paketler, sonra dizin, en son manifest (RC-FR-021).
-    private func commit(_ result: NetworkRound.Result, index: RemoteCache.Index) -> RefreshOutcome {
+    private func commit(
+        _ result: NetworkRound.Result,
+        index: RemoteCache.Index,
+        previousManifest: Manifest?,
+        previousManifestData: Data?
+    ) -> RefreshOutcome {
         var newIndex = index
         newIndex.lastCheckedAt = now()
 
@@ -318,14 +327,22 @@ public actor RemoteConfigClient {
             }
         }
         newIndex.appVersion = appVersion.description
+        newIndex.proofs = newIndex.proofs.filter { newIndex.bundles[$0.key] != nil }
+        for (kind, entry) in newIndex.bundles {
+            if checked.manifest.bundles[kind] == entry {
+                newIndex.proofs[kind] = checked.manifestData
+            } else if previousManifest?.bundles[kind] == entry {
+                newIndex.proofs[kind] = previousManifestData
+            }
+        }
 
         do {
             try cache.commit(newIndex)
+            // Ertelenen paketler için sonraki tur manifesti yeniden alır.
+            try cache.storeManifest(checked.manifestData, etag: deferred.isEmpty ? checked.etag : nil)
         } catch {
             return .failed(.storage)
         }
-        // Ertelenen kind varsa ETag saklanmaz; sonraki tur manifest'i yeniden alıp eksikleri indirir.
-        try? cache.storeManifest(checked.manifestData, etag: deferred.isEmpty ? checked.etag : nil)
 
         for (kind, rejection) in checked.rejected {
             Self.logger.notice(
@@ -340,7 +357,9 @@ public actor RemoteConfigClient {
             }
         }
 
-        return RefreshOutcome(status: .checked, updated: updated, rejected: checked.rejected, deferred: deferred)
+        var outcome = RefreshOutcome(status: .checked, updated: updated, rejected: checked.rejected, deferred: deferred)
+        outcome.deferredForConnectivity = checked.deferredForConnectivity
+        return outcome
     }
 
     static func map(_ error: Error) -> RemoteConfigError {
@@ -348,8 +367,7 @@ public actor RemoteConfigClient {
         if error is CancellationError { return .cancelled }
         if let error = error as? URLError {
             switch error.code {
-            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff,
-                 .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed, .callIsActive:
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff, .callIsActive:
                 return .offline
             case .timedOut:
                 return .timeout
@@ -374,11 +392,13 @@ private struct NetworkRound: Sendable {
     }
 
     struct Checked: Sendable {
+        let manifest: Manifest
         let manifestData: Data
         let etag: String?
         let accepted: [Accepted]
         let rejected: [BundleKind: BundleRejection]
         let deferred: Set<BundleKind>
+        let deferredForConnectivity: Bool
     }
 
     enum Result: Sendable {
@@ -389,7 +409,7 @@ private struct NetworkRound: Sendable {
     private enum Download: Sendable {
         case accepted(Data)
         case rejected(BundleRejection)
-        case transientFailure
+        case transientFailure(isOffline: Bool)
     }
 
     let baseURL: URL
@@ -398,8 +418,8 @@ private struct NetworkRound: Sendable {
     let appVersion: AppVersion
     let timeouts: RemoteConfigClient.Timeouts
     let validator: RemoteConfigClient.BundleValidator
-    let policy: RemoteConfigClient.RefreshPolicy
     let index: RemoteCache.Index
+    let usableKinds: Set<BundleKind>
     let etag: String?
 
     func run() async throws -> Result {
@@ -408,6 +428,7 @@ private struct NetworkRound: Sendable {
             cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: timeouts.manifest
         )
+        request.allowsConstrainedNetworkAccess = true
         if let etag {
             request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         }
@@ -432,6 +453,7 @@ private struct NetworkRound: Sendable {
 
         var rejected: [BundleKind: BundleRejection] = [:]
         var deferred: Set<BundleKind> = []
+        var deferredForConnectivity = false
         var pending: [(BundleKind, BundleEntry)] = []
 
         for kind in BundleKind.allCases {
@@ -448,8 +470,9 @@ private struct NetworkRound: Sendable {
                 if entry.version == cached.version {
                     if entry.sha256 != cached.sha256 {
                         rejected[kind] = .versionReuse(version: entry.version)
+                        continue
                     }
-                    continue
+                    if usableKinds.contains(kind) { continue }
                 }
             }
             guard entry.isCompatible(with: appVersion) else {
@@ -457,11 +480,6 @@ private struct NetworkRound: Sendable {
                 continue
             }
             pending.append((kind, entry))
-        }
-
-        if policy == .manifestOnly {
-            deferred.formUnion(pending.map(\.0))
-            pending = []
         }
 
         let downloads = await withTaskGroup(of: (BundleKind, BundleEntry, Download).self) { group in
@@ -483,17 +501,20 @@ private struct NetworkRound: Sendable {
                 accepted.append(Accepted(kind: kind, entry: entry, data: data))
             case .rejected(let rejection):
                 rejected[kind] = rejection
-            case .transientFailure:
+            case .transientFailure(let isOffline):
                 deferred.insert(kind)
+                deferredForConnectivity = deferredForConnectivity || isOffline
             }
         }
 
         return .checked(Checked(
+            manifest: manifest,
             manifestData: data,
             etag: response.value(forHTTPHeaderField: "ETag"),
             accepted: accepted,
             rejected: rejected,
-            deferred: deferred
+            deferred: deferred,
+            deferredForConnectivity: deferredForConnectivity
         ))
     }
 
@@ -503,16 +524,15 @@ private struct NetworkRound: Sendable {
             cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: timeouts.bundle
         )
-        // Düşük Veri Modu'nda paket indirilmez (RC-FR-062).
-        request.allowsConstrainedNetworkAccess = false
+        request.allowsConstrainedNetworkAccess = true
         do {
             let (data, response) = try await fetch(request, timeout: timeouts.bundle)
-            guard response.statusCode == 200 else { return .transientFailure }
+            guard response.statusCode == 200 else { return .transientFailure(isOffline: false) }
             guard SHA256Hex.matches(data, expectedHex: entry.sha256) else { return .rejected(.hashMismatch) }
             guard validator(kind, data) else { return .rejected(.invalidContent) }
             return .accepted(data)
         } catch {
-            return .transientFailure
+            return .transientFailure(isOffline: RemoteConfigClient.map(error) == .offline)
         }
     }
 

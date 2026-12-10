@@ -32,7 +32,9 @@ struct DayTimesWidgetView: View {
 
     var body: some View {
         Group {
-            if entry.hasLocation,
+            if !entry.isContentReady {
+                WidgetContentPlaceholder()
+            } else if entry.hasLocation,
                let locationName = entry.locationName,
                let nextPrayer = entry.nextPrayer,
                let nextDate = entry.nextPrayerDate,

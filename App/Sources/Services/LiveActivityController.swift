@@ -11,7 +11,7 @@ public final class LiveActivityController {
 
     /// - Parameter remote: `flags.liveActivity` kapalıysa etkinlik başlatılmaz, süren etkinlik kapatılır (RC-FR-030).
     public func sync(settings: UserSettings, now: Date = .now, verse: DailyItem?, remote: EffectiveRemoteConfig) async {
-        guard remote.flags.liveActivity,
+        guard remote.isReady, remote.flags.liveActivity,
               settings.liveActivityEnabled,
               let location = settings.location,
               let schedule = settings.safeSchedule(),

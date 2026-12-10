@@ -5,7 +5,7 @@ import Foundation
 /// Ortak kurallar:
 /// - Bilinmeyen alanlar yok sayılır (ileri uyumluluk).
 /// - Paket düzeyinde zorunlu alan eksikse, tip uyuşmuyorsa ya da JSON bozuksa `decode` hata fırlatır;
-///   çağıran o `kind` için önceki önbelleğe ya da gömülü varsayılana döner.
+///   çağıran o `kind` için varsa önceki geçerli önbelleği kullanır.
 /// - Tek bir öğe geçersizse yalnızca o öğe atlanır; paketin geri kalanı kullanılır.
 /// - `reviewed` taşıyan öğelerde yalnızca `reviewed: true` olanlar tutulur (Anayasa III, savunma derinliği).
 public protocol RemoteBundle: Decodable, Sendable {

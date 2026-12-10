@@ -1,0 +1,100 @@
+{
+  "methods": [
+    {
+      "id": "diyanet",
+      "name": "Diyanet İşleri Başkanlığı (Türkiye)",
+      "fajrAngle": 18.0,
+      "ishaAngle": 17.0,
+      "temkin": {
+        "imsak": 0,
+        "gunes": -7,
+        "ogle": 5,
+        "ikindi": 4,
+        "aksam": 7,
+        "yatsi": 0
+      }
+    },
+    {
+      "id": "muslimWorldLeague",
+      "name": "Muslim World League",
+      "fajrAngle": 18.0,
+      "ishaAngle": 17.0,
+      "temkin": {
+        "imsak": 0,
+        "gunes": 0,
+        "ogle": 1,
+        "ikindi": 0,
+        "aksam": 0,
+        "yatsi": 0
+      }
+    },
+    {
+      "id": "isna",
+      "name": "ISNA (Kuzey Amerika)",
+      "fajrAngle": 15.0,
+      "ishaAngle": 15.0,
+      "temkin": {
+        "imsak": 0,
+        "gunes": 0,
+        "ogle": 1,
+        "ikindi": 0,
+        "aksam": 0,
+        "yatsi": 0
+      }
+    },
+    {
+      "id": "ummAlQura",
+      "name": "Ümmü'l-Kurâ (Mekke)",
+      "fajrAngle": 18.5,
+      "ishaInterval": 90,
+      "temkin": {
+        "imsak": 0,
+        "gunes": 0,
+        "ogle": 0,
+        "ikindi": 0,
+        "aksam": 0,
+        "yatsi": 0
+      }
+    },
+    {
+      "id": "egypt",
+      "name": "Mısır Genel Araştırma Kurumu",
+      "fajrAngle": 19.5,
+      "ishaAngle": 17.5,
+      "temkin": {
+        "imsak": 0,
+        "gunes": 0,
+        "ogle": 1,
+        "ikindi": 0,
+        "aksam": 0,
+        "yatsi": 0
+      }
+    }
+  ],
+  "kerahat": {
+    "afterSunrise": 45,
+    "beforeNoon": 10,
+    "beforeSunset": 45
+  },
+  "defaults": {
+    "method": "diyanet",
+    "asr": "standard",
+    "verseTime": "08:00",
+    "hadithTime": "20:00"
+  },
+  "reminderOptions": [
+    0,
+    5,
+    10,
+    15,
+    30,
+    45
+  ],
+  "sahurReminderOptions": [
+    0,
+    30,
+    45,
+    60,
+    90
+  ]
+}

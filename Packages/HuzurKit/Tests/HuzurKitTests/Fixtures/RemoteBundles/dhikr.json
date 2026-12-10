@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "key": "subhanallah",
+      "name": "Sübhânallah",
+      "target": 33,
+      "source": "",
+      "sortOrder": 0
+    },
+    {
+      "key": "elhamdulillah",
+      "name": "Elhamdülillah",
+      "target": 33,
+      "source": "",
+      "sortOrder": 1
+    },
+    {
+      "key": "allahuekber",
+      "name": "Allahu ekber",
+      "target": 33,
+      "source": "",
+      "sortOrder": 2
+    },
+    {
+      "key": "lailaheillallah",
+      "name": "Lâ ilâhe illallah",
+      "target": 0,
+      "source": "",
+      "sortOrder": 3
+    },
+    {
+      "key": "estagfirullah",
+      "name": "Estağfirullah",
+      "target": 100,
+      "source": "",
+      "sortOrder": 4
+    }
+  ]
+}

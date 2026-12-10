@@ -40,9 +40,9 @@ struct ContentTests {
         }
     }
 
-    @Test("AC-6 / FR-033: ContentRepository.bundled() loads bundled JSON and contains reviewed items of both kinds")
+    @Test("AC-6 / FR-033: RemoteFixture.content() loads bundled JSON and contains reviewed items of both kinds")
     func ac6_fr033_bundledRepositoryLoadsBothKinds() throws {
-        let repo = try ContentRepository.bundled()
+        let repo = try RemoteFixture.content()
         let verses = repo.items(of: .ayet)
         let hadiths = repo.items(of: .hadis)
 

@@ -21,12 +21,6 @@ extension CitiesBundle.Item {
 }
 
 public enum TurkishCities {
-    public static let all = EffectiveRemoteConfig.embedded.cities?.items ?? []
-
-    public static func city(plateCode: Int) -> TurkishCity? {
-        all.first { $0.plateCode == plateCode }
-    }
-
     public static func sortedAlphabetically(_ cities: [TurkishCity]) -> [TurkishCity] {
         let locale = Locale(identifier: "tr_TR")
         return cities.sorted { $0.name.compare($1.name, locale: locale) == .orderedAscending }

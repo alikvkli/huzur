@@ -53,7 +53,7 @@ public struct NotificationPlanner: Sendable {
         now: Date,
         settings: UserSettings,
         content: DailyContentSelector?,
-        ramadanPeriods: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
+        ramadanPeriods: [RamadanPeriod] = [],
         ramadanEnabled: Bool = true,
         copy: RamadanCopy = .shipped,
         kerahat: KerahatCalculator? = nil

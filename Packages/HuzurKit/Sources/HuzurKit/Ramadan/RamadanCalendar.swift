@@ -89,7 +89,7 @@ public struct CivilDate: Sendable, Hashable, Comparable, Codable, CustomStringCo
 /// Bir hicri yılın Ramazan aralığı (1 Ramazan … 29/30 Ramazan, yerel Gregoryen günler). (RM-FR-001)
 public struct RamadanPeriod: Sendable, Hashable {
     public enum Source: String, Sendable, Hashable, Codable {
-        /// Paketteki onaylı `ramadan_tr.json` kaydı (Diyanet).
+        /// Onaylı Ramazan kaydı (Diyanet).
         case bundled
         /// `Calendar(identifier: .islamicUmmAlQura)` hesabı; tahminidir.
         case ummAlQura
@@ -133,10 +133,10 @@ public struct RamadanCalendar: Sendable {
     public let bundled: [Int: RamadanPeriod]
 
     /// - Parameters:
-    ///   - bundled: Onaylı panel ve gömülü kayıtlar.
+    ///   - bundled: Onaylı Ramazan kayıtları.
     ///   - method: Gömülü kayıtlar yalnızca Diyanet yöntemiyle kullanılır.
     public init(
-        bundled: [RamadanPeriod] = RamadanCalendar.bundledPeriods,
+        bundled: [RamadanPeriod] = [],
         method: CalculationMethod = .diyanet
     ) {
         let eligible = bundled.filter { $0.source == .remote || method == .diyanet }
@@ -145,7 +145,7 @@ public struct RamadanCalendar: Sendable {
         })
     }
 
-    /// Verilen hicri yılın Ramazan'ı: önce panel kaydı, sonra uygun gömülü kayıt, yoksa Ümmü'l-Kura.
+    /// Verilen hicri yılın Ramazan'ı: onaylı kayıt veya Ümmü'l-Kura tahmini.
     public func period(hijriYear: Int) -> RamadanPeriod {
         bundled[hijriYear] ?? Self.ummAlQuraPeriod(hijriYear: hijriYear)
     }
@@ -219,57 +219,5 @@ public struct RamadanCalendar: Sendable {
         let length = cal.range(of: .day, in: .month, for: first)?.count ?? 30
         let last = cal.date(byAdding: .day, value: length - 1, to: first)!
         return (CivilDate(first, timeZone: utc), CivilDate(last, timeZone: utc))
-    }
-}
-
-// MARK: - Gömülü takvim (ramadan_tr.json)
-
-/// `ramadan_tr.json` içindeki bir kayıt. (RM-FR-002, RM-FR-050)
-public struct BundledRamadanRecord: Codable, Sendable, Hashable {
-    public let hijriYear: Int
-    public let start: String
-    public let end: String
-    public let source: String
-    /// İlmi kontrolden (#39) geçti mi? `false` ise yüklenmez; Ümmü'l-Kura tahmini kullanılır.
-    public let reviewed: Bool
-
-    public init(hijriYear: Int, start: String, end: String, source: String, reviewed: Bool) {
-        self.hijriYear = hijriYear
-        self.start = start
-        self.end = end
-        self.source = source
-        self.reviewed = reviewed
-    }
-
-    public var period: RamadanPeriod? {
-        guard let s = CivilDate(iso: start), let e = CivilDate(iso: end), s <= e,
-              (28...30).contains(s.days(to: e) + 1),
-              !source.trimmingCharacters(in: .whitespaces).isEmpty
-        else { return nil }
-        return RamadanPeriod(hijriYear: hijriYear, start: s, end: e, source: .bundled)
-    }
-}
-
-extension RamadanCalendar {
-    /// Paketteki onaylı (`reviewed: true`) gömülü kayıtlar. Bir kez yüklenir.
-    public static let bundledPeriods: [RamadanPeriod] = (try? loadBundledRecords())
-        .map { periods(from: $0, includeUnreviewed: false) } ?? []
-
-    /// Paketteki ham kayıtlar (onaysızlar dahil; testlerde sapma raporu için).
-    public static func loadBundledRecords() throws -> [BundledRamadanRecord] {
-        struct Seed: Decodable { let years: [BundledRamadanRecord] }
-        let data = EmbeddedDefaults.standard.data(for: .ramadan)
-        return try JSONDecoder().decode(Seed.self, from: data).years.map { year in
-            BundledRamadanRecord(hijriYear: year.hijriYear, start: year.start,
-                                 end: CivilDate(strictISO: year.end)?.adding(days: -1).description ?? year.end,
-                                 source: year.source, reviewed: year.reviewed)
-        }
-    }
-
-    /// Kayıtları aralıklara çevirir; varsayılan olarak yalnızca onaylı ve geçerli kayıtlar. (RM-FR-050)
-    public static func periods(from records: [BundledRamadanRecord], includeUnreviewed: Bool = false) -> [RamadanPeriod] {
-        records
-            .filter { includeUnreviewed || $0.reviewed }
-            .compactMap(\.period)
     }
 }

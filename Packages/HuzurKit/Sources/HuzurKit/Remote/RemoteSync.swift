@@ -86,7 +86,7 @@ public struct UserDefaultsRemoteSyncStateStore: RemoteSyncStateStore {
 
 /// Uzak yapılandırma turunu ve metrik gönderimini çalışma zamanına bağlayan koordinatör (RC-FR-060…064).
 ///
-/// - Taban adres boşsa ilgili istemci hiç kurulmaz: hiçbir istek yapılmaz, uygulama gömülü varsayılanlarla çalışır.
+/// - Taban adres boşsa ilgili istemci hiç kurulmaz: hiçbir istek yapılmaz.
 /// - Ön plan tetiği 6 sa eşiğine ve geri çekilmeye uyar; arka plan görevi (≈12 sa) eşiksiz çalışır.
 /// - Metrik gönderimi yenileme turundan sonra denenir; `config.flags.metrics` ve kullanıcı ayarı ikisi de açık olmalıdır.
 /// - Çağıran görev iptal edilirse süren uzak tur iptal edilir (RC-FR-061).
@@ -113,6 +113,8 @@ public actor RemoteSync {
     private let client: RemoteConfigClient?
     private let metrics: MetricsClient?
     private let cache: RemoteCache?
+    private let appVersion: AppVersion
+    private let verifier: SignatureVerifier
     private let adhan: (store: AdhanSoundStore, convert: AdhanSoundStore.Convert)?
     private let baseURL: URL?
     private let stateStore: any RemoteSyncStateStore
@@ -164,12 +166,14 @@ public actor RemoteSync {
             metrics = nil
         }
         self.cache = cache
+        self.appVersion = appVersion
+        self.verifier = verifier
         if let adhanStore, let adhanConvert { adhan = (adhanStore, adhanConvert) } else { adhan = nil }
         baseURL = endpoints.configBaseURL
         self.stateStore = stateStore
         self.now = now
         schedule = stateStore.load()
-        flags = EffectiveRemoteConfig.load(cache: cache).flags
+        flags = EffectiveRemoteConfig.load(cache: cache, appVersion: appVersion, verifier: verifier).flags
     }
 
     /// Uzak yapılandırma kapısı açık mı (taban adres ve önbellek var).
@@ -184,22 +188,29 @@ public actor RemoteSync {
         await client?.changes()
     }
 
+    public func bootstrap() async -> RemoteConfigClient.RefreshOutcome {
+        guard let client else { return .init(status: .failed(.storage)) }
+        let outcome = await client.refresh()
+        flags = EffectiveRemoteConfig(values: await client.currentValues()).flags
+        return outcome
+    }
+
     /// Bir tur: önce uzak yapılandırma (uygunsa), sonra metrik gönderimi (RC-FR-060).
     @discardableResult
     public func run(
         trigger: Trigger,
-        policy: RemoteConfigClient.RefreshPolicy,
-        metricsEnabled: Bool
+        metricsEnabled: Bool,
+        isResourceConstrained: Bool = false
     ) async -> RefreshResult {
-        let result = await refreshIfDue(trigger: trigger, policy: policy)
+        let result = await refreshIfDue(trigger: trigger, isResourceConstrained: isResourceConstrained)
         if !Task.isCancelled {
-            await flushMetrics(enabled: metricsEnabled, isConstrained: policy == .manifestOnly)
+            await flushMetrics(enabled: metricsEnabled, isConstrained: isResourceConstrained)
         }
         return result
     }
 
     /// Yalnızca uzak yapılandırma turu.
-    public func refreshIfDue(trigger: Trigger, policy: RemoteConfigClient.RefreshPolicy) async -> RefreshResult {
+    public func refreshIfDue(trigger: Trigger, isResourceConstrained: Bool = false) async -> RefreshResult {
         guard let client else { return .disabled }
         let startedAt = now()
         if trigger == .foreground, !schedule.isDue(at: startedAt) {
@@ -212,7 +223,7 @@ public actor RemoteSync {
         defer { isRefreshing = false }
 
         var outcome = await withTaskCancellationHandler {
-            await client.refresh(policy: policy)
+            await client.refresh()
         } onCancel: {
             Task { await client.cancel() }
         }
@@ -229,10 +240,10 @@ public actor RemoteSync {
         stateStore.save(schedule)
 
         if !outcome.updated.isEmpty {
-            flags = EffectiveRemoteConfig.load(cache: cache).flags
+            flags = EffectiveRemoteConfig.load(cache: cache, appVersion: appVersion, verifier: verifier).flags
         }
         if case .failed = outcome.status {} else {
-            outcome.adhanChanged = await syncAdhanSound(allowDownload: policy == .full)
+            outcome.adhanChanged = await syncAdhanSound(allowDownload: !isResourceConstrained)
         }
         return .ran(outcome)
     }
@@ -241,7 +252,7 @@ public actor RemoteSync {
     @discardableResult
     func syncAdhanSound(allowDownload: Bool = true) async -> Bool {
         guard let adhan, let baseURL, let client, !Task.isCancelled else { return false }
-        let audio = EffectiveRemoteConfig.load(cache: cache).config?.audio?.adhan
+        let audio = EffectiveRemoteConfig.load(cache: cache, appVersion: appVersion, verifier: verifier).config?.audio?.adhan
         return await adhan.store.update(
             audio: audio,
             baseURL: baseURL,

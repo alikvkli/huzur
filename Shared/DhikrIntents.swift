@@ -10,8 +10,8 @@ struct IncrementDhikrIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        let flags = EffectiveRemoteConfig.loadShared().flags
-        guard flags.widgets, flags.dhikr else { return .result() }
+        let remote = EffectiveRemoteConfig.loadShared()
+        guard remote.isReady, remote.flags.widgets, remote.flags.dhikr else { return .result() }
 
         let event = DhikrStore().mutate { $0.updateSelected { $0.increment() } }
         if event != nil {

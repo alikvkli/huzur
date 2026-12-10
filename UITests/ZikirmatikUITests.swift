@@ -8,8 +8,9 @@ final class ZikirmatikUITests: XCTestCase {
     }
 
     @MainActor
-    private func launch() {
+    private func launch() throws {
         app = XCUIApplication()
+        try app.useRemoteFixture()
         app.launchArguments = [
             "-uiTestReset", "-uiTestCity", "İstanbul",
             "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
@@ -18,8 +19,8 @@ final class ZikirmatikUITests: XCTestCase {
     }
 
     @MainActor
-    func testOneHundredTapsSurviveRelaunch() {
-        launch()
+    func testOneHundredTapsSurviveRelaunch() throws {
+        try launch()
         defer { app.terminate() }
         openCounter()
         addDhikr()
@@ -41,8 +42,8 @@ final class ZikirmatikUITests: XCTestCase {
     }
 
     @MainActor
-    func testThirtyThirdTapCompletesFirstRound() {
-        launch()
+    func testThirtyThirdTapCompletesFirstRound() throws {
+        try launch()
         defer { app.terminate() }
         openCounter()
         addDhikr(target: "33")

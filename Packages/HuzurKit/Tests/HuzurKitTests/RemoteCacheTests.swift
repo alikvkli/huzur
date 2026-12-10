@@ -170,53 +170,35 @@ struct RemoteCacheTests {
     }
 }
 
-@Suite("RemoteValues + EmbeddedDefaults (RC-T06, RC-FR-023, RC-NFR-001)")
+@Suite("RemoteValues (RC-FR-023, RC-AC-6)")
 struct RemoteValuesTests {
-    @Test("Her kind için gömülü varsayılan bulunur ve JSON nesnesidir (Anayasa II)")
-    func embeddedDefaultsCoverAllKinds() throws {
-        let embedded = EmbeddedDefaults.standard
-        for kind in BundleKind.allCases {
-            let data = embedded.data(for: kind)
-            let object = try JSONSerialization.jsonObject(with: data)
-            #expect(object is [String: Any], "\(kind) gömülü varsayılanı JSON nesnesi değil")
-            #expect(RemoteBundleValidation.isJSONObject(kind, data))
-        }
-    }
-
-    @Test("Gömülü config sözleşme §3.2 alanlarını taşır")
-    func embeddedConfigShape() throws {
-        let data = EmbeddedDefaults.standard.data(for: .config)
-        let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let flags = try #require(object["flags"] as? [String: Bool])
-        #expect(Set(flags.keys) == ["ramadanMode", "liveActivity", "qibla", "metrics", "tracking", "kerahat", "dailyContent", "favorites", "widgets", "announcements", "dhikr"])
-        #expect(object["minSupportedAppVersion"] as? String == "1.0.0")
-    }
-
-    @Test("Önbellek yoksa tüm değerler gömülü varsayılandan gelir")
-    func emptyCacheUsesEmbedded() {
+    @Test("Önbellek yoksa etkin değer yoktur")
+    func emptyCacheHasNoValues() {
         let values = RemoteValues.load(cache: makeTemporaryCache())
         for kind in BundleKind.allCases {
-            #expect(values[kind].source == .embedded)
-            #expect(values.data(for: kind) == EmbeddedDefaults.standard.data(for: kind))
+            #expect(values[kind] == nil)
         }
         #expect(RemoteValues.load(cache: nil) == values)
     }
 
-    @Test("Geçerli önbellek gömülü varsayılanın önüne geçer; bozuk önbellek gömülüye düşer (RC-AC-6)")
-    func cachePrecedenceAndCorruption() throws {
+    @Test("Önbellek imzayı, paket özetini ve minimum sürümü doğrular")
+    func cacheRequiresSignedCompatibleBytes() throws {
         let cache = makeTemporaryCache()
         let data = TestBundles.content(text: "uzak")
-        let entry = TestBundles.entry(for: data, version: 7)
+        let entry = TestBundles.entry(for: data, version: 7, minAppVersion: "2.0.0")
+        let version = AppVersion(major: 2)
+        let manifest = TestKeys.signedManifest(bundles: [.content: entry])
         try cache.storeBundle(data, kind: .content, entry: entry)
         try cache.commit(RemoteCache.Index(bundles: [.content: entry]))
+        #expect(RemoteValues.load(cache: cache, appVersion: version, verifier: TestKeys.verifier)[.content] == nil)
 
-        let values = RemoteValues.load(cache: cache)
-        #expect(values[.content] == RemoteValues.Value(data: data, source: .cache(version: 7)))
-        #expect(values[.config].source == .embedded)
+        try cache.storeManifest(manifest, etag: nil)
+        #expect(RemoteValues.load(cache: cache, appVersion: version, verifier: TestKeys.verifier)[.content]
+                == RemoteValues.Value(data: data, source: .cache(version: 7)))
+        #expect(RemoteValues.load(cache: cache, appVersion: AppVersion(major: 1), verifier: TestKeys.verifier)[.content] == nil)
+        #expect(RemoteValues.load(cache: cache, appVersion: version)[.content] == nil)
 
         try Data("bozuk".utf8).write(to: cache.bundleFileURL(for: .content, version: 7))
-        let fallback = RemoteValues.load(cache: cache)
-        #expect(fallback[.content].source == .embedded)
-        #expect(fallback.data(for: .content) == EmbeddedDefaults.standard.data(for: .content))
+        #expect(RemoteValues.load(cache: cache, appVersion: version, verifier: TestKeys.verifier)[.content] == nil)
     }
 }

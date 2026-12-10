@@ -44,7 +44,7 @@ public struct KerahatConfiguration: Codable, Sendable, Hashable {
         self.beforeSunsetMinutes = beforeSunsetMinutes
     }
 
-    public static let `default` = CalcBundle.bundled?.kerahat ?? KerahatConfiguration()
+    public static let `default` = KerahatConfiguration()
 }
 
 /// Bir andaki kerahat durumu. (KR-FR-003)

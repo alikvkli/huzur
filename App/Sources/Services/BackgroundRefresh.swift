@@ -53,8 +53,8 @@ public enum BackgroundRefresh {
         guard !Task.isCancelled else { return }
         let result = await AppRemote.sync.run(
             trigger: .background,
-            policy: AppRemote.currentPolicy(),
-            metricsEnabled: AppRemote.metricsEnabled
+            metricsEnabled: AppRemote.metricsEnabled,
+            isResourceConstrained: AppRemote.isResourceConstrained
         )
         // Yeni değerler (ör. şehir düzeltmesi) geldiyse plan bir kez daha, yine ağsız hesaplanır (RC-FR-036).
         if case .ran(let outcome) = result, !outcome.updated.isEmpty || outcome.adhanChanged, !Task.isCancelled {

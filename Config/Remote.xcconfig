@@ -1,7 +1,7 @@
 // Uzak yapılandırma ve anonim metrik taban adresleri (spec 005, RC-FR-001, RC-FR-056; sözleşme §7.1).
 //
 // Üretim adresleri burada (alan adları gizli değildir, sözleşme §7.7). Yerel geliştirme için git'e girmeyen
-// Config/Remote.local.xcconfig ile ezilebilir; boş bırakılırsa uygulama ağa çıkmaz ve gömülü paketlerle çalışır.
+// Config/Remote.local.xcconfig ile ezilebilir; ilk indirme için manifest ve paket kökü yapılandırılmalıdır.
 // xcconfig'te "//" yorum başlattığı için adres "https:/$()/<host>" biçiminde yazılır.
 //
 // HUZUR_REMOTE_BASE_URL → Info.plist "HuzurRemoteBaseURL": manifest ve paket kökü (PUBLIC_BASE_URL).

@@ -38,8 +38,11 @@ public struct RemoteCache: Sendable {
             self.appVersion = appVersion
         }
 
+        /// Manifest kanıtı, sonraki bir manifest eski geçerli paketin yerine geçemediğinde kullanılır.
+        var proofs: [BundleKind: Data] = [:]
+
         private enum CodingKeys: String, CodingKey {
-            case bundles, lastCheckedAt, appVersion
+            case bundles, lastCheckedAt, appVersion, proofs
         }
 
         public init(from decoder: Decoder) throws {
@@ -52,6 +55,10 @@ public struct RemoteCache: Sendable {
             self.bundles = bundles
             lastCheckedAt = try container.decodeIfPresent(Date.self, forKey: .lastCheckedAt)
             appVersion = try container.decodeIfPresent(String.self, forKey: .appVersion)
+            let rawProofs = try container.decodeIfPresent([String: Data].self, forKey: .proofs) ?? [:]
+            proofs = Dictionary(uniqueKeysWithValues: rawProofs.compactMap { key, data in
+                BundleKind(rawValue: key).map { ($0, data) }
+            })
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -60,6 +67,10 @@ public struct RemoteCache: Sendable {
             try container.encode(raw, forKey: .bundles)
             try container.encodeIfPresent(lastCheckedAt, forKey: .lastCheckedAt)
             try container.encodeIfPresent(appVersion, forKey: .appVersion)
+            if !proofs.isEmpty {
+                let rawProofs = Dictionary(uniqueKeysWithValues: proofs.map { ($0.key.rawValue, $0.value) })
+                try container.encode(rawProofs, forKey: .proofs)
+            }
         }
     }
 
@@ -102,18 +113,26 @@ public struct RemoteCache: Sendable {
 
     /// `kind` için önbellekteki paket baytları. SHA-256 dizindeki değerle tutmazsa dosya silinir ve `nil` döner.
     public func bundleData(for kind: BundleKind) -> Data? {
-        bundleData(for: kind, index: loadIndex())
+        bundleData(for: kind, index: loadIndex(), removeCorruptFile: true)
     }
 
-    func bundleData(for kind: BundleKind, index: Index) -> Data? {
+    func bundleData(for kind: BundleKind, index: Index, removeCorruptFile: Bool = false) -> Data? {
         guard let entry = index.bundles[kind] else { return nil }
         let url = bundleFileURL(for: kind, version: entry.version)
         guard let data = try? Data(contentsOf: url) else { return nil }
         guard SHA256Hex.matches(data, expectedHex: entry.sha256) else {
-            try? FileManager.default.removeItem(at: url)
+            if removeCorruptFile { try? FileManager.default.removeItem(at: url) }
             return nil
         }
         return data
+    }
+
+    func verifiedProofs(index: Index, verifier: SignatureVerifier) -> [BundleKind: Manifest] {
+        var manifests: [Data: Manifest] = [:]
+        for data in Set(index.proofs.values) {
+            manifests[data] = try? verifier.verify(manifestData: data)
+        }
+        return index.proofs.compactMapValues { manifests[$0] }
     }
 
     public func manifestData() -> Data? {

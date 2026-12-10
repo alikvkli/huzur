@@ -6,22 +6,18 @@ import os
 /// Uygulama genelinde tek `RemoteSync` örneği ve çalışma zamanı bağlantıları (RC-T30, RC-FR-060…064).
 ///
 /// - Taban adresler yalnızca `Info.plist`'tedir (`HuzurRemoteBaseURL`, `API_BASE_URL`; xcconfig'ten gelir).
-///   Boşsa hiçbir ağ isteği yapılmaz ve uygulama gömülü varsayılanlarla çalışır.
 /// - Konum, şehir ya da kimlik hiçbir isteğe girmez (Anayasa I).
 enum AppRemote {
     static let endpoints: RemoteEndpoints = {
         #if DEBUG
-        if UITestSupport.usesEmbeddedRemoteConfig {
+        if UITestSupport.stubsRemoteConfig {
             return RemoteEndpoints(configBaseURL: nil, metricsBaseURL: nil)
         }
         #endif
         return RemoteEndpoints(infoDictionary: Bundle.main.infoDictionary)
     }()
 
-    static let appVersion: AppVersion = {
-        let raw = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        return AppVersion(raw) ?? AppVersion(major: 1)
-    }()
+    static let appVersion = AppVersion.current
 
     static let cache = RemoteCache.appGroup()
 
@@ -42,20 +38,23 @@ enum AppRemote {
     nonisolated(unsafe) static let groupDefaults: UserDefaults =
         UserDefaults(suiteName: SettingsStore.appGroup) ?? .standard
 
-    /// Önbellekten (yoksa gömülüden) etkin değerler; ağsız.
+    /// Önbellekten etkin değerleri yükler.
     static func loadEffective() -> EffectiveRemoteConfig {
         #if DEBUG
-        if UITestSupport.usesEmbeddedRemoteConfig { return .embedded }
+        if UITestSupport.stubsRemoteConfig { return UITestSupport.remoteFixture ?? .empty }
         #endif
         return EffectiveRemoteConfig.load(cache: cache)
     }
 
-    /// Düşük Güç ya da Düşük Veri modunda yalnızca manifest denetlenir, metrik gönderilmez (RC-FR-062).
-    static func currentPolicy() -> RemoteConfigClient.RefreshPolicy {
-        RemoteConfigClient.RefreshPolicy(
-            isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
-            isConstrainedNetwork: NetworkConstraintMonitor.shared.isConstrained
-        )
+    static func bootstrap() async -> RemoteConfigClient.RefreshOutcome {
+        #if DEBUG
+        if UITestSupport.isRemoteOffline { return .init(status: .failed(.offline)) }
+        #endif
+        return await sync.bootstrap()
+    }
+
+    static var isResourceConstrained: Bool {
+        ProcessInfo.processInfo.isLowPowerModeEnabled || NetworkConstraintMonitor.shared.isConstrained
     }
 
     // MARK: - Kullanıcı ayarı (RC-FR-054)
@@ -107,17 +106,17 @@ enum RemoteDismissals {
 enum CityCorrection {
     static func corrected(_ location: SavedLocation?, remote: EffectiveRemoteConfig) -> SavedLocation? {
         guard let location, let plate = location.plateCode,
-              let bundled = TurkishCities.city(plateCode: plate) else { return nil }
-        let city = remote.cities?.items.first { $0.plateCode == plate } ?? bundled
+              let city = remote.cities?.items.first(where: { $0.plateCode == plate })
+        else { return nil }
         var corrected = location.applyingCityOverrides(remote.cityOverrides, base: city.coordinates) ?? location
         corrected.name = city.name
         return corrected == location ? nil : corrected
     }
 
     /// Bu sürümden önce listeden seçilmiş şehir kaydına plaka kodu ekler: ad ve koordinat listedekiyle birebir aynıysa.
-    static func migratingPlateCode(_ location: SavedLocation?) -> SavedLocation? {
+    static func migratingPlateCode(_ location: SavedLocation?, cities: [TurkishCity]) -> SavedLocation? {
         guard var location, location.plateCode == nil,
-              let city = TurkishCities.all.first(where: {
+              let city = cities.first(where: {
                   $0.name == location.name && $0.baseCoordinates == location.coordinates
               })
         else { return nil }
