@@ -13,11 +13,13 @@ struct ConfigBundleTests {
     @Test("Bilinen bayraklar uygulanır; eksik bayrak gömülü varsayılanı, bilinmeyen bayrak ve alan yok sayılır")
     func flagsResolveOverDefaults() throws {
         let bundle = try ConfigBundle.decode(json("""
-        {"flags": {"qibla": false, "metrics": true, "greetings": true, "yeniBayrak": true},
+        {"flags": {"qibla": false, "metrics": true, "greetings": true, "greetingSuggestions": true, "yeniBayrak": true},
          "minSupportedAppVersion": "1.0.0", "updateMessage": null, "gelecekAlan": 1}
         """))
         let flags = bundle.flags.resolved(over: defaults)
-        #expect(flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: false, metrics: true, greetings: true))
+        #expect(flags == FeatureFlags(ramadanMode: true, liveActivity: true, qibla: false, metrics: true, greetings: true, greetingSuggestions: true))
+        // Eksik bayrak kapalı sayılır (sözleşme §9.3).
+        #expect(!defaults.greetingSuggestions)
     }
 
     @Test("Eksik zorunlu alan, tip uyuşmazlığı ya da geçersiz sürüm paketi reddeder (RC-FR-011)")
