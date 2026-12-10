@@ -50,4 +50,4 @@ Hazırlık: gerçek iPhone'a Debug/TestFlight derlemesi kur, bildirim iznini ver
 
 **Arka plan yenileme (BGAppRefresh)**
 - [ ] Ayarlar → Genel → Arka Plan Uygulama Yenileme açık; 1-2 gün uygulamayı açmadan kullan, ardından Bildirim durumunda "son bildirim tarihi" ilerlemiş (kendiliğinden yenilenmiş)
-- [ ] (İsteğe bağlı, Xcode bağlıyken) LLDB: `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.vakit.app.refresh"` → plan yenilenir
+- [ ] (İsteğe bağlı, Xcode bağlıyken) LLDB: `e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.cloudkit.vakit.app.refresh"` → plan yenilenir

@@ -1,6 +1,6 @@
 name: Vakit
 options:
-  bundleIdPrefix: com.vakit
+  bundleIdPrefix: com.cloudkit.vakit
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: tr
@@ -45,7 +45,7 @@ targets:
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: "NextPrayerWidget.swift DayTimesWidget.swift DailyVerseWidget.swift PrayerLiveActivity.swift PrayerTimelineProvider.swift WidgetFormatting.swift WidgetGalleryView.swift"
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app
         # AlarmKit yalnızca iOS 26+; iOS 18–25'te açılışta yüklenmesin.
         OTHER_LDFLAGS: "$(inherited) -weak_framework AlarmKit"
         INFOPLIST_KEY_CFBundleDisplayName: Vakit
@@ -57,7 +57,7 @@ targets:
         CFBundleDisplayName: Vakit
         CFBundleDevelopmentRegion: tr
         CFBundleURLTypes:
-          - CFBundleURLName: com.vakit.app
+          - CFBundleURLName: com.cloudkit.vakit.app
             CFBundleURLSchemes:
               - vakit
         # Yalnızca HTTPS ve imza doğrulaması: muaf şifreleme (App Store Connect sorusunu atlar).
@@ -68,7 +68,7 @@ targets:
         # AK-FR-003: iOS 26+ "Alarm olarak çal" izni.
         NSAlarmKitUsageDescription: "Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir."
         BGTaskSchedulerPermittedIdentifiers:
-          - com.vakit.app.refresh
+          - com.cloudkit.vakit.app.refresh
         UIBackgroundModes:
           - fetch
         # Boşsa ağ isteği yapılmaz (Anayasa I/II); değerler Config/Remote.xcconfig'ten.
@@ -81,7 +81,7 @@ targets:
       path: App/Vakit.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.vakit.app
+          - group.com.cloudkit.vakit.app
         com.apple.developer.usernotifications.time-sensitive: true
     dependencies:
       - package: VakitKit
@@ -97,7 +97,7 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.widgets
         INFOPLIST_KEY_CFBundleDisplayName: Vakit
         SKIP_INSTALL: YES
     info:
@@ -111,7 +111,7 @@ targets:
       path: Widgets/VakitWidgets.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.vakit.app
+          - group.com.cloudkit.vakit.app
     dependencies:
       - package: VakitKit
       - sdk: WidgetKit.framework
@@ -126,7 +126,7 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.tests
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: Vakit
@@ -141,7 +141,7 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vakit.app.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.cloudkit.vakit.app.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Vakit
     dependencies:

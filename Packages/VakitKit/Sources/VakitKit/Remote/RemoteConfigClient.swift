@@ -145,7 +145,7 @@ public actor RemoteConfigClient {
         var observers: [ProgressHandler]
     }
 
-    private static let logger = Logger(subsystem: "com.vakit.app", category: "RemoteConfig")
+    private static let logger = Logger(subsystem: "com.cloudkit.vakit.app", category: "RemoteConfig")
 
     private let baseURL: URL
     private let cache: RemoteCache

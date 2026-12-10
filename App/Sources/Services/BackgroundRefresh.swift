@@ -5,7 +5,7 @@ import WidgetKit
 
 /// Yaklaşık her 12 saatte bir bildirim planını ve widget'ları tazeleyen arka plan görevi. (T-025, FR-024)
 public enum BackgroundRefresh {
-    public static let taskIdentifier = "com.vakit.app.refresh"
+    public static let taskIdentifier = "com.cloudkit.vakit.app.refresh"
     public static let refreshInterval: TimeInterval = 12 * 3600
 
     public static func register(onRefresh: @escaping @Sendable () async -> Void) {

@@ -59,7 +59,7 @@ struct SettingsTests {
 
     @Test("SettingsStore persists and reloads UserSettings via isolated UserDefaults")
     func settingsStore_saveAndLoad() throws {
-        let suiteName = "com.vakit.tests.\(UUID().uuidString)"
+        let suiteName = "com.cloudkit.vakit.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -75,7 +75,7 @@ struct SettingsTests {
 
     @Test("Appearance follows the system by default and persists each selection")
     func settingsStore_appearance() throws {
-        let suiteName = "com.vakit.tests.\(UUID().uuidString)"
+        let suiteName = "com.cloudkit.vakit.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
 

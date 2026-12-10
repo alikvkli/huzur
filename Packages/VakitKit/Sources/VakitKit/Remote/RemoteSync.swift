@@ -111,7 +111,7 @@ public actor RemoteSync {
         case ran(RemoteConfigClient.RefreshOutcome)
     }
 
-    private static let logger = Logger(subsystem: "com.vakit.app", category: "RemoteSync")
+    private static let logger = Logger(subsystem: "com.cloudkit.vakit.app", category: "RemoteSync")
 
     private let client: RemoteConfigClient?
     private let metrics: MetricsClient?

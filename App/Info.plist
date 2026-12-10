@@ -6,7 +6,7 @@
 	<string>$(API_BASE_URL)</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.vakit.app.refresh</string>
+		<string>com.cloudkit.vakit.app.refresh</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
@@ -28,7 +28,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.vakit.app</string>
+			<string>com.cloudkit.vakit.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>vakit</string>

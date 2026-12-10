@@ -3,7 +3,7 @@ import VakitKit
 import Testing
 
 private func isolatedStore() throws -> (DhikrStore, UserDefaults, String) {
-    let suite = "com.vakit.tests.dhikr.\(UUID().uuidString)"
+    let suite = "com.cloudkit.vakit.tests.dhikr.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
     return (DhikrStore(defaults: defaults), defaults, suite)
 }

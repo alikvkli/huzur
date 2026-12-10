@@ -4,7 +4,7 @@
 <dict>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.vakit.app</string>
+		<string>group.com.cloudkit.vakit.app</string>
 	</array>
 </dict>
 </plist>
