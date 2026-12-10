@@ -6,79 +6,71 @@ struct DhikrListView: View {
     let atmosphere: Atmosphere
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var editMode: EditMode = .inactive
     @State private var showingAdd = false
     @State private var editingDhikr: Dhikr?
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button(PanelText.string("Kapat")) { dismiss() }
-                    .frame(minHeight: 44)
-                Spacer()
-                if !model.dhikr.items.isEmpty {
-                    Button {
-                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
-                    } label: {
-                        Text(PanelText.string(editMode.isEditing ? "Bitti" : "Düzenle"))
-                            .frame(minHeight: 44)
-                    }
-                }
-            }
-            .font(HuzurFont.rowName)
-            .foregroundStyle(atmosphere.accent)
-            .padding(.horizontal, 24)
-
-            Text(PanelText.string("Zikirler"))
-                .font(HuzurFont.heroName)
-                .foregroundStyle(atmosphere.ink)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 8)
-
-            List {
+        List {
+            Section {
                 ForEach(model.dhikr.items) { dhikr in
                     row(dhikr)
-                        .listRowBackground(Color.clear)
+                        .listRowBackground(atmosphere.ink.opacity(0.05))
                         .listRowSeparatorTint(atmosphere.separator)
                 }
                 .onDelete(perform: delete)
                 .onMove { source, destination in
                     model.updateDhikr { $0.items.move(fromOffsets: source, toOffset: destination) }
                 }
+            }
 
+            Section {
                 Button {
                     showingAdd = true
                 } label: {
-                    Text(PanelText.string("Yeni zikir ekle"))
-                        .font(HuzurFont.rowName)
-                        .foregroundStyle(atmosphere.accent)
+                    Label(PanelText.string("Yeni zikir ekle"), systemImage: "plus")
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("dhikr.list.add")
-                .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                .listRowBackground(atmosphere.ink.opacity(0.05))
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.editMode, $editMode)
         }
-        .buttonStyle(.plain)
-        .tint(atmosphere.accent)
+        .font(HuzurFont.rowName)
+        .foregroundStyle(atmosphere.ink)
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .environment(\.editMode, $editMode)
+        .tint(atmosphere.ink)
         .atmosphereBackground(atmosphere)
+        .navigationTitle(PanelText.string("Zikirlerim"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(PanelText.string("Kapat")) { dismiss() }
+            }
+            if !model.dhikr.items.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(PanelText.string(editMode.isEditing ? "Bitti" : "Düzenle")) {
+                        withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $showingAdd) {
-            DhikrEditView(model: model, atmosphere: atmosphere)
+            NavigationStack { DhikrEditView(model: model, atmosphere: atmosphere) }
         }
         .sheet(item: $editingDhikr) { dhikr in
-            DhikrEditView(model: model, atmosphere: atmosphere, dhikr: dhikr)
+            NavigationStack { DhikrEditView(model: model, atmosphere: atmosphere, dhikr: dhikr) }
         }
     }
 
     private func row(_ dhikr: Dhikr) -> some View {
         let selected = model.dhikr.selected?.id == dhikr.id
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout())
         return Button {
             if editMode.isEditing {
                 editingDhikr = dhikr
@@ -87,20 +79,24 @@ struct DhikrListView: View {
                 dismiss()
             }
         } label: {
-            HStack {
+            layout {
                 Text(dhikr.name)
-                    .font(HuzurFont.rowName)
                     .foregroundStyle(atmosphere.ink)
-                Spacer()
-                Text(dhikr.target?.formatted() ?? "—")
-                    .font(HuzurFont.rowTime)
-                    .foregroundStyle(atmosphere.inkSecondary)
-                Image(systemName: "checkmark")
-                    .foregroundStyle(atmosphere.accent)
-                    .opacity(selected ? 1 : 0)
-                    .accessibilityHidden(true)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                HStack {
+                    if selected {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(atmosphere.accent)
+                            .accessibilityHidden(true)
+                    }
+                    Text(dhikr.target?.formatted() ?? PanelText.string("Hedefsiz"))
+                        .font(HuzurFont.rowTime)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                }
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
             }
-            .frame(minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

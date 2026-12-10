@@ -22,7 +22,7 @@
 - [ ] TB-T34 Video oynatma: sessiz otomatik oynatma, döngü, ses aç/kapa, önden yükleme, Düşük Veri Modu (#136) — TB-FR-070…073, AC-9, AC-10
 - [ ] TB-T31 Paylaş ve İndir, izin akışı (#137) — TB-FR-020…023, AC-5
 - [ ] TB-T32 [T] Favori deposu, düğme ve Favoriler filtresi (#138) — TB-FR-030, 031, AC-4
-- [ ] TB-T33 [T] Ana sayfa öneri satırı ve kategoriyle açma (#139) — TB-FR-060, 061, AC-8
+- [x] TB-T33 [T] Ana sayfa öneri satırı ve kategoriyle açma (#139) — TB-FR-060, 061, AC-8
 
 ## Faz D — Panel (huzur-admin-web#53, Faz A'dan sonra) [P]
 - [ ] TB-T40 Tebrikler sayfası: çoklu görsel/video yükleme, ızgara, işlem durumu, alan düzenleme, sıralama, onay anahtarı, kategori çekmecesi, önizleme

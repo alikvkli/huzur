@@ -62,7 +62,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 - **TB-FR-052** Boş kategori: "Bu kategoride henüz tebrik yok." + "Tüm tebrikleri göster". Boş favoriler: "Henüz favori tebriğiniz yok." + "Tebriklere göz at".
 
 ### Ana sayfa önerisi
-- **TB-FR-060** Cuma günü ya da bugünün tarihiyle işaretli tebrik varken ana sayfada sade bir satır görünür (ör. "Bugün Cuma — paylaşmak için görseller"). Dokununca Tebrikler ilgili kategoriyle açılır (sözleşme §9.3).
+- **TB-FR-060** Cuma günü ya da bugünün tarihiyle işaretli tebrik varken ana sayfada sade bir satır görünür (kategori adıyla, ör. "Cuma tebrikleri ›", "Kandil tebrikleri ›"). Dokununca Tebrikler ilgili kategoriyle açılır (sözleşme §9.3).
 - **TB-FR-061** Satır `flags.greetingSuggestions` ile panelden kapatılır. Bildirim gönderilmez.
 
 ### Kalite
