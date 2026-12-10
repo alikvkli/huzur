@@ -5,8 +5,6 @@ import SwiftUI
 struct SettingsView: View {
     let model: AppModel
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
         Form {
             Section {
@@ -86,13 +84,6 @@ struct SettingsView: View {
         }
         .navigationTitle(PanelText.string("Ayarlar"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(PanelText.string("Tamam")) {
-                    dismiss()
-                }
-            }
-        }
         .task {
             await model.refreshHealthOnly()
         }

@@ -931,7 +931,7 @@
     "Vakit girince haber verelim mi?" : {
 
     },
-    "Tebrikler" : {
+    "Keşfet" : {
       "extractionState" : "manual"
     },
     "Vakitler" : {
@@ -1036,7 +1036,7 @@
     "Tebrik kaydedilemedi" : {
 
     },
-    "Tebrikler yenilenemedi" : {
+    "Keşfet yenilenemedi" : {
 
     },
     "Tebrik indirilemedi" : {
@@ -1054,7 +1054,7 @@
     "Yükleniyor…" : {
 
     },
-    "Tebrikler yenileniyor" : {
+    "Keşfet yenileniyor" : {
 
     },
     "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
@@ -1066,10 +1066,10 @@
     "Tümü" : {
 
     },
-    "Tebrikler yüklenemedi. İnternet bağlantınızı kontrol edin." : {
+    "Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin." : {
 
     },
-    "Tebrikler yüklenemedi. Biraz sonra tekrar deneyin." : {
+    "Keşfet yüklenemedi. Biraz sonra tekrar deneyin." : {
 
     },
     "Henüz favori tebriğiniz yok." : {
@@ -1081,7 +1081,7 @@
     "Henüz tebrik yok." : {
 
     },
-    "Tebriklere göz at" : {
+    "Keşfet'e göz at" : {
 
     },
     "Tüm tebrikleri göster" : {

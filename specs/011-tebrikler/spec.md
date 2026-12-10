@@ -2,6 +2,8 @@
 
 Issue: #133 · Sözleşme: `docs/platform/contract.md` §9 (#134) · Onaylı taslak: `docs/design/roadmap2-mockup.html` (Tebrikler sekmesi) · İlgili: #140 (alt gezinme, spec 012)
 
+Sekme ve ekran uygulamada **Keşfet** adıyla görünür (#155).
+
 ## Neden
 Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya da video göndermek için reklamlı sitelerde ve mesaj gruplarında arama yapıyor. Huzur bunları reklamsız, tek yerden, bir dokunuşla paylaşılacak biçimde sunar. İçerik panelden yönetilir; uygulama güncellemesi gerekmez.
 
@@ -12,7 +14,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 - **Favori**: Kullanıcının cihazında işaretlediği tebrik.
 
 ## Kullanıcı senaryoları
-1. **Fatma, cuma sabahı.** Tebrikler sekmesini açıyor, birkaç görsel kaydırıyor, beğendiğinde "Paylaş" ile aile grubuna resim olarak gönderiyor.
+1. **Fatma, cuma sabahı.** Keşfet sekmesini açıyor, birkaç görsel kaydırıyor, beğendiğinde "Paylaş" ile aile grubuna resim olarak gönderiyor.
 2. **Hasan, kandil akşamı.** Kategori kapsülünden "Kandil" seçiyor, bir görseli "İndir" ile Fotoğraflar'a kaydediyor.
 3. **Emine, sık kullandığı görsel.** "Favori" ile işaretliyor; ertesi hafta "Favoriler"den hemen buluyor.
 4. **Yusuf, çekmeyen yerde.** Daha önce indirilen görselleri görüyor ve paylaşabiliyor.
@@ -20,7 +22,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 ## Gereksinimler
 
 ### Gezinme ve akış
-- **TB-FR-001** "Tebrikler" alt gezinmede bir sekmedir (#140). Ekran tam ekran, dikey sayfalı akıştır: her kaydırma tek tebriğe oturur. Ayrı detay ekranı yoktur.
+- **TB-FR-001** "Keşfet" alt gezinmede bir sekmedir (#140). Ekran tam ekran, dikey sayfalı akıştır: her kaydırma tek tebriğe oturur. Ayrı detay ekranı yoktur.
 - **TB-FR-002** Görsel ya da video oranını koruyarak ekrana sığar; boşta kalan alan öğenin baskın rengiyle dolar.
 - **TB-FR-003** Görsel iki parmakla akışın içinde yakınlaştırılır; bırakınca eski haline döner.
 - **TB-FR-004** Küçük görsel hemen, tam boy gelince onun yerine gösterilir; videoda poster gösterilir. O gelene kadar baskın renkli yer tutucu görünür. Sonraki 2–3 öğenin görseli ya da posteri önden indirilir.
@@ -58,11 +60,11 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 
 ### Durumlar
 - **TB-FR-050** Çevrimdışı ve önbellek varken indirilmiş görseller ve tamamı inmiş videolar gösterilir; inmemiş videoda yalnızca poster görünür. Üstte "Çevrimdışı. İndirilen tebrikler gösteriliyor." notu çıkar.
-- **TB-FR-051** Çevrimdışı ve indirilmiş içerik yokken: "Tebrikler yüklenemedi. İnternet bağlantınızı kontrol edin." + "Tekrar dene".
-- **TB-FR-052** Boş kategori: "Bu kategoride henüz tebrik yok." + "Tüm tebrikleri göster". Boş favoriler: "Henüz favori tebriğiniz yok." + "Tebriklere göz at".
+- **TB-FR-051** Çevrimdışı ve indirilmiş içerik yokken: "Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin." + "Tekrar dene".
+- **TB-FR-052** Boş kategori: "Bu kategoride henüz tebrik yok." + "Tüm tebrikleri göster". Boş favoriler: "Henüz favori tebriğiniz yok." + "Keşfet'e göz at".
 
 ### Ana sayfa önerisi
-- **TB-FR-060** Cuma günü ya da bugünün tarihiyle işaretli tebrik varken ana sayfada sade bir satır görünür (kategori adıyla, ör. "Cuma tebrikleri ›", "Kandil tebrikleri ›"). Dokununca Tebrikler ilgili kategoriyle açılır (sözleşme §9.3).
+- **TB-FR-060** Cuma günü ya da bugünün tarihiyle işaretli tebrik varken ana sayfada sade bir satır görünür (kategori adıyla, ör. "Cuma tebrikleri ›", "Kandil tebrikleri ›"). Dokununca Keşfet ilgili kategoriyle açılır (sözleşme §9.3).
 - **TB-FR-061** Satır `flags.greetingSuggestions` ile panelden kapatılır. Bildirim gönderilmez.
 
 ### Kalite

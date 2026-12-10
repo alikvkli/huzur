@@ -2,7 +2,7 @@ import HuzurKit
 import SwiftUI
 
 enum MainTab: String {
-    case times, greetings, dhikr
+    case times, greetings, dhikr, settings
 }
 
 struct MainTabsView: View {
@@ -13,6 +13,7 @@ struct MainTabsView: View {
         var tabs: [MainTab] = [.times]
         if model.remote.flags.greetings { tabs.append(.greetings) }
         if model.remote.flags.dhikr { tabs.append(.dhikr) }
+        tabs.append(.settings)
         return tabs
     }
 
@@ -23,7 +24,7 @@ struct MainTabsView: View {
     var body: some View {
         Group {
             if #available(iOS 26, *) {
-                tabs.tabBarMinimizeBehavior(visibleSelection == .greetings ? .never : .onScrollDown)
+                tabs.tabBarMinimizeBehavior(.never)
             } else {
                 tabs
             }
@@ -42,12 +43,11 @@ struct MainTabsView: View {
                     model.pendingGreetingCategory = category
                     selectedTab = .greetings
                 }
-                    .toolbarVisibility(visibleTabs.count == 1 ? .hidden : .automatic, for: .tabBar)
             }
             .accessibilityIdentifier("tab.times")
 
             if visibleTabs.contains(.greetings) {
-                Tab(PanelText.string("Tebrikler"), systemImage: "photo.stack", value: .greetings) {
+                Tab(PanelText.string("Keşfet"), systemImage: "safari", value: .greetings) {
                     GreetingsView(model: model)
                 }
                 .accessibilityIdentifier("tab.greetings")
@@ -61,6 +61,13 @@ struct MainTabsView: View {
                 }
                 .accessibilityIdentifier("tab.dhikr")
             }
+
+            Tab(PanelText.string("Ayarlar"), systemImage: "gearshape", value: .settings) {
+                NavigationStack {
+                    SettingsView(model: model)
+                }
+            }
+            .accessibilityIdentifier("tab.settings")
         }
     }
 }

@@ -160,7 +160,7 @@ struct GreetingActionPresentation: ViewModifier {
         case .file, nil: "Tebrik indirilemedi"
         case .permission: "Fotoğraflara erişim izni yok"
         case .save: "Tebrik kaydedilemedi"
-        case .refresh: "Tebrikler yenilenemedi"
+        case .refresh: "Keşfet yenilenemedi"
         }
     }
 }

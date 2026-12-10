@@ -3,13 +3,14 @@ import XCTest
 final class AltGezinmeUITests: XCTestCase {
     @MainActor
     func testEnabledGreetingsOpensItsTab() throws {
-        let app = try launch(flags: ["greetings": true])
+        let app = try launch(flags: ["greetings": true, "dhikr": true])
         let tabs = app.tabBars.firstMatch
         let times = tabs.buttons["Vakitler"]
-        let greetings = tabs.buttons["Tebrikler"]
+        let greetings = tabs.buttons["Keşfet"]
         XCTAssertTrue(times.waitForExistence(timeout: 10))
         XCTAssertTrue(times.isSelected)
         XCTAssertTrue(tabs.buttons["Zikirmatik"].exists)
+        XCTAssertTrue(tabs.buttons["Ayarlar"].waitForExistence(timeout: 5), tabs.debugDescription)
 
         greetings.tap()
 
@@ -23,10 +24,22 @@ final class AltGezinmeUITests: XCTestCase {
     }
 
     @MainActor
-    func testTabBarIsHiddenWhenOnlyTimesIsAvailable() throws {
-        let app = try launch(flags: ["dhikr": false])
-        XCTAssertTrue(app.buttons["home.settings"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.tabBars.firstMatch.exists)
+    func testSettingsIsAlwaysAvailableAsATab() throws {
+        let app = try launch(flags: ["greetings": false, "dhikr": false])
+        let tabs = app.tabBars.firstMatch
+        let times = tabs.buttons["Vakitler"]
+        let settings = tabs.buttons["tab.settings"]
+        XCTAssertTrue(times.waitForExistence(timeout: 10))
+        XCTAssertEqual(tabs.buttons.count, 2)
+        XCTAssertFalse(app.buttons["home.settings"].exists)
+        settings.tap()
+
+        XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 5))
+        XCTAssertTrue(settings.isSelected)
+        XCTAssertFalse(app.navigationBars.buttons["Tamam"].exists)
+
+        times.tap()
+        XCTAssertTrue(times.isSelected)
     }
 
     @MainActor
