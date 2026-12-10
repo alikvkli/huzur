@@ -38,7 +38,10 @@ struct MainTabsView: View {
     private var tabs: some View {
         TabView(selection: Binding(get: { visibleSelection }, set: { selectedTab = $0 })) {
             Tab(PanelText.string("Vakitler"), systemImage: "clock", value: .times) {
-                HomeView(model: model)
+                HomeView(model: model) { category in
+                    model.pendingGreetingCategory = category
+                    selectedTab = .greetings
+                }
                     .toolbarVisibility(visibleTabs.count == 1 ? .hidden : .automatic, for: .tabBar)
             }
             .accessibilityIdentifier("tab.times")

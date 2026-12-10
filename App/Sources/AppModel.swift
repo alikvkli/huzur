@@ -34,6 +34,9 @@ public final class AppModel {
     var activeOrPendingRescheduleCount: Int = 0
     #endif
 
+    /// Tebrikler ekranının açacağı kategori; ekran uyguladıktan sonra `nil` yapar (TB-FR-060).
+    var pendingGreetingCategory: String?
+
     private(set) var bootstrap: RemoteBootstrapState
 
     /// Etkin uzak değerler geçerli önbellekten gelir (RC-FR-023, RC-FR-025).

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HomeView: View {
     let model: AppModel
+    let openGreetings: (String) -> Void
 
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -237,6 +238,8 @@ struct HomeView: View {
                 .padding(.top, 12)
         }
 
+        greetingSuggestion(now: now)
+
         if let verse = model.todayVerse {
             DailyTextSection(
                 PanelText.string("Günün ayeti"),
@@ -270,6 +273,18 @@ struct HomeView: View {
         if let dua = model.todayDua {
             DailyTextSection(dua.title, item: dua, model: model, atmosphere: atmosphere)
                 .padding(.top, 40)
+        }
+    }
+
+    /// Cuma ya da tarihli tebrik günlerinde tek satır; bildirim yok (sözleşme §9.3).
+    @ViewBuilder
+    private func greetingSuggestion(now: Date) -> some View {
+        if model.remote.flags.greetings, model.remote.flags.greetingSuggestions,
+           let category = GreetingFeed(bundle: model.remote.greetings, now: now).suggestedCategory {
+            GreetingSuggestionRow(isFriday: category == "cuma", atmosphere: atmosphere) {
+                openGreetings(category)
+            }
+            .padding(.top, 20)
         }
     }
 
