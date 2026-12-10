@@ -6,78 +6,126 @@ struct DailyTextSection: View {
     let item: DailyItem
     let model: AppModel
     let atmosphere: Atmosphere
+    let openFavorites: (() -> Void)?
 
-    init(_ heading: String, item: DailyItem, model: AppModel, atmosphere: Atmosphere) {
+    init(
+        _ heading: String,
+        item: DailyItem,
+        model: AppModel,
+        atmosphere: Atmosphere,
+        openFavorites: (() -> Void)? = nil
+    ) {
         self.heading = heading
         self.item = item
         self.model = model
         self.atmosphere = atmosphere
+        self.openFavorites = openFavorites
     }
 
     private var isFavorite: Bool {
         DailyFavoritesStore.contains(item, in: model.dailyFavorites)
     }
 
-    private var favoriteTitle: String {
-        PanelText.string(isFavorite ? "Favorilerden çıkar" : "Favorilere ekle")
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(heading)
-                .font(HuzurFont.sectionLabel)
-                .foregroundStyle(atmosphere.inkSecondary)
-                .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    title
+                    Spacer()
+                    favoritesLink
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                    favoritesLink
+                }
+            }
 
-            DailyQuotation(item: item, ink: atmosphere.ink, secondaryInk: atmosphere.inkSecondary)
+            DailyQuotation(item: item, ink: atmosphere.ink, secondaryInk: atmosphere.inkSecondary, showsReference: false)
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
+                HStack(spacing: 12) {
+                    reference.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
                     actions
                 }
-                .fixedSize(horizontal: true, vertical: false)
-
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    reference
                     actions
                 }
             }
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(atmosphere.ink)
-            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
     }
 
-    @ViewBuilder
-    private var actions: some View {
-        if model.remote.flags.favorites {
-            Button {
-                model.setFavorite(item, isFavorite: !isFavorite)
-            } label: {
-                actionLabel(favoriteTitle)
-            }
-            .accessibilityLabel(isFavorite
-                ? "Favorilerden çıkar, \(item.reference)"
-                : "Favorilere ekle, \(item.reference)")
-        }
-
-        ShareLink(item: item.shareText) {
-            actionLabel(PanelText.string("Metni paylaş"))
-        }
-        .accessibilityLabel(PanelText.string("Metni paylaş, \(item.reference)", arguments: [.text("\(item.reference)")]))
-
-        ShareLink(item: DailyShareCard(item: item), preview: SharePreview(item.reference)) {
-            actionLabel(PanelText.string("Görseli paylaş"))
-        }
-        .accessibilityLabel(PanelText.string("Görseli paylaş, \(item.reference)", arguments: [.text("\(item.reference)")]))
+    private var title: some View {
+        Text(heading)
+            .font(HuzurFont.sectionLabel)
+            .foregroundStyle(atmosphere.inkSecondary)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private func actionLabel(_ title: String) -> some View {
-        Text(title)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+    private var reference: some View {
+        Text(item.reference)
+            .font(HuzurFont.reference)
+            .foregroundStyle(atmosphere.inkSecondary)
+    }
+
+    @ViewBuilder
+    private var favoritesLink: some View {
+        if model.remote.flags.favorites, let openFavorites {
+            Button(action: openFavorites) {
+                Text(PanelText.string("Favoriler"))
+                    .font(.subheadline.weight(.medium))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(atmosphere.accent)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.favorites")
+        }
+    }
+
+    private var actions: some View {
+        HStack(spacing: 8) {
+            ShareLink(item: item.shareText) {
+                actionIcon("square.and.arrow.up")
+            }
+            .glassIconButton()
+            .accessibilityLabel(PanelText.string("Metni paylaş, \(item.reference)", arguments: [.text(item.reference)]))
+            .accessibilityIdentifier("daily.\(item.kind.rawValue).shareText")
+
+            ShareLink(item: DailyShareCard(item: item), preview: SharePreview(item.reference)) {
+                actionIcon("photo")
+            }
+            .glassIconButton()
+            .accessibilityLabel(PanelText.string("Görsel olarak paylaş, \(item.reference)", arguments: [.text(item.reference)]))
+            .accessibilityIdentifier("daily.\(item.kind.rawValue).shareImage")
+
+            if model.remote.flags.favorites {
+                Button {
+                    model.setFavorite(item, isFavorite: !isFavorite)
+                } label: {
+                    actionIcon(isFavorite ? "bookmark.fill" : "bookmark")
+                }
+                .glassIconButton()
+                .accessibilityLabel(PanelText.string(
+                    isFavorite ? "Favorilerden çıkar, \(item.reference)" : "Favorilere ekle, \(item.reference)",
+                    arguments: [.text(item.reference)]
+                ))
+                .accessibilityAddTraits(isFavorite ? .isSelected : [])
+                .accessibilityIdentifier("daily.\(item.kind.rawValue).favorite")
+            }
+        }
+    }
+
+    private func actionIcon(_ systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .font(.body.weight(.medium))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(atmosphere.ink)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
     }
 }
 
@@ -85,6 +133,7 @@ struct DailyQuotation: View {
     let item: DailyItem
     let ink: Color
     let secondaryInk: Color
+    var showsReference = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -93,9 +142,11 @@ struct DailyQuotation: View {
                 .foregroundStyle(ink)
                 .lineSpacing(4)
 
-            Text(item.reference)
-                .font(HuzurFont.reference)
-                .foregroundStyle(secondaryInk)
+            if showsReference {
+                Text(item.reference)
+                    .font(HuzurFont.reference)
+                    .foregroundStyle(secondaryInk)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)

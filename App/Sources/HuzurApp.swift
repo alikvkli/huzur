@@ -4,6 +4,7 @@ import UIKit
 @main
 struct HuzurApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    @UIApplicationDelegateAdaptor(NotificationOpenDelegate.self) private var notificationDelegate
     @State private var model: AppModel
 
     init() {
@@ -22,7 +23,7 @@ struct HuzurApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootContentView(model: model)
+            RootContentView(model: model, prayerNotificationOpen: notificationDelegate.prayerNotificationOpen)
                 .task {
                     await model.handleForeground()
                 }
@@ -50,6 +51,8 @@ struct HuzurApp: App {
 
 private struct RootContentView: View {
     let model: AppModel
+    let prayerNotificationOpen: UUID?
+    @SceneStorage("main.selectedTab") private var selectedTab: MainTab = .times
 
     var body: some View {
         #if DEBUG
@@ -71,10 +74,19 @@ private struct RootContentView: View {
                 if model.needsOnboarding {
                     OnboardingView(model: model)
                 } else {
-                    HomeView(model: model)
+                    MainTabsView(model: model, selectedTab: $selectedTab)
                 }
             case .loading, .waitingForNetwork, .serverError:
                 RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
+            }
+        }
+        .onOpenURL { url in
+            guard let link = AppDeepLink(url: url) else { return }
+            selectedTab = link == .dhikr ? .dhikr : .times
+        }
+        .onChange(of: prayerNotificationOpen, initial: true) { _, event in
+            if event != nil {
+                selectedTab = .times
             }
         }
         #if DEBUG

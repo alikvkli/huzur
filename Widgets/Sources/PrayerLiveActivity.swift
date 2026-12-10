@@ -15,6 +15,7 @@ struct PrayerLiveActivity: Widget {
                     WidgetContentPlaceholder().padding()
                 }
             }
+            .widgetURL(AppDeepLink.nextPrayer.url)
             .activityBackgroundTint(atmosphere.top)
             .activitySystemActionForegroundColor(atmosphere.ink)
         } dynamicIsland: { context in
@@ -28,6 +29,7 @@ struct PrayerLiveActivity: Widget {
                 } minimal: {
                     Image(systemName: "clock")
                 }
+                .widgetURL(AppDeepLink.nextPrayer.url)
             }
             let atmosphere = Self.lockScreenAtmosphere(for: context.state)
             let clock = PrayerTimeFormat.clockString(
@@ -109,6 +111,7 @@ struct PrayerLiveActivity: Widget {
                         .accessibilityLabel(Text(verbatim: context.state.targetName))
                 }
             }
+            .widgetURL(AppDeepLink.nextPrayer.url)
         }
     }
 

@@ -49,7 +49,7 @@ struct DayTimesWidgetView: View {
                 emptyView
             }
         }
-        .widgetURL(WidgetDeepLink.dayTimes)
+        .widgetURL(AppDeepLink.dayTimes.url)
         .containerBackground(for: .widget) {
             atmosphere.background
         }

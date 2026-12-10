@@ -54,6 +54,10 @@ targets:
       properties:
         CFBundleDisplayName: Huzur
         CFBundleDevelopmentRegion: tr
+        CFBundleURLTypes:
+          - CFBundleURLName: com.huzur.app
+            CFBundleURLSchemes:
+              - huzur
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
         NSSupportsLiveActivities: true
         # AK-FR-003: iOS 26+ "Alarm olarak çal" izni.

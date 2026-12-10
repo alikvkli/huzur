@@ -35,12 +35,6 @@ enum WidgetCopy {
     }
 }
 
-enum WidgetDeepLink {
-    static let nextPrayer = URL(string: "huzur://next-prayer")
-    static let dayTimes = URL(string: "huzur://day-times")
-    static let dailyVerse = URL(string: "huzur://daily-verse")
-}
-
 #if DEBUG
 extension EnvironmentValues {
     /// Yalnızca `WidgetGalleryView` içinde kalan süre ve ilerleme çubuklarını örnek anına sabitlemek için kullanılır.

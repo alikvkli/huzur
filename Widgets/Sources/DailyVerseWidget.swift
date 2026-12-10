@@ -50,7 +50,7 @@ struct DailyVerseWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.dailyVerse)
+        .widgetURL(AppDeepLink.dailyVerse.url)
         .containerBackground(for: .widget) {
             if family == .systemMedium {
                 atmosphere.background
