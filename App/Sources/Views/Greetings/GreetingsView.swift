@@ -159,7 +159,7 @@ struct GreetingsView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                         .padding(.top, 16)
-                        .accessibilityLabel("Tebrikler yenileniyor")
+                        .accessibilityLabel("Keşfet yenileniyor")
                 }
             }
             .overlay(alignment: .bottom) { actions.feedback }
@@ -335,19 +335,19 @@ struct GreetingsView: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             if connection == .offline, model.remote.greetings == nil || hasUndownloadedItems {
-                Text("Tebrikler yüklenemedi. İnternet bağlantınızı kontrol edin.")
+                Text("Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin.")
                 retryButton
             } else if model.remote.greetings == nil {
-                Text("Tebrikler yüklenemedi. Biraz sonra tekrar deneyin.")
+                Text("Keşfet yüklenemedi. Biraz sonra tekrar deneyin.")
                 retryButton
             } else if filter == .favorites {
                 Text("Henüz favori tebriğiniz yok.")
-                Button("Tebriklere göz at") { select(.all) }
+                Button("Keşfet'e göz at") { select(.all) }
             } else if filter != .all {
                 Text("Bu kategoride henüz tebrik yok.")
                 Button("Tüm tebrikleri göster") { select(.all) }
             } else if didRefreshFail {
-                Text("Tebrikler yüklenemedi. Biraz sonra tekrar deneyin.")
+                Text("Keşfet yüklenemedi. Biraz sonra tekrar deneyin.")
                 retryButton
             } else {
                 Text("Henüz tebrik yok.")
@@ -364,7 +364,7 @@ struct GreetingsView: View {
         Button {
             Task { await refresh() }
         } label: {
-            if isRefreshing { ProgressView().accessibilityLabel("Tebrikler yenileniyor") }
+            if isRefreshing { ProgressView().accessibilityLabel("Keşfet yenileniyor") }
             else { Text("Tekrar dene") }
         }
         .disabled(isRefreshing)

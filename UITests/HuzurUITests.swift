@@ -108,9 +108,9 @@ final class HuzurUITests: XCTestCase {
 
         let baseline = waitForIdleRescheduleCount(greaterThan: 0)
 
-        // Kontrol: değişiklik yapmadan Ayarlar'ı açıp kapatmak yeniden planlama tetiklemez.
+        // Kontrol: değişiklik yapmadan Ayarlar'a gidip dönmek yeniden planlama tetiklemez.
         openSettings()
-        dismissSettings()
+        openTimes()
         XCTAssertTrue(imsakRow.waitForExistence(timeout: 10))
         XCTAssertEqual(
             waitForIdleRescheduleCount(greaterThan: 0),
@@ -138,7 +138,7 @@ final class HuzurUITests: XCTestCase {
         wait(for: [changed], timeout: 5)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap() // Ayarlar köküne dön
-        dismissSettings()
+        openTimes()
 
         // Yeniden planlama gözlemlenir: sayaç artar.
         XCTAssertTrue(imsakRow.waitForExistence(timeout: 10))
@@ -174,27 +174,20 @@ final class HuzurUITests: XCTestCase {
         finishButton.tap()
 
         XCTAssertTrue(
-            app.buttons["Ayarlar"].waitForExistence(timeout: 10),
+            app.tabBars.buttons["Vakitler"].waitForExistence(timeout: 10),
             "Onboarding tamamlandıktan sonra ana ekran açılmadı"
         )
     }
 
     private func openSettings() {
-        let settings = app.buttons["Ayarlar"]
+        let settings = app.tabBars.buttons["tab.settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
-        XCTAssertTrue(app.buttons["Tamam"].waitForExistence(timeout: 10), "Ayarlar açılmadı")
+        XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 10), "Ayarlar açılmadı")
     }
 
-    private func dismissSettings() {
-        let done = app.buttons["Tamam"]
-        XCTAssertTrue(done.waitForExistence(timeout: 10))
-        done.tap()
-        let dismissed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"),
-            object: done
-        )
-        wait(for: [dismissed], timeout: 10)
+    private func openTimes() {
+        app.tabBars.buttons["Vakitler"].tap()
     }
 
     private var rescheduleProbe: XCUIElement {
@@ -342,7 +335,7 @@ final class RamadanUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sıradaki vakit"].waitForExistence(timeout: 10))
         XCTAssertFalse(element("home.ramadanHero").exists)
 
-        app.buttons["Ayarlar"].tap()
+        app.tabBars.buttons["tab.settings"].tap()
         XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 5))
         XCTAssertFalse(element("settings.ramadan").exists, "Ramazan satırı 30 gün kala görünmeli")
         XCTAssertFalse(element("settings.imsakiye").exists, "İmsakiye satırı 30 gün kala görünmeli")
@@ -352,8 +345,9 @@ final class RamadanUITests: XCTestCase {
     func testImsakiyeRowVisibleThirtyDaysBefore() throws {
         try launch(at: "2027-01-20T12:00:00+03:00")
 
-        XCTAssertTrue(app.buttons["Ayarlar"].waitForExistence(timeout: 10))
-        app.buttons["Ayarlar"].tap()
+        let settings = app.tabBars.buttons["tab.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
         XCTAssertTrue(element("settings.imsakiye").waitForExistence(timeout: 5), "İmsakiye satırı görünmüyor")
         XCTAssertTrue(element("settings.ramadan").exists, "Ramazan satırı görünmüyor")
     }

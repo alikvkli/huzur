@@ -44,7 +44,7 @@ final class NamazTakibiUITests: XCTestCase {
 
     @MainActor
     private func toggleTracking(in app: XCUIApplication, from currentValue: String, to newValue: String) {
-        let settings = app.buttons["Ayarlar"]
+        let settings = app.tabBars.buttons["tab.settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
 
@@ -59,6 +59,6 @@ final class NamazTakibiUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, newValue)
 
         app.navigationBars.buttons["Ayarlar"].tap()
-        app.navigationBars.buttons["Tamam"].tap()
+        app.tabBars.buttons["Vakitler"].tap()
     }
 }

@@ -10,7 +10,6 @@ struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .largeTitle) private var heroClockSize: CGFloat = HuzurFont.heroClockSize
 
-    @State private var showingSettings = false
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
     @State private var showingFavorites = false
@@ -84,25 +83,11 @@ struct HomeView: View {
                             showingQibla = true
                         }
                     }
-                    if #available(iOS 26, *) {
-                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    toolbarButton("Ayarlar", systemImage: "gearshape", id: "home.settings") {
-                        showingSettings = true
-                    }
                 }
             }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
         }
         .environment(\.colorScheme, effectiveColorScheme)
-        .sheet(isPresented: $showingSettings) {
-            NavigationStack {
-                SettingsView(model: model)
-            }
-            .environment(\.colorScheme, systemColorScheme)
-        }
         .sheet(isPresented: Binding(
             get: { showingFavorites && model.remote.flags.favorites },
             set: { showingFavorites = $0 }

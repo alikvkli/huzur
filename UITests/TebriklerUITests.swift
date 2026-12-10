@@ -9,7 +9,7 @@ final class TebriklerUITests: XCTestCase {
 
         // Aşağı çekerek yenileme: fikstürde sunucu yoktur, bu yüzden hata iletisi beklenir.
         app.swipeDown(velocity: .slow)
-        let refreshError = app.alerts["Tebrikler yenilenemedi"]
+        let refreshError = app.alerts["Keşfet yenilenemedi"]
         XCTAssertTrue(refreshError.waitForExistence(timeout: 5), "Aşağı çekme yenilemeyi başlatmalı")
         refreshError.buttons["Tamam"].tap()
 
@@ -36,7 +36,7 @@ final class TebriklerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Henüz favori tebriğiniz yok."].waitForExistence(timeout: 3))
         attach(app, "3-bos-favori")
 
-        app.buttons["Tebriklere göz at"].tap()
+        app.buttons["Keşfet'e göz at"].tap()
         XCTAssertTrue(caption(app, "Örnek tebrik 1").waitForExistence(timeout: 5))
         for number in 2...22 {
             app.swipeUp(velocity: .fast)
@@ -141,7 +141,7 @@ final class TebriklerUITests: XCTestCase {
             "-ApplePersistenceIgnoreState", "YES",
         ] + extra
         app.launch()
-        let tab = app.tabBars.buttons["Tebrikler"]
+        let tab = app.tabBars.buttons["Keşfet"]
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
         tab.tap()
         return app
