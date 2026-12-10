@@ -193,8 +193,30 @@ struct DhikrCatalogTests {
     @Test("Gömülü dhikr_tr.json yüklenir; onaysız kayıtlar sunulmaz (Anayasa III)")
     func bundledCatalogLoadsAndGatesReview() throws {
         let catalog = try DhikrBundle.decode(RemoteFixture.data(.dhikr)).catalog
+        // Boş katalogda `allSatisfy` doğru döner; kayıtların elenmediğini ayrıca doğrula.
+        #expect(catalog.entries.count == 5)
         let allReviewed = catalog.entries.allSatisfy { $0.reviewed }
         #expect(allReviewed)
+    }
+
+    @Test("#157: künyesi boş ya da eksik panel zikirleri uygulanır, yerleşikler silinmez")
+    func syncKeepsPanelItemsWithoutSource() throws {
+        let catalog = try DhikrBundle.decode(Data("""
+        {"items": [
+          {"key":"a","name":"Panel adı","target":33,"source":"","sortOrder":0},
+          {"key":"b","name":"Panelde yeni","target":0,"sortOrder":1}
+        ]}
+        """.utf8)).catalog
+        let counted = Dhikr(name: "Eski ad", target: 33, count: 12, rounds: 2, builtInKey: "a")
+        let custom = Dhikr(name: "Benim zikrim", count: 7)
+        var state = DhikrState(items: [counted, custom], selectedID: counted.id, didSeedDefaults: true)
+
+        catalog.sync(into: &state)
+
+        #expect(state.items.map(\.name) == ["Panel adı", "Benim zikrim", "Panelde yeni"])
+        #expect(state.items.first?.id == counted.id)
+        #expect(state.items.first?.count == 12)
+        #expect(state.selectedID == counted.id)
     }
 
     @Test("İlk kurulum bir kez yapılır; silinen gömülü zikir kendiliğinden geri gelmez")

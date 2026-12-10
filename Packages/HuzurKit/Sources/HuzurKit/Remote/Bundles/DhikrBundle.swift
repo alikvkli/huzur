@@ -7,14 +7,13 @@ public struct DhikrBundle: RemoteBundle, Hashable {
         public let key: String
         public let name: String
         public let target: Int
-        public let source: String
+        /// Zikirde künye zorunlu değildir (sözleşme §8.2); boş olabilir.
+        public let source: String?
         public let sortOrder: Int
         public let reviewed: Bool?
 
         var entry: DhikrCatalogEntry? {
-            guard !key.isEmpty, (0...9999).contains(target), reviewed != false,
-                  !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            else { return nil }
+            guard !key.isEmpty, (0...9999).contains(target), reviewed != false else { return nil }
             return DhikrCatalogEntry(key: key, name: name, target: target == 0 ? nil : target,
                                      source: source, reviewed: true)
         }

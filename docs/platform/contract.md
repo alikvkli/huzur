@@ -171,7 +171,7 @@ Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. 
 ### 8.2 Yeni ve değişen paketler
 | Tür | Şema |
 |---|---|
-| `dhikr` (yeni) | `{ items: [{ key, name, target (0 = hedefsiz, ≤9999), source, sortOrder }] }` |
+| `dhikr` (yeni) | `{ items: [{ key, name, target (0 = hedefsiz, ≤9999), source, sortOrder }] }`. `source` boş olabilir; istemci kaydı bu yüzden elemez. |
 | `calc` (yeni) | `{ methods: [{ id, name, fajrAngle, ishaAngle?, ishaInterval?, temkin: {imsak,gunes,ogle,ikindi,aksam,yatsi} }], kerahat: { afterSunrise, beforeNoon, beforeSunset }, defaults: { method, asr, verseTime, hadithTime }, reminderOptions: [int], sahurReminderOptions: [int] }`. Aralıklar: açı 10–20°, temkin −10…+10 dk, kerahat 0–60 dk. |
 | `content` | Öğeye opsiyonel `date` (`YYYY-MM-DD`) eklenir. Aynı tarihe tek öğe sabitlenebilir. `kind` artık `dua` değerini de alabilir. |
 | `cities` | `items: [{ plateCode, name, latitude, longitude, elevation, featured }]` (81 il). `overrides` kaldırılır. |

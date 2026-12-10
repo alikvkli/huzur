@@ -115,7 +115,8 @@ public final class AppModel {
 
         let storedDhikr = dhikrStore.load()
         var dhikr = storedDhikr
-        if let catalog = remote.dhikr?.catalog {
+        // Boş katalog (ör. tüm kayıtlar elendi) yerleşik zikirleri silmesin.
+        if let catalog = remote.dhikr?.catalog, !catalog.entries.isEmpty {
             catalog.sync(into: &dhikr)
             if dhikr != storedDhikr { dhikrStore.save(dhikr) }
         }
@@ -454,7 +455,7 @@ public final class AppModel {
         PanelText.update(newRemote.remoteCopy)
         settings.calc = newRemote.calc
         locationService.cities = cityItems
-        if let catalog = newRemote.dhikr?.catalog {
+        if let catalog = newRemote.dhikr?.catalog, !catalog.entries.isEmpty {
             updateDhikr { catalog.sync(into: &$0) }
         }
         let location = settings.location
