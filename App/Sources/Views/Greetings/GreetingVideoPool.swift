@@ -109,6 +109,13 @@ final class GreetingVideoPool {
     }
 
     private(set) var active: Slot?
+    /// Akış boyunca geçerli ses tercihi: kullanıcı sesi bir kez açarsa sonraki videolar da sesli başlar.
+    private(set) var isMuted = true
+
+    func setMuted(_ muted: Bool) {
+        isMuted = muted
+        active?.player.isMuted = muted
+    }
     private var standby: Slot?
 
     func retain(active greeting: Greeting?, upcoming: Greeting?) {
@@ -134,6 +141,7 @@ final class GreetingVideoPool {
             active = Slot(greeting: greeting, url: url)
         }
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        active?.player.isMuted = isMuted
         active?.play()
     }
 

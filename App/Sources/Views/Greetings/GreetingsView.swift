@@ -233,6 +233,8 @@ struct GreetingsView: View {
                         playback: isCurrent ? players.active : nil,
                         canPlayVideo: connection.isOnline,
                         autoplays: allowsAutoplay,
+                        isMuted: players.isMuted,
+                        setMuted: { players.setMuted($0) },
                         fileActionInProgress: actions.isWorking,
                         toggleFavorite: { toggleFavorite(greeting) },
                         startVideo: { manuallyStartedID = greeting.id },

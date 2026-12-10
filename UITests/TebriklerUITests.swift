@@ -24,6 +24,14 @@ final class TebriklerUITests: XCTestCase {
         sound.tap()
         XCTAssertEqual(sound.label, "Sesi kapat")
         XCTAssertEqual(indicator.label, "Sesi kapat")
+
+        // Ses tercihi akış boyunca korunur: videodan çıkıp geri gelince yeniden açmak gerekmez.
+        app.swipeUp()
+        XCTAssertTrue(caption(app, "Örnek tebrik 3").waitForExistence(timeout: 5))
+        app.swipeDown()
+        XCTAssertTrue(caption(app, "Örnek tebrik 2").waitForExistence(timeout: 5))
+        XCTAssertTrue(sound.waitForExistence(timeout: 5))
+        XCTAssertEqual(sound.label, "Sesi kapat", "Açılan ses sonraki videoda da açık kalmalı")
         attach(app, "2-video")
 
         // Videoda eylem düğmeleri ses katmanının üstünde kalır.

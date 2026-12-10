@@ -17,6 +17,9 @@ struct GreetingPage: View {
     let canPlayVideo: Bool
     /// Kendiliğinden oynatma açıkken oynat düğmesi gösterilmez.
     let autoplays: Bool
+    /// Akış düzeyindeki ses tercihi (GreetingVideoPool.isMuted).
+    let isMuted: Bool
+    let setMuted: (Bool) -> Void
     let fileActionInProgress: Bool
     let toggleFavorite: () -> Void
     let startVideo: () -> Void
@@ -30,8 +33,6 @@ struct GreetingPage: View {
     @State private var hasCachedVideo = false
     @State private var mediaRetry = 0
     @State private var soundFeedback: Bool?
-    /// AVPlayer.isMuted gözlenemez; göstergeyi bu durum sürer. Her video sessiz başlar.
-    @State private var isMuted = true
     @GestureState private var magnification = 1.0
 
     private struct MediaRequest: Equatable {
@@ -82,7 +83,6 @@ struct GreetingPage: View {
         .onChange(of: magnification > 1) { _, zooming in setZooming(zooming) }
         .onChange(of: isCurrent) { _, current in
             if !current { soundFeedback = nil }
-            isMuted = true
         }
     }
 
@@ -116,9 +116,8 @@ struct GreetingPage: View {
     }
 
     private func toggleSound(_ video: GreetingVideoPool.Slot) {
-        video.player.isMuted.toggle()
-        isMuted = video.player.isMuted
-        soundFeedback = isMuted
+        setMuted(!isMuted)
+        soundFeedback = !isMuted
     }
 
     /// Video sessiz oynarken sesin açılabileceğini söyler; ses açılınca küçük bir simgeye döner.
@@ -237,7 +236,7 @@ struct GreetingPage: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.bottom, bottomInset + 44)
-                .accessibilityLabel(video.player.isMuted ? "Sesi aç" : "Sesi kapat")
+                .accessibilityLabel(isMuted ? "Sesi aç" : "Sesi kapat")
                 .accessibilityIdentifier("greetings.sound")
             } else if video?.hasFailed == true || mediaMissing {
                 VStack(spacing: 12) {
