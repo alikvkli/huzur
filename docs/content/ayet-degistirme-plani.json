@@ -1,0 +1,456 @@
+{
+  "origin": "herkese açık content paketi v8",
+  "newSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (sadeleştirilmiş)",
+  "items": [
+    {
+      "id": "6576171a-3e14-4e40-b254-b254b3a08aae",
+      "reference": "Bakara 2:45",
+      "oldText": "Sabır ve namazla yardım isteyin. Bu, Allah’a içten saygıyla yönelenler dışındakilere ağır gelir.",
+      "newText": "Bir de sabırla, namazla yardım isteyin. Şüphesiz bu, (Allah’a) saygılı olanlardan başkasına ağır gelir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "e196faac-e7bf-46ac-a420-e606352148b0",
+      "reference": "Bakara 2:152",
+      "oldText": "Öyleyse yalnız beni anın ki ben de sizi anayım. Bana şükredin, sakın nankörlük etmeyin.",
+      "newText": "O halde beni anın, ben de sizi anayım. Bana şükredin de nankörlük etmeyin.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "afd77cfa-1a20-4032-89bb-2587f63eb0ea",
+      "reference": "Bakara 2:153",
+      "oldText": "Ey iman edenler! Sabır ve namazla yardım isteyin. Şüphesiz Allah sabredenlerle beraberdir.",
+      "newText": "Ey iman edenler! Sabır ve namazla yardım isteyin. Şüphe yok ki Allah, sabredenlerle beraberdir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "3de0fd69-d475-4957-937a-9d12ea208042",
+      "reference": "Bakara 2:163",
+      "oldText": "Sizin ilahınız tek bir ilahtır. O’ndan başka ilah yoktur. O, Rahmân ve Rahîm’dir.",
+      "newText": "Her halde hepinizin ilâhı, bir tek ilâhtır. Ondan başka bir ilâh yoktur. O Rahmân ve Rahîm’dir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "f66f5121-f538-40b1-a4be-3dbca5c14911",
+      "reference": "Bakara 2:172",
+      "oldText": "Ey iman edenler! Size verdiğimiz temiz rızıklardan yiyin. Yalnız Allah’a kulluk ediyorsanız O’na şükredin.",
+      "newText": "Ey iman edenler! Size kısmet ettiğimiz rızıkların hoş ve temiz olanlarından yiyin ve Allah’a şükredin, eğer yalnız O’na kulluk ediyorsanız.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "34fdb80e-3da3-4960-921b-d070a610154f",
+      "reference": "Bakara 2:186",
+      "oldText": "Kullarım sana beni sorduklarında bilsinler ki ben onlara çok yakınım. Bana dua edince, dua edenin dileğine karşılık veririm.",
+      "newText": "Şayet kullarım, sana benden sordularsa, gerçekten ben çok yakınımdır. Bana dua edince, duacının duasını kabul ederim. O halde onlar da benim davetime koşsunlar ve bana hakkıyla iman etsinler ki, doğru yola gidebilsinler.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "337f0205-25ee-45b5-8e35-16ec8d792a53",
+      "reference": "Bakara 2:195",
+      "oldText": "Allah yolunda harcayın. Kendinizi kendi ellerinizle tehlikeye atmayın. İyilik edin. Allah iyilik edenleri sever.",
+      "newText": "Allah yolunda mal harcayın da kendinizi ellerinizle tehlikeye bırakmayın ve güzel hareket edin. Çünkü Allah güzellik ve iyilik edenleri sever.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "04bd1938-2415-41c5-b7f7-68b40e628b09",
+      "reference": "Bakara 2:281",
+      "oldText": "Allah’a döndürüleceğiniz günden sakının. O gün herkese kazandığının karşılığı eksiksiz verilecek ve kimseye haksızlık edilmeyecek.",
+      "newText": "Öyle bir günden korkunuz ki, o gün Allah’a döndürüleceksiniz. Sonra da herkese kazancı tamamıyla ödenecek ve hiç kimse haksızlığa uğramayacaktır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "1128ff08-3334-4dfb-89f1-0e2859a0ae31",
+      "reference": "Âl-i İmrân 3:139",
+      "oldText": "Gevşemeyin, üzülmeyin. Eğer gerçekten iman ediyorsanız en üstün olan sizsiniz.",
+      "newText": "Gevşemeyin, üzülmeyin, eğer hakikaten inanıyorsanız, muhakkak üstün olan sizsinizdir.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "1eeed61e-b902-4676-bfa5-0ee45f91b9b6",
+      "reference": "Âl-i İmrân 3:150",
+      "oldText": "Sizin koruyucunuz Allah’tır. O, yardım edenlerin en hayırlısıdır.",
+      "newText": "Hayır! Sizin mevlanız Allah’tır. O, yardım edenlerin en hayırlısıdır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "fcb375d1-5b7a-415b-81a0-eaa32fe44e7e",
+      "reference": "Nisâ 4:110",
+      "oldText": "Kim kötülük yapar ya da kendine haksızlık eder, ardından Allah’tan bağışlanma dilerse Allah’ı çok bağışlayıcı, çok merhametli bulur.",
+      "newText": "Kim bir kötülük işler, yahut nefsine zulmeder, sonra da Allah’tan bağışlanmasını dilerse, Allah’ı bağışlayıcı ve esirgeyici bulur.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "d7fd7bb5-8952-4eed-bf77-e06f4cf85143",
+      "reference": "Mâide 5:105",
+      "oldText": "Ey iman edenler! Kendinizi düzeltmeye bakın. Siz doğru yolda olduğunuz sürece yoldan sapanlar size zarar veremez. Hepiniz Allah’a döneceksiniz. O, yaptıklarınızı size bildirecek.",
+      "newText": "Ey inananlar, kendinize dikkat edin. Siz doğru yolda olduğunuz takdirde doğru yoldan sapanlar size zarar veremezler. Hepinizin dönüşü Allah’adır. Yaptıklarınızı size O haber verecektir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "d445268a-9f82-4f1c-889c-a2d030c440c3",
+      "reference": "En'âm 6:17",
+      "oldText": "Allah sana bir sıkıntı verirse onu O’ndan başka giderecek kimse yoktur. Sana bir iyilik verirse O’nun her şeye gücü yeter.",
+      "newText": "Allah sana bir zarar dokundurursa, onu yine kendisinden başka açacak yoktur. Ve eğer sana bir hayır dokundursa, kuşkusuz O, herşeyi yapabilendir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "fa2db3fc-de71-4a4e-9757-873050e48ba1",
+      "reference": "En'âm 6:120",
+      "oldText": "Günahın açığını da gizlisini de bırakın. Günah işleyenler yaptıklarının karşılığını görecekler.",
+      "newText": "Günahın açığını da, gizlisini de bırakın! Günah kazananlar, yaptıklarının cezasını çekecekler.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "77efafdd-bf2f-4f81-a696-302ce51c4e53",
+      "reference": "A'râf 7:10",
+      "oldText": "Sizi yeryüzüne yerleştirdik ve orada size geçim imkânları sağladık. Ne kadar az şükrediyorsunuz!",
+      "newText": "Doğrusu Biz sizi yeryüzünde, yerleştirdik, orada size geçimlikler verdik; ne kadar da az şükrediyorsunuz!",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "9303c17d-f2d1-4850-865c-4f4853c121ac",
+      "reference": "A'râf 7:55",
+      "oldText": "Rabbinize yalvararak ve içinizden dua edin. O, sınırı aşanları sevmez.",
+      "newText": "Rabbinize yalvara yalvara ve gizlice dua edin. Çünkü O, haddi aşanları sevmez.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "d8c9c05f-44f4-4219-b0a1-1376e29d63d7",
+      "reference": "A'râf 7:204",
+      "oldText": "Kur’an okunduğunda onu dinleyin ve sessiz olun ki size merhamet edilsin.",
+      "newText": "Kur’ân okunduğu zaman, hemen susup onu dinleyin, umulur ki, rahmete nâil olursunuz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "c52641c3-392f-4e97-a47f-c7ff0fa074cd",
+      "reference": "Enfâl 8:2",
+      "oldText": "Müminler, Allah anıldığında yürekleri ürperen, ayetleri okunduğunda imanları artan ve Rablerine güvenip dayanan kimselerdir.",
+      "newText": "Gerçek müminler ancak o müminlerdir ki, Allah anıldığı zaman yürekleri ürperir, âyetleri okunduğu zaman imanlarını arttırır. Ve bunlar yalnızca Rablerine tevekkül ederler.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "129da32b-6fff-410d-a0c7-939dc879a660",
+      "reference": "Enfâl 8:27",
+      "oldText": "Ey iman edenler! Allah’a ve elçisine ihanet etmeyin. Size bırakılan emanetlere de bile bile ihanet etmeyin.",
+      "newText": "Ey iman edenler! Allah’a ve Resul’e hainlik etmeyiniz ki, bile bile kendi emanetlerinize hıyanet etmiş olmayasınız.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "87b9d3dc-906b-414a-a1bf-55525f1d627c",
+      "reference": "Tevbe 9:119",
+      "oldText": "Ey iman edenler! Allah’a karşı gelmekten sakının ve doğru sözlülerle birlikte olun.",
+      "newText": "Ey iman edenler! Allah’dan korkun ve doğrularla beraber olun.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "b5c1a1b3-461a-4a68-a045-2e515109ba0a",
+      "reference": "Ra'd 13:28",
+      "oldText": "Onlar iman eden ve kalpleri Allah’ı anmakla huzur bulan kimselerdir. Bilin ki kalpler Allah’ı anmakla huzur bulur.",
+      "newText": "Onlar, iman etmiş ve kalbleri Allah zikriyle yatışmış olanlardır. Evet, iyi bilin ki, kalbler Allah’ın zikri ile yatışır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "ef687a65-da1f-4000-9c84-66b852a1fbe5",
+      "reference": "İbrâhîm 14:7",
+      "oldText": "Rabbiniz şöyle bildirmişti: “Şükrederseniz size verdiğim nimetleri artırırım. Nankörlük ederseniz bilin ki azabım çok şiddetlidir.”",
+      "newText": "Ve hatırlayın ki Rabbiniz size şöyle bildirmişti: Yüceliğim hakkı için şükrederseniz elbette size (nimetimi) artırırım ve eğer nankörlük ederseniz hiç şüphesiz azabım çok şiddetlidir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "36a2baa1-2db8-4bef-94d9-cdfb3a2a3b73",
+      "reference": "İbrâhîm 14:34",
+      "oldText": "Allah size istediğiniz şeylerden verdi. Allah’ın nimetlerini saymaya kalksanız saymakla bitiremezsiniz. İnsan çok zalim, çok nankördür.",
+      "newText": "O, Kendisinden isteyebileceğiniz her şeyi size verdi. Allah’ın nimetini saymak isterseniz sayamazsınız! Doğrusu insan çok zalim, çok nankördür.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "698e9066-ddab-4b05-a731-853a2a92bba6",
+      "reference": "Hicr 15:49",
+      "oldText": "Kullarıma bildir: Ben çok bağışlayıcıyım, çok merhametliyim.",
+      "newText": "Kullarıma haber ver ki, gerçekten ben çok bağışlayıcı ve pek merhamet ediciyim.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "27cb213b-36bf-4a28-9ee7-ae4788e8de4c",
+      "reference": "Nahl 16:53",
+      "oldText": "Sahip olduğunuz her nimet Allah’tandır. Başınıza bir sıkıntı geldiğinde de yalnız O’na yalvarırsınız.",
+      "newText": "Sizde nimet namına ne varsa hep Allah dandır. Sonra size sıkıntı dokununca Allah a feryad edersiniz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "70559828-4646-4daa-9fee-af28b2456d0c",
+      "reference": "Nahl 16:65",
+      "oldText": "Allah gökten su indirip onunla ölü toprağa yeniden hayat verdi. Dinleyen insanlar için bunda bir işaret vardır.",
+      "newText": "Allah gökten bir su indirdi ve onunla yeryüzüne ölümünden sonra hayat verdi. Şüphesiz ki bunda dinleyen bir millet için büyük bir ibret vardır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "6f9a149c-04b5-4c38-ad9b-a42e8d790063",
+      "reference": "Nahl 16:78",
+      "oldText": "Allah sizi annelerinizin karnından hiçbir şey bilmezken çıkardı. Şükredesiniz diye size işitme ve görme yetisi, bir de gönüller verdi.",
+      "newText": "Allah sizi annelerinizin karnından çıkardığı zaman hiçbir şey bilmiyordunuz. Şükredesiniz diye size işitme (duygusu), gözler ve gönüller verdi.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "68c58ea8-5d1a-4668-ad08-47dc2043c044",
+      "reference": "Nahl 16:97",
+      "oldText": "Erkek olsun kadın olsun, kim iman etmiş olarak iyi bir iş yaparsa ona güzel bir hayat yaşatacağız. Yaptıklarının karşılığını en güzel şekilde vereceğiz.",
+      "newText": "Erkekten ve dişiden, mümin olarak kim iyi amel işlerse muhakkak onu güzel bir hayat ile yaşatacağız ve yapmakta oldukları amellerin daha güzeliyle mükafatlarını elbette vereceğiz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "f1288267-b3ed-4103-872d-9c1c9343d91b",
+      "reference": "Nahl 16:114",
+      "oldText": "Allah’ın size verdiği helal ve temiz rızıklardan yiyin. Yalnız O’na kulluk ediyorsanız Allah’ın nimetine şükredin.",
+      "newText": "Artık Allah’ın size rızık olarak verdiği şeylerden helal ve temiz olarak yiyin. Allah’ın nimetine şükredin, eğer gerçekten O’na ibadet edecekseniz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "44332190-2f55-495b-bef9-d1e0f5f8a7e9",
+      "reference": "Nahl 16:119",
+      "oldText": "Bilmeden kötülük işleyip ardından tövbe eden ve davranışlarını düzeltenler için Rabbin çok bağışlayıcı ve çok merhametlidir.",
+      "newText": "Sonra şüphe yok ki Rabbin, bir cahillikle günah işleyip ardından tevbe eden ve durumunu düzelten kimseleri bağışlar. Şüphesiz ki Rabbin, bu tevbeden sonra Gafurdur, Rahîmdir (çok bağışlayıcıdır, çok merhametlidir.)",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "8b74d3fb-be4b-45a5-bf72-a1c86a7b636d",
+      "reference": "İsrâ 17:23",
+      "oldText": "Rabbin, yalnız kendisine kulluk etmenizi ve anne babaya iyi davranmanızı kesin olarak emretti.",
+      "newText": "Rabbin kesin olarak şunları emretti: Ancak kendisine ibadet edin, anne ve babaya iyilik edin. Onlardan biri veya her ikisi senin yanında yaşlanırsa, sakın onlara \"öf\" bile deme ve onları azarlama. İkisine de tatlı ve güzel söz söyle.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "aa347024-9b26-4d85-af15-95d93cd331a1",
+      "reference": "İsrâ 17:29",
+      "oldText": "Ne elini boynuna bağlayıp cimrilik et ne de elini büsbütün açıp saçıp savur. Sonunda kınanır, eli boş kalırsın.",
+      "newText": "Elini boynuna asıp bağlama (cimri olma), hem de onu büsbütün açıp saçma (israf etme); aksi halde kınanmış olursun ve eli boş açıkta kalırsın.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "4acdf4c9-af0b-4574-b870-5f513e18c485",
+      "reference": "İsrâ 17:35",
+      "oldText": "Ölçtüğünüzde ölçüyü tam tutun ve doğru teraziyle tartın. Böylesi daha hayırlıdır ve sonucu daha güzeldir.",
+      "newText": "Ölçtüğünüz zaman tam ölçün ve doğru terazi ile tartın. Bu hem daha hayırlıdır ve sonuç itibariyle de daha güzeldir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "b3980bd3-c8c1-40c7-aa42-f73d10f326ed",
+      "reference": "İsrâ 17:36",
+      "oldText": "Bilmediğin şeyin peşine düşme. Kulak, göz ve gönül, bunların her biri bundan sorumludur.",
+      "newText": "Bir de hiç bilmediğin bir şeyin ardına düşme! Çünkü kulak, göz, gönül, bunların her biri yaptıklarından sorumludurlar.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "66c998b6-9246-46d0-a623-8b8e7729419b",
+      "reference": "İsrâ 17:37",
+      "oldText": "Yeryüzünde böbürlenerek yürüme. Ne yeri yarabilirsin ne de boyca dağlara erişebilirsin.",
+      "newText": "Yeryüzünde kibir ve azametle yürüme! Çünkü sen asla yeri yaramazsın ve boyca da dağlara erişemezsin.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "c0c0b46c-34a0-460c-9502-dda8a67c3ecc",
+      "reference": "Tâhâ 20:14",
+      "oldText": "Şüphesiz ben Allah’ım. Benden başka ilah yoktur. Bana kulluk et ve beni anmak için namaz kıl.",
+      "newText": "Şüphesiz ben Allah’ım, benden başka hiçbir ilâh yoktur. Onun için bana kulluk et ve beni anmak için namaz kıl.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "52aeaade-64d2-4128-99a1-fa3e082ab03a",
+      "reference": "Tâhâ 20:114",
+      "oldText": "Ve de ki: Rabbim! İlmimi artır.",
+      "newText": "Hükmü her yerde geçerli gerçek hükümdar olan Allah yücedir. (Ey Muhammed!) Kur’ân sana vahyedilirken, vahiy bitmeden önce (unutma korkusu ile) Kur’ân’ı okumada acele etme; \"Rabbim! benim ilmimi artır\" de.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "7f31d5cb-5a25-421e-ba41-391add3526d1",
+      "reference": "Furkân 25:61",
+      "oldText": "Gökte burçlar var eden, oraya bir ışık kaynağı ve aydınlık bir ay yerleştiren Allah ne yücedir!",
+      "newText": "Gökte burçları var eden, onların içinde bir kandil (güneş) ve nurlu bir ay barındıran Allah, yüceler yücesidir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "7b24f72c-0b44-4731-ac78-3a3483e39c63",
+      "reference": "Ankebût 29:2",
+      "oldText": "İnsanlar, “İnandık” demekle bırakılacaklarını ve sınanmayacaklarını mı sandılar?",
+      "newText": "İnsanlar, imtihandan geçirilmeden, sadece \"İman ettik\" demeleriyle bırakılıvereceklerini mi sandılar?",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "1417e39c-91bf-43ec-a390-fdbe3ba007e7",
+      "reference": "Ankebût 29:45",
+      "oldText": "Namazı dosdoğru kıl. Çünkü namaz, hayâsızlıktan ve kötülükten alıkoyar. Allah'ı anmak elbette en büyük ibadettir.",
+      "newText": "Sana vahyedilen Kitabı oku ve namazı kıl. Muhakkak ki namaz hayasızlıktan ve kötülükten alıkoyar. Allah’ı anmak elbette en büyük ibadettir. Allah yaptıklarınızı bilir.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "d73fd7e6-e094-4020-930d-029bc863dab9",
+      "reference": "Ankebût 29:57",
+      "oldText": "Her can ölümü tadacaktır. Sonra bize döndürüleceksiniz.",
+      "newText": "Her can ölümü tadacaktır. Sonunda bize döndürüleceksiniz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "c91a33a0-cfc9-4de4-b704-58d9f386b536",
+      "reference": "Ankebût 29:60",
+      "oldText": "Nice canlı vardır ki rızkını taşıyamaz. Onların da sizin de rızkınızı Allah verir. O, her şeyi işitir, her şeyi bilir.",
+      "newText": "Nice hayvanlar var ki, rızkını (biriktirip yanında) taşımıyor. Çünkü onların da, sizin de rızkınızı Allah veriyor. O, her şeyi işitir ve bilir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "2fb5104d-e0c7-4ce5-bf2b-85d54f456936",
+      "reference": "Rûm 30:21",
+      "oldText": "Huzur bulasınız diye size kendinizden eşler yaratması, aranıza sevgi ve merhamet koyması da Allah’ın işaretlerindendir. Düşünen insanlar için bunda işaretler vardır.",
+      "newText": "Yine O’nun âyetlerindendir ki, sizin için nefislerinizden kendilerine ısınırsınız diye eşler yaratmış, aranıza bir sevgi ve merhamet koymuştur. Şüphesiz ki bunda düşünecek bir kavim için nice ibretler vardır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "a7d60281-1db0-464a-9537-d7f3f109dcde",
+      "reference": "Lokmân 31:13",
+      "oldText": "Lokman oğluna öğüt verirken şöyle demişti: “Yavrucuğum, Allah’a ortak koşma. Allah’a ortak koşmak büyük bir haksızlıktır.”",
+      "newText": "Hani bir zaman Lokman, oğluna öğüt vererek demişti ki: \"Yavrucuğum! Allah’a ortak koşma, çünkü Allah’a ortak koşmak (şirk), elbette büyük bir zulümdür.\"",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "aeb6b842-dd32-4ad0-aad6-d706a7fadbfd",
+      "reference": "Ahzâb 33:3",
+      "oldText": "Allah’a güvenip dayan. Vekil olarak Allah yeter.",
+      "newText": "Allah’a güven, vekil olarak Allah yeter.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "4897188d-e6e0-4365-98d6-053ac7ad519e",
+      "reference": "Zümer 39:53",
+      "oldText": "De ki: Ey kendilerinin aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümidinizi kesmeyin. Çünkü Allah bütün günahları bağışlar.",
+      "newText": "De ki: \"Ey haddi aşarak nefislerine karşı israf etmiş olan kullarım! Allah’ın rahmetinden ümid kesmeyin. Çünkü Allah, bütün günahları bağışlar. Şüphesiz ki O, çok bağışlayıcıdır, çok merhamet edicidir.\"",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "2408a4e8-1fde-489a-bac5-3c793a159176",
+      "reference": "Mü'min 40:60",
+      "oldText": "Rabbiniz şöyle buyurdu: “Bana dua edin ki size karşılık vereyim. Bana kulluk etmeyi kibirlerine yediremeyenler aşağılanmış olarak cehenneme girecekler.”",
+      "newText": "Halbuki Rabbiniz: \"Bana yalvarın, dua edin ki size karşılık vereyim. Çünkü bana ibadet etmekten kibirlenip yüz çevirenler yarın horlanmış olarak cehenneme gireceklerdir.\" buyurdu.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "5ef5ae18-04ce-4f84-b059-23be8888b25a",
+      "reference": "Ahkâf 46:13",
+      "oldText": "“Rabbimiz Allah’tır” deyip dosdoğru yaşayanlara korku yoktur. Onlar üzülmeyecekler.",
+      "newText": "\"Gerçekten Rabbimiz Allah’tır.\" deyip, sonra da dosdoğru olanlara gelince onlar için hiçbir korku yoktur ve onlar üzülmeyeceklerdir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "ed610a08-6eab-495a-ae9c-8c984aa905c8",
+      "reference": "Hucurât 49:10",
+      "oldText": "Müminler kardeştir. Öyleyse iki kardeşinizin arasını düzeltin. Allah’a karşı gelmekten sakının ki size merhamet edilsin.",
+      "newText": "Müminler ancak kardeştirler. Öyleyse kardeşlerinizin arasını düzeltin ve Allah’tan korkun ki rahmete eresiniz.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "118c36b0-330c-45bc-bd3b-afa46bda397d",
+      "reference": "Hucurât 49:13",
+      "oldText": "Allah katında en değerliniz, O'na karşı gelmekten en çok sakınanınızdır.",
+      "newText": "Ey insanlar! Doğrusu biz sizi bir erkekle bir dişiden yarattık. Ve birbirinizle tanışmanız için sizi milletlere ve kabilelere ayırdık. Muhakkak ki Allah yanında en değerli ve en üstününüz O’ndan en çok korkanınızdır. Şüphesiz Allah bilendir, herşeyden haberdar olandır.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "2c376801-ad3f-4c5e-bc6f-179393f339b8",
+      "reference": "Zâriyât 51:56",
+      "oldText": "Cinleri ve insanları yalnız bana kulluk etsinler diye yarattım.",
+      "newText": "Ben cinleri ve insanları ancak bana ibadet etsinler diye yarattım.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "bcbb041d-8834-4360-b159-d1431d26d642",
+      "reference": "Saf 61:2",
+      "oldText": "Ey iman edenler! Niçin yapmayacağınız şeyleri söylüyorsunuz?",
+      "newText": "Ey iman edenler! Yapmayacağınız şeyi niçin söylüyorsunuz?",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "3f379685-9afa-44ab-a187-89a0ca0d2970",
+      "reference": "Tegâbün 64:11",
+      "oldText": "Allah’ın izni olmadan hiçbir sıkıntı başa gelmez. Kim Allah’a iman ederse Allah onun kalbini doğruya yöneltir. Allah her şeyi bilir.",
+      "newText": "Allah’ın izni olmayınca hiç bir musibet isabet etmez. Kim Allah’a inanırsa, Allah onun kalbini doğruya götürür. Allah her şeyi bilendir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "c55a1b2f-6ff4-46db-b53a-29cec376914a",
+      "reference": "Tegâbün 64:13",
+      "oldText": "Allah’tan başka ilah yoktur. Müminler Allah’a güvenip dayansınlar.",
+      "newText": "Allah ki O’ndan başka tanrı yoktur. Müminler Allah’a dayansınlar.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "1c174581-a176-424f-a005-f7c8da718927",
+      "reference": "Talâk 65:3",
+      "oldText": "Kim Allah'a tevekkül ederse, O ona yeter.",
+      "newText": "Ve onu ummadığı yerden rızıklandırır. Kim Allah’a güvenirse O, ona yeter. Allah, emrini yerine getirendir. Allah her şey için bir ölçü koymuştur.",
+      "oldSource": "Kur'ân-ı Kerîm"
+    },
+    {
+      "id": "ed4aa76c-7f78-4627-870f-f697b33b1b5f",
+      "reference": "Mülk 67:23",
+      "oldText": "De ki: “Sizi var eden, size işitme ve görme yetisi, bir de gönüller veren O’dur. Ne kadar az şükrediyorsunuz!”",
+      "newText": "De ki: \"Sizi yaratan, size kulaklar gözler ve gönüller veren O’dur. Ne kadar az şükrediyorsunuz!\"",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "3283f307-4fee-4609-b2f5-0f47d9db4575",
+      "reference": "Müddessir 74:7",
+      "oldText": "Rabbin için sabret.",
+      "newText": "Rabbin için sabret.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "5a673c77-ea3e-460a-96bc-3081b0b574fa",
+      "reference": "İnsân 76:3",
+      "oldText": "Biz insana yolu gösterdik. İster şükreder ister nankörlük eder.",
+      "newText": "Kuşkusuz biz ona yolu gösterdik; ister şükredici olsun, ister nankör.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "85d17976-f50e-4026-9483-6e5e64e24fa2",
+      "reference": "İnfitâr 82:18-19",
+      "oldText": "Hesap gününün ne olduğunu bilir misin? O gün kimsenin bir başkası için bir şey yapmaya gücü yetmez. O gün bütün yetki Allah’ındır.",
+      "newText": "Evet, bilir misin nedir acaba o ceza günü? O gün, hiç kimsenin başkası için hiçbir şeye sahip olamadığı gündür. O gün buyruk yalnız Allah’ındır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "1159d634-2960-4bb9-8dec-19b07d1b25bf",
+      "reference": "Duhâ 93:6-8",
+      "oldText": "O seni yetim bulup barındırmadı mı? Yolunu bilmezken sana yol göstermedi mi? Seni yoksul bulup ihtiyaçlarını gidermedi mi?",
+      "newText": "O seni yetim bulup da barındırmadı mı? Seni yol bilmez bulup yola iletmedi mi? Seni yoksul bulup zengin etmedi mi?",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "f53e2af7-dc1f-48ea-83ac-d7ab95e4e724",
+      "reference": "Duhâ 93:11",
+      "oldText": "Rabbinin sana verdiği nimeti dile getir.",
+      "newText": "Fakat Rabbinin nimetini anlat da anlat.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "1bb96698-d07d-4020-bb72-599d8dd51a6e",
+      "reference": "İnşirâh 94:5-6",
+      "oldText": "Demek ki zorlukla birlikte bir kolaylık vardır. Evet, zorlukla birlikte bir kolaylık vardır.",
+      "newText": "Demek ki, zorlukla beraber bir kolaylık vardır. Evet, zorlukla beraber bir kolaylık vardır.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "9e357fea-d55a-4091-8c3c-46ecab20548b",
+      "reference": "Zilzâl 99:7-8",
+      "oldText": "Kim zerre kadar iyilik yaparsa yaptığını görecek. Kim de zerre kadar kötülük yaparsa yaptığını görecek.",
+      "newText": "Her kim zerre kadar hayır işlemişse onu görecektir. Her kim, zerre kadar şer işlemişse onu görecektir.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    },
+    {
+      "id": "8aeb058d-e560-469b-9463-8d6928a7f7de",
+      "reference": "Kevser 108:1-2",
+      "oldText": "Biz sana Kevser’i verdik. Öyleyse Rabbin için namaz kıl ve kurban kes.",
+      "newText": "Muhakkak biz sana Kevser’i verdik. Öyleyse Rabb’in için namaz kıl ve kurban kes.",
+      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
+    }
+  ],
+  "unchanged": [],
+  "mismatches": []
+}
