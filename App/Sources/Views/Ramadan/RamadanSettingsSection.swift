@@ -22,38 +22,16 @@ struct RamadanSettingsSection: View {
             NavigationLink {
                 RamadanSettingsView(model: model)
             } label: {
-                LabeledContent {
-                    Text(sahurSummary)
-                        .foregroundStyle(.secondary)
-                } label: {
-                    Label {
-                        Text(PanelText.string("Ramazan"))
-                            .foregroundStyle(.primary)
-                    } icon: {
-                        Image(systemName: "moon")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 28)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .accessibilityElement(children: .combine)
+                SettingsRow(title: PanelText.string("Ramazan"), systemImage: "moon.fill", color: .purple, value: sahurSummary)
             }
             .accessibilityIdentifier("settings.ramadan")
 
             NavigationLink {
-                    ImsakiyeView(model: model, period: period)
-                } label: {
-                    Label {
-                        Text(PanelText.string("İmsakiye"))
-                            .foregroundStyle(.primary)
-                    } icon: {
-                        Image(systemName: "tablecells")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 28)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .accessibilityIdentifier("settings.imsakiye")
+                ImsakiyeView(model: model, period: period)
+            } label: {
+                SettingsRow(title: PanelText.string("İmsakiye"), systemImage: "tablecells.fill", color: .purple)
+            }
+            .accessibilityIdentifier("settings.imsakiye")
         }
     }
 }
