@@ -1,0 +1,88 @@
+# sure:ayet  neden — iki kaynakta aynı olduğu hâlde elle elenenler.
+# Bağlam gerektiren / yarım cümle
+1:2-3 cümle tamamlanmıyor (virgülle bitiyor)
+2:44 belli bir topluluğa hitap (bağlam gerekir)
+2:112 «hayır:» ile bir iddiaya cevap veriyor
+2:156 öncesine bağlı yarım cümle («ki ...»)
+2:157 «işte onlar» öncesine bağlı
+3:17 öncesine bağlı sıralama (yarım cümle)
+3:101 belli bir duruma hitap
+3:108 «İşte bunlar» öncesine bağlı
+3:138 «Bu» öncesine bağlı
+3:148 «kendilerine» öncesine bağlı
+3:192 duanın devamı, tek başına eksik
+3:198 «Lâkin» ile öncesine bağlı
+4:79 bağlam gerektirir
+6:163 6:162'nin devamı
+7:96 geçmiş toplulukların kıssası
+7:128 Musa kıssası (bağlam)
+7:156 Musa kıssası (bağlam)
+7:206 «Zira» ile öncesine bağlı
+8:4 «işte hakka mü’minler onlar» öncesine bağlı
+8:33 Mekke müşriklerine dair (bağlam)
+8:53 «Bu, şundan» öncesine bağlı
+10:63 10:62'nin devamı
+10:64 10:62-63'ün devamı
+10:85 kıssa anlatımı
+10:86 kıssa anlatımı, yarım cümle
+12:53 Yusuf kıssasında bir kişinin sözü
+12:64 kıssa diyaloğu
+12:87 kıssa diyaloğu
+12:90 kıssa diyaloğu
+13:24 meleklerin cennet ehline sözü (bağlam)
+16:128 «zira» ile öncesine bağlı
+17:27 «Çünkü» ile öncesine bağlı
+17:30 «Çünkü» ile öncesine bağlı
+17:109 öncesine bağlı («Ve ağlıyarak ...»)
+18:39 kıssa diyaloğu
+23:3 öncesine bağlı sıralama
+23:8 öncesine bağlı sıralama
+23:109 öncesine bağlı yarım cümle
+24:38 «Çünki» ile öncesine bağlı
+25:70 istisna cümlesi («Ancak ...»)
+27:19 Süleyman kıssası, «O da bunun sözünden» öncesine bağlı
+27:62 «Yoksa» ile öncesine bağlı
+28:16 Musa kıssası (bağlam)
+28:24 Musa kıssası (bağlam)
+30:40 putperestlerle tartışma bağlamı
+32:17 «Şimdi» ile öncesine bağlı
+34:1 cümle tamamlanmıyor («:» ile bitiyor)
+34:46 Peygamber’e yöneltilen ithama cevap
+35:30 «Çünkü» ile öncesine bağlı
+35:34 cennet ehlinin sözü; tırnak kapanmıyor
+39:36 cümle tamamlanmıyor (virgülle bitiyor)
+40:44 kıssa diyaloğu
+41:35 «O rütbeye» öncesine bağlı
+43:13-14 «Ki sırtlarına ...» yarım cümle
+51:17-18 öncesine bağlı
+51:19 öncesine bağlı
+71:10-12 Nuh kıssası («Gelin dedim»)
+95:4 yeminin cevabı («Ki ...»)
+# Savaş
+2:216 savaş hükmü
+3:146 savaş bağlamı
+3:147 savaş bağlamı
+3:174 savaş sonrası anlatım
+3:200 cihad/nöbet bağlamı
+8:46 savaş bağlamı
+47:7 savaş bağlamı
+# Hüküm / belli topluluk / polemik
+2:276 faiz hükmü ve inkârcılara dair
+17:7 İsrailoğulları’na dair
+22:34-35 kurban hükmü
+22:37 kurban hükmü
+33:48 kâfir ve münafıklar bağlamı
+# Günlük kart için uygun değil
+3:14 dünyevî arzular sıralaması; kartta yanlış anlaşılabilir
+31:19 «eşekler sesi» ifadesi
+21:83 Arapça dua çevrilmeden bırakılmış
+21:87 Arapça dua çevrilmeden bırakılmış
+21:88 21:87'nin devamı
+21:89 Arapça dua çevrilmeden bırakılmış
+55:29 Arapça ibare çevrilmeden bırakılmış
+# Metin şüphesi (iki kaynakta ortak eksik/hata olabilir; basılı nüshadan bakılmalı)
+3:159 «Deme ki» ifadesi şüpheli
+23:12-14 ara cümle eksik görünüyor
+29:62 cümlede eksik/bozuk ifade
+48:4 ayetin ikinci yarısı eksik
+51:22 cümle eksik görünüyor
