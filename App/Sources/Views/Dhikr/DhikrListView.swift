@@ -111,10 +111,8 @@ struct DhikrListView: View {
     }
 
     private func delete(at offsets: IndexSet) {
-        model.updateDhikr { state in
-            state.items.remove(atOffsets: offsets)
-            state.selectedID = state.selected?.id
-        }
+        let deletedIDs = Set(offsets.map { model.dhikr.items[$0].id })
+        model.updateDhikr { $0.removeItems(withIDs: deletedIDs) }
         if model.dhikr.items.isEmpty {
             editMode = .inactive
         }

@@ -95,7 +95,8 @@ struct DhikrStoreTests {
         let (store, defaults, suite) = try isolatedStore()
         defer { defaults.removePersistentDomain(forName: suite) }
         let dhikr = Dhikr(name: "Zikir", target: 33, count: 12, rounds: 2, builtInKey: "x")
-        let state = DhikrState(items: [dhikr], selectedID: dhikr.id, hapticsEnabled: false, didSeedDefaults: true)
+        var state = DhikrState(items: [dhikr], selectedID: dhikr.id, hapticsEnabled: false, didSeedDefaults: true)
+        state.hiddenBuiltInKeys = ["gizli"]
         store.save(state)
         #expect(store.load() == state)
         #expect(defaults.data(forKey: DhikrStore.key) != nil)
@@ -116,6 +117,7 @@ struct DhikrStoreTests {
         #expect(state.items[0].target == nil)
         #expect(state.hapticsEnabled)
         #expect(state.selected?.id == id)
+        #expect(state.hiddenBuiltInKeys.isEmpty)
 
         defaults.set(Data("{}".utf8), forKey: DhikrStore.key)
         #expect(store.load() == DhikrState())
@@ -207,6 +209,69 @@ struct DhikrCatalogTests {
         state.items.removeAll { $0.builtInKey == "a" }
         catalog.seedIfNeeded(&state)
         #expect(state.items.map(\.builtInKey) == ["b"])
+    }
+
+    @Test("Panel değişiklikleri uygulanır; sayaçlar, kimlik ve kullanıcı zikirleri korunur")
+    func syncUpdatesPanelItemsInSortOrder() throws {
+        let catalog = try DhikrBundle.decode(Data("""
+        {"items": [
+          {"key":"a","name":"Yeni ad","target":5,"source":"kaynak","sortOrder":20},
+          {"key":"b","name":"Yeni zikir","target":0,"source":"kaynak","sortOrder":10}
+        ]}
+        """.utf8)).catalog
+        let updated = Dhikr(name: "Eski ad", target: 33, count: 12, rounds: 2, builtInKey: "a")
+        let removed = Dhikr(name: "Kaldırılan", builtInKey: "c")
+        let custom = Dhikr(name: "Benim zikrim", count: 7)
+        let otherCustom = Dhikr(name: "Diğer zikrim", target: 99, count: 14, rounds: 1)
+        var state = DhikrState(items: [updated, custom, removed, otherCustom], selectedID: removed.id,
+                               didSeedDefaults: true)
+
+        catalog.sync(into: &state)
+
+        #expect(state.items.map(\.builtInKey) == ["b", nil, "a", nil])
+        #expect(state.items.filter { $0.builtInKey == nil } == [custom, otherCustom])
+        let added = try #require(state.items.first)
+        #expect(added.name == "Yeni zikir")
+        #expect(added.target == nil)
+        #expect(added.count == 0)
+        #expect(added.rounds == 0)
+        #expect(state.selectedID == added.id)
+        let kept = try #require(state.items.first { $0.builtInKey == "a" })
+        #expect(kept.id == updated.id)
+        #expect(kept.name == "Yeni ad")
+        #expect(kept.target == 5)
+        #expect(kept.count == updated.count)
+        #expect(kept.rounds == updated.rounds)
+
+        let synced = state
+        catalog.sync(into: &state)
+        #expect(state == synced)
+    }
+
+    @Test("Silinen panel zikri katalog yeniden yayınlansa da geri yüklemeye kadar gizli kalır")
+    func syncRespectsHiddenKeysUntilRestore() throws {
+        let catalog = try DhikrCatalog(data: Self.fixture)
+        var state = DhikrState()
+        catalog.sync(into: &state)
+        let first = try #require(state.items.first)
+        let custom = Dhikr(name: "Benim zikrim")
+        state.items.append(custom)
+        state.removeItems(withIDs: [first.id, custom.id])
+        #expect(state.hiddenBuiltInKeys == ["a"])
+        #expect(state.selectedID == state.items.first?.id)
+
+        DhikrCatalog(entries: []).sync(into: &state)
+        #expect(state.items.isEmpty)
+        #expect(state.selectedID == nil)
+        #expect(state.hiddenBuiltInKeys == ["a"])
+        catalog.sync(into: &state)
+        #expect(state.items.map(\.builtInKey) == ["b"])
+
+        catalog.restoreDefaults(in: &state)
+        #expect(state.hiddenBuiltInKeys.isEmpty)
+        catalog.sync(into: &state)
+        #expect(state.items.map(\.builtInKey) == ["a", "b"])
+        #expect(state.selectedID == state.items.last?.id)
     }
 
     @Test("ZK-FR-022: geri yükleme yalnızca eksik builtInKey'leri ekler; var olanlara ve kullanıcı zikrine dokunmaz")

@@ -12,7 +12,7 @@ struct DhikrSettingsView: View {
             ))
 
             Button(PanelText.string("Varsayılanları geri yükle")) {
-                guard let catalog = model.remote.dhikr?.catalog else { return }
+                let catalog = model.remote.dhikr?.catalog ?? DhikrCatalog(entries: [])
                 model.updateDhikr { catalog.restoreDefaults(in: &$0) }
             }
         }
