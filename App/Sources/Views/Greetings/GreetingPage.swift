@@ -30,6 +30,8 @@ struct GreetingPage: View {
     @State private var hasCachedVideo = false
     @State private var mediaRetry = 0
     @State private var soundFeedback: Bool?
+    /// AVPlayer.isMuted gözlenemez; göstergeyi bu durum sürer. Her video sessiz başlar.
+    @State private var isMuted = true
     @GestureState private var magnification = 1.0
 
     private struct MediaRequest: Equatable {
@@ -80,6 +82,7 @@ struct GreetingPage: View {
         .onChange(of: magnification > 1) { _, zooming in setZooming(zooming) }
         .onChange(of: isCurrent) { _, current in
             if !current { soundFeedback = nil }
+            isMuted = true
         }
     }
 
@@ -112,22 +115,59 @@ struct GreetingPage: View {
         }, including: greeting.isVideo ? .none : .gesture)
     }
 
+    private func toggleSound(_ video: GreetingVideoPool.Slot) {
+        video.player.isMuted.toggle()
+        isMuted = video.player.isMuted
+        soundFeedback = isMuted
+    }
+
+    /// Video sessiz oynarken sesin açılabileceğini söyler; ses açılınca küçük bir simgeye döner.
+    @ViewBuilder
+    private var soundIndicator: some View {
+        if isCurrent, let video, !video.hasFailed {
+            Button {
+                toggleSound(video)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                    if isMuted {
+                        Text("Sesi açmak için dokunun")
+                            .transition(.opacity)
+                    }
+                }
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 34)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .modifier(GreetingGlassCapsule(reduceTransparency: reduceTransparency))
+            .animation(.easeOut(duration: 0.2), value: isMuted)
+            .accessibilityLabel(isMuted ? "Sesi aç" : "Sesi kapat")
+            .accessibilityIdentifier("greetings.soundIndicator")
+        }
+    }
+
     private var caption: some View {
         HStack(alignment: .bottom, spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(category)
-                    .font(.subheadline.weight(.semibold))
-                Text(greeting.alt)
-                    .font(.footnote)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.75)
+            VStack(alignment: .leading, spacing: 10) {
+                soundIndicator
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(category)
+                        .font(.subheadline.weight(.semibold))
+                    Text(greeting.alt)
+                        .font(.footnote)
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.75)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(greeting.alt)
+                .accessibilityValue(category)
+                .accessibilityIdentifier("greetings.caption")
+                .shadow(color: .black.opacity(0.65), radius: 3, y: 1)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(greeting.alt)
-            .accessibilityValue(category)
-            .accessibilityIdentifier("greetings.caption")
             .frame(maxWidth: .infinity, alignment: .leading)
-            .shadow(color: .black.opacity(0.65), radius: 3, y: 1)
 
             VStack(spacing: 12) {
                 actionButton("Favori", icon: isFavorite ? "bookmark.fill" : "bookmark",
@@ -182,8 +222,7 @@ struct GreetingPage: View {
         if isCurrent {
             if let video, !video.hasFailed {
                 Button {
-                    video.player.isMuted.toggle()
-                    soundFeedback = video.player.isMuted
+                    toggleSound(video)
                 } label: {
                     Color.clear
                         .contentShape(Rectangle())

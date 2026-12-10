@@ -18,8 +18,12 @@ final class TebriklerUITests: XCTestCase {
         let sound = app.buttons["greetings.sound"]
         XCTAssertTrue(sound.waitForExistence(timeout: 5), "Video kendiliğinden oynamalı")
         XCTAssertEqual(sound.label, "Sesi aç")
+        let indicator = app.buttons["greetings.soundIndicator"]
+        XCTAssertTrue(indicator.waitForExistence(timeout: 3), "Sessiz oynatma göstergesi görünmeli")
+        XCTAssertEqual(indicator.label, "Sesi aç")
         sound.tap()
         XCTAssertEqual(sound.label, "Sesi kapat")
+        XCTAssertEqual(indicator.label, "Sesi kapat")
         attach(app, "2-video")
 
         // Videoda eylem düğmeleri ses katmanının üstünde kalır.
