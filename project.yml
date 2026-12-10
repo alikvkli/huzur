@@ -59,6 +59,7 @@ targets:
             CFBundleURLSchemes:
               - huzur
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."
+        NSPhotoLibraryAddUsageDescription: "Tebrikleri Fotoğraflar’a kaydetmek için izin gerekiyor."
         NSSupportsLiveActivities: true
         # AK-FR-003: iOS 26+ "Alarm olarak çal" izni.
         NSAlarmKitUsageDescription: "Seçtiğiniz namaz vakitlerinde telefon sessizdeyken de alarm çalabilmek için alarm izni istenir."
