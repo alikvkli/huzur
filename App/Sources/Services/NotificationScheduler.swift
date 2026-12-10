@@ -53,6 +53,7 @@ public actor NotificationScheduler {
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .reminder), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .ayet), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .hadis), actions: [], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.categoryIdentifier(for: .religiousDay), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .fallback), actions: [], intentIdentifiers: []),
         ]
         center.setNotificationCategories(categories)
@@ -188,11 +189,13 @@ public actor NotificationScheduler {
             content.sound = nil
         }
 
-        var components = calendar.dateComponents(
+        var triggerCalendar = calendar
+        triggerCalendar.timeZone = item.kind == .religiousDay ? ReligiousDaysCalendar.timeZone : timeZone
+        var components = triggerCalendar.dateComponents(
             [.year, .month, .day, .hour, .minute, .second],
             from: item.fireDate
         )
-        components.timeZone = timeZone
+        components.timeZone = triggerCalendar.timeZone
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         return UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)

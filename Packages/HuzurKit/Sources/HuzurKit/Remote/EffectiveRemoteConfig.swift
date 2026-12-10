@@ -19,6 +19,7 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
     public let dhikr: DhikrBundle?
     /// İsteğe bağlı paket (sözleşme §9.2); `isReady` buna bakmaz.
     public let greetings: GreetingsBundle?
+    public let days: DaysBundle?
 
     public init(values: RemoteValues) {
         let config = Self.decode(ConfigBundle.self, values)
@@ -32,6 +33,7 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         calc = Self.decode(CalcBundle.self, values)
         dhikr = Self.decode(DhikrBundle.self, values)
         greetings = Self.decode(GreetingsBundle.self, values)
+        days = Self.decode(DaysBundle.self, values)
     }
 
     public static var empty: EffectiveRemoteConfig {
@@ -67,6 +69,15 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         ramadan?.years.map(\.period) ?? []
     }
 
+    public func religiousDaysCalendar(at now: Date) -> ReligiousDaysCalendar? {
+        guard flags.religiousDays else { return nil }
+        return ReligiousDaysCalendar(days: days, ramadan: ramadan, now: now, hijriOffset: calc?.defaults.hijriOffset ?? 0)
+    }
+
+    public var religiousDaysCopy: ReligiousDaysCopy {
+        ReligiousDaysCopy(bundle: copy)
+    }
+
     public var remoteCopy: RemoteCopy { RemoteCopy(bundle: copy) }
     public var ramadanCopy: RamadanCopy {
         RamadanCopy(bundle: copy)
@@ -100,6 +111,7 @@ extension RemoteBundleValidation {
         case .announcements: (try? AnnouncementsBundle.decode(data)) != nil
         case .calc: (try? CalcBundle.decode(data)) != nil
         case .dhikr: (try? DhikrBundle.decode(data)) != nil
+        case .days: (try? DaysBundle.decode(data)) != nil
         case .greetings: (try? GreetingsBundle.decode(data)) != nil
         case .cities: (try? CitiesBundle.decode(data).items.isEmpty) == false
         }

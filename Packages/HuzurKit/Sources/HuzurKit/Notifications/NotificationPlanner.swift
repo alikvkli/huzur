@@ -3,7 +3,7 @@ import Foundation
 /// Platformdan bağımsız planlanmış bildirim. App katmanı bunu `UNNotificationRequest`'e çevirir.
 public struct PlannedNotification: Sendable, Hashable, Identifiable {
     public enum Kind: String, Sendable, Hashable {
-        case prayer, sahur, reminder, kerahat, ayet, hadis, fallback
+        case prayer, sahur, reminder, kerahat, ayet, hadis, religiousDay, fallback
 
         /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033)
         /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > kerahat > ayet/hadis > yedek.
@@ -13,7 +13,7 @@ public struct PlannedNotification: Sendable, Hashable, Identifiable {
             case .sahur: 1
             case .reminder: 2
             case .kerahat: 3
-            case .ayet, .hadis: 4
+            case .ayet, .hadis, .religiousDay: 4
             case .fallback: 5
             }
         }
@@ -56,23 +56,27 @@ public struct NotificationPlanner: Sendable {
         ramadanPeriods: [RamadanPeriod] = [],
         ramadanEnabled: Bool = true,
         copy: RamadanCopy = .shipped,
-        kerahat: KerahatCalculator? = nil
+        kerahat: KerahatCalculator? = nil,
+        religiousDays: ReligiousDaysCalendar? = nil,
+        religiousDaysCopy: ReligiousDaysCopy = .shipped
     ) -> [PlannedNotification] {
-        guard let schedule = settings.schedule() else { return [] }
-        let tz = schedule.calculator.timeZone
+        let schedule = settings.schedule()
+        let tz = schedule?.calculator.timeZone ?? ReligiousDaysCalendar.timeZone
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         let yesterday = cal.date(byAdding: DateComponents(day: -1, hour: 12), to: cal.startOfDay(for: now))!
         let mode = RamadanMode(settings: settings, bundled: ramadanPeriods)
         return plan(
             now: now,
-            days: schedule.days(from: yesterday, count: horizonDays + 1),
+            days: schedule?.days(from: yesterday, count: horizonDays + 1) ?? [],
             settings: settings,
             timeZone: tz,
             content: { kind, date in content?.item(kind, on: date) },
             ramadan: { day in ramadanEnabled ? mode.dayNumber(on: day, timeZone: tz) : nil },
             copy: copy,
-            kerahat: kerahat
+            kerahat: kerahat,
+            religiousDays: religiousDays,
+            religiousDaysCopy: religiousDaysCopy
         )
     }
 
@@ -85,7 +89,9 @@ public struct NotificationPlanner: Sendable {
         content: (DailyItem.Kind, Date) -> DailyItem?,
         ramadan: (Date) -> Int? = { _ in nil },
         copy: RamadanCopy = .shipped,
-        kerahat: KerahatCalculator? = nil
+        kerahat: KerahatCalculator? = nil,
+        religiousDays: ReligiousDaysCalendar? = nil,
+        religiousDaysCopy: ReligiousDaysCopy = .shipped
     ) -> [PlannedNotification] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -197,12 +203,29 @@ public struct NotificationPlanner: Sendable {
         }
 
         // FR-023: tarih önceliği, eşitlikte tür önceliği.
-        let selected = candidates
+        var selected = Array(candidates
             .filter { $0.fireDate > now }
             .sorted { ($0.fireDate, $0.kind.priority) < ($1.fireDate, $1.kind.priority) }
-            .prefix(budget - 1)
+            .prefix(budget - 1))
 
-        guard let last = selected.last else { return [] }
+        let last = selected.last
+        if settings.religiousDaysNotificationsEnabled, let religiousDays {
+            // Vakit, sahur, hatırlatma, kerahat ve yedek için ayrılmış yer korunur.
+            let protectedCount = selected.count { $0.kind != .ayet && $0.kind != .hadis }
+            let available = budget - protectedCount - (last == nil ? 0 : 1)
+            let reminders = Self.religiousDayReminders(religiousDays, after: now, limit: min(available, 3), copy: religiousDaysCopy)
+            var extra = max(0, selected.count + reminders.count + (last == nil ? 0 : 1) - budget)
+            for index in selected.indices.reversed() where extra > 0 {
+                if selected[index].kind == .ayet || selected[index].kind == .hadis {
+                    selected.remove(at: index)
+                    extra -= 1
+                }
+            }
+            selected.append(contentsOf: reminders)
+            selected.sort { ($0.fireDate, $0.kind.priority) < ($1.fireDate, $1.kind.priority) }
+        }
+
+        guard let last else { return selected }
         // FR-022: plan biterken kullanıcıyı uyaran yedek bildirim.
         let fallback = PlannedNotification(
             id: "fallback",
@@ -214,6 +237,33 @@ public struct NotificationPlanner: Sendable {
             isTimeSensitive: true,
             prayer: nil
         )
-        return Array(selected) + [fallback]
+        let fallbackIndex = selected.firstIndex { $0.fireDate > fallback.fireDate } ?? selected.endIndex
+        selected.insert(fallback, at: fallbackIndex)
+        return selected
+    }
+
+    private static func religiousDayReminders(
+        _ calendar: ReligiousDaysCalendar, after now: Date, limit: Int, copy: ReligiousDaysCopy
+    ) -> [PlannedNotification] {
+        guard limit > 0 else { return [] }
+        let gregorian = CivilDate.gregorian(ReligiousDaysCalendar.timeZone)
+        var reminders: [PlannedNotification] = []
+        for entry in calendar.entries where entry.item.date >= calendar.today {
+            let day = entry.item.date
+            let fireDate = gregorian.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 9))!
+            guard fireDate > now else { continue }
+            reminders.append(PlannedNotification(
+                id: "religious-day-\(day)-\(entry.id)",
+                kind: .religiousDay,
+                fireDate: fireDate,
+                title: copy.notificationTitle,
+                body: copy.notificationBody(for: entry),
+                sound: .system,
+                isTimeSensitive: false,
+                prayer: nil
+            ))
+            if reminders.count == limit { break }
+        }
+        return reminders
     }
 }

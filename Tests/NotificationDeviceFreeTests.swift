@@ -113,12 +113,31 @@ struct NotificationDeviceFreeTests {
             seenKinds.insert(item.kind)
             let expected: UNNotificationInterruptionLevel = switch item.kind {
             case .prayer, .sahur, .reminder, .fallback: .timeSensitive
-            case .kerahat, .ayet, .hadis: .active
+            case .kerahat, .ayet, .hadis, .religiousDay: .active
             }
             #expect(request.content.interruptionLevel == expected, "\(item.kind) beklenmeyen seviye")
             #expect(item.isTimeSensitive == (expected == .timeSensitive))
         }
         #expect(seenKinds.isSuperset(of: [.prayer, .reminder, .fallback]))
+    }
+
+    @Test func religiousDayRequestKeepsTurkeyTimeZone() throws {
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-10T05:00:00Z"))
+        let data = Data("""
+        {"items":[{"id":"regaip","name":"Regaip Kandili","type":"kandil","date":"2026-12-10"}]}
+        """.utf8)
+        let days = ReligiousDaysCalendar(days: try DaysBundle.decode(data), ramadan: nil, now: now)
+        let item = try #require(NotificationPlanner().plan(now: now, settings: UserSettings(), content: nil,
+                                                           religiousDays: days).first)
+        let timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let request = NotificationScheduler.makeRequest(for: item, calendar: Calendar(identifier: .gregorian),
+                                                        timeZone: timeZone, adhanSound: "")
+        let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
+        #expect(trigger.dateComponents.timeZone == ReligiousDaysCalendar.timeZone)
+        #expect(trigger.dateComponents.day == 10)
+        #expect(trigger.dateComponents.hour == 9)
+        #expect(request.content.threadIdentifier == "huzur.religiousDay")
+        #expect(request.content.interruptionLevel == .active)
     }
 
     @Test func priorityOrderIsPrayerSahurReminderKerahatContentFallback() {

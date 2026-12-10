@@ -324,7 +324,9 @@ public final class AppModel {
             ramadanPeriods: currentRemote.ramadanPeriods,
             ramadanEnabled: currentRemote.flags.ramadanMode,
             copy: currentRemote.ramadanCopy,
-            kerahat: currentRemote.flags.kerahat ? currentRemote.kerahatCalculator : nil
+            kerahat: currentRemote.flags.kerahat ? currentRemote.kerahatCalculator : nil,
+            religiousDays: currentRemote.religiousDaysCalendar(at: now),
+            religiousDaysCopy: currentRemote.religiousDaysCopy
         )
         plannedNotificationsCount = planned.count
 

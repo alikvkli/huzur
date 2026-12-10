@@ -166,6 +166,26 @@ struct RemoteSyncFlowTests {
         #expect(f.manifestRequests == 2)
     }
 
+    @Test func bootstrapDefersDaysUntilFirstRegularRefresh() async throws {
+        let f = Fixture()
+        let sync = f.sync()
+        let days = try RemoteFixture.data(.days)
+        f.publish([.config: (try RemoteFixture.data(.config), 1), .days: (days, 1)])
+
+        let bootstrap = await sync.bootstrap()
+        #expect(bootstrap.updated == [.config])
+        #expect(bootstrap.deferred == [.days])
+        #expect(f.server.requests(to: TestBundles.path(.days, 1)).isEmpty)
+
+        let result = await sync.run(trigger: .foreground, metricsEnabled: false)
+        guard case .ran(let outcome) = result else {
+            Issue.record("Olağan eşitleme çalışmadı")
+            return
+        }
+        #expect(outcome.updated == [.days])
+        #expect(EffectiveRemoteConfig.load(cache: f.cache, verifier: TestKeys.verifier).days?.items.count == 3)
+    }
+
     @Test func bootstrapProgressCountsOnlyBundlesThatNeedDownloading() async throws {
         let f = Fixture()
         let sync = f.sync()

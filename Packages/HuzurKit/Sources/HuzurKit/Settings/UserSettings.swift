@@ -101,6 +101,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
     public var sahurPromptShown = false
     /// Kerahat başlangıçları için yerel bildirim (varsayılan kapalı; `flags.kerahat` da açık olmalı).
     public var kerahatNotificationsEnabled = false
+    public var religiousDaysNotificationsEnabled = true
 
     public static let sahurReminderOptions = [0, 30, 45, 60, 90]
 
@@ -131,7 +132,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         case storedHadithTime = "hadithTime"
         case location, prayerPreferences, verseEnabled
         case hadithEnabled, liveActivityEnabled, contentSeed, onboardingCompleted
-        case sahurReminderMinutes, sahurPromptShown, kerahatNotificationsEnabled
+        case sahurReminderMinutes, sahurPromptShown, kerahatNotificationsEnabled, religiousDaysNotificationsEnabled
     }
 
     public init(from decoder: Decoder) throws {
@@ -149,6 +150,7 @@ public struct UserSettings: Codable, Sendable, Hashable {
         sahurReminderMinutes = try c.decodeIfPresent(Int.self, forKey: .sahurReminderMinutes) ?? sahurReminderMinutes
         sahurPromptShown = try c.decodeIfPresent(Bool.self, forKey: .sahurPromptShown) ?? sahurPromptShown
         kerahatNotificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .kerahatNotificationsEnabled) ?? kerahatNotificationsEnabled
+        religiousDaysNotificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .religiousDaysNotificationsEnabled) ?? true
     }
 }
 

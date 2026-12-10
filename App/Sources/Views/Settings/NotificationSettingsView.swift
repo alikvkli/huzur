@@ -41,6 +41,21 @@ struct NotificationSettingsView: View {
                 }
             }
 
+            if model.remote.flags.religiousDays {
+                Section {
+                    Toggle(
+                        PanelText.string("Dini günler"),
+                        isOn: Binding(
+                            get: { model.settings.religiousDaysNotificationsEnabled },
+                            set: { enabled in model.updateSettings { $0.religiousDaysNotificationsEnabled = enabled } }
+                        )
+                    )
+                    .accessibilityIdentifier("notificationSettings.religiousDaysToggle")
+                } footer: {
+                    Text(PanelText.string("Kandil, bayram ve özel günlerde sabah 09.00"))
+                }
+            }
+
             Section {
                 NavigationLink("Sorun giderme") {
                     NotificationHealthView(model: model)

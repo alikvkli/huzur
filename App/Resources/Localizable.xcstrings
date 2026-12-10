@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "%@ mübarek olsun." : {
+      "extractionState" : "manual"
+    },
+    "%@ · %lld gün sonra" : {
+      "extractionState" : "manual"
+    },
+    "%@ · %lld. gün" : {
+      "extractionState" : "manual"
+    },
+    "%lld gün" : {
+      "extractionState" : "manual"
+    },
     "/ %lld" : {
 
     },
@@ -277,6 +289,45 @@
     },
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
 
+    },
+    "Bu gece" : {
+      "extractionState" : "manual"
+    },
+    "Bu gece %@" : {
+      "extractionState" : "manual"
+    },
+    "Bu gece %@. Hayırlı kandiller." : {
+      "extractionState" : "manual"
+    },
+    "Bugün" : {
+      "extractionState" : "manual"
+    },
+    "Bugün %@" : {
+      "extractionState" : "manual"
+    },
+    "Bugün %@." : {
+      "extractionState" : "manual"
+    },
+    "Dini günler" : {
+      "extractionState" : "manual"
+    },
+    "Dini günleri aç" : {
+      "extractionState" : "manual"
+    },
+    "Kandil, bayram ve özel günlerde sabah 09.00" : {
+      "extractionState" : "manual"
+    },
+    "Tebrik gönder" : {
+      "extractionState" : "manual"
+    },
+    "Yaklaşan dini gün bilgisi henüz yok." : {
+      "extractionState" : "manual"
+    },
+    "Yarın" : {
+      "extractionState" : "manual"
+    },
+    "Yarın %@" : {
+      "extractionState" : "manual"
     },
     "bugün" : {
 

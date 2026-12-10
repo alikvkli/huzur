@@ -8,6 +8,7 @@ enum MainTab: String {
 struct MainTabsView: View {
     let model: AppModel
     @Binding var selectedTab: MainTab
+    @Binding var showingReligiousDays: Bool
 
     private var visibleTabs: [MainTab] {
         var tabs: [MainTab] = [.times]
@@ -39,7 +40,7 @@ struct MainTabsView: View {
     private var tabs: some View {
         TabView(selection: Binding(get: { visibleSelection }, set: { selectedTab = $0 })) {
             Tab(PanelText.string("Vakitler"), systemImage: "clock", value: .times) {
-                HomeView(model: model) { category in
+                HomeView(model: model, showingReligiousDays: $showingReligiousDays) { category in
                     model.pendingGreetingCategory = category
                     selectedTab = .greetings
                 }

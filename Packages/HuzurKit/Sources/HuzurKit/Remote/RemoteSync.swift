@@ -197,7 +197,7 @@ public actor RemoteSync {
 
     public func bootstrap(onProgress: RemoteConfigClient.ProgressHandler?) async -> RemoteConfigClient.RefreshOutcome {
         guard let client else { return .init(status: .failed(.storage)) }
-        let outcome = await client.refresh(onProgress: onProgress)
+        let outcome = await client.refresh(deferredKinds: [.days], onProgress: onProgress)
         flags = EffectiveRemoteConfig(values: await client.currentValues()).flags
         return outcome
     }
