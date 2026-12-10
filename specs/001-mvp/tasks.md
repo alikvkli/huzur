@@ -40,6 +40,7 @@ Kural: Her görev bir gereksinime bağlıdır. `[T]` = önce test yazılır. `[P
 - [x] T-046 UI testleri (onboarding → ana ekran)
 - [ ] T-047 Uygulama ikonu, App Store metinleri, Privacy etiketi ("Data Not Linked to You" → Product Interaction; docs/privacy/app-privacy-etiketi.md)
 - [ ] T-048 Cihaz üzerinde 64-sınır & sessiz mod manuel testi
+- [ ] [#161](https://github.com/alikvkli/huzur/issues/161) Anonim kullanım istatistiği gönderimini ve paneldeki günlük raporu düzelt — `specs/005-remote-config`, RC-FR-052 ve RC-FR-053
 
 ## Faz 5 — Yol Haritası (spec 002+)
 Kıble pusulası · Zikirmatik · Kaza takibi · Ramazan/imsakiye modu · Apple Watch · Kerahat uyarısı · Diyanet AwqatSalah API ile çevrimiçi doğrulama · APNs ile Live Activity güncelleme

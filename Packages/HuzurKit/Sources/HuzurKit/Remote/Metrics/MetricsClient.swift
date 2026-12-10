@@ -13,9 +13,9 @@ public enum MetricsFlushOutcome: Sendable, Equatable {
     case nothingPending
     /// Gün gönderildi (2xx) ve silindi.
     case sent(MetricsDay)
-    /// Sunucu `4xx` ile reddetti; gün silindi.
+    /// Sunucu `429` dışında `4xx` ile reddetti; gün silindi.
     case rejected(MetricsDay, status: Int)
-    /// `5xx` ya da ağ hatası; gün sonraki güne saklandı.
+    /// Geçici HTTP veya ağ hatası; gün sonraki güne saklandı.
     case retained(MetricsDay)
 }
 
@@ -46,12 +46,12 @@ public actor MetricsClient {
 
     /// - Parameters:
     ///   - apiBaseURL: `API_BASE_URL` (Info.plist anahtarı; adres koda yazılmaz). Uç: `{API_BASE_URL}/public/v1/metrics`.
-    ///   - timeZone: Yerel gün hesabı için saat dilimi (cihazın yerel takvimi).
+    ///   - timeZone: Gün hesabı için saat dilimi (sözleşme §7.1: Türkiye yerel takvimi).
     public init(
         apiBaseURL: URL,
         appVersion: AppVersion,
         osMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion,
-        timeZone: TimeZone = .current,
+        timeZone: TimeZone = TimeZone(identifier: "Europe/Istanbul")!,
         session: URLSession = MetricsClient.makeSession(),
         persistence: any MetricsPersistence
     ) {
@@ -163,7 +163,9 @@ public actor MetricsClient {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             switch status {
             case 200..<300: return .sent(day)
-            case 400..<500: return .rejected(day, status: status)
+            case 400..<500 where status != 429:
+                Self.logger.notice("Metrik gönderimi reddedildi: HTTP \(status, privacy: .public)")
+                return .rejected(day, status: status)
             default:
                 Self.logger.notice("Metrik gönderimi ertelendi: HTTP \(status, privacy: .public)")
                 return .retained(day)
