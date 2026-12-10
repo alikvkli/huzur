@@ -7,7 +7,7 @@ Panel görsel ya da video yükler → API işler (üstveri silme; iki boy JPEG y
 - `Remote/Manifest.swift`: `BundleKind.greetings`.
 - `Remote/Bundles/GreetingsBundle.swift` (yeni): paket modeli (`image` | `video`, bilinmeyen tür atlanır) ve doğrulaması.
 - `Remote/EffectiveRemoteConfig.swift`: `greetings` değeri ve doğrulayıcı dalı eklenir; **hazır olma koşuluna eklenmez** (TB-FR-043).
-- `Remote/Bundles/ConfigBundle.swift`: `greetings`, `greetingSuggestions` bayrakları; eksikse `true`.
+- `Remote/Bundles/ConfigBundle.swift`: `greetings`, `greetingSuggestions` bayrakları; eksikse `false` (eski paketlerde ve içerik yokken sekme gizli kalır).
 - `Greetings/GreetingFeed.swift`: kategori ve tarih penceresi filtresi, sıralama, 20'lik sayfalayıcı, öneri satırı seçimi (tarih parametre olarak verilir).
 - `Greetings/GreetingFileStore.swift`: `v1/greetings/{sha256}.jpg|.mp4` indirme, sha256 doğrulama, `Caches` altında boyut sınırlı LRU (başlangıç sınırı 300 MB, görsel + video), aynı dosya için tek indirme.
 - `Greetings/GreetingFavoritesStore.swift`: `id` kümesi, `UserDefaults`; `DailyFavoritesStore` deseni.
