@@ -57,20 +57,8 @@ struct MainTabsView: View {
 
             if visibleTabs.contains(.dhikr) {
                 Tab(PanelText.string("Zikirmatik"), systemImage: "circle.dotted", value: .dhikr) {
-                    // Mevcut sayacın Geri eylemi bu sekmenin gezinme yığınını kapatır.
-                    NavigationStack(path: Binding(
-                        get: { visibleSelection == .dhikr ? [MainTab.dhikr] : [] },
-                        set: { path in
-                            if path.isEmpty && visibleSelection == .dhikr {
-                                selectedTab = .times
-                            }
-                        }
-                    )) {
-                        Color.clear
-                            .navigationDestination(for: MainTab.self) { _ in
-                                DhikrCounterView(model: model)
-                                    .toolbar(.hidden, for: .navigationBar)
-                            }
+                    NavigationStack {
+                        DhikrCounterView(model: model)
                     }
                 }
                 .accessibilityIdentifier("tab.dhikr")
