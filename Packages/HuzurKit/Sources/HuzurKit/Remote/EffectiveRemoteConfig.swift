@@ -4,7 +4,7 @@ import Foundation
 /// (RC-FR-023, 025, 030…036). Saf ve ağsızdır.
 public struct EffectiveRemoteConfig: Sendable, Equatable {
     /// Eksik bayraklara uygulanan davranış. Metrik için açık onay gerekir.
-    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true)
+    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true, greetings: false)
 
     /// Etkin özellik bayrakları.
     public let flags: FeatureFlags
@@ -17,6 +17,8 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
     public let cities: CitiesBundle?
     public let calc: CalcBundle?
     public let dhikr: DhikrBundle?
+    /// İsteğe bağlı paket (sözleşme §9.2); `isReady` buna bakmaz.
+    public let greetings: GreetingsBundle?
 
     public init(values: RemoteValues) {
         let config = Self.decode(ConfigBundle.self, values)
@@ -29,6 +31,7 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         cities = Self.decode(CitiesBundle.self, values)
         calc = Self.decode(CalcBundle.self, values)
         dhikr = Self.decode(DhikrBundle.self, values)
+        greetings = Self.decode(GreetingsBundle.self, values)
     }
 
     public static var empty: EffectiveRemoteConfig {
@@ -97,6 +100,7 @@ extension RemoteBundleValidation {
         case .announcements: (try? AnnouncementsBundle.decode(data)) != nil
         case .calc: (try? CalcBundle.decode(data)) != nil
         case .dhikr: (try? DhikrBundle.decode(data)) != nil
+        case .greetings: (try? GreetingsBundle.decode(data)) != nil
         case .cities: (try? CitiesBundle.decode(data).items.isEmpty) == false
         }
     }

@@ -1,0 +1,66 @@
+{
+  "categories": [
+    {
+      "key": "cuma",
+      "name": "Cuma",
+      "sortOrder": 1
+    },
+    {
+      "key": "kandil",
+      "name": "Kandil",
+      "sortOrder": 2
+    },
+    {
+      "key": "bayram",
+      "name": "Bayram",
+      "sortOrder": 3
+    },
+    {
+      "key": "ramazan",
+      "name": "Ramazan",
+      "sortOrder": 4
+    }
+  ],
+  "items": [
+    {
+      "id": "g-cuma-1",
+      "type": "image",
+      "category": "cuma",
+      "width": 1080,
+      "height": 1920,
+      "color": "#2F4F45",
+      "alt": "Hayırlı Cumalar. Dualarınız kabul olsun.",
+      "date": "2026-12-11",
+      "visibleFrom": "2026-12-10",
+      "visibleUntil": "2026-12-12",
+      "sortOrder": 0,
+      "thumb": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bytes": 41230
+      },
+      "full": {
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 312004
+      }
+    },
+    {
+      "id": "g-kandil-1",
+      "type": "video",
+      "category": "kandil",
+      "width": 720,
+      "height": 1280,
+      "color": "#1F2A4D",
+      "alt": "Mübarek Regaip Kandiliniz.",
+      "sortOrder": 1,
+      "durationMs": 14800,
+      "poster": {
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "bytes": 52110
+      },
+      "video": {
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "bytes": 4620311
+      }
+    }
+  ]
+}

@@ -62,7 +62,7 @@ final class ZikirmatikUITests: XCTestCase {
 
     @MainActor
     private func openCounter() {
-        let entry = app.buttons["home.dhikr"]
+        let entry = app.tabBars.buttons["tab.dhikr"]
         XCTAssertTrue(entry.waitForExistence(timeout: 10))
         entry.tap()
     }
