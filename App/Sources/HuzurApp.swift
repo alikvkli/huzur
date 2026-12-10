@@ -73,7 +73,7 @@ private struct RootContentView: View {
                 } else {
                     HomeView(model: model)
                 }
-            case .loading, .waitingForNetwork:
+            case .loading, .waitingForNetwork, .serverError:
                 RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
             }
         }

@@ -90,6 +90,11 @@ public final class AppModel {
         var loaded = store.load(calc: remote.calc)
         self.remote = remote
         self.bootstrap = RemoteBootstrapState(cacheReady: remote.isReady)
+        #if DEBUG
+        if let preview = UITestSupport.bootstrapPreview {
+            self.bootstrap = preview.makeState()
+        }
+        #endif
         PanelText.update(remote.remoteCopy)
         self.metricsEnabled = AppRemote.metricsEnabled
         self.dismissedAnnouncementIDs = RemoteDismissals.announcementIDs
@@ -328,6 +333,13 @@ public final class AppModel {
     func retryBootstrap() {
         guard bootstrap.phase != .ready, bootstrapDownload == nil else { return }
 
+        #if DEBUG
+        if let preview = UITestSupport.bootstrapPreview {
+            bootstrap = preview.makeState()
+            return
+        }
+        #endif
+
         if bootstrapMonitor == nil {
             #if DEBUG
             if UITestSupport.isRemoteOffline {
@@ -368,7 +380,16 @@ public final class AppModel {
         }
         bootstrap.begin()
         bootstrapDownload = Task { [weak self] in
-            let outcome = await AppRemote.bootstrap()
+            let (updates, continuation) = AsyncStream.makeStream(of: RemoteConfigClient.BundleProgress.self)
+            async let download = {
+                let outcome = await AppRemote.bootstrap { continuation.yield($0) }
+                continuation.finish()
+                return outcome
+            }()
+            for await progress in updates {
+                self?.bootstrap.updateProgress(progress)
+            }
+            let outcome = await download
             guard let self else { return }
             self.bootstrapDownload = nil
             let cached = AppRemote.loadEffective()
@@ -379,11 +400,12 @@ public final class AppModel {
                 let offline = self.bootstrapNetworkAvailable == false || outcome.isOffline
                 self.bootstrap.finish(cacheReady: false, isOffline: offline)
                 if self.bootstrapNetworkAvailable != false {
-                    let delay = max(2, self.bootstrap.retryDelay)
+                    let retryAt = self.bootstrap.nextRetryDate ?? Date.now.addingTimeInterval(2)
                     self.bootstrapRetry = Task { [weak self] in
-                        try? await Task.sleep(for: .seconds(delay))
-                        guard !Task.isCancelled else { return }
-                        self?.retryBootstrap()
+                        do {
+                            try await Task.sleep(for: .seconds(max(0, retryAt.timeIntervalSinceNow)))
+                            self?.retryBootstrap()
+                        } catch { return }
                     }
                 }
             }
@@ -444,6 +466,9 @@ public final class AppModel {
 
     /// Ön plana geliş: yerel yeniden plan, sayaçlar, sonra (eşik dolduysa) uzak tur ve metrik (RC-FR-060, RC-T35).
     public func handleForeground(now: Date = AppClock.now) async {
+        #if DEBUG
+        if UITestSupport.bootstrapPreview != nil { return }
+        #endif
         guard bootstrap.phase == .ready else {
             retryBootstrap()
             return

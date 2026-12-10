@@ -126,6 +126,25 @@ public actor RemoteConfigClient {
         }
     }
 
+    public struct BundleProgress: Equatable, Sendable {
+        public let completed: Int
+        public let total: Int
+
+        public init(completed: Int, total: Int) {
+            self.completed = completed
+            self.total = total
+        }
+    }
+
+    public typealias ProgressHandler = @Sendable (BundleProgress) -> Void
+
+    private struct ActiveRound {
+        let id: UUID
+        let task: Task<RefreshOutcome, Never>
+        var progress: BundleProgress?
+        var observers: [ProgressHandler]
+    }
+
     private static let logger = Logger(subsystem: "com.huzur.app", category: "RemoteConfig")
 
     private let baseURL: URL
@@ -137,7 +156,7 @@ public actor RemoteConfigClient {
     private let validator: BundleValidator
     private let now: @Sendable () -> Date
 
-    private var currentRound: (id: UUID, task: Task<RefreshOutcome, Never>)?
+    private var currentRound: ActiveRound?
     private var subscribers: [UUID: AsyncStream<RemoteValuesChange>.Continuation] = [:]
 
     /// - Parameters:
@@ -201,7 +220,17 @@ public actor RemoteConfigClient {
     ///
     /// Çağıranın görevinin iptali turu iptal etmez (tur diğer bekleyenlerle paylaşılır); turu durdurmak için `cancel()`.
     public func refresh() async -> RefreshOutcome {
+        await refresh(onProgress: nil)
+    }
+
+    /// İndirilecek paket sayısını ve önbelleğe başarıyla yazılan paketleri bildirir.
+    /// Süren tura katılan gözlemciye önce varsa son ilerleme değeri verilir.
+    public func refresh(onProgress: ProgressHandler?) async -> RefreshOutcome {
         if let currentRound {
+            if let onProgress {
+                self.currentRound?.observers.append(onProgress)
+                if let progress = currentRound.progress { onProgress(progress) }
+            }
             return await currentRound.task.value
         }
         let id = UUID()
@@ -210,7 +239,7 @@ public actor RemoteConfigClient {
             self.finishRound(id)
             return outcome
         }
-        currentRound = (id, task)
+        currentRound = ActiveRound(id: id, task: task, observers: onProgress.map { [$0] } ?? [])
         return await task.value
     }
 
@@ -248,6 +277,13 @@ public actor RemoteConfigClient {
     private func finishRound(_ id: UUID) {
         if currentRound?.id == id {
             currentRound = nil
+        }
+    }
+
+    private func reportProgress(_ progress: BundleProgress) {
+        currentRound?.progress = progress
+        for observer in currentRound?.observers ?? [] {
+            observer(progress)
         }
     }
 
@@ -290,7 +326,11 @@ public actor RemoteConfigClient {
 
         let result: NetworkRound.Result
         do {
-            result = try await withTimeout(timeouts.round) { try await round.run() }
+            result = try await withTimeout(timeouts.round) {
+                try await round.run { total in
+                    await self.reportProgress(BundleProgress(completed: 0, total: total))
+                }
+            }
             try Task.checkCancellation()
         } catch {
             let mapped = Self.map(error)
@@ -322,6 +362,7 @@ public actor RemoteConfigClient {
                 try cache.storeBundle(accepted.data, kind: accepted.kind, entry: accepted.entry)
                 newIndex.bundles[accepted.kind] = accepted.entry
                 updated.insert(accepted.kind)
+                reportProgress(BundleProgress(completed: updated.count, total: checked.total))
             } catch {
                 deferred.insert(accepted.kind)
             }
@@ -395,6 +436,7 @@ private struct NetworkRound: Sendable {
         let manifest: Manifest
         let manifestData: Data
         let etag: String?
+        let total: Int
         let accepted: [Accepted]
         let rejected: [BundleKind: BundleRejection]
         let deferred: Set<BundleKind>
@@ -422,7 +464,7 @@ private struct NetworkRound: Sendable {
     let usableKinds: Set<BundleKind>
     let etag: String?
 
-    func run() async throws -> Result {
+    func run(onManifestChecked: @Sendable (Int) async -> Void) async throws -> Result {
         var request = URLRequest(
             url: baseURL.appending(path: "v1/manifest.json"),
             cachePolicy: .reloadIgnoringLocalCacheData,
@@ -437,6 +479,7 @@ private struct NetworkRound: Sendable {
         switch response.statusCode {
         case 304:
             guard etag != nil else { throw RemoteConfigError.invalidResponse }
+            await onManifestChecked(0)
             return .notModified
         case 200:
             break
@@ -482,6 +525,9 @@ private struct NetworkRound: Sendable {
             pending.append((kind, entry))
         }
 
+        try Task.checkCancellation()
+        await onManifestChecked(pending.count)
+
         let downloads = await withTaskGroup(of: (BundleKind, BundleEntry, Download).self) { group in
             for (kind, entry) in pending {
                 group.addTask { (kind, entry, await download(kind, entry)) }
@@ -511,6 +557,7 @@ private struct NetworkRound: Sendable {
             manifest: manifest,
             manifestData: data,
             etag: response.value(forHTTPHeaderField: "ETag"),
+            total: pending.count,
             accepted: accepted,
             rejected: rejected,
             deferred: deferred,

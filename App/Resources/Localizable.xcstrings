@@ -118,6 +118,9 @@
     "%lld / %lld" : {
 
     },
+    "%lld / %lld paket indirildi" : {
+
+    },
     "%lld dakika sonra" : {
       "extractionState" : "manual"
     },
@@ -128,6 +131,9 @@
       "extractionState" : "manual"
     },
     "%lld dk önce" : {
+
+    },
+    "%lld paketten %lld tanesi" : {
 
     },
     "%lld sa %lld dk sonra" : {
@@ -141,6 +147,9 @@
     },
     "%lld saat sonra" : {
       "extractionState" : "manual"
+    },
+    "%lld saniye sonra tekrar denenecek" : {
+
     },
     "%lld vakit açık" : {
 
@@ -222,6 +231,9 @@
 
     },
     "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
+
+    },
+    "Bağlanınca indirme kendiliğinden devam eder." : {
 
     },
     "Başla" : {
@@ -476,6 +488,9 @@
     "Huzur %@ · Verileriniz bu cihazda kalır." : {
 
     },
+    "Huzur hazırlanıyor" : {
+
+    },
     "Huzur · Şehir seçin" : {
 
     },
@@ -612,6 +627,9 @@
 
     },
     "Namaz takibi" : {
+
+    },
+    "Namaz vakitleri ve günlük içerikler indiriliyor. Bu işlem yalnızca ilk açılışta yapılır." : {
 
     },
     "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
@@ -768,6 +786,9 @@
     "Tarihler tahminidir" : {
 
     },
+    "Tekrar dene" : {
+
+    },
     "Telefon sessizdeyken de saat alarmı gibi çalar; bu vakit için ayrıca bildirim gelmez." : {
 
     },
@@ -823,6 +844,9 @@
 
     },
     "Yatsı" : {
+
+    },
+    "Yeniden deneniyor…" : {
 
     },
     "Yeni zikir" : {
@@ -895,6 +919,12 @@
     "İkindi" : {
 
     },
+    "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor." : {
+
+    },
+    "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz." : {
+
+    },
     "İmsak" : {
       "extractionState" : "manual"
     },
@@ -911,6 +941,15 @@
 
     },
     "İmsakiye · %@" : {
+
+    },
+    "İndirme ilerlemesi" : {
+
+    },
+    "İndirme tamamlanamadı" : {
+
+    },
+    "İnternete bağlanın" : {
 
     },
     "İptal" : {
@@ -959,6 +998,9 @@
 
     },
     "Şehrinizi seçmek için dokunun" : {
+
+    },
+    "Şimdi tekrar dene" : {
 
     },
     "Şimdi değil" : {

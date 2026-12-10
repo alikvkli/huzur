@@ -26,16 +26,48 @@ final class HuzurUITests: XCTestCase {
 
         let title = app.staticTexts["remoteBootstrap.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.label, "İnternet bağlantısı bekleniyor")
+        XCTAssertEqual(title.label, "İnternete bağlanın")
         XCTAssertTrue(app.staticTexts[
-            "Huzur ilk açılışta içeriğini bir kez indirir. Bağlantı gelince kendiliğinden devam eder."
+            "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz."
         ].exists)
+        XCTAssertTrue(app.staticTexts["Bağlanınca indirme kendiliğinden devam eder."].exists)
         XCTAssertFalse(app.buttons["Şehri listeden seç"].exists)
 
-        let retry = app.buttons["Tekrar dene"]
+        let retry = app.buttons["remoteBootstrap.retry"]
         XCTAssertTrue(retry.exists)
+        XCTAssertEqual(retry.label, "Tekrar dene")
         retry.tap()
         XCTAssertTrue(title.exists)
+    }
+
+    func testBootstrapLoadingExposesBundleProgressWithoutRetry() {
+        app.launchArguments += ["-uiTestBootstrapState", "loading"]
+        app.launch()
+
+        let title = app.staticTexts["remoteBootstrap.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "Huzur hazırlanıyor")
+        XCTAssertEqual(app.staticTexts["remoteBootstrap.progress"].value as? String, "8 paketten 5 tanesi")
+        XCTAssertFalse(app.buttons["remoteBootstrap.retry"].exists)
+    }
+
+    func testBootstrapServerErrorShowsLiveCountdownAndRetry() {
+        app.launchArguments += ["-uiTestBootstrapState", "error"]
+        app.launch()
+
+        let title = app.staticTexts["remoteBootstrap.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertEqual(title.label, "İndirme tamamlanamadı")
+
+        let countdown = app.staticTexts["remoteBootstrap.countdown"]
+        XCTAssertTrue(countdown.exists)
+        XCTAssertTrue(countdown.label.hasSuffix("saniye sonra tekrar denenecek"))
+        let changes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", countdown.label), object: countdown)
+        XCTAssertEqual(XCTWaiter.wait(for: [changes], timeout: 3), .completed)
+
+        let retry = app.buttons["remoteBootstrap.retry"]
+        XCTAssertTrue(retry.isHittable)
+        XCTAssertEqual(retry.label, "Şimdi tekrar dene")
     }
 
     // MARK: - (a) Onboarding

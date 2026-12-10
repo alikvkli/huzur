@@ -106,7 +106,7 @@ struct RemoteSyncFlowTests {
             )
         }
 
-        func publish(_ bundles: [BundleKind: (data: Data, version: Int)]) {
+        func publish(_ bundles: [BundleKind: (data: Data, version: Int)], etag: String = "\"m1\"") {
             var entries: [BundleKind: BundleEntry] = [:]
             for (kind, bundle) in bundles {
                 entries[kind] = TestBundles.entry(for: bundle.data, version: bundle.version)
@@ -114,10 +114,10 @@ struct RemoteSyncFlowTests {
             }
             let manifest = TestKeys.signedManifest(bundles: entries)
             server.respond(to: TestBundles.manifestPath) { request in
-                if request.value(forHTTPHeaderField: "If-None-Match") == "\"m1\"" {
-                    return .status(304, headers: ["ETag": "\"m1\""])
+                if request.value(forHTTPHeaderField: "If-None-Match") == etag {
+                    return .status(304, headers: ["ETag": etag])
                 }
-                return .ok(manifest, headers: ["ETag": "\"m1\""])
+                return .ok(manifest, headers: ["ETag": etag])
             }
         }
 
@@ -164,6 +164,46 @@ struct RemoteSyncFlowTests {
         let result = await sync.bootstrap()
         #expect(result.updated == [.config])
         #expect(f.manifestRequests == 2)
+    }
+
+    @Test func bootstrapProgressCountsOnlyBundlesThatNeedDownloading() async throws {
+        let f = Fixture()
+        let sync = f.sync()
+        let config = try RemoteFixture.data(.config)
+        f.publish([.config: (config, 1)])
+        #expect(await sync.bootstrap().updated == [.config])
+
+        f.publish([
+            .config: (config, 1),
+            .cities: (try RemoteFixture.data(.cities), 1),
+            .content: (try RemoteFixture.data(.content), 1),
+        ], etag: "\"m2\"")
+        let progress = Mutex<[RemoteConfigClient.BundleProgress]>([])
+        let outcome = await sync.bootstrap { update in progress.withLock { $0.append(update) } }
+        #expect(outcome.updated == [.cities, .content])
+        #expect(progress.withLock { $0 } == [
+            .init(completed: 0, total: 2), .init(completed: 1, total: 2), .init(completed: 2, total: 2),
+        ])
+
+        progress.withLock { $0.removeAll() }
+        let cached = await sync.bootstrap { update in progress.withLock { $0.append(update) } }
+        #expect(cached.status == .notModified)
+        #expect(progress.withLock { $0 } == [.init(completed: 0, total: 0)])
+    }
+
+    @Test func bootstrapProgressDoesNotCountRejectedBundlesAsCompleted() async throws {
+        let f = Fixture()
+        f.publish([
+            .cities: (try RemoteFixture.data(.cities), 1),
+            .content: (try RemoteFixture.data(.content), 1),
+        ])
+        f.server.respond(to: TestBundles.path(.content, 1), with: .ok(Data()))
+
+        let progress = Mutex<[RemoteConfigClient.BundleProgress]>([])
+        let outcome = await f.sync().bootstrap { update in progress.withLock { $0.append(update) } }
+        #expect(outcome.updated == [.cities])
+        #expect(outcome.rejected == [.content: .hashMismatch])
+        #expect(progress.withLock { $0 } == [.init(completed: 0, total: 2), .init(completed: 1, total: 2)])
     }
 
     @Test("Ön plan: her açılışta manifest koşullu istekle denetlenir")
