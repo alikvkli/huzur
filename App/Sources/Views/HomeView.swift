@@ -280,12 +280,19 @@ struct HomeView: View {
     @ViewBuilder
     private func greetingSuggestion(now: Date) -> some View {
         if model.remote.flags.greetings, model.remote.flags.greetingSuggestions,
-           let category = GreetingFeed(bundle: model.remote.greetings, now: now).suggestedCategory {
-            GreetingSuggestionRow(isFriday: category == "cuma", atmosphere: atmosphere) {
+           let (category, name) = suggestedGreeting(now: now) {
+            GreetingSuggestionRow(categoryName: name, atmosphere: atmosphere) {
                 openGreetings(category)
             }
             .padding(.top, 20)
         }
+    }
+
+    private func suggestedGreeting(now: Date) -> (key: String, name: String)? {
+        let feed = GreetingFeed(bundle: model.remote.greetings, now: now)
+        guard let key = feed.suggestedCategory,
+              let name = feed.categories.first(where: { $0.key == key })?.name else { return nil }
+        return (key, name)
     }
 
     private func heroSection(next: (prayer: Prayer, date: Date), now: Date) -> some View {
