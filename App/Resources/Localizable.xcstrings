@@ -305,6 +305,9 @@
     "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
 
     },
+    "Destek" : {
+
+    },
     "Değiştir" : {
 
     },
@@ -329,6 +332,9 @@
     "Düzenle" : {
 
     },
+    "emrahddd, Freesound, CC0" : {
+
+    },
     "Evet" : {
 
     },
@@ -338,7 +344,7 @@
     "Ezan (kısa)" : {
       "extractionState" : "manual"
     },
-    "Ezan sesi: emrahddd, Freesound, CC0" : {
+    "Ezan sesi" : {
 
     },
     "Favoriler" : {
@@ -366,6 +372,12 @@
 
     },
     "Geri al" : {
+
+    },
+    "Gizlilik" : {
+
+    },
+    "Gizlilik politikası" : {
 
     },
     "Görsel olarak paylaş" : {
@@ -417,6 +429,9 @@
       "extractionState" : "manual"
     },
     "Günün hadisi bildirim saati" : {
+
+    },
+    "Hakkında" : {
 
     },
     "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {
@@ -473,13 +488,13 @@
     "Huzur · Şehir seçin" : {
 
     },
-    "Huzur %@ · Verileriniz bu cihazda kalır." : {
-
-    },
     "Huzur hazırlanıyor" : {
 
     },
     "Huzur'un yeni bir sürümü var." : {
+
+    },
+    "İçerik" : {
 
     },
     "İçerik bekleniyor" : {
@@ -556,6 +571,12 @@
     },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
+    },
+    "Kaynaklar ve atıflar" : {
+
+    },
+    "Kullanım istatistiği" : {
+
     },
     "Kâbe'nin yakınındasınız" : {
 
@@ -684,6 +705,12 @@
 
     },
     "Namaz vakitleri ve günlük içerikler indiriliyor. Bu işlem yalnızca ilk açılışta yapılır." : {
+
+    },
+    "Sürüm %@ (%@)" : {
+
+    },
+    "Verileriniz bu cihazda kalır." : {
 
     },
     "Öğle" : {
