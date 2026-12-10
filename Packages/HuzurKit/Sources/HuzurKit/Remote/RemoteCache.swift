@@ -80,12 +80,15 @@ public struct RemoteCache: Sendable {
         self.directory = directory
     }
 
-    /// App Group kapsayıcısındaki `RemoteConfig/` önbelleği; kapsayıcıya erişilemezse `nil`.
+    /// App Group kapsayıcısındaki `RemoteConfig/` önbelleği. Kapsayıcıya erişilemezse (ör. imzasız
+    /// simülatör derlemesi) sürecin kendi Application Support klasörüne düşer; gömülü varsayılan
+    /// olmadığından önbelleksiz kalmak uygulamayı bekleme ekranında kilitlerdi (#124).
     public static func appGroup(identifier: String = SettingsStore.appGroup) -> RemoteCache? {
-        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier) else {
-            return nil
-        }
-        return RemoteCache(directory: container.appendingPathComponent(directoryName, isDirectory: true))
+        let fileManager = FileManager.default
+        let base = fileManager.containerURL(forSecurityApplicationGroupIdentifier: identifier)
+            ?? fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        guard let base else { return nil }
+        return RemoteCache(directory: base.appendingPathComponent(directoryName, isDirectory: true))
     }
 
     // MARK: - Yollar
