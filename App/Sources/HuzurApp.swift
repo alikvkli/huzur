@@ -29,7 +29,7 @@ struct HuzurApp: App {
                 .onChange(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
                         Task {
-                            // Yerel plan önce; uzak tur 6 sa eşiği ve geri çekilmeyle (RC-FR-060, 064).
+                            // Yerel plan önce; uzak tur her açılışta, başarısızlıkta geri çekilmeyle (RC-FR-060, 064).
                             await model.handleForeground()
                         }
                     }
