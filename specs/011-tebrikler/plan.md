@@ -15,7 +15,7 @@ Panel görsel ya da video yükler → API işler (üstveri silme; iki boy JPEG y
 ### App
 - `Views/Greetings/GreetingsView.swift`: dikey `ScrollView` + `.scrollTargetBehavior(.paging)`, `LazyVStack`.
 - `Views/Greetings/GreetingPage.swift`: baskın renk, küçük → tam boy, iki parmakla yakınlaştırma, eylem sütunu.
-- `Views/Greetings/GreetingVideoView.swift`: `AVPlayer` + `AVPlayerLooper`, sessiz başlar (`.ambient` oturum), görünürlüğe göre oynat/durdur; sonraki video için kısa `preferredForwardBufferDuration`. Düşük Veri Modu `NWPathMonitor.isConstrained`, otomatik oynatma ayarı `UIAccessibility.isVideoAutoplayEnabled`.
+- `Views/Greetings/GreetingVideoView.swift`: `AVPlayer` + `AVPlayerLooper`, sessiz başlar (`.ambient` oturum), görünürlüğe göre oynat/durdur; sonraki video için kısa `preferredForwardBufferDuration`. Düşük Veri Modu (`NWPathMonitor.isConstrained`) yalnızca önden indirmeyi kapatır; otomatik oynatma ayarı `UIAccessibility.isVideoAutoplayEnabled`.
 - `Views/Greetings/GreetingCategoryMenu.swift`: şehir seçicideki kapsül deseni + `Menu`.
 - Liquid Glass: `glassEffect` (iOS 26+); eski sürümlerde ve Saydamlığı Azalt açıkken malzeme/düz zemin.
 - Paylaş: `ShareLink` ile dosya URL'i. İndir: `PHPhotoLibrary` (`.addOnly`) ile dosyadan resim ya da video olarak ekleme; `NSPhotoLibraryAddUsageDescription`.

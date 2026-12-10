@@ -18,8 +18,12 @@ final class TebriklerUITests: XCTestCase {
         let sound = app.buttons["greetings.sound"]
         XCTAssertTrue(sound.waitForExistence(timeout: 5), "Video kendiliğinden oynamalı")
         XCTAssertEqual(sound.label, "Sesi aç")
+        let indicator = app.buttons["greetings.soundIndicator"]
+        XCTAssertTrue(indicator.waitForExistence(timeout: 3), "Sessiz oynatma göstergesi görünmeli")
+        XCTAssertEqual(indicator.label, "Sesi aç")
         sound.tap()
         XCTAssertEqual(sound.label, "Sesi kapat")
+        XCTAssertEqual(indicator.label, "Sesi kapat")
         attach(app, "2-video")
 
         // Videoda eylem düğmeleri ses katmanının üstünde kalır.
@@ -44,17 +48,14 @@ final class TebriklerUITests: XCTestCase {
     }
 
     @MainActor
-    func testLowDataModeShowsPosterAndPlayButton() throws {
+    func testLowDataModeStillAutoplays() throws {
         let app = try launch(extra: ["-uiTestGreetingsLowData"])
         XCTAssertTrue(caption(app, "Örnek tebrik 1").waitForExistence(timeout: 10))
         app.swipeUp()
-        let play = app.buttons["greetings.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 5), "Düşük Veri Modu'nda oynat düğmesi görünmeli")
-        XCTAssertFalse(app.buttons["greetings.sound"].exists)
+        XCTAssertTrue(app.buttons["greetings.sound"].waitForExistence(timeout: 5),
+                      "Düşük Veri Modu'nda da video kendiliğinden oynamalı")
+        XCTAssertFalse(app.buttons["greetings.play"].exists)
         attach(app, "5-dusuk-veri")
-
-        play.tap()
-        XCTAssertTrue(app.buttons["greetings.sound"].waitForExistence(timeout: 5))
     }
 
     @MainActor
