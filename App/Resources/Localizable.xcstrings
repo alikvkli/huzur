@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "/ %lld" : {
+
+    },
+    "/ %lld · %lld. tur" : {
+
+    },
+    "%@ · %@" : {
+
+    },
+    "%@ · Kerahat vakti başladı." : {
+      "extractionState" : "manual"
+    },
     "%@ %@" : {
 
     },
@@ -10,22 +22,10 @@
     "%@ için 0 ile 99999 arasında bir sayı girin." : {
 
     },
-    "%@ kaza sayısı" : {
-
-    },
-    "%@ metnini paylaş" : {
-
-    },
     "%@ vakti" : {
 
     },
     "%@ vaktine %lld dakika kaldı" : {
-      "extractionState" : "manual"
-    },
-    "%@ · %@" : {
-
-    },
-    "%@ · Kerahat vakti başladı." : {
       "extractionState" : "manual"
     },
     "%@, %@" : {
@@ -112,26 +112,23 @@
     "%@: 1 azaldı" : {
 
     },
-    "%@: 1 azaldı ·" : {
-
-    },
     "%lld / %lld" : {
 
     },
     "%lld / %lld paket indirildi" : {
 
     },
-    "%lld dakika sonra" : {
-      "extractionState" : "manual"
-    },
     "%lld dakika önce" : {
 
     },
-    "%lld dk sonra" : {
+    "%lld dakika sonra" : {
       "extractionState" : "manual"
     },
     "%lld dk önce" : {
 
+    },
+    "%lld dk sonra" : {
+      "extractionState" : "manual"
     },
     "%lld paketten %lld tanesi" : {
 
@@ -154,19 +151,19 @@
     "%lld vakit açık" : {
 
     },
-    "/ %lld" : {
-
-    },
-    "/ %lld · %lld. tur" : {
-
-    },
     "1 dakikadan az" : {
       "extractionState" : "manual"
+    },
+    "7 gün" : {
+
     },
     "30 gün" : {
 
     },
-    "7 gün" : {
+    "Açık" : {
+
+    },
+    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
 
     },
     "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
@@ -221,16 +218,7 @@
     "Ayarlar'ı aç" : {
 
     },
-    "Ayet" : {
-
-    },
     "Ayrıntılar" : {
-
-    },
-    "Açık" : {
-
-    },
-    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
 
     },
     "Bağlanınca indirme kendiliğinden devam eder." : {
@@ -263,16 +251,13 @@
     "Bildirimler kapalı. Vakit bildirimlerini almak için Ayarlar'dan izin verin." : {
 
     },
-    "Bildirimler yakında duracak" : {
-      "extractionState" : "manual"
-    },
     "Bildirimler şu an kapalı. Açmak isterseniz telefonunuzun Ayarlar uygulamasından açabilirsiniz." : {
 
     },
-    "Bildirimlere izin ver" : {
-
+    "Bildirimler yakında duracak" : {
+      "extractionState" : "manual"
     },
-    "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur." : {
+    "Bildirimlere izin ver" : {
 
     },
     "Bilinmiyor" : {
@@ -291,6 +276,9 @@
 
     },
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz." : {
+
+    },
+    "bugün" : {
 
     },
     "Bugün, %@" : {
@@ -317,10 +305,10 @@
     "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
 
     },
-    "Devam et" : {
+    "Değiştir" : {
 
     },
-    "Değiştir" : {
+    "Devam et" : {
 
     },
     "Diyanet" : {
@@ -329,13 +317,13 @@
     "Dokunsal geri bildirim" : {
 
     },
+    "Dün, %@" : {
+
+    },
     "Durdur" : {
 
     },
     "Duyuruyu kapat" : {
-
-    },
-    "Dün, %@" : {
 
     },
     "Düzenle" : {
@@ -349,6 +337,9 @@
     },
     "Ezan (kısa)" : {
       "extractionState" : "manual"
+    },
+    "Ezan sesi: emrahddd, Freesound, CC0" : {
+
     },
     "Favoriler" : {
 
@@ -365,16 +356,16 @@
     "Favorilere ekle, %@" : {
 
     },
-    "Geri" : {
-
-    },
-    "Geri al" : {
-
-    },
     "Geçici izin" : {
 
     },
     "Geçici İzin" : {
+
+    },
+    "Geri" : {
+
+    },
+    "Geri al" : {
 
     },
     "Görseli paylaş" : {
@@ -398,20 +389,14 @@
     "Güneş doğdu" : {
       "extractionState" : "manual"
     },
-    "Günün Ayeti" : {
-      "extractionState" : "manual"
-    },
-    "Günün Duası" : {
-      "extractionState" : "manual"
-    },
-    "Günün Hadisi" : {
-      "extractionState" : "manual"
-    },
     "Günün altı vaktini ve sıradakini gösterir." : {
 
     },
     "Günün ayeti" : {
 
+    },
+    "Günün Ayeti" : {
+      "extractionState" : "manual"
     },
     "Günün ayeti bildirim saati" : {
 
@@ -422,13 +407,16 @@
     "Günün ayeti ve hadisi" : {
 
     },
+    "Günün Duası" : {
+      "extractionState" : "manual"
+    },
     "Günün hadisi" : {
 
     },
-    "Günün hadisi bildirim saati" : {
-
+    "Günün Hadisi" : {
+      "extractionState" : "manual"
     },
-    "Hadis" : {
+    "Günün hadisi bildirim saati" : {
 
     },
     "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez." : {
@@ -443,19 +431,16 @@
     "Hayır" : {
 
     },
-    "Hedef %lld" : {
+    "Hedef (isteğe bağlı)" : {
 
     },
-    "Hedef (isteğe bağlı)" : {
+    "Hedef %lld" : {
 
     },
     "Hedef yok" : {
 
     },
     "Hedefe ulaşıldı" : {
-
-    },
-    "Henüz Sorulmadı" : {
 
     },
     "Henüz favorilere ayet veya hadis eklemediniz." : {
@@ -470,6 +455,9 @@
     "Henüz sorulmadı" : {
 
     },
+    "Henüz Sorulmadı" : {
+
+    },
     "Her gün bir ayet, meali ve künyesiyle." : {
 
     },
@@ -479,10 +467,10 @@
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
 
     },
-    "Ezan sesi: emrahddd, Freesound, CC0" : {
+    "Huzur" : {
 
     },
-    "Huzur" : {
+    "Huzur · Şehir seçin" : {
 
     },
     "Huzur %@ · Verileriniz bu cihazda kalır." : {
@@ -491,17 +479,86 @@
     "Huzur hazırlanıyor" : {
 
     },
-    "Huzur · Şehir seçin" : {
+    "Huzur'un yeni bir sürümü var." : {
 
     },
-    "Huzur'un yeni bir sürümü var." : {
+    "İçerik bekleniyor" : {
+
+    },
+    "İftar" : {
+      "extractionState" : "manual"
+    },
+    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
+
+    },
+    "İftar vakti" : {
+      "extractionState" : "manual"
+    },
+    "İkindi" : {
+
+    },
+    "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor." : {
+
+    },
+    "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz." : {
+
+    },
+    "İmsak" : {
+      "extractionState" : "manual"
+    },
+    "İmsak vakti" : {
+      "extractionState" : "manual"
+    },
+    "İmsak'tan %lld dk önce" : {
+
+    },
+    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz." : {
+
+    },
+    "İmsakiye" : {
+
+    },
+    "İmsakiye · %@" : {
+
+    },
+    "İndirme ilerlemesi" : {
+
+    },
+    "İndirme tamamlanamadı" : {
+
+    },
+    "İnternete bağlanın" : {
+
+    },
+    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
+
+    },
+    "İptal" : {
 
     },
     "ISNA" : {
 
     },
+    "İstanbul · 13:00" : {
+
+    },
+    "İzin" : {
+
+    },
+    "İzin kapalı" : {
+
+    },
+    "İzin ver" : {
+
+    },
+    "İzin Verildi" : {
+
+    },
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
+    },
+    "Kâbe'nin yakınındasınız" : {
+
     },
     "Kalan kaza sayısı" : {
 
@@ -527,52 +584,28 @@
     "Kaza sayısını düzenler" : {
 
     },
+    "Kerahat vakitlerinin başlangıcında sessiz bir bildirim gönderir." : {
+      "extractionState" : "manual"
+    },
+    "Kerahat vakti" : {
+      "extractionState" : "manual"
+    },
     "Kerahat vakti · bitişe %lld dk" : {
       "extractionState" : "manual"
     },
     "Kerahat vakti bildirimi" : {
       "extractionState" : "manual"
     },
-    "Kerahat vakitlerinin başlangıcında sessiz bir bildirim gönderir." : {
-      "extractionState" : "manual"
-    },
-    "Yaklaşık %lld dakika sürer." : {
-      "extractionState" : "manual"
-    },
-    "Kerahat vakti" : {
-      "extractionState" : "manual"
-    },
     "Kilit ekranı" : {
-
-    },
-    "Konum" : {
-
-    },
-    "Konum alınamadı. Şehir seçerek devam edebilirsiniz." : {
-
-    },
-    "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz." : {
-
-    },
-    "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz." : {
-
-    },
-    "Konumumu kullan" : {
-
-    },
-    "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {
-
-    },
-    "Kâbe'nin yakınındasınız" : {
 
     },
     "Kıble" : {
 
     },
-    "Kıble arkanızda" : {
+    "Kıble açısı %lld derece" : {
 
     },
-    "Kıble açısı %lld derece" : {
+    "Kıble arkanızda" : {
 
     },
     "Kıble ekranının kaç kez açıldığı" : {
@@ -599,16 +632,31 @@
     "Kıldım" : {
 
     },
-    "Kısa Süreli İzin" : {
+    "Kısa süreli izin" : {
 
     },
-    "Kısa süreli izin" : {
+    "Kısa Süreli İzin" : {
 
     },
     "Kısıtlı" : {
 
     },
-    "MWL" : {
+    "Konum" : {
+
+    },
+    "Konum alınamadı. Şehir seçerek devam edebilirsiniz." : {
+
+    },
+    "Konum izni kapalı. Dilerseniz konum izni olmadan şehir seçerek devam edebilirsiniz." : {
+
+    },
+    "Konum izni verilmedi. Şehir listesinden seçim yapabilirsiniz." : {
+
+    },
+    "Konumumu kullan" : {
+
+    },
+    "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {
 
     },
     "Manyetik kuzeye göre" : {
@@ -623,28 +671,47 @@
     "Mısır" : {
 
     },
+    "MWL" : {
+
+    },
     "Namaz işaretleri ve kaza sayıları silinecek." : {
 
     },
     "Namaz takibi" : {
 
     },
+    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
+
+    },
     "Namaz vakitleri ve günlük içerikler indiriliyor. Bu işlem yalnızca ilk açılışta yapılır." : {
 
     },
-    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
+    "Öğle" : {
 
     },
     "Okumak için dokunun" : {
 
     },
+    "Önceki gün" : {
+
+    },
+    "Örnek bildirim: %@ vakti, %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Örnek bildirim: %1$@ vakti, %2$@"
+          }
+        }
+      }
+    },
     "Paylaş" : {
 
     },
-    "Planlı bildirim" : {
+    "Planı şimdi yenile" : {
 
     },
-    "Planı şimdi yenile" : {
+    "Planlı bildirim" : {
 
     },
     "Pusula doğruluğu güvenilmez" : {
@@ -657,9 +724,6 @@
 
     },
     "Pusula hazırlanıyor" : {
-
-    },
-    "Ra'd 13:28" : {
 
     },
     "Ramazan" : {
@@ -713,12 +777,6 @@
     "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
 
     },
-    "Ses" : {
-
-    },
-    "Sessiz" : {
-
-    },
     "Seçili şehir: %@" : {
 
     },
@@ -728,28 +786,55 @@
     "Seçtiğiniz saatte her gün bir ayet ve bir hadis, meali ve künyesiyle gelir." : {
 
     },
+    "Şehir" : {
+
+    },
+    "Şehir listesinden seçin" : {
+
+    },
+    "Şehir seçin" : {
+
+    },
+    "Şehir ya da plaka" : {
+
+    },
+    "Şehir: %@" : {
+
+    },
+    "Şehri değiştir" : {
+
+    },
+    "Şehri değiştirmek için dokunun" : {
+
+    },
+    "Şehri listeden seç" : {
+
+    },
+    "Şehrinizi seçin" : {
+
+    },
+    "Şehrinizi seçmek için dokunun" : {
+
+    },
+    "Ses" : {
+
+    },
+    "Sessiz" : {
+
+    },
     "Sil" : {
 
     },
+    "şimdi" : {
+
+    },
+    "Şimdi değil" : {
+
+    },
+    "Şimdi tekrar dene" : {
+
+    },
     "Sistem sesi" : {
-
-    },
-    "Son 30 gün" : {
-
-    },
-    "Son 7 gün" : {
-
-    },
-    "Son planlanan" : {
-
-    },
-    "Sonraki gün" : {
-
-    },
-    "Sonuçlar" : {
-
-    },
-    "Sorun giderme" : {
 
     },
     "Sıfırla" : {
@@ -775,6 +860,24 @@
       }
     },
     "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür." : {
+
+    },
+    "Son 7 gün" : {
+
+    },
+    "Son 30 gün" : {
+
+    },
+    "Son planlanan" : {
+
+    },
+    "Sonraki gün" : {
+
+    },
+    "Sonuçlar" : {
+
+    },
+    "Sorun giderme" : {
 
     },
     "Tamam" : {
@@ -813,6 +916,9 @@
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
 
     },
+    "Ümmü'l-Kurâ" : {
+
+    },
     "Uygulamanın kaç kez açıldığı" : {
 
     },
@@ -843,16 +949,19 @@
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
 
     },
-    "Yatsı" : {
-
+    "Yaklaşık %lld dakika sürer." : {
+      "extractionState" : "manual"
     },
-    "Yeniden deneniyor…" : {
+    "Yatsı" : {
 
     },
     "Yeni zikir" : {
 
     },
     "Yeni zikir ekle" : {
+
+    },
+    "Yeniden deneniyor…" : {
 
     },
     "Yok" : {
@@ -880,133 +989,6 @@
 
     },
     "Zikri seçer" : {
-
-    },
-    "bugün" : {
-
-    },
-    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
-
-    },
-    "Önceki gün" : {
-
-    },
-    "Örnek bildirim: %@ vakti, %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Örnek bildirim: %1$@ vakti, %2$@"
-          }
-        }
-      }
-    },
-    "Öğle" : {
-
-    },
-    "Ümmü'l-Kurâ" : {
-
-    },
-    "İftar" : {
-      "extractionState" : "manual"
-    },
-    "İftar bildirimi, Akşam vakti bildiriminin Ramazan'daki metnidir." : {
-
-    },
-    "İftar vakti" : {
-      "extractionState" : "manual"
-    },
-    "İkindi" : {
-
-    },
-    "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor." : {
-
-    },
-    "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz." : {
-
-    },
-    "İmsak" : {
-      "extractionState" : "manual"
-    },
-    "İmsak vakti" : {
-      "extractionState" : "manual"
-    },
-    "İmsak'tan %lld dk önce" : {
-
-    },
-    "İmsak'tan 45 dakika önce hatırlatılır. Ayarlar'dan değiştirebilirsiniz." : {
-
-    },
-    "İmsakiye" : {
-
-    },
-    "İmsakiye · %@" : {
-
-    },
-    "İndirme ilerlemesi" : {
-
-    },
-    "İndirme tamamlanamadı" : {
-
-    },
-    "İnternete bağlanın" : {
-
-    },
-    "İptal" : {
-
-    },
-    "İstanbul · 13:00" : {
-
-    },
-    "İzin" : {
-
-    },
-    "İzin Verildi" : {
-
-    },
-    "İzin kapalı" : {
-
-    },
-    "İzin ver" : {
-
-    },
-    "Şehir" : {
-
-    },
-    "Şehir listesinden seçin" : {
-
-    },
-    "Şehir seçin" : {
-
-    },
-    "Şehir ya da plaka" : {
-
-    },
-    "Şehir: %@" : {
-
-    },
-    "Şehri değiştir" : {
-
-    },
-    "Şehri değiştirmek için dokunun" : {
-
-    },
-    "Şehri listeden seç" : {
-
-    },
-    "Şehrinizi seçin" : {
-
-    },
-    "Şehrinizi seçmek için dokunun" : {
-
-    },
-    "Şimdi tekrar dene" : {
-
-    },
-    "Şimdi değil" : {
-
-    },
-    "şimdi" : {
 
     }
   },
