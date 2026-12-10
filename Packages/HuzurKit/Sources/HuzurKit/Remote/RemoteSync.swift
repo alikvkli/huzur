@@ -3,12 +3,15 @@ import os
 
 /// Ön plan yenileme eşiği ve ardışık başarısızlıkta geri çekilme (RC-FR-060, RC-FR-064).
 ///
-/// - Başarılı denetimden sonra bir sonraki ön plan turu en erken 6 saat sonra.
-/// - Ardışık başarısızlıklarda son denemeden itibaren 6 sa → 12 sa → 24 sa (üst sınır).
+/// - Başarılı denetimden sonra her ön plana gelişte tur yapılır (eşik yok). Manifest koşullu
+///   istekle (ETag → 304) alındığından değişiklik yokken tur birkaç yüz bayttır; panelde açılıp
+///   kapatılan özellikler uygulama bir sonraki açılışında yansır. Arka plan görevi ayrıca çalışır.
+/// - Ardışık başarısızlıklarda son denemeden itibaren 15 dk → 30 dk → 1 sa … (üst sınır 6 sa).
 /// - Saat geriye alınmışsa (referans gelecekteyse) tur beklenmeden yapılır.
 public struct RemoteSyncSchedule: Codable, Sendable, Equatable {
-    public static let foregroundInterval: TimeInterval = 6 * 3600
-    public static let maxBackoff: TimeInterval = 24 * 3600
+    public static let foregroundInterval: TimeInterval = 0
+    public static let failureBaseInterval: TimeInterval = 15 * 60
+    public static let maxBackoff: TimeInterval = 6 * 3600
 
     public var lastAttemptAt: Date?
     public var lastSuccessAt: Date?
@@ -20,11 +23,11 @@ public struct RemoteSyncSchedule: Codable, Sendable, Equatable {
         self.consecutiveFailures = consecutiveFailures
     }
 
-    /// Ardışık başarısızlık sayısına göre bekleme: 0–1 → 6 sa, 2 → 12 sa, 3+ → 24 sa.
+    /// Ardışık başarısızlık sayısına göre bekleme: 0 → yok, 1 → 15 dk, 2 → 30 dk, … üst sınır 6 sa.
     public var waitInterval: TimeInterval {
-        guard consecutiveFailures > 1 else { return Self.foregroundInterval }
-        let exponent = min(consecutiveFailures - 1, 8)
-        return min(Self.foregroundInterval * pow(2, Double(exponent)), Self.maxBackoff)
+        guard consecutiveFailures > 0 else { return Self.foregroundInterval }
+        let exponent = min(consecutiveFailures - 1, 16)
+        return min(Self.failureBaseInterval * pow(2, Double(exponent)), Self.maxBackoff)
     }
 
     /// Sonraki ön plan turunun en erken zamanı; hiç tur yapılmadıysa `nil` (hemen).
@@ -87,7 +90,7 @@ public struct UserDefaultsRemoteSyncStateStore: RemoteSyncStateStore {
 /// Uzak yapılandırma turunu ve metrik gönderimini çalışma zamanına bağlayan koordinatör (RC-FR-060…064).
 ///
 /// - Taban adres boşsa ilgili istemci hiç kurulmaz: hiçbir istek yapılmaz.
-/// - Ön plan tetiği 6 sa eşiğine ve geri çekilmeye uyar; arka plan görevi (≈12 sa) eşiksiz çalışır.
+/// - Ön plan tetiği her açılışta çalışır, yalnızca başarısızlık geri çekilmesine uyar; arka plan görevi (≈12 sa) eşiksiz çalışır.
 /// - Metrik gönderimi yenileme turundan sonra denenir; `config.flags.metrics` ve kullanıcı ayarı ikisi de açık olmalıdır.
 /// - Çağıran görev iptal edilirse süren uzak tur iptal edilir (RC-FR-061).
 public actor RemoteSync {

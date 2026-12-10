@@ -18,6 +18,7 @@ final class TestClock: Sendable {
     init(_ date: Date) { current = Mutex(date) }
     var now: Date { current.withLock { $0 } }
     func advance(hours: Double) { current.withLock { $0 = $0.addingTimeInterval(hours * 3600) } }
+    func advance(minutes: Double) { advance(hours: minutes / 60) }
 }
 
 @Suite("RemoteSync: eşik ve geri çekilme (RC-T30, RC-FR-060, 064)")
@@ -30,28 +31,27 @@ struct RemoteSyncScheduleTests {
         #expect(RemoteSyncSchedule().nextEligibleDate == nil)
     }
 
-    @Test("Başarıdan sonra 6 saat dolmadan tur yapılmaz")
-    func sixHourThreshold() {
+    @Test("Başarıdan sonra her ön plana gelişte tur yapılır")
+    func noThresholdAfterSuccess() {
         var s = RemoteSyncSchedule()
         s.recordSuccess(at: t0)
-        #expect(!s.isDue(at: t0.addingTimeInterval(5 * 3600 + 3599)))
-        #expect(s.isDue(at: t0.addingTimeInterval(6 * 3600)))
+        #expect(s.isDue(at: t0))
+        #expect(s.isDue(at: t0.addingTimeInterval(1)))
     }
 
-    @Test("Ardışık başarısızlıkta 6 → 12 → 24 sa, üst sınır 24 sa")
+    @Test("Ardışık başarısızlıkta 15 dk → 30 dk → 1 sa, üst sınır 6 sa")
     func exponentialBackoff() {
         var s = RemoteSyncSchedule()
         s.recordFailure(at: t0)
+        #expect(s.waitInterval == 15 * 60)
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 30 * 60)
+        s.recordFailure(at: t0)
+        #expect(s.waitInterval == 3600)
+        for _ in 0..<10 { s.recordFailure(at: t0) }
         #expect(s.waitInterval == 6 * 3600)
-        s.recordFailure(at: t0)
-        #expect(s.waitInterval == 12 * 3600)
-        s.recordFailure(at: t0)
-        #expect(s.waitInterval == 24 * 3600)
-        s.recordFailure(at: t0)
-        s.recordFailure(at: t0)
-        #expect(s.waitInterval == 24 * 3600)
-        #expect(!s.isDue(at: t0.addingTimeInterval(23 * 3600)))
-        #expect(s.isDue(at: t0.addingTimeInterval(24 * 3600)))
+        #expect(!s.isDue(at: t0.addingTimeInterval(6 * 3600 - 1)))
+        #expect(s.isDue(at: t0.addingTimeInterval(6 * 3600)))
     }
 
     @Test("Başarı geri çekilmeyi sıfırlar")
@@ -61,7 +61,7 @@ struct RemoteSyncScheduleTests {
         s.recordFailure(at: t0)
         s.recordSuccess(at: t0)
         #expect(s.consecutiveFailures == 0)
-        #expect(s.waitInterval == 6 * 3600)
+        #expect(s.waitInterval == 0)
     }
 
     @Test("Saat geriye alınırsa tur beklenmez")
@@ -166,7 +166,7 @@ struct RemoteSyncFlowTests {
         #expect(f.manifestRequests == 2)
     }
 
-    @Test("Ön plan: başarılı turdan sonra 6 sa içinde ikinci istek yapılmaz, sonra yapılır")
+    @Test("Ön plan: her açılışta manifest koşullu istekle denetlenir")
     func foregroundThreshold() async {
         let f = Fixture()
         f.publish([.config: (TestBundles.config(qibla: false), 2)])
@@ -178,19 +178,14 @@ struct RemoteSyncFlowTests {
         #expect(f.manifestRequests == 1)
         #expect(EffectiveRemoteConfig.load(cache: f.cache, verifier: TestKeys.verifier).flags.qibla == false)
 
-        f.clock.advance(hours: 5)
-        let second = await sync.run(trigger: .foreground, metricsEnabled: false)
-        #expect(second == .notDue(next: Date(timeIntervalSince1970: 1_796_720_400 + 6 * 3600)))
-        #expect(f.manifestRequests == 1)
-
-        f.clock.advance(hours: 1)
+        f.clock.advance(minutes: 1)
         let third = await sync.run(trigger: .foreground, metricsEnabled: false)
         guard case .ran(let notModified) = third else { Issue.record("Tur çalışmadı: \(third)"); return }
         #expect(notModified.status == .notModified)
         #expect(f.manifestRequests == 2)
     }
 
-    @Test("Ön plan: ardışık başarısızlıkta 6 → 12 sa geri çekilme")
+    @Test("Ön plan: ardışık başarısızlıkta 15 → 30 dk geri çekilme")
     func foregroundBackoff() async {
         let f = Fixture()
         f.server.respond(to: TestBundles.manifestPath, with: .failure(.notConnectedToInternet))
@@ -200,20 +195,20 @@ struct RemoteSyncFlowTests {
         #expect(f.manifestRequests == 1)
         #expect(await sync.currentSchedule.consecutiveFailures == 1)
 
-        f.clock.advance(hours: 5.9)
+        f.clock.advance(minutes: 14)
         #expect(await sync.run(trigger: .foreground, metricsEnabled: false) != .disabled)
         #expect(f.manifestRequests == 1)
 
-        f.clock.advance(hours: 0.1)
+        f.clock.advance(minutes: 1)
         _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 2)
         #expect(await sync.currentSchedule.consecutiveFailures == 2)
 
-        f.clock.advance(hours: 11)
+        f.clock.advance(minutes: 29)
         _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 2)
 
-        f.clock.advance(hours: 1)
+        f.clock.advance(minutes: 1)
         _ = await sync.run(trigger: .foreground, metricsEnabled: false)
         #expect(f.manifestRequests == 3)
         #expect(f.state.load().consecutiveFailures == 3)

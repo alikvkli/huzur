@@ -69,11 +69,11 @@ Anayasa I'in 2026-12-08 revizyonu buna iki dar kapı açar: (1) kendi CDN'imizde
 - **RC-FR-056** Metrik ucu `{API_BASE_URL}/public/v1/metrics` biçimindedir (sözleşme §4); `API_BASE_URL` yalnızca xcconfig → `Info.plist` anahtarıdır (RC-FR-001). Metrik istemcisi `RemoteConfigClient` ile aynı anonim oturum kurallarını (RC-FR-002) uygular.
 
 ### Çalışma zamanı ve bütçe
-- **RC-FR-060** Yenileme iki noktada tetiklenir: (a) uygulama ön plana geldiğinde, son başarılı denetimden en az 6 saat geçmişse; (b) mevcut `BackgroundRefresh` (`com.huzur.app.refresh`) görevinde, bildirim yeniden planlamasından **sonra** ve ondan bağımsız. Metrik gönderimi aynı noktalarda, yenileme turundan sonra denenir.
+- **RC-FR-060** Yenileme iki noktada tetiklenir: (a) uygulama ön plana geldiğinde, her açılışta (eşik yok; manifest koşullu istekle alınır, değişiklik yoksa 304); (b) mevcut `BackgroundRefresh` (`com.huzur.app.refresh`) görevinde, bildirim yeniden planlamasından **sonra** ve ondan bağımsız. Metrik gönderimi aynı noktalarda, yenileme turundan sonra denenir.
 - **RC-FR-061** Arka plan görevinin süresi dolarsa (`expirationHandler`) uzak tur iptal edilir; bildirim yeniden planlaması önce bittiği için etkilenmez.
 - **RC-FR-062** Düşük Güç ve Düşük Veri modlarında ilk indirme ve sonraki yenilemeler manifesti ve gerekli paketleri indirir. Bu modlarda metrik gönderimi ertelenir.
 - **RC-FR-063** Tek bir tur aynı anda yalnızca bir kez çalışır (aktör); eşzamanlı tetikler aynı turu bekler.
-- **RC-FR-064** Ardışık başarısızlıklarda bir sonraki ön plan denemesi üstel geri çekilmeyle ertelenir (6 sa → 12 sa → 24 sa üst sınır).
+- **RC-FR-064** Ardışık başarısızlıklarda bir sonraki ön plan denemesi üstel geri çekilmeyle ertelenir (15 dk → 30 dk → 1 sa …, üst sınır 6 sa).
 
 ### Gizlilik
 - **RC-FR-070** App Privacy etiketi: *Data Not Linked to You* → yalnızca "Usage Data / Product Interaction", izleme yok. Gizlilik politikası metni remote config ve anonim metriği anlatacak şekilde güncellenir (#26).
