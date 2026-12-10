@@ -327,8 +327,8 @@ public actor RemoteConfigClient {
         let result: NetworkRound.Result
         do {
             result = try await withTimeout(timeouts.round) {
-                try await round.run { total in
-                    await self.reportProgress(BundleProgress(completed: 0, total: total))
+                try await round.run { completed, total in
+                    await self.reportProgress(BundleProgress(completed: completed, total: total))
                 }
             }
             try Task.checkCancellation()
@@ -362,7 +362,6 @@ public actor RemoteConfigClient {
                 try cache.storeBundle(accepted.data, kind: accepted.kind, entry: accepted.entry)
                 newIndex.bundles[accepted.kind] = accepted.entry
                 updated.insert(accepted.kind)
-                reportProgress(BundleProgress(completed: updated.count, total: checked.total))
             } catch {
                 deferred.insert(accepted.kind)
             }
@@ -464,7 +463,8 @@ private struct NetworkRound: Sendable {
     let usableKinds: Set<BundleKind>
     let etag: String?
 
-    func run(onManifestChecked: @Sendable (Int) async -> Void) async throws -> Result {
+    /// `onProgress(completed, total)`: manifest denetlenince (0, toplam), sonra her paket indirilip doğrulandıkça.
+    func run(onProgress: @Sendable (Int, Int) async -> Void) async throws -> Result {
         var request = URLRequest(
             url: baseURL.appending(path: "v1/manifest.json"),
             cachePolicy: .reloadIgnoringLocalCacheData,
@@ -479,7 +479,7 @@ private struct NetworkRound: Sendable {
         switch response.statusCode {
         case 304:
             guard etag != nil else { throw RemoteConfigError.invalidResponse }
-            await onManifestChecked(0)
+            await onProgress(0, 0)
             return .notModified
         case 200:
             break
@@ -526,15 +526,20 @@ private struct NetworkRound: Sendable {
         }
 
         try Task.checkCancellation()
-        await onManifestChecked(pending.count)
+        await onProgress(0, pending.count)
 
         let downloads = await withTaskGroup(of: (BundleKind, BundleEntry, Download).self) { group in
             for (kind, entry) in pending {
                 group.addTask { (kind, entry, await download(kind, entry)) }
             }
             var results: [(BundleKind, BundleEntry, Download)] = []
+            var completed = 0
             for await result in group {
                 results.append(result)
+                if case .accepted = result.2 {
+                    completed += 1
+                    await onProgress(completed, pending.count)
+                }
             }
             return results
         }

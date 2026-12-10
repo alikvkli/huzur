@@ -75,20 +75,21 @@ struct RemoteBootstrapView: View {
     private var hint: some View {
         switch state.phase {
         case .loading:
-            if let progress = state.progress {
+            if let progress = state.progress, progress.total > 0 {
                 Text("\(progress.completed) / \(progress.total) paket indirildi")
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.default, value: progress.completed)
                     .accessibilityLabel(Text("İndirme ilerlemesi"))
                     .accessibilityValue(Text("\(progress.total) paketten \(progress.completed) tanesi"))
+                    .accessibilityIdentifier("remoteBootstrap.progress")
+            } else {
+                Text("Sunucuya bağlanılıyor…")
                     .accessibilityIdentifier("remoteBootstrap.progress")
             }
 
         case .waitingForNetwork:
-            HStack(spacing: 8) {
-                Circle()
-                    .frame(width: 6, height: 6)
-                    .accessibilityHidden(true)
-                Text("Bağlanınca indirme kendiliğinden devam eder.")
-            }
+            Text("Bağlanınca indirme kendiliğinden devam eder.")
 
         case .serverError:
             if let retryDate = state.nextRetryDate {
