@@ -35,7 +35,6 @@ struct MetricsClientTests {
             apiBaseURL: stub.baseURL,
             appVersion: AppVersion(major: 1, minor: 2, patch: 0),
             osMajor: 18,
-            timeZone: istanbul,
             session: MetricsStubURLProtocol.makeSession(),
             persistence: persistence
         )
@@ -144,6 +143,16 @@ struct MetricsClientTests {
         #expect(await fixture.client.snapshot.lastAttemptDay == nil)
     }
 
+    @Test("Türkiye'de gece yarısı tamamlanan gün UTC'de gün değişmeden gönderilebilir")
+    func istanbulMidnightMakesPreviousDayEligible() async {
+        let fixture = Self.makeFixture()
+        let midnight = Self.today.addingTimeInterval(-12 * 3_600)
+        let beforeMidnight = midnight.addingTimeInterval(-1)
+        await fixture.client.record(.appOpen, now: beforeMidnight, enabled: true, flagEnabled: true)
+        #expect(await fixture.client.flushIfDue(now: beforeMidnight, enabled: true, flagEnabled: true, isConstrained: false) == .nothingPending)
+        #expect(await fixture.client.flushIfDue(now: midnight, enabled: true, flagEnabled: true, isConstrained: false) == .sent(Self.day("2026-12-07")))
+    }
+
     // MARK: - Kapatma ve Düşük Veri (RC-FR-054, 055, 062, RC-AC-11)
 
     @Test("Ayar kapalıyken istek gitmez, bekleyen sayaçlar silinir, sayım durur")
@@ -186,10 +195,10 @@ struct MetricsClientTests {
 
     // MARK: - Yanıt işleme (RC-FR-053)
 
-    @Test("204 ve 4xx günü siler; 5xx ve ağ hatası saklar", arguments: [
+    @Test("204 ve kalıcı 4xx günü siler; 429, 5xx ve ağ hatası saklar", arguments: [
         (MetricsStubURLProtocol.Reply.status(204), false),
         (.status(400), false),
-        (.status(429), false),
+        (.status(429), true),
         (.status(500), true),
         (.status(503), true),
         (.failure(.notConnectedToInternet), true),
@@ -204,10 +213,11 @@ struct MetricsClientTests {
         #expect(stored.lastAttemptDay == Self.day("2026-12-08"), "Deneme günü her durumda işaretlenir")
     }
 
-    @Test("Saklanan gün ertesi gün yeniden denenir")
-    func retainedDayIsRetried() async {
-        let fixture = await Self.makeFixtureWithYesterday(replies: [.status(500), .status(204)])
+    @Test("Saklanan gün ertesi gün yeniden denenir", arguments: [429, 500])
+    func retainedDayIsRetried(status: Int) async {
+        let fixture = await Self.makeFixtureWithYesterday(replies: [.status(status), .status(204)])
         #expect(await fixture.client.flushIfDue(now: Self.today, enabled: true, flagEnabled: true, isConstrained: false) == .retained(Self.day("2026-12-07")))
+        #expect(await fixture.client.flushIfDue(now: Self.today, enabled: true, flagEnabled: true, isConstrained: false) == .alreadyAttemptedToday)
         #expect(await fixture.client.flushIfDue(now: Self.tomorrow, enabled: true, flagEnabled: true, isConstrained: false) == .sent(Self.day("2026-12-07")))
         #expect(fixture.stub.requests.count == 2)
     }

@@ -69,7 +69,7 @@ Content-Type: application/json
 → 204
 ```
 
-- Gönderim günde en fazla 1 kez, önceki günün sayaçları için. Kullanıcı Ayarlar'dan kapatabilir; `config.flags.metrics = false` iken hiç gönderilmez.
+- Gönderim Türkiye takvimine göre günde en fazla bir kez denenir. Yalnızca tamamlanmış günlerin sayaçları gönderilir. Ağ hatası, `429` veya `5xx` nedeniyle bekleyen gün, saklama süresi içinde sonraki güne kalır. Kullanıcı Ayarlar'dan kapatabilir; `config.flags.metrics = false` iken hiç gönderilmez.
 - Sayaç anahtarları sabit bir izin listesinden gelir (sunucu bilinmeyen anahtarı atar). Değerler 0–1000 aralığına kırpılır.
 - Sunucu isteği yalnızca `(day, appVersion, osMajor, counter)` toplamına ekler; ham istek, IP, User-Agent saklanmaz ve loglanmaz. Kötüye kullanım için Redis tabanlı hız sınırı uygulanır; IP yalnızca bellekte, kısa ömürlü ve tuzlu hash olarak tutulur, kalıcı yazılmaz.
 
@@ -131,9 +131,9 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - `STORAGE_PRIVATE_BUCKET` (`huzur-private`): yalnızca lisans belgeleri. Yayın arşivi tutulmaz (§7.2). Uygulama buraya hiç erişmez.
 
 ### 7.6 Metrik
-- `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-8, bugün+1]` (cihaz yerel günü UTC'nin önünde olabilir); dışı `204` ile sessizce atılır.
+- `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-8, bugün+1]` (Türkiye yerel günü UTC'nin önünde olabilir); dışı `204` ile sessizce atılır.
 - Hız sınırı Redis'tedir, dolayısıyla birden çok API örneğinde tutarlıdır. IP, Redis'te günlük rastgele tuzla (Redis'te, 24 saat TTL, kalıcı yazılmaz) hash'lenir; anahtar TTL'i 24 saattir.
-- `metrics_daily`, sayaç toplamlarının yanında `(day, appVersion, osMajor)` başına `reports` (gönderim sayısı) tutar.
+- `metrics_daily`, her `(day, appVersion, osMajor, counter)` satırında sayaç toplamını ve o sayacı içeren gönderim sayısını tutar. Raporda gönderimler önce aynı `(day, appVersion, osMajor)` içindeki sayaç sayılarının en büyüğüyle hesaplanır, ardından seçilen gruba göre toplanır. Tüm sayaçları taşıyan iOS istekleri bu yöntemle birer kez sayılır. Eksik sayaç taşıyan isteklerde geçmiş toplam yalnızca bir alt sınır olarak hesaplanabilir.
 - Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
 
 ### 7.7 Dağıtım adresleri ve adlandırma (2026-12-08, revize)
