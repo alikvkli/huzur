@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dini günler taslağı</title>
+<style>
+:root{--page:#e7e7ea;--pageInk:#1c1c1e;--ink:#15212e;--ink2:rgba(21,33,46,.62);--sep:rgba(21,33,46,.12);--top:#a9c6e3;--bottom:#eef1f5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--pageInk);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;padding:24px 16px;-webkit-font-smoothing:antialiased}
+.note{max-width:900px;margin:0 auto 20px;font-size:13px;color:#6b6b70}
+.stage{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:16px;align-items:center}
+.cap{font-size:13px;color:#6b6b70}
+.phone{width:393px;height:852px;border-radius:56px;background:#111;padding:9px;box-shadow:0 20px 50px rgba(0,0,0,.25);flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:47px;overflow:hidden;background:linear-gradient(var(--top),var(--bottom));color:var(--ink);font-size:17px;line-height:1.3}
+.island{position:absolute;top:11px;left:50%;width:120px;height:35px;margin-left:-60px;border-radius:20px;background:#000;z-index:5}
+.status{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:4px 34px 0;font-weight:600;font-size:16px}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pad{padding:104px 22px 120px}
+.glass{background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.10)}
+.topbar{position:absolute;top:58px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;z-index:4}
+.pill{height:44px;padding:0 17px;border-radius:22px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.round{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chev{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Vakitler */
+.label{font-size:15px;color:var(--ink2);font-weight:500}
+.name{font-size:28px;font-weight:600;margin-top:4px}
+.clock{font-size:76px;font-weight:300;letter-spacing:-.02em;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums}
+.rem{color:var(--ink2);margin-top:6px}
+.dateblock{margin-top:40px;padding-bottom:10px;display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.dateline{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.upcoming{font-size:15px;font-weight:500;margin-top:3px;display:flex;align-items:center;gap:7px}
+.moon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
+.row{display:flex;justify-content:space-between;padding:13px 0;border-top:.5px solid var(--sep);font-variant-numeric:tabular-nums}
+.row.cur{font-weight:600}
+.row.past{color:var(--ink2)}
+
+/* Dini günler */
+.back{position:absolute;top:58px;left:18px;z-index:4}
+.title{font-size:34px;font-weight:700;line-height:41px}
+.hijri{color:var(--ink2);margin-top:2px}
+.month{font-size:13px;color:var(--ink2);margin:26px 0 6px;font-weight:500}
+.day{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:.5px solid var(--sep)}
+.month + .day{border-top:0}
+.d{width:38px;flex:none;text-align:center}
+.d b{display:block;font-size:22px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.d span{font-size:12px;color:var(--ink2)}
+.mid{flex:1;min-width:0}
+.mid .n{font-weight:500}
+.mid .h{font-size:13px;color:var(--ink2)}
+.left{font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.near{background:rgba(255,255,255,.5);border-radius:16px;padding:12px;margin:4px -12px;border-top:0;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
+.near + .day{border-top:0}
+.near .left{color:var(--ink);font-weight:600}
+.link{display:inline-block;margin-top:6px;font-size:15px;color:#0a6ecf;font-weight:500}
+
+/* bildirim */
+.notif{width:360px;border-radius:24px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start;background:rgba(245,245,247,.85);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.appicon{width:38px;height:38px;border-radius:9px;background:linear-gradient(#20465a,#0f2836);flex:none}
+.notif .t{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.notif .t span{font-weight:400;color:#8a8a8e;font-size:13px}
+.notif p{font-size:15px}
+.set{width:360px;border-radius:24px;background:#fff;padding:0 16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.set .r{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:.5px solid #e2e2e6}
+.set .r:first-child{border-top:0}
+.sw{width:51px;height:31px;border-radius:16px;background:#34c759;position:relative}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sub{font-size:13px;color:#8a8a8e}
+</style>
+</head>
+<body>
+<p class="note">Taslak: Dini günler. Tarihler örnektir; gerçek tarihler panelden Diyanet takvimine göre girilecek. Bugün 10 Aralık 2026 Perşembe kabul edildi.</p>
+<div class="stage">
+
+  <div class="col">
+    <div class="phone"><div class="screen">
+      <div class="island"></div>
+      <div class="status"><span>10:42</span><span>●●● ▮</span></div>
+      <div class="topbar">
+        <div class="pill glass">İstanbul <svg class="chev" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></div>
+        <div class="round glass"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5l-1.8 4.3-4.2 1.7 1.8-4.3z"/></svg></div>
+      </div>
+      <div class="scroll"><div class="pad">
+        <div class="label">Sıradaki vakit</div>
+        <div class="name">Öğle</div>
+        <div class="clock">13.07</div>
+        <div class="rem">2 sa 25 dk</div>
+
+        <button class="dateblock" aria-label="Dini günleri aç">
+          <div class="dateline">10 Aralık Perşembe · 1 Recep 1448 <svg class="chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3"/></svg></div>
+          <div class="upcoming"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Bu gece Regaip Kandili</div>
+        </button>
+
+        <div class="row past"><span>İmsak</span><span>06.38</span></div>
+        <div class="row past"><span>Güneş</span><span>08.08</span></div>
+        <div class="row"><span>Öğle</span><span>13.07</span></div>
+        <div class="row"><span>İkindi</span><span>15.29</span></div>
+        <div class="row"><span>Akşam</span><span>17.38</span></div>
+        <div class="row" style="border-bottom:.5px solid var(--sep)"><span>Yatsı</span><span>19.03</span></div>
+      </div></div>
+    </div></div>
+    <div class="cap">Vakitler: tarih satırı ve yaklaşan gün (14 gün içindeyse)</div>
+  </div>
+
+  <div class="col">
+    <div class="phone"><div class="screen">
+      <div class="island"></div>
+      <div class="status"><span>10:42</span><span>●●● ▮</span></div>
+      <div class="back round glass"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>
+      <div class="scroll"><div class="pad">
+        <div class="title">Dini günler</div>
+        <div class="hijri">1 Recep 1448</div>
+
+        <div class="month">Aralık 2026</div>
+        <div class="day near">
+          <div class="d"><b>10</b><span>Per</span></div>
+          <div class="mid"><div class="n">Üç Ayların Başlangıcı</div><div class="h">1 Recep 1448</div></div>
+          <div class="left">Bugün</div>
+        </div>
+        <div class="day near">
+          <div class="d"><b>10</b><span>Per</span></div>
+          <div class="mid"><div class="n">Regaip Kandili</div><div class="h">1 Recep 1448</div><a class="link">Tebrik gönder</a></div>
+          <div class="left">Bu gece</div>
+        </div>
+
+        <div class="month">Ocak 2027</div>
+        <div class="day"><div class="d"><b>4</b><span>Pzt</span></div><div class="mid"><div class="n">Miraç Kandili</div><div class="h">26 Recep 1448</div></div><div class="left">25 gün</div></div>
+        <div class="day"><div class="d"><b>22</b><span>Cum</span></div><div class="mid"><div class="n">Berat Kandili</div><div class="h">14 Şaban 1448</div></div><div class="left">43 gün</div></div>
+
+        <div class="month">Şubat 2027</div>
+        <div class="day"><div class="d"><b>8</b><span>Pzt</span></div><div class="mid"><div class="n">Ramazan Başlangıcı</div><div class="h">1 Ramazan 1448</div></div><div class="left">60 gün</div></div>
+
+        <div class="month">Mart 2027</div>
+        <div class="day"><div class="d"><b>4</b><span>Per</span></div><div class="mid"><div class="n">Kadir Gecesi</div><div class="h">26 Ramazan 1448</div></div><div class="left">84 gün</div></div>
+        <div class="day"><div class="d"><b>9</b><span>Sal</span></div><div class="mid"><div class="n">Ramazan Bayramı Arifesi</div><div class="h">30 Ramazan 1448</div></div><div class="left">89 gün</div></div>
+        <div class="day"><div class="d"><b>10</b><span>Çar</span></div><div class="mid"><div class="n">Ramazan Bayramı</div><div class="h">1–3 Şevval 1448 · 3 gün</div></div><div class="left">90 gün</div></div>
+
+        <div class="month">Mayıs 2027</div>
+        <div class="day"><div class="d"><b>16</b><span>Paz</span></div><div class="mid"><div class="n">Kurban Bayramı Arifesi</div><div class="h">9 Zilhicce 1448</div></div><div class="left">157 gün</div></div>
+        <div class="day"><div class="d"><b>17</b><span>Pzt</span></div><div class="mid"><div class="n">Kurban Bayramı</div><div class="h">10–13 Zilhicce 1448 · 4 gün</div></div><div class="left">158 gün</div></div>
+
+        <div class="month">Haziran 2027</div>
+        <div class="day"><div class="d"><b>6</b><span>Paz</span></div><div class="mid"><div class="n">Hicri Yılbaşı</div><div class="h">1 Muharrem 1449</div></div><div class="left">178 gün</div></div>
+        <div class="day"><div class="d"><b>15</b><span>Sal</span></div><div class="mid"><div class="n">Aşure Günü</div><div class="h">10 Muharrem 1449</div></div><div class="left">187 gün</div></div>
+
+        <div class="month">Ağustos 2027</div>
+        <div class="day"><div class="d"><b>14</b><span>Cmt</span></div><div class="mid"><div class="n">Mevlid Kandili</div><div class="h">11 Rebiülevvel 1449</div></div><div class="left">247 gün</div></div>
+      </div></div>
+    </div></div>
+    <div class="cap">Dini günler: 12 ay, aylara göre; yakın günler vurgulu</div>
+  </div>
+
+  <div class="col">
+    <div class="notif">
+      <div class="appicon"></div>
+      <div style="flex:1"><div class="t">Huzur <span>09:00</span></div><p>Bu gece Regaip Kandili. Hayırlı kandiller.</p></div>
+    </div>
+    <div class="cap">Bildirim: o gün 09.00, tek sefer</div>
+    <div class="set">
+      <div class="r"><span>Namaz vakitleri</span><span class="sub">Açık ›</span></div>
+      <div class="r"><span>Dini günler<br><span class="sub">Kandil, bayram ve özel günlerde sabah 09.00</span></span><span class="sw"></span></div>
+    </div>
+    <div class="cap">Ayarlar › Bildirimler</div>
+  </div>
+
+</div>
+</body>
+</html>
