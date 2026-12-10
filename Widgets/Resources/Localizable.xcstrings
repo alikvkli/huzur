@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "/ %lld" : {
+
+    },
+    "/%lld" : {
+
+    },
     "%@, %@" : {
 
     },
@@ -36,17 +42,8 @@
     "%lld / %lld · %lld. tur" : {
 
     },
-    "/ %lld" : {
-
-    },
-    "/%lld" : {
-
-    },
     "Akşam" : {
       "extractionState" : "manual"
-    },
-    "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur." : {
-
     },
     "Bugünün vakitleri" : {
 
@@ -66,16 +63,22 @@
     "Her gün bir ayet, meali ve künyesiyle." : {
 
     },
-    "Vakit" : {
+    "İçerik bekleniyor" : {
 
     },
-    "Vakit · Şehir seçin" : {
-
+    "İftar" : {
+      "extractionState" : "manual"
+    },
+    "İkindi" : {
+      "extractionState" : "manual"
+    },
+    "İmsak" : {
+      "extractionState" : "manual"
+    },
+    "Öğle" : {
+      "extractionState" : "manual"
     },
     "Okumak için dokunun" : {
-
-    },
-    "Ra'd 13:28" : {
 
     },
     "Ramazan'ın %lld. günü" : {
@@ -90,6 +93,12 @@
     "Seçili zikri gösterir. Saymak için dokunun." : {
 
     },
+    "Şehir seçin" : {
+
+    },
+    "Şehrinizi seçmek için dokunun" : {
+
+    },
     "Sıradaki" : {
 
     },
@@ -99,31 +108,16 @@
     "Sıradaki vakit" : {
 
     },
+    "Vakit" : {
+
+    },
+    "Vakit · Şehir seçin" : {
+
+    },
     "Yatsı" : {
       "extractionState" : "manual"
     },
-    "Zikir" : {
-
-    },
     "Zikirmatik" : {
-
-    },
-    "Öğle" : {
-      "extractionState" : "manual"
-    },
-    "İftar" : {
-      "extractionState" : "manual"
-    },
-    "İkindi" : {
-      "extractionState" : "manual"
-    },
-    "İmsak" : {
-      "extractionState" : "manual"
-    },
-    "Şehir seçin" : {
-
-    },
-    "Şehrinizi seçmek için dokunun" : {
 
     }
   },
