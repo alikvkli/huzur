@@ -74,6 +74,7 @@ private struct DhikrWidgetView: View {
                 Color.clear.accessibilityHidden(true)
             }
         }
+        .widgetURL(entry.isEnabled ? AppDeepLink.dhikr.url : nil)
         .containerBackground(for: .widget) {
             if family == .systemSmall && entry.isEnabled {
                 atmosphere.top

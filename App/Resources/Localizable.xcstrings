@@ -368,10 +368,10 @@
     "Geri al" : {
 
     },
-    "Görseli paylaş" : {
+    "Görsel olarak paylaş" : {
 
     },
-    "Görseli paylaş, %@" : {
+    "Görsel olarak paylaş, %@" : {
 
     },
     "Gün" : {
@@ -930,6 +930,12 @@
     },
     "Vakit girince haber verelim mi?" : {
 
+    },
+    "Tebrikler" : {
+      "extractionState" : "manual"
+    },
+    "Tebrikler yakında" : {
+      "extractionState" : "manual"
     },
     "Vakitler" : {
 

@@ -4,7 +4,7 @@ import Foundation
 /// (RC-FR-023, 025, 030…036). Saf ve ağsızdır.
 public struct EffectiveRemoteConfig: Sendable, Equatable {
     /// Eksik bayraklara uygulanan davranış. Metrik için açık onay gerekir.
-    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true)
+    public static let fallbackFlags = FeatureFlags(ramadanMode: true, liveActivity: true, qibla: true, metrics: false, dhikr: true, greetings: false)
 
     /// Etkin özellik bayrakları.
     public let flags: FeatureFlags

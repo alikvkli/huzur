@@ -12,7 +12,6 @@ struct HomeView: View {
     @State private var showingSettings = false
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
-    @State private var showingDhikr = false
     @State private var showingFavorites = false
 
     private var hasLocation: Bool {
@@ -55,8 +54,6 @@ struct HomeView: View {
             TimelineView(.everyMinute) { context in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        topBar
-
                         if hasLocation {
                             populatedContent(now: AppClock.adjust(context.date))
                         } else {
@@ -73,7 +70,29 @@ struct HomeView: View {
             }
             .atmosphereBackground(atmosphere)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: atmosphereTransitionKey)
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    cityButton
+                }
+                .standaloneGlassToolbarItem()
+
+                if model.remote.flags.qibla {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        toolbarButton("Kıble", systemImage: "location.north.fill", id: "home.qibla") {
+                            showingQibla = true
+                        }
+                    }
+                    if #available(iOS 26, *) {
+                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    toolbarButton("Ayarlar", systemImage: "gearshape", id: "home.settings") {
+                        showingSettings = true
+                    }
+                }
+            }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
         }
         .environment(\.colorScheme, effectiveColorScheme)
@@ -103,32 +122,12 @@ struct HomeView: View {
                 .presentationDetents([.large])
                 .environment(\.colorScheme, systemColorScheme)
         }
-        .fullScreenCover(isPresented: Binding(
-            get: { showingDhikr && model.remote.flags.dhikr },
-            set: { showingDhikr = $0 }
-        )) {
-            DhikrCounterView(model: model)
-                .environment(\.colorScheme, systemColorScheme)
-        }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(20))
                 guard !Task.isCancelled else { break }
                 model.refreshDerivedState(now: AppClock.now)
             }
-        }
-    }
-
-    private var topBar: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            cityButton
-            if !dynamicTypeSize.isAccessibilitySize {
-                Spacer(minLength: 8)
-            }
-            topBarActions
         }
     }
 
@@ -141,91 +140,45 @@ struct HomeView: View {
                 HStack(spacing: 5) {
                     Text(cityName)
                         .font(.subheadline.weight(.medium))
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 1 : 2)
+                        .lineLimit(1)
                         .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.65 : 1)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 132)
                     Image(systemName: "chevron.down")
                         .font(.caption2.weight(.semibold))
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(atmosphere.ink)
+                .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .fixedSize(horizontal: true, vertical: false)
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .glassCapsule()
+            .accessibilityIdentifier("home.city")
             .accessibilityLabel(PanelText.string("Şehir: \(cityName)", arguments: [.text("\(cityName)")]))
             .accessibilityHint(PanelText.string("Şehri değiştirmek için dokunun"))
         }
     }
 
-    private var topBarActions: some View {
-        HStack(spacing: 12) {
-            if model.remote.flags.dhikr {
-                Button {
-                    showingDhikr = true
-                } label: {
-                    Image(systemName: "circle.dotted")
-                        .accessibilityHidden(true)
-                        .font(.body)
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .foregroundStyle(atmosphere.ink)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(PanelText.string("Zikirmatik"))
-                .accessibilityIdentifier("home.dhikr")
-            }
-
-            // RC-FR-030: kıble uzaktan kapatılabilir; bayrak yalnızca düğmeyi gizler.
-            if model.remote.flags.qibla {
-                Button {
-                    showingQibla = true
-                } label: {
-                    Image(systemName: "location.north.line")
-                        .accessibilityHidden(true)
-                        .font(.body)
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .foregroundStyle(atmosphere.ink)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(PanelText.string("Kıble"))
-                .accessibilityIdentifier("home.qibla")
-            }
-
-            if model.remote.flags.favorites {
-                Button {
-                    showingFavorites = true
-                } label: {
-                    Image(systemName: "bookmark")
-                        .accessibilityHidden(true)
-                        .font(.body)
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        .foregroundStyle(atmosphere.ink)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(PanelText.string("Favoriler"))
-            }
-
-            Button {
-                showingSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .accessibilityHidden(true)
-                    .font(.body)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .foregroundStyle(atmosphere.ink)
-                    .frame(width: 44, height: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(PanelText.string("Ayarlar"))
+    private func toolbarButton(
+        _ title: LocalizedStringResource,
+        systemImage: String,
+        id: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.body)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .foregroundStyle(atmosphere.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
+        .toolbarGlassIconButton()
+        .accessibilityLabel(PanelText.string(title))
+        .accessibilityIdentifier(id)
     }
 
     /// Güncelleme notu ve duyuru: tek satır, kapatılabilir; ikisi birden varsa önce güncelleme notu (RC-FR-031, 035).
@@ -285,8 +238,14 @@ struct HomeView: View {
         }
 
         if let verse = model.todayVerse {
-            DailyTextSection(PanelText.string("Günün ayeti"), item: verse, model: model, atmosphere: atmosphere)
-                .padding(.top, 40)
+            DailyTextSection(
+                PanelText.string("Günün ayeti"),
+                item: verse,
+                model: model,
+                atmosphere: atmosphere,
+                openFavorites: { showingFavorites = true }
+            )
+            .padding(.top, 40)
         }
 
         if let hadith = model.todayHadith {
@@ -298,8 +257,14 @@ struct HomeView: View {
                     .accessibilityHidden(true)
             }
 
-            DailyTextSection(PanelText.string("Günün hadisi"), item: hadith, model: model, atmosphere: atmosphere)
-                .padding(.top, model.todayVerse != nil ? 32 : 40)
+            DailyTextSection(
+                PanelText.string("Günün hadisi"),
+                item: hadith,
+                model: model,
+                atmosphere: atmosphere,
+                openFavorites: model.todayVerse == nil ? { showingFavorites = true } : nil
+            )
+            .padding(.top, model.todayVerse != nil ? 32 : 40)
         }
 
         if let dua = model.todayDua {

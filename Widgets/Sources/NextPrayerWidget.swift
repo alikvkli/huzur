@@ -53,7 +53,7 @@ struct NextPrayerWidgetView: View {
                 }
             }
         }
-        .widgetURL(WidgetDeepLink.nextPrayer)
+        .widgetURL(AppDeepLink.nextPrayer.url)
         .containerBackground(for: .widget) {
             if family == .systemSmall {
                 atmosphere.background
