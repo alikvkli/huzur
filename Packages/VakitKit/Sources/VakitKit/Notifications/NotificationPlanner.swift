@@ -232,7 +232,7 @@ public struct NotificationPlanner: Sendable {
             kind: .fallback,
             fireDate: last.fireDate.addingTimeInterval(60),
             title: PanelText.string("Bildirimler yakında duracak"),
-            body: PanelText.string("Vakit bildirimlerinin sürmesi için Vakit'i bir kez açın."),
+            body: PanelText.string("Namaz bildirimlerinin sürmesi için Vakit'i bir kez açın."),
             sound: .system,
             isTimeSensitive: true,
             prayer: nil

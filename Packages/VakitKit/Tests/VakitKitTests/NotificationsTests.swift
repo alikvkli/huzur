@@ -304,7 +304,7 @@ struct NotificationsTests {
         let fallback = try #require(withLocation.last)
         #expect(fallback.kind == .fallback)
         #expect(fallback.title == "Bildirimler yakında duracak")
-        #expect(fallback.body == "Vakit bildirimlerinin sürmesi için Vakit'i bir kez açın.")
+        #expect(fallback.body == "Namaz bildirimlerinin sürmesi için Vakit'i bir kez açın.")
 
         // Ayet & hadis notifications remain unchanged
         let ayetNotif = try #require(withLocation.first { $0.kind == .ayet })
