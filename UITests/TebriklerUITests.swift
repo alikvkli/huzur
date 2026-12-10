@@ -44,17 +44,14 @@ final class TebriklerUITests: XCTestCase {
     }
 
     @MainActor
-    func testLowDataModeShowsPosterAndPlayButton() throws {
+    func testLowDataModeStillAutoplays() throws {
         let app = try launch(extra: ["-uiTestGreetingsLowData"])
         XCTAssertTrue(caption(app, "Örnek tebrik 1").waitForExistence(timeout: 10))
         app.swipeUp()
-        let play = app.buttons["greetings.play"]
-        XCTAssertTrue(play.waitForExistence(timeout: 5), "Düşük Veri Modu'nda oynat düğmesi görünmeli")
-        XCTAssertFalse(app.buttons["greetings.sound"].exists)
+        XCTAssertTrue(app.buttons["greetings.sound"].waitForExistence(timeout: 5),
+                      "Düşük Veri Modu'nda da video kendiliğinden oynamalı")
+        XCTAssertFalse(app.buttons["greetings.play"].exists)
         attach(app, "5-dusuk-veri")
-
-        play.tap()
-        XCTAssertTrue(app.buttons["greetings.sound"].waitForExistence(timeout: 5))
     }
 
     @MainActor

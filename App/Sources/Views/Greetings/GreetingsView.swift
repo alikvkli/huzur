@@ -78,9 +78,14 @@ struct GreetingsView: View {
         return feed.upcoming(after: anchor).prefix(3)
     }
 
+    /// Düşük Veri Modu otomatik oynatmayı kapatmaz; yalnızca önden indirmeyi kapatır (TB-FR-073).
     private var allowsAutoplay: Bool {
-        if case .online(constrained: true) = connection { return false }
-        return autoplayEnabled && connection != .checking
+        autoplayEnabled && connection != .checking
+    }
+
+    private var allowsPreload: Bool {
+        if case .online(constrained: false) = connection { return allowsAutoplay }
+        return false
     }
 
     private var playbackRequest: PlaybackRequest {
@@ -90,7 +95,7 @@ struct GreetingsView: View {
         let active = current.flatMap {
             $0.isVideo && (allowsAutoplay || manuallyStartedID == $0.id) ? $0 : nil
         }
-        let next = allowsAutoplay && connection.isOnline ? upcoming.first(where: \.isVideo) : nil
+        let next = allowsPreload ? upcoming.first(where: \.isVideo) : nil
         return PlaybackRequest(current: active, upcoming: next, online: connection.isOnline)
     }
 

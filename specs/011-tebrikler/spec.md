@@ -32,7 +32,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 - **TB-FR-070** Akışta görünür olan video sessiz olarak kendiliğinden oynar ve döngüye girer. Dokununca ses açılır, yeniden dokununca kapanır. Sessizken cihazda çalan diğer ses kesilmez.
 - **TB-FR-071** Video ekrandan çıkınca, sekme değişince ya da uygulama arka plana geçince durur. Aynı anda yalnızca bir video oynar.
 - **TB-FR-072** Yalnızca bir sonraki videonun başı önden indirilir.
-- **TB-FR-073** Düşük Veri Modu açıkken ya da iOS "Video Ön İzlemelerini Otomatik Oynat" kapalıyken video kendiliğinden oynamaz: poster ve oynat düğmesi gösterilir. Düşük Veri Modu'nda sonraki video önden indirilmez.
+- **TB-FR-073** Video her zaman sessiz ve kendiliğinden oynar; yalnızca iOS "Video Ön İzlemelerini Otomatik Oynat" kapalıysa poster ve oynat düğmesi gösterilir. Düşük Veri Modu'nda sonraki video önden indirilmez.
 
 ### Kategori
 - **TB-FR-010** Kategori seçici sol üstte, şehir seçici gibi tek cam (Liquid Glass) kapsül ve menüdür: Tümü, Cuma, Kandil, Bayram, Ramazan, ayraç, Favoriler.
@@ -77,7 +77,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 ## Kabul kriterleri
 - **AC-1** Bir kaydırma akışı tam bir görsel ilerletir; 20. görselden sonra liste kesintisiz sürer (TB-FR-001, 005).
 - **AC-9** Video görünür olunca sessiz oynar ve döner; dokununca ses açılır; sonraki sayfaya geçince durur (TB-FR-070, 071).
-- **AC-10** Düşük Veri Modu'nda video kendiliğinden oynamaz, poster ve oynat düğmesi görünür (TB-FR-073).
+- **AC-10** Düşük Veri Modu'nda video yine kendiliğinden oynar ama sonraki video önden indirilmez; "Video Ön İzlemelerini Otomatik Oynat" kapalıysa poster ve oynat düğmesi görünür (TB-FR-073).
 - **AC-2** `visibleUntil` dünü gösteren görsel listede yoktur, bugünü gösteren vardır (TB-FR-041).
 - **AC-3** sha256'sı uymayan dosya gösterilmez ve önbellekte kalmaz (TB-FR-040).
 - **AC-4** Favori, uygulama yeniden açılınca durur; paketten kalkan görsel Favoriler'de görünmez (TB-FR-030, 031).
