@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.2)
+# Huzur Platform Sözleşmesi (v1.3)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -25,9 +25,10 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 {PUBLIC_BASE_URL}/v1/manifest.json          # her yayında üzerine yazılır, Cache-Control: max-age=300
 {PUBLIC_BASE_URL}/v1/bundles/{kind}/{version}.json   # değişmez, Cache-Control: immutable
 {PUBLIC_BASE_URL}/v1/audio/{sha256}.m4a      # değişmez
+{PUBLIC_BASE_URL}/v1/images/{sha256}.jpg     # değişmez, Cache-Control: immutable (§9)
 ```
 
-`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`.
+`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`, `dhikr`, `calc` (§8.2), `images` (§9).
 
 ### 3.1 Manifest
 
@@ -75,7 +76,7 @@ Content-Type: application/json
 ## 5. Admin API (özet)
 
 - Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
-- Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`.
+- Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`, `/images`, `/image-categories` (§9.4).
 - Yayın: `GET /admin/v1/releases/status` (yayın öncesi durum), `POST /admin/v1/releases` (onaylı içerikten paketleri üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases` (son yayınlar listesi). Geri alma ve yayın farkı yoktur (karar 2026-12-08, kullanıcı; §7.2).
 - Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
 - Denetim kaydı tutulmaz (karar 2026-12-08, kullanıcı: panele tek yönetici girer). Ne zaman ne yayınlandığı `releases` kaydında, onaylar ilgili kaydın `reviewedAt`/`reviewNote` alanlarında görülür. Güvenlik olayları (`login_failed`, `locked`, `refresh_reuse`) yalnızca uygulama loguna, kişisel veri içermeden yazılır.
@@ -191,3 +192,84 @@ Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. 
 - Yükleme kuralı: m4a, en fazla 5 MB ve **en fazla 30 sn**. Süre MP4 `mvhd` başlığından okunur. 30 sn'yi aşan dosya `422` ile reddedilir ("Ses 30 saniyeden uzun. Kısaltıp yeniden yükleyin.").
 - `config` paketi: `audio: { adhan: { path: "v1/audio/<sha256>.m4a", sha256, durationMs } | null }`. `null` olursa uygulama gömülü varsayılanı (`adhan_short.caf`) kullanır.
 - iOS dosyayı `{PUBLIC_BASE_URL}/<path>` adresinden indirir ve sha256'yı doğrular. Sonra dosyayı `Library/Sounds/adhan-<sha256 ilk 12>.caf` olarak yerelde caf'e çevirir. Bildirimler bu adı kullanır. Dosya adında özet bulunduğu için eski bildirimler eski sesi korur. İndirme ya da çevirme başarısız olursa gömülü varsayılan kullanılır. Eski dosyalar bir sonraki planlamada silinir.
+
+## 9. v1.3 — Tebrikler: `images` paketi (2026-12-10)
+Ayrıntı: `specs/011-tebrikler/spec.md`. Kullanıcıya görünen ad **Tebrikler**'dir. Teknik adlar (kind, adres, uç, bayrak) `images` olarak kalır. Değişiklik eklemelidir: `images` kind'ını tanımayan istemci yok sayar (§8.2).
+
+### 9.1 Paket şeması
+
+```json
+{
+  "categories": [ { "key": "cuma", "name": "Cuma", "sortOrder": 1 } ],
+  "items": [ {
+    "id": "…", "category": "cuma",
+    "width": 1080, "height": 1920,
+    "color": "#2F4F45",
+    "alt": "Hayırlı Cumalar. Dualarınız kabul olsun.",
+    "date": "2026-12-11",
+    "visibleFrom": "2026-12-10", "visibleUntil": "2026-12-12",
+    "sortOrder": 0,
+    "thumb": { "sha256": "…", "bytes": 41230 },
+    "full":  { "sha256": "…", "bytes": 312004 }
+  } ]
+}
+```
+
+| Alan | Kural |
+|---|---|
+| `categories[].key` | Küçük harf, `[a-z0-9-]`, ≤40, benzersiz, oluşturulduktan sonra değişmez. |
+| `categories[].name` | Zorunlu, ≤40. `Tümü` ve `Favoriler` uygulamaya aittir, kategori adı olamaz. |
+| `id` | Kalıcı ve benzersiz metin; favoriler bu değere bağlanır. Silinen `id` yeniden kullanılmaz. |
+| `category` | Paketteki bir `categories[].key`. |
+| `width`, `height` | Tam boy dosyanın piksel boyutu. |
+| `color` | `#RRGGBB`, görselin baskın rengi: yer tutucu ve kenar dolgusu. |
+| `alt` | **Zorunlu**, boş olamaz, ≤200. VoiceOver bunu okur. |
+| `date` | Opsiyonel `YYYY-MM-DD`: görselin ait olduğu özel gün (§9.3). Görünürlüğü etkilemez. |
+| `visibleFrom`, `visibleUntil` | Opsiyonel `YYYY-MM-DD`, iki uç dahil (§7.1). Yoksa o yönde sınır yoktur. `visibleFrom` ≤ `visibleUntil`. |
+| `sortOrder` | Tam sayı ≥ 0. |
+| `thumb`, `full` | `sha256` (§7.1) ve bayt sayısı. Adres: `{PUBLIC_BASE_URL}/v1/images/{sha256}.jpg`. |
+
+- Pakete yalnızca onaylı (`reviewed: true`) görseller girer. Yeni yüklenen görsel taslaktır; panelde alt metniyle kaydedilince onaylanır (§8.1). Üzerinde ayet ya da hadis yazan görselde künye görselin üzerinde yer alır (Anayasa III).
+- `categories` bütün kategorileri taşır. Tohum: `cuma`, `kandil`, `bayram`, `ramazan` (bu sırayla). Kategori eklenip çıkarılabilir; uygulama menüsü paketten kurulur.
+
+### 9.2 İstemci davranışı
+- İndeks diğer paketlerle aynı yoldan doğrulanır (imzalı manifest, sha256, sürüm geri yürütme koruması).
+- `images` **isteğe bağlı** pakettir: manifest'te yoksa ya da indirilemezse ilk açılış beklemez (§8.3'ün hazır olma şartına girmez).
+- Filtre: bugün (Türkiye yerel takvim günü) görünürlük aralığında olanlar. Sıralama: `sortOrder` artan, sonra `date` yeniden eskiye (`date` olmayan sonda), sonra `id`.
+- Sayfalama istemci tarafındadır: indeks 20'şer gösterilir, görsel dosyaları tembel indirilir. İndirilen dosyanın sha256'sı eşleşmezse dosya atılır ve gösterilmez.
+- Dosyalar cihazda sha256 adıyla, boyut sınırlı (LRU) önbellekte tutulur.
+- İndeks 2000 öğeyi aşarsa sayfalı indekse geçilir (ayrı sözleşme değişikliği). O zamana kadar API en fazla 2000 öğe yayınlar.
+- Favoriler yalnızca cihazdadır. Görsel isteklerinde kimlik, konum ya da cihaz bilgisi gönderilmez; paylaşım, indirme ve favori sayısı sunucuya iletilmez (Anayasa I).
+
+### 9.3 `config` bayrakları
+`flags` alanına iki anahtar eklenir; eksikse ikisi de `true` sayılır.
+
+| Bayrak | `false` iken |
+|---|---|
+| `images` | Tebrikler sekmesi ve girişleri gizlenir, görsel indirilmez. |
+| `imageSuggestions` | Ana sayfadaki özel gün önerisi satırı gizlenir. Bildirim hiçbir durumda gönderilmez. |
+
+Öneri satırı: Cuma günü `cuma` kategorisinde görünür görsel varsa, ya da `date` değeri bugün olan görünür bir görsel varsa gösterilir ve o kategoriyi açar.
+
+### 9.4 Admin uçları
+Hepsi §5 ve §7.3 kimlik doğrulaması ve CSRF kuralına tabidir.
+
+| Uç | İş |
+|---|---|
+| `POST /admin/v1/images` | `multipart/form-data`, bir ya da birden çok dosya. Ortak alanlar: `categoryKey` (zorunlu). Görseller taslak (`reviewed: false`) oluşur. |
+| `GET /admin/v1/images` | Sayfalı liste (§7.4), `category` filtresi; küçük ve tam boy adresleriyle. |
+| `PUT /admin/v1/images/{id}` | `categoryKey`, `alt`, `date`, `visibleFrom`, `visibleUntil`, `sortOrder`, `reviewed` (verilmezse `true`, §8.1). `reviewed: true` iken `alt` boşsa `422`. Paneldeki onay anahtarı `reviewed` alanıdır; `false` görseli paketten çıkarır. |
+| `PUT /admin/v1/images/order` | `{ "ids": [ … ] }`: sıraya göre `sortOrder` yazar. |
+| `DELETE /admin/v1/images/{id}` | Kaydı siler; dosyalar sonraki başarılı yayından sonra, başka kayıt kullanmıyorsa temizlenir. |
+| `GET/POST/PUT/DELETE /admin/v1/image-categories` | Ad, anahtar, sıra. İçinde görsel olan kategori silinemez (`409 conflict`). |
+
+### 9.5 Dosya sınırları ve işleme
+- Kabul: JPEG, PNG, HEIC (içerikten doğrulanır, uzantıya güvenilmez); dosya başına en fazla 10 MB, kısa kenar en az 720 px, en fazla 50 megapiksel; istek başına en fazla 20 dosya. Aşan dosya `422` ile ve Türkçe açıklamayla reddedilir; diğer dosyalar yüklenir.
+- Yanıt: `{ "created": [ … ], "rejected": [ { "filename", "reason" } ] }`. Hiçbir dosya kabul edilmezse `422`.
+- **EXIF, konum, XMP ve diğer üstveri silinir.** EXIF yönü piksellere uygulanır. Orijinal dosya saklanmaz.
+- Çıktı: sRGB, saydamlık beyaza düzleştirilmiş JPEG. `full`: uzun kenar ≤1920 px, genişlik ≤1440 px; `thumb`: uzun kenar ≤640 px, genişlik ≤480 px. Küçük kaynak büyütülmez.
+- `width`, `height`, `color`, `sha256`, `bytes` sunucuda üretilir. Dosyalar `STORAGE_PUBLIC_BUCKET` → `v1/images/{sha256}.jpg`, `Content-Type: image/jpeg`.
+
+### 9.6 Yayın
+- `images`, yayının ürettiği kind'lara eklenir. Sürüm, kanonik bayt ve yazım sırası kuralları aynıdır (§7.2): önce görsel dosyaları, sonra paket, en son manifest.
+- Görsel ve kategori kaydı, siparişi ve silinmesi §8.1 otomatik yayınını tetikler.
