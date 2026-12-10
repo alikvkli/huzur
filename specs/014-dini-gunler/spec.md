@@ -1,6 +1,6 @@
 # Spec 014: Dini günler takvimi
 
-Durum: taslak (onay bekliyor) · Taslak tasarım: `docs/design/dini-gunler-mockup.html` · Sözleşme: `docs/platform/contract.md` §10
+Durum: onaylandı (2026-12-10) · Taslak tasarım: `docs/design/dini-gunler-mockup.html` · Sözleşme: `docs/platform/contract.md` §10
 
 ## Neden
 Kullanıcı kandil, bayram, arife ve Aşure gibi günleri ayrı bir takvimden ya da haberlerden öğreniyor. Huzur bunları vakitlerin yanında, Türkiye'de kabul gören tarihlerle (Diyanet takvimi) gösterir ve günü gelince bir kez hatırlatır. Tarihler panelden girilir. Uygulama hesaplamaz, çünkü hicri ay başları ilan edilir ve hesapla birebir tutmaz.
