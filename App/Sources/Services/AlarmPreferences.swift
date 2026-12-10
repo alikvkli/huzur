@@ -1,12 +1,12 @@
 import Foundation
-import HuzurKit
+import VakitKit
 
 /// Vakit başına "Alarm olarak çal" tercihi. Uygulama grubunda saklanır; arka plan yenilemesi de okur. (AK-FR-002)
 enum AlarmPreferences {
-    private static let key = "huzur.alarmPrayers"
+    private static let key = "vakit.alarmPrayers"
 
     private static var defaults: UserDefaults {
-        UserDefaults(suiteName: "group.com.huzur.app") ?? .standard
+        UserDefaults(suiteName: "group.com.vakit.app") ?? .standard
     }
 
     static func load() -> Set<Prayer> {

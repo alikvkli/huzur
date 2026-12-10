@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import HuzurKit
+import VakitKit
 
 public typealias TurkishCity = CitiesBundle.Item
 

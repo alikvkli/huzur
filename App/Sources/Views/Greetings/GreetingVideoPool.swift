@@ -1,6 +1,6 @@
 import AVFoundation
 import Combine
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 @MainActor

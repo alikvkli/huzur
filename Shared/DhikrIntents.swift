@@ -1,5 +1,5 @@
 import AppIntents
-import HuzurKit
+import VakitKit
 import WidgetKit
 
 struct IncrementDhikrIntent: AppIntent {

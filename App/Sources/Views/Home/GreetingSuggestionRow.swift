@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Özel günde ana sayfadaki tek satırlık tebrik önerisi (TB-FR-060).

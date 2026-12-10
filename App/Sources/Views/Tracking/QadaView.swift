@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct QadaView: View {
@@ -41,7 +41,7 @@ struct QadaView: View {
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
                         Text(model.tracking.qada.total, format: .number)
-                            .font(HuzurFont.heroClock(size: totalSize))
+                            .font(VakitFont.heroClock(size: totalSize))
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
@@ -96,7 +96,7 @@ struct QadaView: View {
                         TextField(PanelText.string("Kalan kaza sayısı"), text: $countInput)
                             .accessibilityLabel(PanelText.string("Kalan kaza sayısı"))
                             .keyboardType(.numberPad)
-                            .font(HuzurFont.rowTime)
+                            .font(VakitFont.rowTime)
                             .foregroundStyle(atmosphere.ink)
                             .frame(minHeight: 44)
                         divider
@@ -150,7 +150,7 @@ struct QadaView: View {
                 editingPrayer = prayer
             } label: {
                 Text(count, format: .number)
-                    .font(HuzurFont.rowTime)
+                    .font(VakitFont.rowTime)
                     .foregroundStyle(atmosphere.ink)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
@@ -175,7 +175,7 @@ struct QadaView: View {
             .disabled(count == 0)
             .opacity(count == 0 ? 0.3 : 1)
         }
-        .font(HuzurFont.rowName)
+        .font(VakitFont.rowName)
         .buttonStyle(.plain)
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
     }

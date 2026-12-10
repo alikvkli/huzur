@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct PrayerTrackingView: View {
@@ -64,7 +64,7 @@ struct PrayerTrackingView: View {
             .accessibilityLabel(PanelText.string("Önceki gün"))
 
             Text(dayTitle(day, today: today))
-                .font(HuzurFont.rowName)
+                .font(VakitFont.rowName)
                 .foregroundStyle(atmosphere.ink)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -111,7 +111,7 @@ struct PrayerTrackingView: View {
             ForEach(ObligatoryPrayer.allCases) { prayer in
                 HStack {
                     Text(prayer.trackingName)
-                        .font(HuzurFont.rowName)
+                        .font(VakitFont.rowName)
                         .foregroundStyle(atmosphere.ink)
                         .accessibilityHidden(true)
                     Spacer()

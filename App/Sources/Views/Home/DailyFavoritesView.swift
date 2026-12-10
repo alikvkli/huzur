@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct DailyFavoritesView: View {
@@ -13,7 +13,7 @@ struct DailyFavoritesView: View {
                 LazyVStack(alignment: .leading, spacing: 24) {
                     if model.dailyFavorites.isEmpty {
                         Text(PanelText.string("Henüz favorilere ayet veya hadis eklemediniz."))
-                            .font(HuzurFont.rowName)
+                            .font(VakitFont.rowName)
                             .foregroundStyle(atmosphere.inkSecondary)
                     } else {
                         ForEach(model.dailyFavorites, id: \.self) { item in

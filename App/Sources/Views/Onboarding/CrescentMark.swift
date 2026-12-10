@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Huzur hilal işareti: dolu bir daireden kaydırılmış ikinci bir dairenin çıkarılmasıyla çizilir.
+/// Vakit hilal işareti: dolu bir daireden kaydırılmış ikinci bir dairenin çıkarılmasıyla çizilir.
 /// SF Symbol ay kullanılmaz; marka işareti olarak onboarding ve örnek bildirim simgesinde yer alır.
 struct CrescentShape: Shape {
     /// Kesen dairenin yarıçapa oranla yatay kayması.

@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct DhikrEditView: View {
@@ -44,12 +44,12 @@ struct DhikrEditView: View {
                     .listRowSeparatorTint(atmosphere.separator)
             } footer: {
                 Text(PanelText.string("Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı."))
-                    .font(HuzurFont.heroLabel)
+                    .font(VakitFont.heroLabel)
                     .foregroundStyle(atmosphere.inkSecondary)
             }
         }
         .formStyle(.grouped)
-        .font(HuzurFont.rowName)
+        .font(VakitFont.rowName)
         .foregroundStyle(atmosphere.ink)
         .scrollContentBackground(.hidden)
         .tint(atmosphere.ink)

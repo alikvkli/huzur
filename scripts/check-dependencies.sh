@@ -6,21 +6,21 @@ cd "$(dirname "$0")/.."
 fail=0
 bad() { echo "HATA: $*"; fail=1; }
 
-SRC="Packages/HuzurKit/Sources App Widgets"
-KIT=Packages/HuzurKit/Sources/HuzurKit
+SRC="Packages/VakitKit/Sources App Widgets"
+KIT=Packages/VakitKit/Sources/VakitKit
 
 # 1. Paket yöneticisi bağımlılığı yok
 for f in $(git ls-files | grep -E '(^|/)(Package\.resolved|Podfile(\.lock)?|Cartfile(\.resolved)?)$'); do bad "bağımlılık dosyası: $f"; done
 for f in $(git ls-files | grep -E '(^|/)Package\.swift$'); do
   grep -nE '\.package\(' "$f" && bad "$f uzak/yerel paket bağımlılığı içeriyor"
 done
-# project.yml: yalnızca yerel HuzurKit paketi
+# project.yml: yalnızca yerel VakitKit paketi
 pk=$(awk '/^packages:/{f=1;next} /^[a-zA-Z]/{f=0} f && /^  [A-Za-z0-9_-]+:/{print $1}' project.yml | tr -d ':' | sort -u | tr '\n' ' ')
-[ "$pk" = "HuzurKit " ] || bad "project.yml packages beklenen: 'HuzurKit', bulunan: '$pk'"
+[ "$pk" = "VakitKit " ] || bad "project.yml packages beklenen: 'VakitKit', bulunan: '$pk'"
 grep -nE '^\s+url:|github\.com' project.yml && bad "project.yml uzak paket adresi içeriyor"
 
 # 2. Yalnızca Apple çerçeveleri import edilir
-allowed='Foundation|SwiftUI|HuzurKit|CoreLocation|WidgetKit|UIKit|os|Observation|CryptoKit|AlarmKit|UserNotifications|ActivityKit|Network|AppIntents|Combine|CoreMotion|CoreHaptics|AVFoundation|StoreKit|Testing|XCTest|BackgroundTasks|MapKit|Security|SwiftData|CoreGraphics|LocalAuthentication|AudioToolbox|SafariServices|WatchKit|Charts|MessageUI|ImageIO|Photos|PhotosUI|AVKit|UniformTypeIdentifiers'
+allowed='Foundation|SwiftUI|VakitKit|CoreLocation|WidgetKit|UIKit|os|Observation|CryptoKit|AlarmKit|UserNotifications|ActivityKit|Network|AppIntents|Combine|CoreMotion|CoreHaptics|AVFoundation|StoreKit|Testing|XCTest|BackgroundTasks|MapKit|Security|SwiftData|CoreGraphics|LocalAuthentication|AudioToolbox|SafariServices|WatchKit|Charts|MessageUI|ImageIO|Photos|PhotosUI|AVKit|UniformTypeIdentifiers'
 unknown=$(grep -rhoE '^\s*(@[A-Za-z_]+ )?import +[A-Za-z0-9_]+' $SRC --include=*.swift | awk '{print $NF}' | sort -u | grep -vE "^($allowed)$")
 [ -z "$unknown" ] || bad "izin listesinde olmayan import: $(echo $unknown)"
 grep -rniE 'import +(firebase|sentry|crashlytics|amplitude|mixpanel|appsflyer|adjust|googlemobileads|facebook|segment|posthog|datadog|bugsnag)' $SRC --include=*.swift -l && bad "reklam/analitik SDK adı bulundu"

@@ -1,5 +1,5 @@
 import Foundation
-import HuzurKit
+import VakitKit
 @preconcurrency import UserNotifications
 
 public struct NotificationHealthSnapshot: Sendable, Equatable {
@@ -176,7 +176,7 @@ public actor NotificationScheduler {
         let content = UNMutableNotificationContent()
         content.title = item.title
         content.body = item.body
-        content.threadIdentifier = "huzur.\(item.kind.rawValue)"
+        content.threadIdentifier = "vakit.\(item.kind.rawValue)"
         content.categoryIdentifier = categoryIdentifier(for: item.kind)
         content.interruptionLevel = item.isTimeSensitive ? .timeSensitive : .active
 
@@ -202,6 +202,6 @@ public actor NotificationScheduler {
     }
 
     private static func categoryIdentifier(for kind: PlannedNotification.Kind) -> String {
-        "HUZUR_\(kind.rawValue.uppercased())"
+        "VAKIT_\(kind.rawValue.uppercased())"
     }
 }

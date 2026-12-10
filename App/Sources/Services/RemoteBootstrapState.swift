@@ -1,5 +1,5 @@
 import Foundation
-import HuzurKit
+import VakitKit
 
 struct RemoteBootstrapState {
     enum Phase: Equatable {

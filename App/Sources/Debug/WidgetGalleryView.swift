@@ -1,5 +1,5 @@
 #if DEBUG
-import HuzurKit
+import VakitKit
 import SwiftUI
 import WidgetKit
 

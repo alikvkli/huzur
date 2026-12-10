@@ -1,7 +1,7 @@
 #if DEBUG
 import AVFoundation
 import CryptoKit
-import HuzurKit
+import VakitKit
 import UIKit
 
 /// `-uiTestGreetingsFixture`: ağsız örnek `greetings` paketi. Görselleri ve kısa videoyu cihazda üretip

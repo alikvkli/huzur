@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Huzur
+@testable import Vakit
 
 struct RemoteBootstrapStateTests {
     @Test func validCacheOpensImmediately() {

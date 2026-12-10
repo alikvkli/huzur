@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Ayarlar kök ekranı: gruplanmış gezinme satırları ve mevcut değerin özeti. (UX-FR-022)

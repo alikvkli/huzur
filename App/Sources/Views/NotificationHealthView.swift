@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -30,7 +30,7 @@ struct NotificationHealthView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if isBackgroundRefreshDenied {
-                    Text(PanelText.string("Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın."))
+                    Text(PanelText.string("Arka planda yenileme kapalı; bildirimlerin sürmesi için Vakit'i ara sıra açın."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ struct NotificationHealthView: View {
         } header: {
             Text(PanelText.string("Ayrıntılar"))
         } footer: {
-            Text(PanelText.string("iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler."))
+            Text(PanelText.string("iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Vakit siz uygulamayı açtıkça listeyi ileriye doğru yeniler."))
         }
     }
 

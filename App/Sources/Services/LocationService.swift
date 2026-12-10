@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import HuzurKit
+import VakitKit
 import Observation
 
 /// Konum servisi sarmalayıcısı. (T-021, FR-010, FR-011, FR-012)

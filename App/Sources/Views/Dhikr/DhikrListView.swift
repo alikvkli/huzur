@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct DhikrListView: View {
@@ -37,7 +37,7 @@ struct DhikrListView: View {
                 .listRowBackground(atmosphere.ink.opacity(0.05))
             }
         }
-        .font(HuzurFont.rowName)
+        .font(VakitFont.rowName)
         .foregroundStyle(atmosphere.ink)
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -91,7 +91,7 @@ struct DhikrListView: View {
                             .accessibilityHidden(true)
                     }
                     Text(dhikr.target?.formatted() ?? PanelText.string("Hedefsiz"))
-                        .font(HuzurFont.rowTime)
+                        .font(VakitFont.rowTime)
                         .foregroundStyle(atmosphere.inkSecondary)
                 }
                 .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)

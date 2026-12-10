@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UIKit
 
@@ -62,7 +62,7 @@ struct DhikrCounterView: View {
                 }
             } else {
                 Button(PanelText.string("Yeni zikir ekle")) { showingEditor = true }
-                    .font(HuzurFont.rowName)
+                    .font(VakitFont.rowName)
                     .padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -131,7 +131,7 @@ struct DhikrCounterView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(PanelText.string("Zikir"))
-                    .font(HuzurFont.sectionLabel)
+                    .font(VakitFont.sectionLabel)
                     .foregroundStyle(atmosphere.inkSecondary)
                     .accessibilityHidden(true)
 
@@ -140,11 +140,11 @@ struct DhikrCounterView: View {
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(dhikr.name)
-                            .font(HuzurFont.heroName)
+                            .font(VakitFont.heroName)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.down")
-                            .font(HuzurFont.heroLabel)
+                            .font(VakitFont.heroLabel)
                             .foregroundStyle(atmosphere.inkSecondary)
                             .accessibilityHidden(true)
                     }
@@ -156,7 +156,7 @@ struct DhikrCounterView: View {
                 .accessibilityHint(PanelText.string("Zikri değiştir"))
 
                 Text(dhikr.count, format: .number)
-                    .font(HuzurFont.heroClock(size: countSize))
+                    .font(VakitFont.heroClock(size: countSize))
                     .lineLimit(1)
                     .minimumScaleFactor(0.1)
                     .accessibilityHidden(true)
@@ -185,7 +185,7 @@ struct DhikrCounterView: View {
                     }
                     .frame(width: tapSize, height: tapSize)
                     Text(PanelText.string("Saymak için dokunun"))
-                        .font(HuzurFont.rowTime)
+                        .font(VakitFont.rowTime)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(atmosphere.inkSecondary)
                 }
@@ -228,12 +228,12 @@ struct DhikrCounterView: View {
             Text(dhikr.rounds > 0
                 ? PanelText.string("\(status) · \(dhikr.rounds) tur tamamlandı", arguments: [.text(status), .integer(dhikr.rounds)])
                 : status)
-                .font(HuzurFont.rowTime)
+                .font(VakitFont.rowTime)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             Text(PanelText.string("Hedefsiz sayım"))
-                .font(HuzurFont.rowTime)
+                .font(VakitFont.rowTime)
                 .foregroundStyle(atmosphere.inkSecondary)
         }
     }

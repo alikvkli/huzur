@@ -107,7 +107,7 @@ def main():
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="yazmadan plan üret (varsayılan)")
     mode.add_argument("--apply", action="store_true", help="plan dosyasını panele uygula (yayını tetikler)")
-    ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "huzur-ayet-cache")
+    ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "vakit-ayet-cache")
     args = ap.parse_args()
 
     missing = [name for name in admin.ENV if not os.environ.get(name)]

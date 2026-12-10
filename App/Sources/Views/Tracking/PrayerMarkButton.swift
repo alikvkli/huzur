@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct PrayerMarkButton: View {
@@ -48,7 +48,7 @@ struct PrayerTrackingLinkLabel: View {
                 .font(.caption.weight(.semibold))
                 .accessibilityHidden(true)
         }
-        .font(HuzurFont.rowName)
+        .font(VakitFont.rowName)
         .foregroundStyle(atmosphere.accent)
         .frame(minHeight: 44)
         .contentShape(Rectangle())

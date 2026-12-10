@@ -200,13 +200,13 @@
     "Alarm" : {
 
     },
-    "Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin." : {
+    "Alarm izni verilmedi. Ayarlar'da Vakit için Alarmlar'ı açıp yeniden deneyin." : {
 
     },
     "Alarm olarak çal" : {
 
     },
-    "Ana ekranda Huzur widget'ı olup olmadığı" : {
+    "Ana ekranda Vakit widget'ı olup olmadığı" : {
 
     },
     "Anonim kullanım istatistiği" : {
@@ -218,7 +218,7 @@
     "Arka planda yenileme" : {
 
     },
-    "Arka planda yenileme kapalı; bildirimlerin sürmesi için Huzur'u ara sıra açın." : {
+    "Arka planda yenileme kapalı; bildirimlerin sürmesi için Vakit'i ara sıra açın." : {
 
     },
     "Ayarlar" : {
@@ -476,7 +476,7 @@
     "Günün ayeti bildirim saati" : {
 
     },
-    "Günün ayeti için Huzur'u açın" : {
+    "Günün ayeti için Vakit'i açın" : {
 
     },
     "Günün ayeti ve hadisi" : {
@@ -545,16 +545,16 @@
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
 
     },
-    "Huzur" : {
+    "Vakit" : {
 
     },
-    "Huzur · Şehir seçin" : {
+    "Vakit · Şehir seçin" : {
 
     },
-    "Huzur hazırlanıyor" : {
+    "Vakit hazırlanıyor" : {
 
     },
-    "Huzur'un yeni bir sürümü var." : {
+    "Vakit'in yeni bir sürümü var." : {
 
     },
     "İçerik" : {
@@ -578,7 +578,7 @@
     "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor." : {
 
     },
-    "İlk kurulum için internet gerekiyor. Sonrasında Huzur’u çevrimdışı da kullanabilirsiniz." : {
+    "İlk kurulum için internet gerekiyor. Sonrasında Vakit’i çevrimdışı da kullanabilirsiniz." : {
 
     },
     "İmsak" : {
@@ -608,7 +608,7 @@
     "İnternete bağlanın" : {
 
     },
-    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
+    "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Vakit siz uygulamayı açtıkça listeyi ileriye doğru yeniler." : {
 
     },
     "İptal" : {
@@ -1015,7 +1015,7 @@
     "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
 
     },
-    "Vakit bildirimlerinin sürmesi için Huzur'u bir kez açın." : {
+    "Vakit bildirimlerinin sürmesi için Vakit'i bir kez açın." : {
       "extractionState" : "manual"
     },
     "Vakit girince haber verelim mi?" : {
@@ -1039,7 +1039,7 @@
     "Vazgeç" : {
 
     },
-    "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Huzur'u seçin." : {
+    "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Vakit'i seçin." : {
 
     },
     "Yaklaşık %lld dakika sürer." : {

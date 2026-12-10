@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 import UserNotifications
 
@@ -21,8 +21,8 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let thread = response.notification.request.content.threadIdentifier
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              thread.hasPrefix("huzur.") else { return }
-        let isReligiousDay = thread == "huzur.\(PlannedNotification.Kind.religiousDay.rawValue)"
+              thread.hasPrefix("vakit.") else { return }
+        let isReligiousDay = thread == "vakit.\(PlannedNotification.Kind.religiousDay.rawValue)"
         await MainActor.run {
             notificationOpen = isReligiousDay ? .religiousDays(UUID()) : .times(UUID())
         }

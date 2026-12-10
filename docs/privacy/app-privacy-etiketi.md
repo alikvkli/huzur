@@ -3,7 +3,7 @@
 Kaynak: RC-FR-070, `docs/platform/contract.md` §4 ve §7.6. App Store Connect → App Privacy formunu doldururken bu yanıtları kullanın.
 
 ## Veri toplanıyor mu?
-**Evet** — yalnızca kullanıcı Ayarlar'dan "Anonim kullanım istatistiği"ni açarsa (varsayılan kapalı).
+**Evet.** Anonim kullanım istatistiği varsayılan olarak açıktır ve Ayarlar'dan kapatılabilir.
 
 ## Toplanan veri türleri
 | Kategori | Tür | Kullanıcıya bağlı mı | İzleme | Amaç |
@@ -24,4 +24,4 @@ Başka hiçbir tür işaretlenmez. Özellikle:
 - `NSPrivacyCollectedDataTypes`: `NSPrivacyCollectedDataTypeProductInteraction`, linked=false, tracking=false, purpose=`NSPrivacyCollectedDataTypePurposeAnalytics`.
 
 ## Gizlilik politikası adresi
-https://app.huzur.cloudkit.com.tr/gizlilik/ — kaynak `site/public/gizlilik/index.html` (Dokploy: Huzur → `site`). Metin değişirse `docs/privacy/gizlilik-politikasi.md` ile birlikte güncellenir.
+https://app.huzur.cloudkit.com.tr/gizlilik/ — kaynak `site/public/gizlilik/index.html` (Dokploy servisi: `site`). Metin değişirse `docs/privacy/gizlilik-politikasi.md` ile birlikte güncellenir.

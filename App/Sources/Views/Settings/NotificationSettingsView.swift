@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Bildirim ayarları: durum cümlesi, vakit listesi ve sorun giderme. (UX-FR-022, UX-FR-023)
@@ -204,7 +204,7 @@ private struct PrayerAlarmSection: View {
             .disabled(!notificationsEnabled)
         } footer: {
             if permissionDenied {
-                Text(PanelText.string("Alarm izni verilmedi. Ayarlar'da Huzur için Alarmlar'ı açıp yeniden deneyin."))
+                Text(PanelText.string("Alarm izni verilmedi. Ayarlar'da Vakit için Alarmlar'ı açıp yeniden deneyin."))
             }
         }
     }

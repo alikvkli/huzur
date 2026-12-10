@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Ramazan'ın tüm günlerini tek listede gösteren kartsız imsakiye tablosu. (RM-FR-010…014, RM-NFR-002)

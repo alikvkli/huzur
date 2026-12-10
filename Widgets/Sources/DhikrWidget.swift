@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 import WidgetKit
 
@@ -68,7 +68,7 @@ private struct DhikrWidgetView: View {
                 .accessibilityValue(accessibilityValue(dhikr))
             } else if entry.isEnabled {
                 Text(PanelText.string("Zikirmatik"))
-                    .font(HuzurFont.heroLabel)
+                    .font(VakitFont.heroLabel)
                     .foregroundStyle(family == .systemSmall ? atmosphere.inkSecondary : .secondary)
             } else {
                 Color.clear.accessibilityHidden(true)
@@ -90,7 +90,7 @@ private struct DhikrWidgetView: View {
         case .accessoryCircular:
             VStack(spacing: 0) {
                 Text(dhikr.count, format: .number)
-                    .font(HuzurFont.rowTime.weight(.semibold))
+                    .font(VakitFont.rowTime.weight(.semibold))
                 if let target = dhikr.target {
                     Text(PanelText.string("/\(target)", arguments: [.integer(target)]))
                         .font(.caption2.monospacedDigit())
@@ -102,9 +102,9 @@ private struct DhikrWidgetView: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
                 Text(dhikr.name)
-                    .font(HuzurFont.rowName.bold())
+                    .font(VakitFont.rowName.bold())
                 rectangularCount(dhikr)
-                    .font(HuzurFont.rowTime)
+                    .font(VakitFont.rowTime)
                     .minimumScaleFactor(0.25)
             }
             .lineLimit(1)
@@ -113,17 +113,17 @@ private struct DhikrWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 0) {
                 Text(dhikr.name)
-                    .font(HuzurFont.heroLabel.weight(.semibold))
+                    .font(VakitFont.heroLabel.weight(.semibold))
                     .lineLimit(2)
                 Spacer(minLength: 2)
                 Text(dhikr.count, format: .number)
-                    .font(HuzurFont.heroClock(size: 48))
+                    .font(VakitFont.heroClock(size: 48))
                     .lineLimit(1)
                     .minimumScaleFactor(0.25)
                     .layoutPriority(1)
                 if let target = dhikr.target {
                     Text(PanelText.string("/ \(target)", arguments: [.integer(target)]))
-                        .font(HuzurFont.heroLabel.monospacedDigit())
+                        .font(VakitFont.heroLabel.monospacedDigit())
                         .foregroundStyle(atmosphere.inkSecondary)
                 }
             }

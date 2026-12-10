@@ -127,7 +127,7 @@ def live_match(ayet, primary):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "huzur-ayet-cache")
+    ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "vakit-ayet-cache")
     cache = ap.parse_args().cache
     cache.mkdir(parents=True, exist_ok=True)
 

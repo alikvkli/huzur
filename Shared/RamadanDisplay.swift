@@ -1,5 +1,5 @@
 import Foundation
-import HuzurKit
+import VakitKit
 
 /// Widget ve Live Activity'de gösterilen Ramazan hedefi. Codable ve opsiyonel taşınır; eski etkinliklerle uyumludur. (RM-FR-022…024)
 public struct RamadanDisplay: Codable, Hashable, Sendable {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Huzur tipografi ölçeği: her yerde sistem yazı tipi (SF Pro); saatler hafif ve sabit genişlikli rakam. (UX-FR-005)
-public enum HuzurFont {
+/// Vakit tipografi ölçeği: her yerde sistem yazı tipi (SF Pro); saatler hafif ve sabit genişlikli rakam. (UX-FR-005)
+public enum VakitFont {
     public static var heroLabel: Font {
         .footnote
     }
@@ -11,7 +11,7 @@ public enum HuzurFont {
     }
 
     /// Kahraman saat için temel punto. Çağıran görünümler Dynamic Type uyumu için
-    /// `@ScaledMetric(relativeTo: .largeTitle) private var clockSize = HuzurFont.heroClockSize` kullanmalıdır.
+    /// `@ScaledMetric(relativeTo: .largeTitle) private var clockSize = VakitFont.heroClockSize` kullanmalıdır.
     public static let heroClockSize: CGFloat = 64
 
     public static func heroClock(size: CGFloat = heroClockSize) -> Font {

@@ -3,7 +3,7 @@ import XCTest
 
 extension XCUIApplication {
     func useRemoteFixture(flags: [String: Bool] = [:]) throws {
-        let directory = try XCTUnwrap(Bundle(for: HuzurUITests.self).resourceURL)
+        let directory = try XCTUnwrap(Bundle(for: VakitUITests.self).resourceURL)
             .appendingPathComponent("RemoteBundles", isDirectory: true)
         let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
         let bundles = try Dictionary(uniqueKeysWithValues: files.filter { $0.pathExtension == "json" }.map { file in
@@ -19,6 +19,6 @@ extension XCUIApplication {
             return (name, data)
         })
         let fixture = try JSONEncoder().encode(bundles)
-        launchEnvironment["HUZUR_UI_TEST_REMOTE_FIXTURE"] = String(decoding: fixture, as: UTF8.self)
+        launchEnvironment["VAKIT_UI_TEST_REMOTE_FIXTURE"] = String(decoding: fixture, as: UTF8.self)
     }
 }

@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// İnce çizgili kadran (K işareti + 30°'lik çentikler) ve kıble oku. (K-FR-051)

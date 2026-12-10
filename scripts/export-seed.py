@@ -3,14 +3,14 @@
 
 Kullanım: python3 scripts/export-seed.py            # dosyaları yazar
           python3 scripts/export-seed.py --check    # üretilenle diskteki aynı mı (CI)
-Yalnızca standart kütüphane. Kaynaklar HuzurKit/Resources, App/Widgets String Catalog'ları ve
+Yalnızca standart kütüphane. Kaynaklar VakitKit/Resources, App/Widgets String Catalog'ları ve
 CalculationMethod/Kerahat/UserSettings kaynak kodudur.
 """
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = ROOT / "Packages/HuzurKit/Sources/HuzurKit"
+KIT = ROOT / "Packages/VakitKit/Sources/VakitKit"
 OUT = ROOT / "docs/platform/seed"
 CATALOG_ROOT = ROOT
 REVIEWED_AT = "2026-12-09T00:00:00Z"
@@ -114,7 +114,7 @@ GROUPS = [  # (yol parçası, grup adı); ilk eşleşen kazanır
 
 def copy():
     files = [(str(p.relative_to(ROOT)), p.read_text(encoding="utf-8"))
-             for base in ("App/Sources", "Widgets/Sources", "Packages/HuzurKit/Sources")
+             for base in ("App/Sources", "Widgets/Sources", "Packages/VakitKit/Sources")
              for p in sorted((ROOT / base).rglob("*.swift"))]
     strings = {}
     for cat in ("App/Resources/Localizable.xcstrings", "Widgets/Resources/Localizable.xcstrings"):
@@ -155,7 +155,7 @@ def main():
         archive = subprocess.check_output(["git", "archive", "09fe386"], cwd=ROOT)
         subprocess.run(["tar", "-xf", "-", "-C", directory], input=archive, check=True)
         ROOT = Path(directory)
-        KIT = ROOT / "Packages/HuzurKit/Sources/HuzurKit"
+        KIT = ROOT / "Packages/VakitKit/Sources/VakitKit"
         write_seed()
 
 

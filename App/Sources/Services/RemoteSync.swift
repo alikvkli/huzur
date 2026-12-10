@@ -1,11 +1,11 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import Network
 import os
 
 /// Uygulama genelinde tek `RemoteSync` örneği ve çalışma zamanı bağlantıları (RC-T30, RC-FR-060…064).
 ///
-/// - Taban adresler yalnızca `Info.plist`'tedir (`HuzurRemoteBaseURL`, `API_BASE_URL`; xcconfig'ten gelir).
+/// - Taban adresler yalnızca `Info.plist`'tedir (`VakitRemoteBaseURL`, `API_BASE_URL`; xcconfig'ten gelir).
 /// - Konum, şehir ya da kimlik hiçbir isteğe girmez (Anayasa I).
 enum AppRemote {
     static let endpoints: RemoteEndpoints = {
@@ -59,7 +59,7 @@ enum AppRemote {
 
     // MARK: - Kullanıcı ayarı (RC-FR-054)
 
-    private static let metricsEnabledKey = "huzur.metrics.userEnabled.v1"
+    private static let metricsEnabledKey = "vakit.metrics.userEnabled.v1"
 
     /// "Anonim kullanım istatistiği" anahtarı. Varsayılan açıktır; kullanıcı Ayarlar'dan kapatabilir (Anayasa I.2).
     static var metricsEnabled: Bool {
@@ -79,7 +79,7 @@ final class NetworkConstraintMonitor: Sendable {
         monitor.pathUpdateHandler = { [constrained] path in
             constrained.withLock { $0 = path.isConstrained }
         }
-        monitor.start(queue: DispatchQueue(label: "com.huzur.app.network-constraint", qos: .utility))
+        monitor.start(queue: DispatchQueue(label: "com.vakit.app.network-constraint", qos: .utility))
     }
 
     var isConstrained: Bool { constrained.withLock { $0 } }
@@ -87,8 +87,8 @@ final class NetworkConstraintMonitor: Sendable {
 
 /// Ana ekrandaki kapatılabilir satırların kapatılma kayıtları (App Group; RC-FR-031, 035).
 enum RemoteDismissals {
-    private static let announcementsKey = "huzur.remote.dismissedAnnouncements.v1"
-    private static let updateNoteKey = "huzur.remote.dismissedUpdateNote.v1"
+    private static let announcementsKey = "vakit.remote.dismissedAnnouncements.v1"
+    private static let updateNoteKey = "vakit.remote.dismissedUpdateNote.v1"
 
     static var announcementIDs: Set<String> {
         get { Set(AppRemote.groupDefaults.stringArray(forKey: announcementsKey) ?? []) }

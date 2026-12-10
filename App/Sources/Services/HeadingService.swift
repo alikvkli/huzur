@@ -1,6 +1,6 @@
 import CoreLocation
 import Foundation
-import HuzurKit
+import VakitKit
 
 /// Tek bir pusula okuması (derece).
 struct HeadingReading: Sendable, Equatable {

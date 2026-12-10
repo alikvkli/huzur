@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 /// Kısa duyuru (ör. "Kadir gecesi bu akşam"): ana ekranda tek satır, en fazla 2 satıra sarılır, kapatılabilir (RC-FR-035).

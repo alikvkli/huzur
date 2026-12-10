@@ -1,4 +1,4 @@
-# Huzur
+# Vakit
 
 Reklamsız, takipsiz, Diyanet uyumlu namaz vakti uygulaması. Ezanı kaçırmaz; kilit ekranında ve bildirim panelinde her gün bir ayet ve hadis gösterir.
 
@@ -13,17 +13,17 @@ Yeni özellik: `specs/00N-<ad>/` altında spec → plan → tasks, sonra kod.
 
 ## Yapı
 ```
-Packages/HuzurKit   Saf Swift çekirdek: vakit hesabı, bildirim planlayıcı (64 sınırı), içerik seçimi, ayarlar
+Packages/VakitKit   Saf Swift çekirdek: vakit hesabı, bildirim planlayıcı (64 sınırı), içerik seçimi, ayarlar
 App/                SwiftUI uygulama
 Widgets/            WidgetKit (kilit/ana ekran) + Live Activity
 Shared/             App ve widget ortak tipler
-project.yml         XcodeGen tanımı (Huzur.xcodeproj üretilir, repoya girmez)
+project.yml         XcodeGen tanımı (Vakit.xcodeproj üretilir, repoya girmez)
 ```
 
 ## Çalıştırma
 ```bash
-cd Packages/HuzurKit && swift test          # çekirdek testler
-xcodegen generate && open Huzur.xcodeproj   # uygulama
+cd Packages/VakitKit && swift test          # çekirdek testler
+xcodegen generate && open Vakit.xcodeproj   # uygulama
 ```
 
 ## Yayın öncesi uyarı

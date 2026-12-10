@@ -1,27 +1,27 @@
 import Foundation
-import HuzurKit
+import VakitKit
 import SwiftUI
 
 struct WidgetContentPlaceholder: View {
     var body: some View {
         Text("İçerik bekleniyor")
-            .font(HuzurFont.heroLabel)
+            .font(VakitFont.heroLabel)
             .multilineTextAlignment(.center)
             .foregroundStyle(.secondary)
     }
 }
 
 enum WidgetCopy {
-    static var appName: String { PanelText.string("Huzur") }
+    static var appName: String { PanelText.string("Vakit") }
     static var emptyLocation: String { PanelText.string("Şehrinizi seçmek için dokunun") }
-    static var emptyLocationInline: String { PanelText.string("Huzur · Şehir seçin") }
+    static var emptyLocationInline: String { PanelText.string("Vakit · Şehir seçin") }
     static var emptyLocationShort: String { PanelText.string("Şehir seçin") }
 
     static var nextShortLabel: String { PanelText.string("Sıradaki") }
 
     static var dailyVerseTitle: String { PanelText.string("Günün ayeti") }
     static var dailyVerseReadMore: String { PanelText.string("Okumak için dokunun") }
-    static var dailyVerseEmpty: String { PanelText.string("Günün ayeti için Huzur'u açın") }
+    static var dailyVerseEmpty: String { PanelText.string("Günün ayeti için Vakit'i açın") }
 
     /// Bir vakit satırının VoiceOver etiketi: "Öğle, 13:05, sıradaki vakit".
     static func rowAccessibilityLabel(prayer: Prayer, clock: String, isNext: Bool, isPast: Bool) -> String {

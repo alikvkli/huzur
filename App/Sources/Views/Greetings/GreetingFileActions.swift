@@ -1,4 +1,4 @@
-import HuzurKit
+import VakitKit
 import Photos
 import SwiftUI
 import UIKit
