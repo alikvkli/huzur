@@ -15,9 +15,12 @@ Ek olarak: `cd Packages/HuzurKit && swift test`, `xcodegen generate && xcodebuil
 - [ ] Yaş sınırı 4+, kategori Lifestyle/Reference, telif adı
 
 ## Uçtan uca manuel tur (RC-T42, staging yayınına karşı)
-- [ ] İmzalı manifest: geçerli imzalı paket uygulanır; imzası bozuk paket reddedilir, yerleşik içerik sürer
-- [ ] Çevrimdışı: uçak modunda ilk açılış ve sonraki açılışlar; vakitler ve bildirimler etkilenmez
-- [ ] Düşük Veri modu: ağır paketler indirilmez, yalnızca manifest denetimi
+
+**10 Aralık 2026 · iPhone 17 Pro, iOS 27.0**
+
+- [x] İmzalı manifest ve paketler — Simülatör canlı CDN manifestini (`2026-12` anahtarı) kabul edip kaydetti. Kısıtlı ağda sekiz paket ertelendi. Canlı CDN'den alınan paketlerin sekizi de `URLProtocol` ile beslenen istemci turunda kabul edildi. Değiştirilmiş manifest önbelleği bozmadan reddedildi. Staging ortamı kurulu değil (`api-staging` DNS/TLS yok, uygulama kullanmıyor); tur canlı uç noktaya karşı yapıldı.
+- [x] Çevrimdışı açılış — Geçici simülatör derlemesinde erişilemeyen uç nokta `offline` üretti. Boş önbellekle gömülü içerik, doğrulanmış paketlerle önbellek kullanıldı. Her iki açılışta vakitler göründü, çökme veya hata döngüsü gözlenmedi. Bildirim teslimi gerçek cihaz kontrolünde.
+- [x] Düşük Veri modu — RC-FR-062 testi manifest isteğinin kısıtlı ağa açık kaldığını, paket isteğinin atlandığını ve tam turdaki paket isteğinde `allowsConstrainedNetworkAccess = false` olduğunu doğruladı. Hücresel (pahalı) ağ bilinçli olarak kısıtlanmaz; RC-FR-062 yalnızca Düşük Veri Modu'nu (`isConstrained`) kapsar (spec netleştirildi).
 - [ ] Anonim istatistik kapalıyken (varsayılan) ağ trafiğinde `/metrics` isteği yok; açınca günde en fazla 1 istek
 - [ ] Konum izni verilmeden şehir seçerek kullanım; konum hiçbir isteğe girmiyor (proxy ile doğrula)
 - [ ] Bildirim, widget ve Live Activity gerçek cihazda

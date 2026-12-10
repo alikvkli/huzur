@@ -423,6 +423,7 @@ struct RemoteConfigClientTests {
         let outcome = await client.refresh(policy: .manifestOnly)
         #expect(outcome.status == .checked)
         #expect(outcome.deferred == [.config])
+        #expect(f.manifestRequests.map(\.allowsConstrainedNetworkAccess) == [true])
         #expect(f.bundleRequests.isEmpty)
         #expect(f.cache.etag() == nil)
 

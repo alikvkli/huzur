@@ -14,6 +14,10 @@ enum UITestSupport {
         ProcessInfo.processInfo.arguments.contains(resetArgument)
     }
 
+    static var usesEmbeddedRemoteConfig: Bool {
+        ProcessInfo.processInfo.arguments.contains("-uiTestUseEmbeddedRemoteConfig")
+    }
+
     /// `-uiTestNow 2027-02-15T12:00:00+03:00` verildiyse gerçek saatle enjekte edilen an arasındaki fark (RM-T41).
     /// Saat akmaya devam eder; yalnızca başlangıç noktası kaydırılır.
     static let clockOffset: TimeInterval? = {
