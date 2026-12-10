@@ -28,7 +28,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 {PUBLIC_BASE_URL}/v1/greetings/{sha256}.jpg|.mp4  # değişmez, Cache-Control: immutable (§9)
 ```
 
-`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`, `dhikr`, `calc` (§8.2), `greetings` (§9).
+`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`, `dhikr`, `calc` (§8.2), `greetings` (§9), `days` (§10).
 
 ### 3.1 Manifest
 
@@ -306,3 +306,53 @@ Tür, dosya içeriğinden doğrulanır (uzantıya güvenilmez). İstek başına 
 ### 9.6 Yayın
 - `greetings`, yayının ürettiği kind'lara eklenir. Sürüm, kanonik bayt ve yazım sırası kuralları aynıdır (§7.2): önce dosyalar, sonra paket, en son manifest.
 - Öğe ve kategori kaydı, sıralaması ve silinmesi §8.1 otomatik yayınını tetikler.
+
+## 10. v1.4 — Dini günler: `days` paketi (2026-12-10)
+Ayrıntı: `specs/014-dini-gunler/spec.md`. Değişiklik eklemelidir: `days` kind'ını tanımayan istemci onu yok sayar (§8.2).
+
+### 10.1 Paket şeması
+```json
+{
+  "items": [
+    { "id": "…", "name": "Regaip Kandili", "type": "kandil", "date": "2026-12-10", "greetingCategory": "kandil" },
+    { "id": "…", "name": "Kurban Bayramı", "type": "bayram", "date": "2027-05-17", "endDate": "2027-05-20", "greetingCategory": "bayram" }
+  ]
+}
+```
+
+| Alan | Kural |
+|---|---|
+| `id` | Kalıcı ve benzersiz metin. |
+| `name` | Zorunlu, en fazla 60 karakter. Kullanıcıya olduğu gibi gösterilir. |
+| `type` | `kandil` \| `bayram` \| `gun`. İstemci tanımadığı türü `gun` sayar. |
+| `date` | `YYYY-MM-DD` (§7.1). Kandilde akşamı kandil gecesi olan gündür. |
+| `endDate` | Opsiyonel `YYYY-MM-DD`, iki uç dahil. `date` ≤ `endDate` olmalı ve aralık en fazla 7 gün olabilir. |
+| `greetingCategory` | Opsiyonel; bir `greetings` kategori anahtarı. Eşleşen kategori yoksa yok sayılır. |
+
+Pakete yalnızca onaylı kayıtlar girer (§8.1: kaydetmek onaylamaktır). Sıralama `date`, ardından `id` ile yapılır. API yalnızca bugünden 30 gün öncesinden başlayan kayıtları yayınlar.
+
+### 10.2 İstemci davranışı
+- `days` **isteğe bağlı** bir pakettir. İlk açılış onu beklemez (§8.3).
+- Liste, `days` kayıtları ile `ramadan` paketindeki onaylı yılların birleşimidir:
+  - Ramazan başlangıcı (`start`),
+  - `specialDays` içindeki Kadir, Arife ve Bayram (bayram 3 gün sürer).
+- Aynı tarih ve aynı adlı iki kayıt tek kayıt olarak gösterilir.
+- Hicri tarih cihazda `islamicUmmAlQura` takvimiyle hesaplanır ve `calc.defaults.hijriOffset` gün kadar kaydırılır. Bu değer tam sayıdır, −2…+2 aralığındadır; eksikse 0 sayılır.
+- Bildirimler yalnızca cihazda kurulur. Sunucuya hiçbir şey gönderilmez (Anayasa I).
+
+### 10.3 `config` bayrağı
+| Bayrak | `false` ya da eksikken |
+|---|---|
+| `religiousDays` | Hicri tarih, yaklaşan gün satırı, Dini günler ekranı ve bildirimleri gizlenir ya da iptal edilir. |
+
+### 10.4 Admin uçları
+§5 ve §7.3 kurallarına tabidir.
+
+| Uç | İş |
+|---|---|
+| `GET /admin/v1/religious-days` | Sayfalı liste (§7.4). `from` filtresi alır (`YYYY-MM-DD`). Sıralama tarihe göredir. |
+| `POST /admin/v1/religious-days` | Alanlar: `name`, `type`, `date`, `endDate?`, `greetingCategory?`. Kural ihlali `422` ve Türkçe açıklama döner. |
+| `PUT /admin/v1/religious-days/{id}` | Aynı alanlar. |
+| `DELETE /admin/v1/religious-days/{id}` | Kaydı siler. |
+
+`calc` ayarlarına `defaults.hijriOffset` alanı eklenir. Ayarlar sayfasında bu alan "Hicri takvim düzeltmesi" adıyla gösterilir, −2…+2 aralığındadır, varsayılanı 0'dır. `config` bayrak listesine `religiousDays` eklenir ve varsayılan değeri `true` olur. İstemci bayrak eksikse onu `false` sayar; yani bayrak ancak API yayınladığında açılır.
