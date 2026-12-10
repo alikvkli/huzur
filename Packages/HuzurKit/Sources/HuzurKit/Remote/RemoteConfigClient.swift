@@ -596,6 +596,57 @@ private struct NetworkRound: Sendable {
     }
 }
 
+/// Panel dosyalarının (tebrik görseli ve videosu, sözleşme §9) anonim indiricisi. Yalnızca taban adresin
+/// altındaki yolları ister; yönlendirme izlemez. Doğrulama ve önbellek `GreetingFileStore`'dadır.
+public struct RemoteFileDownloader: Sendable {
+    /// İndirilen geçici dosya; çağıran taşır ya da siler.
+    struct Download: Sendable {
+        let file: URL
+        /// Sunucu istenen aralığı `206` ile döndü; `false` ise dosyanın tamamıdır.
+        let isPartial: Bool
+    }
+
+    public let baseURL: URL
+    private let session: URLSession
+
+    public init(baseURL: URL, session: URLSession? = nil) {
+        precondition(baseURL.scheme == "https", "Dosyalar yalnızca https üzerinden indirilir.")
+        self.baseURL = baseURL
+        if let session {
+            self.session = session
+        } else {
+            let configuration = RemoteConfigClient.makeSessionConfiguration()
+            // Video paket turundan uzun sürebilir: 15 sn veri gelmezse ya da toplam 5 dakikada kesilir.
+            configuration.timeoutIntervalForRequest = 15
+            configuration.timeoutIntervalForResource = 300
+            self.session = URLSession(configuration: configuration)
+        }
+    }
+
+    func url(for path: String) -> URL {
+        baseURL.appending(path: path)
+    }
+
+    /// - Parameter range: `bytes=` aralığı (ör. `0-1023` ya da `1024-`); `nil` ise dosyanın tamamı.
+    func download(_ path: String, range: String? = nil, allowsConstrainedAccess: Bool = true) async throws -> Download {
+        var request = URLRequest(url: url(for: path), cachePolicy: .reloadIgnoringLocalCacheData)
+        request.allowsConstrainedNetworkAccess = allowsConstrainedAccess
+        if let range {
+            request.setValue("bytes=\(range)", forHTTPHeaderField: "Range")
+        }
+        let (file, response) = try await session.download(for: request, delegate: NoRedirectDelegate())
+        switch (response as? HTTPURLResponse)?.statusCode {
+        case 200:
+            return Download(file: file, isPartial: false)
+        case 206 where range != nil:
+            return Download(file: file, isPartial: true)
+        case let status:
+            try? FileManager.default.removeItem(at: file)
+            throw status.map(RemoteConfigError.httpStatus) ?? RemoteConfigError.invalidResponse
+        }
+    }
+}
+
 /// Yönlendirmeyi reddeder; 3xx yanıtı olduğu gibi döner ve çağıran tarafından hata sayılır.
 private final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate {
     func urlSession(

@@ -10,6 +10,8 @@ public enum BundleKind: String, Codable, CaseIterable, Sendable, Hashable {
     case cities
     case dhikr
     case calc
+    /// Tebrikler (sözleşme §9). İsteğe bağlı: ilk açılışın hazır olma koşuluna girmez.
+    case greetings
 }
 
 /// Manifest içindeki tek bir paket girişi (sözleşme §3.1).
