@@ -2,6 +2,39 @@ import XCTest
 
 final class AyarlarUITests: XCTestCase {
     @MainActor
+    func testSelectingDarkAppearanceUpdatesPickerValue() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try app.useRemoteFixture()
+        defer { app.terminate() }
+        app.launchArguments = [
+            "-uiTestReset", "-uiTestCity", "İstanbul",
+            "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-ApplePersistenceIgnoreState", "YES",
+        ]
+        app.launch()
+
+        let settings = app.tabBars.buttons["Ayarlar"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+
+        let appearance = element("settings.appearance", in: app)
+        XCTAssertTrue(appearance.waitForExistence(timeout: 10))
+        XCTAssertTrue(appearance.label.contains("Sistem") || appearance.value as? String == "Sistem")
+        appearance.tap()
+
+        let darkOption = app.buttons["Koyu"]
+        XCTAssertTrue(darkOption.waitForExistence(timeout: 5))
+        darkOption.tap()
+
+        let selected = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@ OR value == %@", "Koyu", "Koyu"),
+            object: appearance
+        )
+        wait(for: [selected], timeout: 5)
+    }
+
+    @MainActor
     func testUsageStatisticsAndAboutScreens() throws {
         continueAfterFailure = false
         let app = XCUIApplication()

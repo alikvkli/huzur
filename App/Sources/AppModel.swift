@@ -9,6 +9,9 @@ import WidgetKit
 @Observable
 public final class AppModel {
     public private(set) var settings: UserSettings
+    var appearance: AppAppearance {
+        didSet { store.appearance = appearance }
+    }
     public private(set) var dhikr: DhikrState
     public private(set) var tracking: TrackingState
     public private(set) var todayTimes: DayPrayerTimes?
@@ -84,6 +87,7 @@ public final class AppModel {
         dailyFavoritesStore: DailyFavoritesStore = DailyFavoritesStore()
     ) {
         self.store = store
+        self.appearance = store.appearance
         self.dhikrStore = dhikrStore
         self.trackingStore = trackingStore
         self.dailyFavoritesStore = dailyFavoritesStore

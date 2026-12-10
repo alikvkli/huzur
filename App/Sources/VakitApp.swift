@@ -60,6 +60,14 @@ private struct RootContentView: View {
         model.bootstrap.phase == .ready && !model.needsOnboarding
     }
 
+    private var preferredColorScheme: ColorScheme? {
+        switch model.appearance {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
     var body: some View {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-widgetGallery") {
@@ -77,11 +85,14 @@ private struct RootContentView: View {
         Group {
             switch model.bootstrap.phase {
             case .ready:
-                if model.needsOnboarding {
-                    OnboardingView(model: model)
-                } else {
-                    MainTabsView(model: model, selectedTab: $selectedTab, showingReligiousDays: $showingReligiousDays)
+                Group {
+                    if model.needsOnboarding {
+                        OnboardingView(model: model)
+                    } else {
+                        MainTabsView(model: model, selectedTab: $selectedTab, showingReligiousDays: $showingReligiousDays)
+                    }
                 }
+                .preferredColorScheme(preferredColorScheme)
             case .loading, .waitingForNetwork, .serverError:
                 RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
             }
