@@ -48,12 +48,7 @@ struct MainTabsView: View {
 
             if visibleTabs.contains(.greetings) {
                 Tab(PanelText.string("Tebrikler"), systemImage: "photo.stack", value: .greetings) {
-                    NavigationStack {
-                        Text(PanelText.string("Tebrikler yakında"))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .navigationTitle(PanelText.string("Tebrikler"))
-                            .navigationBarTitleDisplayMode(.inline)
-                    }
+                    GreetingsView(model: model)
                 }
                 .accessibilityIdentifier("tab.greetings")
             }

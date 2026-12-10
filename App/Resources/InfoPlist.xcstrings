@@ -37,6 +37,18 @@
         }
       }
     },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Fotoğraflar'a ekleme izni sistem uyarısındaki açıklama.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tebrikleri Fotoğraflar’a kaydetmek için izin gerekiyor."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Konum izni sistem uyarısındaki açıklama.",
       "extractionState" : "manual",

@@ -934,9 +934,6 @@
     "Tebrikler" : {
       "extractionState" : "manual"
     },
-    "Tebrikler yakında" : {
-      "extractionState" : "manual"
-    },
     "Vakitler" : {
 
     },
@@ -995,6 +992,99 @@
 
     },
     "Zikri seçer" : {
+
+    },
+    "Sesi aç" : {
+
+    },
+    "Sesi kapat" : {
+
+    },
+    "Videoyu oynat" : {
+
+    },
+    "Favori" : {
+
+    },
+    "İndir" : {
+
+    },
+    "Fotoğraflara indir" : {
+
+    },
+    "Video oynatılamadı. Bağlantınızı kontrol edip tekrar deneyin." : {
+
+    },
+    "Video yüklenemedi. Bağlantınızı kontrol edin." : {
+
+    },
+    "Görsel yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin." : {
+
+    },
+    "%@ tebrikleri" : {
+
+    },
+    "Fotoğraflara kaydedildi" : {
+
+    },
+    "Dosya hazırlanıyor…" : {
+
+    },
+    "Fotoğraflara erişim izni yok" : {
+
+    },
+    "Tebrik kaydedilemedi" : {
+
+    },
+    "Tebrikler yenilenemedi" : {
+
+    },
+    "Tebrik indirilemedi" : {
+
+    },
+    "Bağlantınızı kontrol edip tekrar deneyin." : {
+
+    },
+    "Tebriği kaydetmek için Ayarlar’dan Fotoğraflar’a ekleme izni verin." : {
+
+    },
+    "Fotoğraflar’a kaydedilemedi. Biraz sonra tekrar deneyin." : {
+
+    },
+    "Yükleniyor…" : {
+
+    },
+    "Tebrikler yenileniyor" : {
+
+    },
+    "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
+
+    },
+    "Kategori" : {
+
+    },
+    "Tümü" : {
+
+    },
+    "Tebrikler yüklenemedi. İnternet bağlantınızı kontrol edin." : {
+
+    },
+    "Tebrikler yüklenemedi. Biraz sonra tekrar deneyin." : {
+
+    },
+    "Henüz favori tebriğiniz yok." : {
+
+    },
+    "Bu kategoride henüz tebrik yok." : {
+
+    },
+    "Henüz tebrik yok." : {
+
+    },
+    "Tebriklere göz at" : {
+
+    },
+    "Tüm tebrikleri göster" : {
 
     }
   },
