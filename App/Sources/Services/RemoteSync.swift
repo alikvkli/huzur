@@ -61,9 +61,9 @@ enum AppRemote {
 
     private static let metricsEnabledKey = "huzur.metrics.userEnabled.v1"
 
-    /// "Anonim kullanım istatistiği" anahtarı. Açık soru 1 karara bağlanana kadar varsayılan kapalıdır.
+    /// "Anonim kullanım istatistiği" anahtarı. Varsayılan açıktır; kullanıcı Ayarlar'dan kapatabilir (Anayasa I.2).
     static var metricsEnabled: Bool {
-        get { groupDefaults.bool(forKey: metricsEnabledKey) }
+        get { groupDefaults.object(forKey: metricsEnabledKey) as? Bool ?? true }
         set { groupDefaults.set(newValue, forKey: metricsEnabledKey) }
     }
 }

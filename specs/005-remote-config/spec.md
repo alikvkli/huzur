@@ -64,7 +64,7 @@ Anayasa I'in 2026-12-08 revizyonu buna iki dar kapı açar: (1) kendi CDN'imizde
 - **RC-FR-051** Sayaçlar Türkiye takvim gününe göre App Group'ta tutulur. Değerler 0–1000 aralığına kırpılır. Durum sayaçları (`notif_permission_on`, `ramadan_mode_on`, `widget_installed`) 0/1 değerlidir ve günün son durumunu yansıtır.
 - **RC-FR-052** Gönderim Türkiye takvimine göre günde en fazla bir kez denenir ve yalnızca tamamlanmış günlerin sayaçlarını içerir. Gövde: `day`, `appVersion`, `osMajor`, `counters` (sözleşme §4). `day`, Türkiye yerel takvim günüdür (`YYYY-MM-DD`; RC-FR-073). Başka alan, başlık ya da tanımlayıcı eklenmez. Zaman bilgisi gün hassasiyetindedir.
 - **RC-FR-053** Gönderilemeyen günler Türkiye takvimine göre bugünden 7 günden eskiyse istemci tarafından atılır. Sunucu UTC'ye göre `[bugün-8, bugün+1]` aralığını kabul eder (sözleşme §7.6). Her gün ayrı istekle ve ayrı turda gönderilir. `204` yanıtında (kabul ya da sunucu penceresi dışı sessiz atma) ve `429` dışındaki `4xx` yanıtlarda gün silinir. `429`, `5xx` ve ağ hatalarında gün sonraki denemeye saklanır.
-- **RC-FR-054** Ayarlar'da "Anonim kullanım istatistiği" anahtarı bulunur; açıklama metni neyin gönderildiğini ve neyin gönderilmediğini sade dille yazar. Kapatılınca bekleyen tüm sayaçlar silinir ve sayım durur. Varsayılan değer Açık soru 1'e bağlıdır.
+- **RC-FR-054** Ayarlar'da "Anonim kullanım istatistiği" anahtarı bulunur; kısa açıklama kişisel bilgi gönderilmediğini sade dille yazar. Kapatılınca bekleyen tüm sayaçlar silinir ve sayım durur. Varsayılan değer **açık**tır (2026-12-10 kararı).
 - **RC-FR-055** Etkin `config.flags.metrics` açıkça `true` olmadığında sayım ve gönderim yapılmaz.
 - **RC-FR-056** Metrik ucu `{API_BASE_URL}/public/v1/metrics` biçimindedir (sözleşme §4); `API_BASE_URL` yalnızca xcconfig → `Info.plist` anahtarıdır (RC-FR-001). Metrik istemcisi `RemoteConfigClient` ile aynı anonim oturum kurallarını (RC-FR-002) uygular.
 
@@ -77,7 +77,7 @@ Anayasa I'in 2026-12-08 revizyonu buna iki dar kapı açar: (1) kendi CDN'imizde
 
 ### Gizlilik
 - **RC-FR-070** App Privacy etiketi: *Data Not Linked to You* → yalnızca "Usage Data / Product Interaction", izleme yok. Gizlilik politikası metni remote config ve anonim metriği anlatacak şekilde güncellenir (#26).
-- **RC-FR-071** Gizlilik ve Ayarlar ekranındaki açıklama, gönderilen sayaç anahtarlarının tam listesini gösterir.
+- **RC-FR-071** (2026-12-10 kaldırıldı) Sayaç listesi Ayarlar'da gösterilmez; izin listesi yalnızca sözleşmede ve koddadır.
 - **RC-FR-072** Kod taramasında `RemoteConfigClient` ve `MetricsClient` dışında `URLSession` kullanımı bulunmaz (Anayasa I).
 - **RC-FR-073 biçimler (sözleşme §7.1)** `sha256` küçük harf hex, 64 karakter. `signature` standart base64, dolgulu. Takvim tarihleri (`start`, `end`, `date`, metrik `day`) `YYYY-MM-DD` biçimindedir; içerik tarihleri Türkiye yerel takvim gününü ifade eder. Zaman damgaları (`publishedAt`, `startsAt`, `endsAt`, `reviewedAt`) UTC RFC 3339 biçimindedir ve `Z` ile biter; `Z` ile bitmeyen ya da çözülemeyen değer o kaydı geçersiz kılar (RC-FR-011 kapsamında).
 
