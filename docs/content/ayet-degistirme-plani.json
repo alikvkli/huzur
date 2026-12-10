@@ -59,16 +59,6 @@
       "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
     },
     {
-      "id": "28aca892-488c-4e03-b776-89739b15c44c",
-      "reference": "Bakara 2:286",
-      "oldText": "Allah, hiç kimseye gücünün yeteceğinden fazlasını yüklemez.",
-      "newText": "Allah hiç kimseye gücünün yeteceğinden başka yük yüklemez. Herkesin kazandığı hayır kendisine, yaptığı kötülüğün zararı yine kendisinedir. Ey Rabbimiz, eğer unuttuk ya da yanıldıysak bizi tutup sorguya çekme! Ey Rabbimiz, bize bizden öncekilere yüklediğin gibi ağır yük yükleme! Ey Rabbimiz, bize gücümüzün yetmeyeceği yükü de yükleme! Bağışla bizi, mağfiret et bizi, rahmet et bize! Sensin bizim Mevlamız, kâfir kavimlere karşı yardım et bize.",
-      "oldSource": "Kur'ân-ı Kerîm",
-      "warnings": [
-        "uzun (444 karakter > 400)"
-      ]
-    },
-    {
       "id": "1128ff08-3334-4dfb-89f1-0e2859a0ae31",
       "reference": "Âl-i İmrân 3:139",
       "oldText": "Gevşemeyin, üzülmeyin. Eğer gerçekten iman ediyorsanız en üstün olan sizsiniz.",
@@ -174,31 +164,11 @@
       "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
     },
     {
-      "id": "18b235a8-d507-42c4-bda5-d1ba6b0ae90c",
-      "reference": "İbrâhîm 14:38",
-      "oldText": "Rabbimiz! Gizlediğimizi de açığa vurduğumuzu da sen bilirsin. Yerde ve gökte hiçbir şey Allah’a gizli kalmaz.",
-      "newText": "\"Ey Rabbimiz! Sen bizim gizlediğimizi de açığa vurduğumuzu da şüphesiz bilirsin. Çünkü yerde ve gökte, hiçbir şey Allah’tan gizli kalmaz.",
-      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)",
-      "warnings": [
-        "tırnak ya da parantez eşleşmiyor"
-      ]
-    },
-    {
       "id": "698e9066-ddab-4b05-a731-853a2a92bba6",
       "reference": "Hicr 15:49",
       "oldText": "Kullarıma bildir: Ben çok bağışlayıcıyım, çok merhametliyim.",
       "newText": "Kullarıma haber ver ki, gerçekten ben çok bağışlayıcı ve pek merhamet ediciyim.",
       "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
-    },
-    {
-      "id": "701c8546-92bf-4492-88b5-a1a7f06cee5b",
-      "reference": "Nahl 16:11",
-      "oldText": "Allah o suyla sizin için ekinler, zeytinler, hurmalar, üzümler ve türlü meyveler yetiştirir. Düşünen insanlar için bunda bir işaret vardır.",
-      "newText": "Allah, sizin için, o su ile ekin, zeytin, hurmalıklar, üzümler ve her çeşit meyveleri bitirir. Şüphesiz ki bunda düşünecek bir topluluk için büyük bir ibret vardır. ()",
-      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)",
-      "warnings": [
-        "boş parantez"
-      ]
     },
     {
       "id": "27cb213b-36bf-4a28-9ee7-ae4788e8de4c",
@@ -346,16 +316,6 @@
       "oldText": "Allah’a güvenip dayan. Vekil olarak Allah yeter.",
       "newText": "Allah’a güven, vekil olarak Allah yeter.",
       "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)"
-    },
-    {
-      "id": "e0f45189-5720-4054-b6dc-5e432b035d30",
-      "reference": "Ahzâb 33:70",
-      "oldText": "Ey iman edenler! Allah’a karşı gelmekten sakının ve doğru söz söyleyin.",
-      "newText": "Ey iman edenler! Allah’tan korkun ve sağlam söz söyleyin,",
-      "oldSource": "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili (Huzur tarafından günümüz Türkçesine uyarlanmıştır)",
-      "warnings": [
-        "cümle tamamlanmıyor"
-      ]
     },
     {
       "id": "4897188d-e6e0-4365-98d6-053ac7ad519e",
