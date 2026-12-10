@@ -69,7 +69,7 @@ final class ZikirmatikUITests: XCTestCase {
 
     @MainActor
     private func addDhikr(target: String? = nil) {
-        let list = app.buttons["Zikirler"]
+        let list = app.buttons["Zikirlerim"]
         XCTAssertTrue(list.waitForExistence(timeout: 5))
         list.tap()
 

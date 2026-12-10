@@ -28,56 +28,43 @@ struct DhikrEditView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button(PanelText.string("Vazgeç")) { dismiss() }
-                    .frame(minHeight: 44)
-                Spacer()
-                Button(PanelText.string("Kaydet"), action: save)
-                    .frame(minHeight: 44)
-                    .disabled(draft == nil)
-                    .opacity(draft == nil ? 0.5 : 1)
-            }
-            .font(HuzurFont.rowName)
-            .foregroundStyle(atmosphere.accent)
-            .buttonStyle(.plain)
-            .padding(.horizontal, 24)
-
-            Text(PanelText.string(dhikr == nil ? "Yeni zikir" : "Zikri düzenle"))
-                .font(HuzurFont.heroName)
-                .foregroundStyle(atmosphere.ink)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 8)
-
-            List {
-                Section {
-                    TextField(PanelText.string("Zikir adı"), text: $name)
-                        .onChange(of: name) { _, value in
-                            if value.count > Dhikr.maxNameLength {
-                                name = String(value.prefix(Dhikr.maxNameLength))
-                            }
+        Form {
+            Section {
+                TextField(PanelText.string("Zikir adı"), text: $name)
+                    .onChange(of: name) { _, value in
+                        if value.count > Dhikr.maxNameLength {
+                            name = String(value.prefix(Dhikr.maxNameLength))
                         }
-                        .listRowBackground(Color.clear)
-                        .listRowSeparatorTint(atmosphere.separator)
-                    TextField(PanelText.string("Hedef (isteğe bağlı)"), text: $targetText)
-                        .keyboardType(.numberPad)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparatorTint(atmosphere.separator)
-                } footer: {
-                    Text(PanelText.string("Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı."))
-                        .font(HuzurFont.heroLabel)
-                        .foregroundStyle(atmosphere.inkSecondary)
-                }
+                    }
+                    .listRowBackground(atmosphere.ink.opacity(0.05))
+                    .listRowSeparatorTint(atmosphere.separator)
+                TextField(PanelText.string("Hedef (isteğe bağlı)"), text: $targetText)
+                    .keyboardType(.numberPad)
+                    .listRowBackground(atmosphere.ink.opacity(0.05))
+                    .listRowSeparatorTint(atmosphere.separator)
+            } footer: {
+                Text(PanelText.string("Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı."))
+                    .font(HuzurFont.heroLabel)
+                    .foregroundStyle(atmosphere.inkSecondary)
             }
-            .font(HuzurFont.rowName)
-            .foregroundStyle(atmosphere.ink)
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
         }
-        .tint(atmosphere.accent)
+        .formStyle(.grouped)
+        .font(HuzurFont.rowName)
+        .foregroundStyle(atmosphere.ink)
+        .scrollContentBackground(.hidden)
+        .tint(atmosphere.ink)
         .atmosphereBackground(atmosphere)
+        .navigationTitle(PanelText.string(dhikr == nil ? "Yeni zikir" : "Zikri düzenle"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(PanelText.string("Vazgeç")) { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(PanelText.string("Kaydet"), action: save)
+                    .disabled(draft == nil)
+            }
+        }
     }
 
     private func save() {
