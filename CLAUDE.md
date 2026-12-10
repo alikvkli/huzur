@@ -1,7 +1,7 @@
 # Huzur — Ajan Çalışma Kuralları
 
 ## İş akışı (issue-driven + spec-driven)
-- Roadmap: GitHub Project "Huzur Roadmap" → https://github.com/users/alikvkli/projects/2 (Todo → In Progress → Done)
+- Roadmap: GitHub Project "Huzur Roadmap 2" → https://github.com/users/alikvkli/projects/3 (eski pano: projects/2) (Todo → In Progress → Done)
 - Repo: https://github.com/alikvkli/huzur (private)
 - Her iş bir issue'dan başlar. Başlarken kartı **In Progress**'e çek, `issue/<no>-<kısa-ad>` dalı aç.
 - Yeni özellik ise önce `specs/00N-<ad>/` altında spec → plan → tasks yaz (bkz. `.specify/memory/constitution.md`).
@@ -24,7 +24,7 @@ xcodegen generate && xcodebuild -project Huzur.xcodeproj -scheme Huzur -destinat
 - Dini içerik `reviewed: true` olmadan yayına girmez.
 
 ## Platform (admin)
-- Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı "Huzur Roadmap" panosunda.
+- Repolar: `alikvkli/huzur-admin-api` (Spring Boot), `alikvkli/huzur-admin-web` (React + Ant Design). İşler aynı "Huzur Roadmap 2" panosunda.
 - Ortak sözleşme: `docs/platform/contract.md`. Değişiklik önce burada yapılır.
 - Gizli bilgiler yalnızca Dokploy ortam değişkenlerinde; repoya, spec'e, alt ajan talimatına yazılmaz.
 
