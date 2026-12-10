@@ -226,6 +226,10 @@ public actor RemoteConfigClient {
     /// İndirilecek paket sayısını ve önbelleğe başarıyla yazılan paketleri bildirir.
     /// Süren tura katılan gözlemciye önce varsa son ilerleme değeri verilir.
     public func refresh(onProgress: ProgressHandler?) async -> RefreshOutcome {
+        await refresh(deferredKinds: [], onProgress: onProgress)
+    }
+
+    func refresh(deferredKinds: Set<BundleKind>, onProgress: ProgressHandler?) async -> RefreshOutcome {
         if let currentRound {
             if let onProgress {
                 self.currentRound?.observers.append(onProgress)
@@ -235,7 +239,7 @@ public actor RemoteConfigClient {
         }
         let id = UUID()
         let task = Task { () -> RefreshOutcome in
-            let outcome = await self.performRound()
+            let outcome = await self.performRound(deferredKinds: deferredKinds)
             self.finishRound(id)
             return outcome
         }
@@ -291,7 +295,7 @@ public actor RemoteConfigClient {
         subscribers[id] = nil
     }
 
-    private func performRound() async -> RefreshOutcome {
+    private func performRound(deferredKinds: Set<BundleKind>) async -> RefreshOutcome {
         var index = cache.loadIndex()
         let previousManifestData = cache.manifestData()
         let previousManifest = previousManifestData.flatMap { try? verifier.verify(manifestData: $0) }
@@ -321,6 +325,7 @@ public actor RemoteConfigClient {
             validator: validator,
             index: index,
             usableKinds: usableKinds,
+            deferredKinds: deferredKinds,
             etag: etag
         )
 
@@ -461,6 +466,7 @@ private struct NetworkRound: Sendable {
     let validator: RemoteConfigClient.BundleValidator
     let index: RemoteCache.Index
     let usableKinds: Set<BundleKind>
+    let deferredKinds: Set<BundleKind>
     let etag: String?
 
     /// `onProgress(completed, total)`: manifest denetlenince (0, toplam), sonra her paket indirilip doğrulandıkça.
@@ -520,6 +526,10 @@ private struct NetworkRound: Sendable {
             }
             guard entry.isCompatible(with: appVersion) else {
                 rejected[kind] = .requiresNewerApp(minAppVersion: entry.minAppVersion)
+                continue
+            }
+            if deferredKinds.contains(kind) {
+                deferred.insert(kind)
                 continue
             }
             pending.append((kind, entry))

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "id": "regaip", "name": "Regaip Kandili", "type": "kandil", "date": "2026-12-10", "greetingCategory": "kandil" },
+    { "id": "mirac", "name": "Miraç Kandili", "type": "kandil", "date": "2027-01-04", "greetingCategory": "kandil" },
+    { "id": "kurban", "name": "Kurban Bayramı", "type": "bayram", "date": "2027-05-16", "endDate": "2027-05-19", "greetingCategory": "bayram" }
+  ]
+}

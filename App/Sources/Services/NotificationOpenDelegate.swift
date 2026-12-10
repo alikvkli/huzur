@@ -1,8 +1,14 @@
+import HuzurKit
 import SwiftUI
 import UserNotifications
 
 final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, ObservableObject {
-    @Published private(set) var prayerNotificationOpen: UUID?
+    enum Destination: Equatable {
+        case times(UUID)
+        case religiousDays(UUID)
+    }
+
+    @Published private(set) var notificationOpen: Destination?
 
     func application(
         _ application: UIApplication,
@@ -13,10 +19,12 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let thread = response.notification.request.content.threadIdentifier
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              response.notification.request.content.threadIdentifier.hasPrefix("huzur.") else { return }
+              thread.hasPrefix("huzur.") else { return }
+        let isReligiousDay = thread == "huzur.\(PlannedNotification.Kind.religiousDay.rawValue)"
         await MainActor.run {
-            prayerNotificationOpen = UUID()
+            notificationOpen = isReligiousDay ? .religiousDays(UUID()) : .times(UUID())
         }
     }
 }

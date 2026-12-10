@@ -38,8 +38,9 @@ public struct CalcBundle: RemoteBundle, Hashable {
         public let asr: AsrMethod
         public let verseTime: TimeOfDay
         public let hadithTime: TimeOfDay
+        public let hijriOffset: Int
 
-        private enum CodingKeys: String, CodingKey { case method, asr, verseTime, hadithTime }
+        private enum CodingKeys: String, CodingKey { case method, asr, verseTime, hadithTime, hijriOffset }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -56,6 +57,8 @@ public struct CalcBundle: RemoteBundle, Hashable {
             }
             verseTime = try time(.verseTime)
             hadithTime = try time(.hadithTime)
+            let offset = (try? c.decode(Int.self, forKey: .hijriOffset)) ?? 0
+            hijriOffset = (-2...2).contains(offset) ? offset : 0
         }
     }
 

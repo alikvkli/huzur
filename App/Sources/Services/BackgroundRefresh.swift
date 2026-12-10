@@ -71,9 +71,8 @@ public enum BackgroundRefresh {
             settings.location = corrected
             store.save(settings)
         }
-        guard let location = settings.location else { return }
-
-        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: location.timeZone, remote: remote)
+        let timeZone = settings.location?.timeZone ?? .current
+        let selector = DailyContentSelector(seed: settings.contentSeed, timeZone: timeZone, remote: remote)
         let planned = NotificationPlanner().plan(
             now: now,
             settings: settings,
@@ -81,11 +80,13 @@ public enum BackgroundRefresh {
             ramadanPeriods: remote.ramadanPeriods,
             ramadanEnabled: remote.flags.ramadanMode,
             copy: remote.ramadanCopy,
-            kerahat: remote.flags.kerahat ? remote.kerahatCalculator : nil
+            kerahat: remote.flags.kerahat ? remote.kerahatCalculator : nil,
+            religiousDays: remote.religiousDaysCalendar(at: now),
+            religiousDaysCopy: remote.religiousDaysCopy
         )
         _ = await NotificationScheduler.shared.apply(
             plan: planned,
-            timeZone: location.timeZone,
+            timeZone: timeZone,
             alarmPrayers: AlarmPreferences.load()
         )
 

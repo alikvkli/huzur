@@ -23,7 +23,7 @@ struct HuzurApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootContentView(model: model, prayerNotificationOpen: notificationDelegate.prayerNotificationOpen)
+            RootContentView(model: model, notificationOpen: notificationDelegate.notificationOpen)
                 .task {
                     await model.handleForeground()
                 }
@@ -51,8 +51,14 @@ struct HuzurApp: App {
 
 private struct RootContentView: View {
     let model: AppModel
-    let prayerNotificationOpen: UUID?
+    let notificationOpen: NotificationOpenDelegate.Destination?
     @SceneStorage("main.selectedTab") private var selectedTab: MainTab = .times
+    @State private var showingReligiousDays = false
+    @State private var pendingReligiousDaysOpen = false
+
+    private var tabsAreReady: Bool {
+        model.bootstrap.phase == .ready && !model.needsOnboarding
+    }
 
     var body: some View {
         #if DEBUG
@@ -74,7 +80,7 @@ private struct RootContentView: View {
                 if model.needsOnboarding {
                     OnboardingView(model: model)
                 } else {
-                    MainTabsView(model: model, selectedTab: $selectedTab)
+                    MainTabsView(model: model, selectedTab: $selectedTab, showingReligiousDays: $showingReligiousDays)
                 }
             case .loading, .waitingForNetwork, .serverError:
                 RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
@@ -84,10 +90,22 @@ private struct RootContentView: View {
             guard let link = AppDeepLink(url: url) else { return }
             selectedTab = link == .dhikr ? .dhikr : .times
         }
-        .onChange(of: prayerNotificationOpen, initial: true) { _, event in
-            if event != nil {
+        .onChange(of: notificationOpen, initial: true) { _, event in
+            switch event {
+            case .times:
+                pendingReligiousDaysOpen = false
+                showingReligiousDays = false
                 selectedTab = .times
+            case .religiousDays:
+                pendingReligiousDaysOpen = true
+                openPendingReligiousDays()
+            case nil:
+                break
             }
+        }
+        .onChange(of: tabsAreReady) { _, _ in openPendingReligiousDays() }
+        .onChange(of: model.remote.flags.religiousDays) { _, enabled in
+            if !enabled { showingReligiousDays = false }
         }
         #if DEBUG
         .overlay(alignment: .topLeading) {
@@ -96,5 +114,13 @@ private struct RootContentView: View {
             }
         }
         #endif
+    }
+
+    private func openPendingReligiousDays() {
+        guard pendingReligiousDaysOpen, tabsAreReady else { return }
+        pendingReligiousDaysOpen = false
+        guard model.remote.flags.religiousDays else { return }
+        selectedTab = .times
+        showingReligiousDays = true
     }
 }

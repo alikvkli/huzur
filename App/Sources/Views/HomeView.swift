@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HomeView: View {
     let model: AppModel
+    @Binding var showingReligiousDays: Bool
     let openGreetings: (String) -> Void
 
     @Environment(\.colorScheme) private var systemColorScheme
@@ -86,6 +87,9 @@ struct HomeView: View {
                 }
             }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+            .navigationDestination(isPresented: $showingReligiousDays) {
+                ReligiousDaysView(model: model, atmosphere: atmosphere, openGreetings: openGreetings)
+            }
         }
         .environment(\.colorScheme, effectiveColorScheme)
         .sheet(isPresented: Binding(
@@ -315,9 +319,7 @@ struct HomeView: View {
         let day = DayKey(date: now, timeZone: model.activeTimeZone)
 
         return VStack(alignment: .leading, spacing: 0) {
-            Text(formattedDateLine(for: now))
-                .font(.footnote)
-                .foregroundStyle(atmosphere.inkSecondary)
+            prayerDateLine(now: now)
                 .padding(.bottom, 10)
 
             Rectangle()
@@ -481,10 +483,49 @@ struct HomeView: View {
         .padding(.top, 48)
     }
 
-    private func formattedDateLine(for date: Date) -> String {
+    @ViewBuilder
+    private func prayerDateLine(now: Date) -> some View {
+        if let calendar = model.remote.religiousDaysCalendar(at: now) {
+            let gregorian = formattedDateLine(for: now, timeZone: ReligiousDaysCalendar.timeZone)
+            let hijri = calendar.hijriDate(for: calendar.today)
+            Button {
+                showingReligiousDays = true
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(PanelText.string("\(gregorian) · \(hijri)", arguments: [.text(gregorian), .text(hijri)]))
+                            .font(HuzurFont.reference)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(atmosphere.inkSecondary)
+
+                    if let nearest = calendar.nearest, nearest.daysUntil <= 14 {
+                        Label(nearest.upcomingText(copy: model.remote.remoteCopy), systemImage: "moon")
+                            .font(HuzurFont.remaining.weight(.medium))
+                            .foregroundStyle(atmosphere.ink)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(PanelText.string("Dini günleri aç"))
+            .accessibilityIdentifier("home.religiousDays")
+        } else {
+            Text(formattedDateLine(for: now, timeZone: model.activeTimeZone))
+                .font(HuzurFont.reference)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .accessibilityIdentifier("home.prayerDate")
+        }
+    }
+
+    private func formattedDateLine(for date: Date, timeZone: TimeZone) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "tr_TR")
-        formatter.timeZone = model.activeTimeZone
+        formatter.timeZone = timeZone
         formatter.dateFormat = "d MMMM EEEE"
         return formatter.string(from: date)
     }
