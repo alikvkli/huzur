@@ -71,7 +71,7 @@ Anayasa I'in 2026-12-08 revizyonu buna iki dar kapı açar: (1) kendi CDN'imizde
 ### Çalışma zamanı ve bütçe
 - **RC-FR-060** Yenileme iki noktada tetiklenir: (a) uygulama ön plana geldiğinde, son başarılı denetimden en az 6 saat geçmişse; (b) mevcut `BackgroundRefresh` (`com.huzur.app.refresh`) görevinde, bildirim yeniden planlamasından **sonra** ve ondan bağımsız. Metrik gönderimi aynı noktalarda, yenileme turundan sonra denenir.
 - **RC-FR-061** Arka plan görevinin süresi dolarsa (`expirationHandler`) uzak tur iptal edilir; bildirim yeniden planlaması önce bittiği için etkilenmez.
-- **RC-FR-062** Düşük Güç Modu açıkken ya da `URLSession` "constrained/expensive" ağdayken (Düşük Veri Modu) yalnızca manifest denetlenir, paketler bir sonraki uygun tura bırakılır; metrik gönderilmez. `allowsConstrainedNetworkAccess = false` paket istekleri için kullanılır.
+- **RC-FR-062** Düşük Güç Modu açıkken ya da ağ Düşük Veri Modu'ndayken (`NWPath.isConstrained`; hücresel/pahalı ağ tek başına kısıt sayılmaz) yalnızca manifest denetlenir, paketler bir sonraki uygun tura bırakılır; metrik gönderilmez. `allowsConstrainedNetworkAccess = false` paket istekleri için kullanılır.
 - **RC-FR-063** Tek bir tur aynı anda yalnızca bir kez çalışır (aktör); eşzamanlı tetikler aynı turu bekler.
 - **RC-FR-064** Ardışık başarısızlıklarda bir sonraki ön plan denemesi üstel geri çekilmeyle ertelenir (6 sa → 12 sa → 24 sa üst sınır).
 
