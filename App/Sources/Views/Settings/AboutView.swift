@@ -17,6 +17,14 @@ struct AboutView: View {
 
             Section(PanelText.string("Kaynaklar ve atıflar")) {
                 AttributionRow(
+                    title: PanelText.string("Ayet mealleri"),
+                    detail: PanelText.string("Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili; günümüz Türkçesiyle sadeleştirilmiştir")
+                )
+                AttributionRow(
+                    title: PanelText.string("Hadisler"),
+                    detail: PanelText.string("Sahîh-i Buhârî, Sahîh-i Müslim, Câmi‘u’t-Tirmizî, Sünen-i Ebû Dâvûd ve Riyâzü’s-Sâlihîn")
+                )
+                AttributionRow(
                     title: PanelText.string("Ezan sesi"),
                     detail: PanelText.string("emrahddd, Freesound, CC0")
                 )
