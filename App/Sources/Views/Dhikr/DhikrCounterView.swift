@@ -10,6 +10,7 @@ struct DhikrCounterView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 112
+    private let tapSize: CGFloat = 168
     @State private var showingList = false
     @State private var showingEditor = false
     @State private var needsWidgetReload = false
@@ -77,10 +78,6 @@ struct DhikrCounterView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(PanelText.string("Kapat")) { dismiss() }
                 }
-            } else if #available(iOS 26.0, *) {
-                titleItem.sharedBackgroundVisibility(.hidden)
-            } else {
-                titleItem
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -127,15 +124,6 @@ struct DhikrCounterView: View {
                 model.refreshDerivedState()
                 try? await Task.sleep(for: .seconds(20))
             }
-        }
-    }
-
-    private var titleItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Text(PanelText.string("Zikirmatik"))
-                .font(HuzurFont.heroName)
-                .foregroundStyle(atmosphere.ink)
-                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -187,15 +175,25 @@ struct DhikrCounterView: View {
                 .accessibilityHidden(true)
 
             Button(action: increment) {
-                Text(PanelText.string("Saymak için dokunun"))
-                    .font(HuzurFont.rowName)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(atmosphere.inkSecondary)
-                    .padding(.horizontal, 24)
-                    .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                VStack(spacing: 14) {
+                    ZStack {
+                        Circle().fill(atmosphere.accent.opacity(0.16))
+                        Circle().strokeBorder(atmosphere.accent.opacity(0.6), lineWidth: 2)
+                        Image(systemName: "hand.tap.fill")
+                            .font(.system(size: tapSize * 0.22))
+                            .foregroundStyle(atmosphere.accent)
+                    }
+                    .frame(width: tapSize, height: tapSize)
+                    Text(PanelText.string("Saymak için dokunun"))
+                        .font(HuzurFont.rowTime)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                }
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: 120, maxHeight: .infinity)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(DhikrTapButtonStyle())
             .accessibilityLabel(PanelText.string("Say"))
             .accessibilityValue(countAccessibilityValue(dhikr))
             .accessibilityIdentifier("dhikr.count")
@@ -205,15 +203,12 @@ struct DhikrCounterView: View {
                 .frame(height: 1)
                 .accessibilityHidden(true)
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { controls(for: dhikr, singleLine: true) }
-                    .frame(maxWidth: .infinity)
-                VStack(spacing: 0) { controls(for: dhikr, singleLine: false) }
-            }
-            .font(HuzurFont.rowName)
-            .foregroundStyle(atmosphere.inkSecondary)
-            .buttonStyle(.plain)
-            .padding(.horizontal, 24)
+            HStack(spacing: 28) { controls(for: dhikr) }
+                .font(.title3)
+                .foregroundStyle(atmosphere.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -244,42 +239,37 @@ struct DhikrCounterView: View {
     }
 
     @ViewBuilder
-    private func controls(for dhikr: Dhikr, singleLine: Bool) -> some View {
-        Button {
+    private func controls(for dhikr: Dhikr) -> some View {
+        controlButton("minus", label: PanelText.string("Bir azalt")) {
             model.updateDhikr(reloadWidget: false) { $0.updateSelected { $0.decrement() } }
             needsWidgetReload = true
-        } label: {
-            Text(PanelText.string("Bir azalt"))
-                .fixedSize(horizontal: singleLine, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .contentShape(Rectangle())
         }
         .disabled(dhikr.count == 0)
-        .opacity(dhikr.count == 0 ? 0.5 : 1)
+        .opacity(dhikr.count == 0 ? 0.4 : 1)
 
         let hapticsEnabled = model.dhikr.hapticsEnabled
-        let hapticsStatus = hapticsEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
-        Button {
+        controlButton(hapticsEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash",
+                      label: PanelText.string("Titreşim")) {
             model.updateDhikr(reloadWidget: false) { $0.hapticsEnabled.toggle() }
-        } label: {
-            Text(PanelText.string("Titreşim: \(hapticsStatus)", arguments: [.text(hapticsStatus)]))
-                .fixedSize(horizontal: singleLine, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .contentShape(Rectangle())
         }
-        .accessibilityLabel(PanelText.string("Titreşim"))
-        .accessibilityValue(hapticsStatus)
+        .accessibilityValue(hapticsEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı"))
 
-        Button {
+        controlButton("arrow.counterclockwise", label: PanelText.string("Sıfırla")) {
             confirmingReset = true
-        } label: {
-            Text(PanelText.string("Sıfırla"))
-                .fixedSize(horizontal: singleLine, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .contentShape(Rectangle())
         }
         .disabled(dhikr.count == 0 && dhikr.rounds == 0)
-        .opacity(dhikr.count == 0 && dhikr.rounds == 0 ? 0.5 : 1)
+        .opacity(dhikr.count == 0 && dhikr.rounds == 0 ? 0.4 : 1)
+    }
+
+    private func controlButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 52, height: 52)
+                .contentShape(Circle())
+        }
+        .glassIconButton()
+        .accessibilityLabel(label)
     }
 
     private func increment() {
@@ -314,5 +304,16 @@ struct DhikrCounterView: View {
             model.reloadDhikrWidget()
             needsWidgetReload = false
         }
+    }
+}
+
+/// Sayma dairesi basılınca hafifçe içe çöker; dokunulacak yeri hissettirir.
+private struct DhikrTapButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(reduceMotion ? nil : .spring(duration: 0.18), value: configuration.isPressed)
     }
 }
