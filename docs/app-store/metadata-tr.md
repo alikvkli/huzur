@@ -1,7 +1,7 @@
 # App Store metinleri (tr)
 
-App Store Connect → Uygulama Bilgileri / Sürüm sayfasına olduğu gibi kopyalanır. Karakter sınırları başlıklarda; tümü sınır içinde (ad 22, alt başlık 29, tanıtım 135, anahtar kelime 93, açıklama 1391 — 2026-12-08).
-Uygulamada olmayan bir özellik buraya yazılmaz (ör. Apple Watch #34, zikirmatik #31 gelene kadar). Favoriler/paylaşma #23 ile geldi..
+App Store Connect → Uygulama Bilgileri / Sürüm sayfasına olduğu gibi kopyalanır. Karakter sınırları başlıklarda; tümü sınır içinde (ad 22, alt başlık 29, tanıtım 130, anahtar kelime 99, açıklama 2366, sürüm notu 226 — 2026-12-10).
+Uygulamada olmayan bir özellik buraya yazılmaz (ör. Apple Watch #34).
 
 ## Ad (≤30)
 Huzur: Namaz Vakitleri
@@ -10,50 +10,66 @@ Huzur: Namaz Vakitleri
 Ezan vakti, kıble ve imsakiye
 
 ## Tanıtım metni (≤170)
-Namaz vakitleri Diyanet'le uyumlu, bildirimler uygulamayı açmasanız da zamanında. Reklam yok, hesap yok, konumunuz telefonunuzda kalır.
+Namaz vakitleri, ezan bildirimi, kıble, widget'lar ve dini günler tek yerde. Reklam yok, hesap yok, konumunuz telefonunuzda kalır.
 
 ## Anahtar kelimeler (≤100, virgülle, boşluksuz)
-ezan,namaz,vakit,kıble,imsakiye,iftar,sahur,ramazan,diyanet,ayet,hadis,dua,cami,pusula,widget
+iftar,sahur,ramazan,diyanet,ayet,hadis,dua,zikirmatik,tesbih,kandil,bayram,cuma,hicri,pusula,widget
 
 ## Açıklama (≤4000)
 Huzur, namaz vakitlerini sade ve sakin bir ekranda gösterir. Reklam yok, hesap açmak yok, konumunuz telefonunuzdan çıkmaz.
 
 DİYANET'LE UYUMLU VAKİTLER
 • Bulunduğunuz yerin imsak, güneş, öğle, ikindi, akşam ve yatsı vakitleri
-• Diyanet hesaplama yöntemi; dilerseniz diğer yöntemler, ikindi mezhebi ve vakit başına dakika düzeltmesi
+• Vakitler telefonunuzda hesaplanır; internet olmadan da görünür
 • Konum izni vermeden şehrinizi seçerek de kullanabilirsiniz
+• Kerahat vakti ana ekranda belirtilir; isterseniz başlangıcında sessiz bir bildirim alırsınız
 
-ZAMANINDA BİLDİRİM
-• Her vakit girdiğinde bildirim; uygulamayı günlerce açmasanız da gelir
-• Vakitten istediğiniz kadar dakika önce hatırlatma
+EZAN VE BİLDİRİMLER
+• Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayın: kısa ezan, sistem sesi ya da sessiz
+• iOS 26 ve sonrasında dilediğiniz vakti alarm olarak çaldırın; telefon sessizdeyken de duyulur
+• Bildirimler önceden planlanır; uygulamayı her gün açmanız gerekmez
 • Odak modundayken de ulaşan zamana duyarlı bildirimler
-• Bildirimlerin neden gelmediğini gösteren "bildirim sağlığı" ekranı
+• Bildirimler gelmiyorsa nedenini görebileceğiniz sorun giderme ekranı
 
-KİLİT EKRANI VE WİDGET
-• Sonraki vakit ve kalan süre kilit ekranında ve ana ekranda
-• Live Activity ile Dynamic Island'da sonraki vakte geri sayım
-• Günün vakitleri ve günün ayeti widget'ları
+WIDGET VE KİLİT EKRANI
+• Sıradaki vakit ve kalan süre, ana ekranda ve kilit ekranında
+• İsterseniz Live Activity ile kilit ekranında ve Dynamic Island'da geri sayım
+• Günün vakitleri, günün ayeti ve zikirmatik widget'ları
 
 KIBLE
 • Pusulayla kıble yönü, cihazınızda hesaplanır
 
 RAMAZAN VE İMSAKİYE
-• Ramazan boyunca imsak ve iftar vakitleri, iftara geri sayım
-• Sahur ve iftar hatırlatmaları
+• Ramazan boyunca imsak ve iftar vakitleri, geri sayım
+• Sahur hatırlatması ve iftar bildirimi
+• Paylaşabileceğiniz imsakiye
 
-GÜNÜN AYETİ VE HADİSİ
-• Her gün bir ayet meali ve bir hadis; içerikler yayından önce incelenir
-• Beğendiklerinizi favorilere ekleyin, paylaşın
+NAMAZ TAKİBİ VE ZİKİRMATİK
+• Kıldığınız namazları işaretleyin, kaza sayılarınızı tutun; takip isteğe bağlıdır ve telefonunuzda kalır
+• Hedefli ya da hedefsiz sayım, kendi zikirlerinizi ekleme ve titreşimle geri bildirim
+
+GÜNÜN AYETİ, HADİSİ VE DUASI
+• Her gün meali ve künyesiyle; içerikler yayından önce incelenir
+• Metin ya da görsel olarak paylaşın, beğendiklerinizi favorilere ekleyin
+• Ayet ve hadisi seçtiğiniz saatte bildirim olarak alın
+
+KEŞFET
+• Cuma, kandil, bayram ve Ramazan için tebrik görselleri ve videoları
+• Yakınlarınızla paylaşın, Fotoğraflar'a indirin ya da favorilere ekleyin
+
+DİNİ GÜNLER
+• Ana ekranda hicri tarih; yaklaşan kandil, bayram ve özel günler
+• O günlerde sabah 09.00'da hatırlatma; dilerseniz kapatabilirsiniz
 
 GİZLİLİĞE SAYGI
 • Konumunuz yalnızca vakit ve kıble hesabı için, telefonunuzda kullanılır
 • Reklam ve izleme yok, üçüncü taraf SDK yok
-• İsteğe bağlı anonim kullanım istatistiği varsayılan olarak kapalıdır
+• Anonim kullanım istatistiği varsayılan olarak açıktır; konumunuzu ya da sizi tanıtan bir bilgiyi içermez, Ayarlar'dan kapatabilirsiniz
 
 Gizlilik politikası: https://app.huzur.cloudkit.com.tr/gizlilik/
 
 ## Bu sürümdeki yenilikler (ilk sürüm)
-Huzur'un ilk sürümü. Namaz vakitleri, bildirimler, kıble, widget'lar, Live Activity ve Ramazan imsakiyesi.
+Huzur'un ilk sürümü. Namaz vakitleri, ezan bildirimleri ve alarm, kerahat vakti, kıble, widget'lar ve Live Activity, Ramazan imsakiyesi, namaz takibi, zikirmatik, günün ayeti, hadisi ve duası, tebrikler ve dini günler takvimi.
 
 ## Diğer alanlar
 - Kategori: Lifestyle (birincil), Reference (ikincil)
@@ -63,7 +79,7 @@ Huzur'un ilk sürümü. Namaz vakitleri, bildirimler, kıble, widget'lar, Live A
 - Marketing URL: https://app.huzur.cloudkit.com.tr/
 - Privacy Policy URL: https://app.huzur.cloudkit.com.tr/gizlilik/
 
-## Ekran görüntüleri (6.9" ve 6.5" gerekli)
+## Ekran görüntüleri (6.9" yeterli)
 Sıra ve üstteki kısa başlık:
 1. Ana ekran — "Sonraki vakit bir bakışta"
 2. Bildirim ayarları — "Uygulamayı açmasanız da zamanında"

@@ -10,7 +10,7 @@ Ek olarak: `cd Packages/HuzurKit && swift test`, `xcodegen generate && xcodebuil
 - [ ] Ad, alt başlık, tanıtım, anahtar kelimeler, açıklama, sürüm notu: `docs/app-store/metadata-tr.md`
 - [ ] App Privacy: veri toplanıyor → Usage Data / Product Interaction, Data Not Linked to You, izleme yok, amaç Analytics (`docs/privacy/app-privacy-etiketi.md`); başka tür işaretlenmez
 - [ ] Privacy Policy / Support / Marketing URL'leri canlı ve 200 dönüyor
-- [ ] Ekran görüntüleri (6.9" ve 6.5") `docs/app-store/screenshots/` — şu an yalnızca 6.9 klasörü var; 6.5" eksik, çekilmeli
+- [ ] Ekran görüntüleri (6.9" yeterli) `docs/app-store/screenshots/`
 - [ ] Uygulama ikonu: `docs/app-store/icon/AppIcon.svg` kaynak; Assets'teki 1024 px ikon güncel
 - [ ] Yaş sınırı 4+, kategori Lifestyle/Reference, telif adı
 
