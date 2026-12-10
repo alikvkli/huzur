@@ -1,7 +1,8 @@
 import HuzurKit
 import SwiftUI
 
-/// Ayarlar kök ekranındaki "Ramazan · sahur özeti" ve "İmsakiye" satırları. (RM-FR-005, RM-FR-010, Kararlar 3)
+/// Ayarlar kök ekranındaki "Ramazan · sahur özeti" ve "İmsakiye" satırları.
+/// İkisi de yalnızca Ramazan'a 30 gün kala ve Ramazan sürerken görünür. (RM-FR-005, RM-FR-010, Kararlar 3)
 struct RamadanSettingsSection: View {
     let model: AppModel
 
@@ -11,6 +12,12 @@ struct RamadanSettingsSection: View {
     }
 
     var body: some View {
+        if let period = model.imsakiyePeriod {
+            section(period: period)
+        }
+    }
+
+    private func section(period: RamadanPeriod) -> some View {
         Section {
             NavigationLink {
                 RamadanSettingsView(model: model)
@@ -33,8 +40,7 @@ struct RamadanSettingsSection: View {
             }
             .accessibilityIdentifier("settings.ramadan")
 
-            if let period = model.imsakiyePeriod {
-                NavigationLink {
+            NavigationLink {
                     ImsakiyeView(model: model, period: period)
                 } label: {
                     Label {
@@ -48,7 +54,6 @@ struct RamadanSettingsSection: View {
                     }
                 }
                 .accessibilityIdentifier("settings.imsakiye")
-            }
         }
     }
 }

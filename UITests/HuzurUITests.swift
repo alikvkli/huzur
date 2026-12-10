@@ -271,7 +271,7 @@ final class RamadanUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Paylaş"].exists, "Paylaş düğmesi yok")
     }
 
-    /// RM-FR-010: Ramazan dışında normal görünüm; Ayarlar'da Ramazan satırı var, İmsakiye satırı yok (30 günden uzak).
+    /// RM-FR-010: Ramazan dışında normal görünüm; Ayarlar'da Ramazan ve İmsakiye satırları yok (30 günden uzak).
     func testOutsideRamadanShowsNormalHero() throws {
         launch(at: "2026-12-07T12:00:00+03:00")
 
@@ -279,7 +279,8 @@ final class RamadanUITests: XCTestCase {
         XCTAssertFalse(element("home.ramadanHero").exists)
 
         app.buttons["Ayarlar"].tap()
-        XCTAssertTrue(element("settings.ramadan").waitForExistence(timeout: 5), "Ayarlar'da Ramazan satırı yok")
+        XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 5))
+        XCTAssertFalse(element("settings.ramadan").exists, "Ramazan satırı 30 gün kala görünmeli")
         XCTAssertFalse(element("settings.imsakiye").exists, "İmsakiye satırı 30 gün kala görünmeli")
     }
 
@@ -290,5 +291,6 @@ final class RamadanUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Ayarlar"].waitForExistence(timeout: 10))
         app.buttons["Ayarlar"].tap()
         XCTAssertTrue(element("settings.imsakiye").waitForExistence(timeout: 5), "İmsakiye satırı görünmüyor")
+        XCTAssertTrue(element("settings.ramadan").exists, "Ramazan satırı görünmüyor")
     }
 }

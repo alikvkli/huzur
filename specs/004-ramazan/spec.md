@@ -104,7 +104,7 @@ Ramazan'da kullanıcının günlük sorusu değişir: "Sıradaki vakit ne?" yeri
 ## Kararlar (2026-12-07)
 1. **Özel günler.** Kadir Gecesi, arife ve bayram yalnızca bilgi satırıdır (imsakiye ve ana ekran); bildirim gönderilmez. Metinler #39'a bağlıdır (RM-FR-040).
 2. **Sahur hatırlatması.** Varsayılan kapalı. İlk Ramazan gününde ana ekranda bir kez "Sahur hatırlatması ister misiniz?" sorulur (RM-FR-036). AlarmKit sahur alarmı kapsam dışıdır; #22'ye bırakıldı.
-3. **İmsakiye görünürlüğü.** Ayarlar'daki imsakiye satırı Ramazan'a 30 gün kala görünür olur (RM-FR-010).
+3. **İmsakiye görünürlüğü.** Ayarlar'daki imsakiye ve "Ramazan" (sahur hatırlatması) satırları Ramazan'a 30 gün kala görünür olur, Ramazan bitince gizlenir (RM-FR-010, #120).
 4. **Modu kapatma.** Kapatma yalnızca o yıl için geçerlidir (RM-FR-005).
 5. **Paylaşım.** İlk sürümde düz metin; PNG paylaşımı sonraki sürüme bırakıldı (RM-FR-014).
 6. **Dua.** İftar ve sahur duası bu sürümde yok; #39 onayından sonra eklenecek (RM-FR-050).
