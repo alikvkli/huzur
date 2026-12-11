@@ -31,6 +31,16 @@ public struct AtmospherePalette: Sendable, Hashable {
         return darkContrast >= lightContrast ? Self.darkOnAccentHex : Self.lightOnAccentHex
     }
 
+    /// Kıble "buldunuz" yeşili. Vaktin vurgu renginden bağımsızdır: hizalanma her vakitte aynı okunur. (K-FR-021)
+    public static func alignedHex(appearance: Appearance) -> UInt32 {
+        appearance == .light ? 0x12602F : 0x6BE39A
+    }
+
+    /// `alignedHex` dolgusu üzerindeki simge rengi.
+    public static func onAlignedHex(appearance: Appearance) -> UInt32 {
+        appearance == .light ? 0xFFFFFF : 0x0F2417
+    }
+
     /// Onboarding ekranları sabit olarak imsak atmosferini kullanır.
     public static let onboarding = AtmospherePalette(
         top: 0x232B4A,

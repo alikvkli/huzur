@@ -166,30 +166,56 @@ struct QiblaTests {
 
     // MARK: K-T06
 
-    @Test("K-AC-7 / K-FR-040: Yön tarifi")
-    func directionText() {
-        #expect(QiblaDirectionText.describe(relative: 30) == "Kıble sağınızda, 30 derece")
-        #expect(QiblaDirectionText.describe(relative: -47) == "Kıble solunuzda, 45 derece")
-        #expect(QiblaDirectionText.describe(relative: 3) == "Kıbleye dönüksünüz")
-        #expect(QiblaDirectionText.describe(relative: -3) == "Kıbleye dönüksünüz")
-        #expect(QiblaDirectionText.describe(relative: 5) == "Kıbleye dönüksünüz")
-        #expect(QiblaDirectionText.describe(relative: 170) == "Kıble arkanızda")
-        #expect(QiblaDirectionText.describe(relative: -136) == "Kıble arkanızda")
-        #expect(QiblaDirectionText.describe(relative: 135) == "Kıble sağınızda, 135 derece")
-        #expect(QiblaDirectionText.describe(relative: 92.4) == "Kıble sağınızda, 90 derece")
-        #expect(QiblaDirection(relative: -47) == .left(degrees: 45))
-        #expect(QiblaDirection(relative: 180) == .behind)
+    @Test("K-AC-7 / K-FR-023: Dönüş talimatı")
+    func turnInstruction() {
+        #expect(QiblaTurn(relative: 35, isAligned: false) == .right(degrees: 35))
+        #expect(QiblaTurn(relative: -12.4, isAligned: false) == .left(degrees: 12))
+        #expect(QiblaTurn(relative: 180, isAligned: false) == .right(degrees: 180))
+        #expect(QiblaTurn(relative: -180, isAligned: false) == .right(degrees: 180))
+        #expect(QiblaTurn(relative: 340, isAligned: false) == .left(degrees: 20))
+        #expect(QiblaTurn(relative: 7, isAligned: true) == .aligned)
+        #expect(QiblaTurn(relative: 0.2, isAligned: false) == .right(degrees: 1))
+        #expect(QiblaTurn(relative: 3, isAligned: false, accuracy: .unreliable) == .calibrate)
+        #expect(QiblaTurn(relative: 40, isAligned: false, accuracy: .unreliable) == .right(degrees: 40))
+    }
+
+    @Test("K-AC-7 / K-FR-020: Talimat histerezisle birlikte kenarda titremez")
+    func turnWithHysteresis() {
+        var tracker = AlignmentTracker()
+        var entries = 0
+        let turns = [12.0, 5, 6, 4.8, 7.9, 8.5, 6].map { relative in
+            if tracker.update(relative: relative, accuracy: .good) == .entered { entries += 1 }
+            return QiblaTurn(relative: relative, isAligned: tracker.isAligned)
+        }
+        #expect(turns == [.right(degrees: 12), .aligned, .aligned, .aligned, .aligned, .right(degrees: 9), .right(degrees: 6)])
+        #expect(entries == 1)
+    }
+
+    @Test("K-FR-021: Hizalı yeşili tüm vakit zeminlerinde okunaklı")
+    func alignedColorContrast() {
+        for prayer in Prayer.allCases {
+            for system in AtmospherePalette.Appearance.allCases {
+                // Ekranın etkin görünümü: imsak/akşam/yatsı her zaman koyu.
+                let appearance: AtmospherePalette.Appearance = [.imsak, .aksam, .yatsi].contains(prayer) ? .dark : system
+                let palette = AtmospherePalette.forPrayer(prayer, appearance: appearance)
+                let green = AtmospherePalette.alignedHex(appearance: appearance)
+                for background in [palette.top, palette.bottom] {
+                    #expect(AtmospherePalette.contrastRatio(green, background) >= 4.5, "\(prayer) \(appearance)")
+                }
+                #expect(AtmospherePalette.contrastRatio(green, AtmospherePalette.onAlignedHex(appearance: appearance)) >= 4.5)
+            }
+        }
     }
 
     @Test("K-FR-040: 10° dilim")
     func buckets() {
-        #expect(QiblaDirectionText.bucket(relative: 0) == 0)
-        #expect(QiblaDirectionText.bucket(relative: 9.9) == 0)
-        #expect(QiblaDirectionText.bucket(relative: 10) == 1)
-        #expect(QiblaDirectionText.bucket(relative: 30) == 3)
-        #expect(QiblaDirectionText.bucket(relative: -0.1) == -1)
-        #expect(QiblaDirectionText.bucket(relative: -47) == -5)
-        #expect(QiblaDirectionText.bucket(relative: 180) == 18)
+        #expect(QiblaAnnouncement.bucket(relative: 0) == 0)
+        #expect(QiblaAnnouncement.bucket(relative: 9.9) == 0)
+        #expect(QiblaAnnouncement.bucket(relative: 10) == 1)
+        #expect(QiblaAnnouncement.bucket(relative: 30) == 3)
+        #expect(QiblaAnnouncement.bucket(relative: -0.1) == -1)
+        #expect(QiblaAnnouncement.bucket(relative: -47) == -5)
+        #expect(QiblaAnnouncement.bucket(relative: 180) == 18)
     }
 
     @Test("K-AC-7: Duyuru yalnızca dilim değişince ve en sık 2 sn'de bir")
