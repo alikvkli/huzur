@@ -182,6 +182,7 @@ Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. 
 
 ### 8.3 Tohum verisi ve ilk indirme
 - `docs/platform/seed/*.json` uygulamanın bugünkü verisidir. API tablo boşsa bu veriyi yükler.
+- Yeni `copy` anahtarları uygulama ve API tohumlarına aynı String Catalog anahtarıyla eklenir. Yer tutucular korunur (`%lld` tam sayı, `%@` metin). Dolu tablolarda yeni anahtarlar mevcut panel kayıtlarına dokunmadan eklenir.
 - iOS geçerli önbelleği kullanır. Önbellek hazır değilse imzalı manifest ve paketler indirilir. Ağ yoksa uygulama bağlantının dönmesini bekler.
 
 ### 8.4 Ses
