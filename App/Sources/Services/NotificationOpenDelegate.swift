@@ -20,9 +20,13 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        Self.foregroundPresentationOptions(for: notification.request.content)
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
+        let options = Self.foregroundPresentationOptions(for: notification.request.content)
+        Task { @MainActor in
+            completionHandler(options)
+        }
     }
 
     nonisolated static func foregroundPresentationOptions(for content: UNNotificationContent) -> UNNotificationPresentationOptions {
@@ -34,12 +38,19 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
         }
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
         let thread = response.notification.request.content.threadIdentifier
-        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              thread.hasPrefix("vakit.") else { return }
-        let isReligiousDay = thread == "vakit.\(PlannedNotification.Kind.religiousDay.rawValue)"
-        await MainActor.run {
+        let action = response.actionIdentifier
+        // UIKit updates scene restoration during completion and requires the main thread.
+        Task { @MainActor in
+            defer { completionHandler() }
+            guard action == UNNotificationDefaultActionIdentifier,
+                  thread.hasPrefix("vakit.") else { return }
+            let isReligiousDay = thread == "vakit.\(PlannedNotification.Kind.religiousDay.rawValue)"
             notificationOpen = isReligiousDay ? .religiousDays(UUID()) : .times(UUID())
         }
     }
