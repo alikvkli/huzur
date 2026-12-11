@@ -87,6 +87,7 @@ struct HomeView: View {
                 }
             }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+            .toolbarColorScheme(effectiveColorScheme, for: .tabBar)
             .navigationDestination(isPresented: $showingReligiousDays) {
                 ReligiousDaysView(model: model, atmosphere: atmosphere, openGreetings: openGreetings)
             }

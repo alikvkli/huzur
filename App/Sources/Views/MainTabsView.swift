@@ -71,5 +71,8 @@ struct MainTabsView: View {
             }
             .accessibilityIdentifier("tab.settings")
         }
+        // Sekme çubuğu her ekranın koyu/açık atmosferini izler (toolbarColorScheme .tabBar);
+        // seçili öğe o görünümde çözülen birincil renkle her zaman okunur kalır.
+        .tint(Color.primary)
     }
 }
