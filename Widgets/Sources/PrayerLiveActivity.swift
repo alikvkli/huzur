@@ -64,7 +64,7 @@ struct PrayerLiveActivity: Widget {
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(spacing: 6) {
                         if let start = context.state.progressStart,
                            start < context.state.targetDate {
                             WidgetRemainingText.linearIntervalProgress(from: start, to: context.state.targetDate)
@@ -80,7 +80,7 @@ struct PrayerLiveActivity: Widget {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                     .padding(.top, 4)
                 }
             } compactLeading: {
