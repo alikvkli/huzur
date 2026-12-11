@@ -67,6 +67,7 @@ struct MainTabsView: View {
                 NavigationStack {
                     SettingsView(model: model)
                 }
+                .toggleStyle(SettingsToggleStyle())
             }
             .accessibilityIdentifier("tab.settings")
         }

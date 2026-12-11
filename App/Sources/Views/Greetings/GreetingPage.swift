@@ -65,8 +65,11 @@ struct GreetingPage: View {
                     .accessibilityHidden(true)
                 playbackControls
                 caption
-                if isCurrent, let video, !video.hasFailed {
-                    progress(for: video)
+                if isCurrent, let video, !video.hasFailed, case .video(_, _, let duration) = greeting.media {
+                    GreetingPlaybackProgress(player: video.player, duration: Double(duration) / 1000)
+                        .id(ObjectIdentifier(video.player))
+                        .padding(.bottom, bottomInset + 5)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
                 }
             }
         }
@@ -267,23 +270,6 @@ struct GreetingPage: View {
         }
     }
 
-    private func progress(for video: GreetingVideoPool.Slot) -> some View {
-        TimelineView(.periodic(from: .now, by: 0.15)) { _ in
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(.white.opacity(0.3))
-                    Rectangle().fill(.white)
-                        .frame(width: geometry.size.width * video.progress)
-                }
-            }
-        }
-        .frame(height: 2)
-        .padding(.bottom, bottomInset + 5)
-        .frame(maxHeight: .infinity, alignment: .bottom)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
     private func loadMedia(_ request: MediaRequest) async {
         guard request.loadsMedia else {
             image = nil
@@ -328,6 +314,46 @@ struct GreetingPage: View {
         }
         guard !Task.isCancelled, let url else { return nil }
         return UIImage(contentsOfFile: url.path)?.preparingForDisplay()
+    }
+}
+
+private struct GreetingPlaybackProgress: View {
+    let player: AVPlayer
+    let duration: TimeInterval
+
+    @State private var progress = 0.0
+    @State private var timeObserver: Any?
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.white.opacity(0.3))
+                Rectangle().fill(.white)
+                    .frame(width: geometry.size.width * progress)
+            }
+        }
+        .frame(height: 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard timeObserver == nil else { return }
+            updateProgress(at: player.currentTime())
+            timeObserver = player.addPeriodicTimeObserver(
+                forInterval: CMTime(value: 3, timescale: 20), queue: .main
+            ) { time in
+                MainActor.assumeIsolated { updateProgress(at: time) }
+            }
+        }
+        .onDisappear {
+            guard let timeObserver else { return }
+            player.removeTimeObserver(timeObserver)
+            self.timeObserver = nil
+        }
+    }
+
+    private func updateProgress(at time: CMTime) {
+        let seconds = time.seconds
+        progress = seconds.isFinite ? min(max(seconds / duration, 0), 1) : 0
     }
 }
 

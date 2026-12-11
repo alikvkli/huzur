@@ -127,14 +127,19 @@ struct GreetingsView: View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
                 Color(white: 0.07).ignoresSafeArea()
-                if connection == .checking || (isPreparingFeed && feed.items.isEmpty) {
-                    ProgressView("Yükleniyor…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if feed.items.isEmpty {
-                    emptyState
-                } else {
-                    pages(bottomInset: geometry.safeAreaInsets.bottom)
+                Group {
+                    if connection == .checking || (isPreparingFeed && feed.items.isEmpty) {
+                        ProgressView("Yükleniyor…")
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if feed.items.isEmpty {
+                        emptyState
+                    } else {
+                        pages(bottomInset: geometry.safeAreaInsets.bottom)
+                    }
                 }
+                .environment(\.colorScheme, .dark)
+                .tint(.white)
+                .foregroundStyle(.white)
 
                 LinearGradient(colors: [.black.opacity(0.42), .clear], startPoint: .top, endPoint: .bottom)
                     .frame(height: 150)
@@ -147,6 +152,7 @@ struct GreetingsView: View {
                     if connection == .offline, !feed.items.isEmpty {
                         Text("Çevrimdışı. İndirilen tebrikler gösteriliyor.")
                             .font(.caption)
+                            .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .background(.black.opacity(0.75), in: Capsule())
@@ -157,16 +163,19 @@ struct GreetingsView: View {
 
                 if isRefreshing && !feed.items.isEmpty {
                     ProgressView()
+                        .tint(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 16)
                         .accessibilityLabel("Keşfet yenileniyor")
                 }
             }
-            .overlay(alignment: .bottom) { actions.feedback }
+            .overlay(alignment: .bottom) {
+                actions.feedback
+                    .environment(\.colorScheme, .dark)
+                    .tint(.white)
+                    .foregroundStyle(.white)
+            }
         }
-        .environment(\.colorScheme, .dark)
-        .tint(.white)
-        .foregroundStyle(.white)
         .onAppear {
             isPresented = true
             today = CivilDate(AppClock.now, timeZone: GreetingFeed.timeZone)
@@ -292,9 +301,11 @@ struct GreetingsView: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
             .contentShape(Capsule())
+            .foregroundStyle(.white)
+            .modifier(GreetingGlassCapsule(reduceTransparency: reduceTransparency))
+            .environment(\.colorScheme, .dark)
         }
         .buttonStyle(.plain)
-        .modifier(GreetingGlassCapsule(reduceTransparency: reduceTransparency))
         .accessibilityLabel("Kategori")
         .accessibilityValue(filterTitle)
         .accessibilityIdentifier("greetings.category")
