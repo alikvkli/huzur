@@ -25,12 +25,6 @@ final class GreetingVideoPool {
             configure()
         }
 
-        var progress: Double {
-            guard case .video(_, _, let duration) = greeting.media else { return 0 }
-            let elapsed = player.currentTime().seconds
-            return elapsed.isFinite ? min(max(elapsed * 1000 / Double(duration), 0), 1) : 0
-        }
-
         func play() {
             cancelPreload()
             player.currentItem?.preferredForwardBufferDuration = 0
