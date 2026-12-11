@@ -124,7 +124,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 - Gösterge paneli yoktur (karar 2026-12-09, kullanıcı: tek yönetici için gereksiz). Metrikler `GET /admin/v1/metrics` raporundan, yayın durumu Yayınla sayfasından izlenir.
 - Sayfalama: `?page=0&size=20` (en fazla 100) → `{ "content": [...], "page", "size", "totalElements" }`.
 - Liste filtreleri (2026-12-11): panel listeyi tümüyle çekmez, ekrandaki sayfayı ister. Filtre sunucuda uygulanır, `totalElements` filtrelenmiş sayıdır.
-  - `GET /admin/v1/content-items`: `kind` (`ayah`\|`hadith`), `q` (referans, metin ve kaynakta büyük/küçük harf ve Türkçe karakter duyarsız arama), `from`/`to` (`date` aralığı, uçlar dahil; takvim ve "Bu hafta" için). Sıralama mevcut sıradır.
+  - `GET /admin/v1/content-items`: `kind` (`ayet`\|`hadis`\|`dua`, kayıttaki değerler), `q` (referans, metin ve kaynakta büyük/küçük harf ve Türkçe karakter duyarsız arama), `from`/`to` (`date` aralığı, uçlar dahil; takvim ve "Bu hafta" için). Sıralama mevcut sıradır.
   - `GET /admin/v1/greetings`: mevcut `category`, `type` filtreleri; panel sayfa sayfa ister.
 - Hatalar: RFC 9457 `application/problem+json`; `type` değerleri `…/problems/<kod>` (örn. `validation`, `invalid-credentials`, `locked`, `conflict`, `not-found`).
 
