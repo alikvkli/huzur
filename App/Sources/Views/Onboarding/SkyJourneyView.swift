@@ -22,6 +22,11 @@ struct SkyScene: View {
 
     private var horizon: CGFloat { canvasHeight * 0.68 }
 
+    /// Tuval kendi sınırında keser; güneşin halesi yarım kalmasın diye yerleşimi değiştirmeden taşan pay.
+    private static let bleed: CGFloat = 52
+    private static let sunRadius: CGFloat = 11
+    private static let glowRadius: CGFloat = 46
+
     var body: some View {
         let look = day.look(at: time)
         VStack(spacing: 0) {
@@ -45,9 +50,14 @@ struct SkyScene: View {
             .padding(.top, topInset + 12)
 
             Canvas { context, size in
-                draw(in: &context, size: size)
+                context.translateBy(x: 0, y: Self.bleed)
+                draw(in: &context, width: size.width)
             }
-            .frame(height: canvasHeight)
+            .frame(height: canvasHeight + 2 * Self.bleed)
+            .padding(.vertical, -Self.bleed)
+            .allowsHitTesting(false)
+            // Hale başlık yazılarının üstüne değil arkasına düşer.
+            .zIndex(-1)
         }
         .padding(.bottom, 32)
         .frame(maxWidth: .infinity)
@@ -97,51 +107,67 @@ struct SkyScene: View {
         return CGPoint(x: x, y: horizon - elevation * amplitude)
     }
 
-    private func path(from start: Date, to end: Date, width: CGFloat) -> Path {
+    /// Yolu `time` anında ikiye böler. İki parça da aynı örnek dizisinden gelir ve `time` noktasını paylaşır;
+    /// güneş de o noktadadır. Vakit anları örneklere eklidir, işaretler çizginin tam üstünde durur.
+    private func paths(width: CGFloat) -> (traveled: Path, remaining: Path) {
+        let steps = 160
+        let span = day.end.timeIntervalSince(day.start)
+        let grid = (0...steps).map { day.start.addingTimeInterval(span * Double($0) / Double(steps)) }
+        let dates = (grid + day.moments + [max(time, day.start)]).sorted()
+        return (
+            line(dates.filter { $0 <= time }, width: width),
+            line(dates.filter { $0 >= time }, width: width)
+        )
+    }
+
+    private func line(_ dates: [Date], width: CGFloat) -> Path {
         Path { path in
-            let steps = 96
-            for step in 0...steps {
-                let date = start.addingTimeInterval(end.timeIntervalSince(start) * Double(step) / Double(steps))
-                let p = point(at: date, width: width)
-                if step == 0 { path.move(to: p) } else { path.addLine(to: p) }
-            }
+            path.addLines(dates.map { point(at: $0, width: width) })
         }
     }
 
-    private func draw(in context: inout GraphicsContext, size: CGSize) {
+    private func circle(at center: CGPoint, radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+
+    private func draw(in context: inout GraphicsContext, width: CGFloat) {
         var horizonLine = Path()
         horizonLine.move(to: CGPoint(x: 0, y: horizon))
-        horizonLine.addLine(to: CGPoint(x: size.width, y: horizon))
+        horizonLine.addLine(to: CGPoint(x: width, y: horizon))
         context.stroke(horizonLine, with: .color(.white.opacity(0.35)), lineWidth: 0.75)
 
+        let paths = paths(width: width)
         context.stroke(
-            path(from: day.start, to: day.end, width: size.width),
-            with: .color(.white.opacity(0.35)),
-            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1, 6])
+            paths.remaining,
+            with: .color(.white.opacity(0.4)),
+            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round, dash: [1, 6])
         )
-        if time > day.start {
-            context.stroke(
-                path(from: day.start, to: time, width: size.width),
-                with: .color(.white.opacity(0.85)),
-                style: StrokeStyle(lineWidth: 2, lineCap: .round)
-            )
-        }
+        context.stroke(
+            paths.traveled,
+            with: .color(.white.opacity(0.85)),
+            style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
+        )
+
+        let body = point(at: time, width: width)
 
         for moment in day.moments {
-            let p = point(at: moment, width: size.width)
-            let dot = Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7))
+            let p = point(at: moment, width: width)
+            // Güneşin altına giren işaret ve halka söner; kenarından taşıp yol güneşin yanında bölünmüş gibi görünmesin.
+            let distance = hypot(p.x - body.x, p.y - body.y)
+            var marker = context
+            marker.opacity = min(max((distance - 15) / 6, 0), 1)
             if moment <= time {
-                context.fill(dot, with: .color(.white))
+                marker.fill(circle(at: p, radius: 3.5), with: .color(.white))
             } else {
-                context.stroke(dot, with: .color(.white.opacity(0.7)), lineWidth: 1.5)
+                marker.stroke(circle(at: p, radius: 3.5), with: .color(.white.opacity(0.7)), lineWidth: 1.5)
             }
             if moment == highlight {
-                let ring = Path(ellipseIn: CGRect(x: p.x - 9, y: p.y - 9, width: 18, height: 18))
-                context.stroke(ring, with: .color(.white), lineWidth: 1.5)
+                var ring = context
+                ring.opacity = min(max((distance - 21) / 6, 0), 1)
+                ring.stroke(circle(at: p, radius: 9), with: .color(.white), lineWidth: 1.5)
             }
         }
 
-        let body = point(at: time, width: size.width)
         let elevation = day.elevation(time)
         // Ufukta güneş ve hilal birbirine geçer.
         let sunAmount = min(max((elevation + 0.25) * 4, 0), 1)
@@ -151,20 +177,32 @@ struct SkyScene: View {
             let color = SkyColor(0xFFB36B).mixed(with: SkyColor(0xFFF6DA), amount: warmth).color
             var layer = context
             layer.opacity = sunAmount
-            let glow = CGRect(x: body.x - 38, y: body.y - 38, width: 76, height: 76)
+            // Kademeli sönüm: halenin görünür bir dış kenarı olmaz.
             layer.fill(
-                Path(ellipseIn: glow),
+                circle(at: body, radius: Self.glowRadius),
                 with: .radialGradient(
-                    Gradient(colors: [color.opacity(0.75), color.opacity(0)]),
-                    center: body, startRadius: 4, endRadius: 38
+                    Gradient(stops: [
+                        .init(color: color.opacity(0.65), location: 0),
+                        .init(color: color.opacity(0.4), location: 0.28),
+                        .init(color: color.opacity(0.17), location: 0.52),
+                        .init(color: color.opacity(0.05), location: 0.76),
+                        .init(color: color.opacity(0), location: 1)
+                    ]),
+                    center: body, startRadius: 0, endRadius: Self.glowRadius
                 )
             )
-            layer.fill(Path(ellipseIn: CGRect(x: body.x - 11, y: body.y - 11, width: 22, height: 22)), with: .color(color))
+            layer.fill(circle(at: body, radius: Self.sunRadius), with: .color(color))
         }
         if sunAmount < 1 {
             var layer = context
             layer.opacity = 1 - sunAmount
-            let rect = CGRect(x: body.x - 11, y: body.y - 11, width: 22, height: 22)
+            // Hilalin ağırlık merkezi daire merkezinin sol altındadır; dolu kısmı yolun üstüne gelsin.
+            let rect = CGRect(
+                x: body.x - Self.sunRadius + 4,
+                y: body.y - Self.sunRadius - 1.5,
+                width: Self.sunRadius * 2,
+                height: Self.sunRadius * 2
+            )
             layer.addFilter(.shadow(color: .white.opacity(0.7), radius: 8))
             layer.fill(CrescentShape().path(in: rect), with: .color(.white))
         }
