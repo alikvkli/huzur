@@ -47,35 +47,45 @@ final class AyarlarUITests: XCTestCase {
         ]
         app.launch()
 
-        let settings = app.tabBars.buttons["tab.settings"]
+        let settings = app.tabBars.buttons["Ayarlar"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
 
         let statistics = element("settings.usageStatisticsRow", in: app)
         XCTAssertTrue(statistics.waitForExistence(timeout: 10))
-        XCTAssertTrue(statistics.label.contains("Kapalı"), statistics.label)
-        XCTAssertFalse(app.switches["Anonim kullanım istatistiği"].exists, "Anahtar ana listede kalmamalı")
+        XCTAssertTrue(statistics.label.contains("Açık"), statistics.label)
+        let toggle = app.switches["settings.usageStatistics"]
+        XCTAssertFalse(toggle.exists, "Anahtar ana listede kalmamalı")
         statistics.tap()
 
-        let toggle = app.switches["Anonim kullanım istatistiği"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Uygulamanın kaç kez açıldığı"].exists)
-        // Form satırının dokunma alanı anahtarı da kapsar. Anahtar sağ uçtadır.
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: toggle)
-        wait(for: [enabled], timeout: 5)
+        XCTAssertEqual(toggle.value as? String, "1")
+        let privacyNote = app.staticTexts[
+            "Hangi özelliklerin kullanıldığını anlamamıza yardım eder; konumunuz, şehriniz ya da sizi tanıtan hiçbir bilgi gönderilmez."
+        ]
+        XCTAssertTrue(privacyNote.waitForExistence(timeout: 5))
+        // Form'da dış `Switch` tüm satırdır; iç `Switch` asıl denetimdir.
+        toggle.switches.firstMatch.tap()
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "0"), object: toggle)
+        wait(for: [disabled], timeout: 5)
 
         app.navigationBars.buttons["Ayarlar"].tap()
-        XCTAssertTrue(statistics.waitForExistence(timeout: 10))
-        XCTAssertTrue(statistics.label.contains("Açık"), statistics.label)
+        let rowUpdated = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == YES AND label CONTAINS %@", "Kapalı"),
+            object: statistics
+        )
+        wait(for: [rowUpdated], timeout: 10)
 
         let about = element("settings.about", in: app)
         XCTAssertTrue(about.waitForExistence(timeout: 10))
         about.tap()
 
         XCTAssertTrue(app.navigationBars["Hakkında"].waitForExistence(timeout: 10))
-        XCTAssertTrue(element("about.version", in: app).label.hasPrefix("Sürüm "))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Freesound")).firstMatch.exists)
+        let version = element("about.version", in: app)
+        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertTrue(version.label.hasPrefix("Sürüm "))
+        let attribution = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Freesound")).firstMatch
+        XCTAssertTrue(attribution.waitForExistence(timeout: 5))
         XCTAssertTrue(app.links["Gizlilik politikası"].exists)
         XCTAssertTrue(app.links["Destek"].exists)
     }

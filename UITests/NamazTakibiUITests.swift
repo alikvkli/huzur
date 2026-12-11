@@ -27,9 +27,9 @@ final class NamazTakibiUITests: XCTestCase {
         XCTAssertTrue(noon.isEnabled)
         XCTAssertEqual(noon.label, "Öğle, kılınmadı")
         noon.tap()
-        XCTAssertEqual(noon.label, "Öğle, kılındı")
+        XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
 
-        XCTAssertTrue(night.exists)
+        XCTAssertTrue(night.waitForExistence(timeout: 5))
         XCTAssertFalse(night.isEnabled)
         XCTAssertEqual(night.label, "Yatsı, kılınmadı")
 
@@ -44,7 +44,7 @@ final class NamazTakibiUITests: XCTestCase {
 
     @MainActor
     private func toggleTracking(in app: XCUIApplication, from currentValue: String, to newValue: String) {
-        let settings = app.tabBars.buttons["tab.settings"]
+        let settings = app.tabBars.buttons["Ayarlar"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
 
@@ -55,10 +55,15 @@ final class NamazTakibiUITests: XCTestCase {
         let toggle = app.switches["Namaz takibi"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         XCTAssertEqual(toggle.value as? String, currentValue)
-        toggle.tap()
-        XCTAssertEqual(toggle.value as? String, newValue)
+        // Form'da dış `Switch` tüm satırdır ve satır ortasına dokunmak anahtarı çevirmez;
+        // iç `Switch` asıl denetimdir.
+        toggle.switches.firstMatch.tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", newValue), object: toggle)
+        wait(for: [changed], timeout: 5)
 
         app.navigationBars.buttons["Ayarlar"].tap()
         app.tabBars.buttons["Vakitler"].tap()
+        let noonRow = app.descendants(matching: .any)["home.prayerRow.ogle"]
+        XCTAssertTrue(noonRow.waitForExistence(timeout: 10))
     }
 }

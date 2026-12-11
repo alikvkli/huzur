@@ -28,7 +28,7 @@ final class AltGezinmeUITests: XCTestCase {
         let app = try launch(flags: ["greetings": false, "dhikr": false])
         let tabs = app.tabBars.firstMatch
         let times = tabs.buttons["Vakitler"]
-        let settings = tabs.buttons["tab.settings"]
+        let settings = tabs.buttons["Ayarlar"]
         XCTAssertTrue(times.waitForExistence(timeout: 10))
         XCTAssertEqual(tabs.buttons.count, 2)
         XCTAssertFalse(app.buttons["home.settings"].exists)
