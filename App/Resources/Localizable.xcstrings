@@ -323,7 +323,16 @@
     "G" : {
 
     },
+    "Gece" : {
+      "extractionState" : "manual"
+    },
+    "Hazırlanıyor…" : {
+      "extractionState" : "manual"
+    },
     "Kandil, bayram ve özel günlerde sabah 09.00" : {
+      "extractionState" : "manual"
+    },
+    "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
       "extractionState" : "manual"
     },
     "Kuzeyden saat yönünde · %@" : {
@@ -338,6 +347,9 @@
     "Kıble: %lld° · %@" : {
 
     },
+    "Namaz vakitleri şehirden şehre değişir. Konumunuzu kullanın ya da şehrinizi listeden seçin." : {
+      "extractionState" : "manual"
+    },
     "Pusulayı ayarlayın" : {
 
     },
@@ -346,6 +358,9 @@
     },
     "Sola %lld° dönün" : {
 
+    },
+    "Sıradaki: %@" : {
+      "extractionState" : "manual"
     },
     "Tebrik gönder" : {
       "extractionState" : "manual"
