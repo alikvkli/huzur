@@ -34,23 +34,24 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
 
 ### Hizalama ve haptik
 - **K-FR-020** |kıble − başlık| ≤ 5° ise "hizalı" durumdur. Çıkış eşiği 8°'dir (histerezis, titreme önlenir).
-- **K-FR-021** Hizalı duruma girişte bir kez hafif haptik (`.sensoryFeedback(.alignment)` veya eşdeğeri) çalınır. Hizalı kalındıkça tekrar edilmez; çıkıştan sonra yeni girişte tekrar edilir. Ayrı bir haptik ayarı yoktur; iOS sistem haptik ayarına uyulur (Q3 kararı).
+- **K-FR-021** Hizalı duruma girişte bir kez başarı haptiği (`.sensoryFeedback(.success)`) çalınır. Hizalı kalındıkça tekrar edilmez; çıkıştan sonra yeni girişte tekrar edilir. Ayrı bir haptik ayarı yoktur; iOS sistem haptik ayarına uyulur (Q3 kararı).
 - **K-FR-022** Doğruluk "güvenilmez" iken haptik çalınmaz ve hizalı durum gösterilmez.
+- **K-FR-023** Ana metin talimattır: sağa/sola kalan tam derece; hizalıyken "Kıble yönündesiniz". Mantık `QiblaTurn` (VakitKit) içindedir.
 
 ### Kullanılamayan durumlar
-- **K-FR-030** `CLLocationManager.headingAvailable() == false` (pusulasız cihaz, simülatör): ekran oku göstermez; kıble açısını sayı olarak ve tarif olarak gösterir ("Kıble, kuzeyden saat yönünde 152°"). Simülatör bu yolu kullanır; ayrıca DEBUG derlemede sahte başlık sağlayıcısıyla ok ekranı önizlenebilir.
+- **K-FR-030** `CLLocationManager.headingAvailable() == false` (pusulasız cihaz, simülatör): kadran kuzeye göre sabit çizilir (telefon işaretçisi yoktur), Kâbe işareti kıble açısında durur; altında "Kıble: 152°" ve "Kuzeyden saat yönünde" yazar. DEBUG derlemede sahte başlık sağlayıcısıyla canlı ekran önizlenebilir.
 - **K-FR-031** Konum yok (izin yok ya da son konum bilinmiyor) ve şehir de seçilmemişse: "Kıbleyi bulmak için şehrinizi seçin" + "Şehir seçin" eylemi (mevcut şehir seçici açılır).
 - **K-FR-032** Konum izni reddedilmişse kayıtlı şehir kullanılır (K-FR-004); izin tekrar istenmez. Konum isteği yalnızca izin `notDetermined` iken ve kullanıcı ekranda "Konumumu kullan" dediğinde yapılır.
 - **K-FR-033** Pusula izni ayrı bir izin değildir; ek izin metni gerekmez.
 
 ### Erişilebilirlik ve hareket
-- **K-FR-040** VoiceOver: pusula tek bir erişilebilirlik öğesidir. Etiket yön tarifidir: "Kıble sağınızda, 30 derece" / "Kıble solunuzda, 45 derece" / "Kıbleye dönüksünüz" / "Kıble arkanızda". Açı en yakın 5°'e yuvarlanır; |açı| ≤ 5° "dönüksünüz", |açı| > 135° "arkanızda" olur. Duyuru yalnızca 10°'lik dilim değişince ve en sık 2 sn'de bir yapılır; her başlık değişikliğinde konuşulmaz.
+- **K-FR-040** VoiceOver: pusula tek bir erişilebilirlik öğesidir; etiketi ekrandaki talimattır (K-FR-023): "Sağa 35° dönün" / "Sola 12° dönün" / "Kıble yönündesiniz" / "Pusulayı ayarlayın". Duyuru yalnızca 10°'lik dilim değişince ve en sık 2 sn'de bir yapılır; hizalanma beklemeden duyurulur.
 - **K-FR-041** Doğruluk düzeyi ve kalibrasyon ipucu VoiceOver'da okunur. Dynamic Type `xxxLarge`'da metinler kırpılmaz; pusula küçülür, metin alta akar.
 - **K-FR-042** "Hareketi azalt" açıksa ok dönüşü animasyonsuz (doğrudan) güncellenir, hizalı durum geçişi crossfade yerine anlık olur. Yumuşatma filtresi yine uygulanır.
 
 ### Ekran ve yerleşim
 - **K-FR-050** Giriş noktası: ana ekran üst çubuğunda, ayarlar dişlisinin solunda pusula simgesi (UX-FR-004 kapsamında anlamı tek başına taşıyan ikon). Dokununca tam ekran sayfa (`sheet`, büyük detent) açılır.
-- **K-FR-051** Görsel: zemin şu anki vaktin atmosferi (UX-FR-001). Ortada ince çizgili bir kadran (yalnızca K işareti ve 30°'lik çentikler, ink 0.12), kıble oku ink renginde. Hizalı durumda yalnızca ok, o anki vaktin vurgu (accent) rengine geçer; kadran halkası değişmez (UX-FR-002'deki "kıble hizalaması" vurgu kullanımı, Q2 kararı). Altında açı ("152°", hafif ağırlık, `monospacedDigit`), konum satırı ve doğruluk satırı. Kart, rozet, Kâbe illüstrasyonu yok; sistem yazı tipi (UX-FR-005).
+- **K-FR-051** Görsel (#184): zemin şu anki vaktin atmosferi. Dışta sabit üst işaretçi (telefonun baktığı yön); dönen kadranda dik duran K, D, G, B harfleri ve çentikler; kadranda Kâbe işareti; işaretçiden Kâbe işaretine en kısa dönüş yayı; ortada kıbleyi gösteren büyük ok. Hizalanınca işaretçi, Kâbe işareti, orta daire ve talimat yeşile döner (her vakitte aynı anlam; kontrast ≥ 4.5:1). Altında büyük talimat, küçük "Kıble: 160° · konum" satırı; kalibrasyon uyarısı yalnızca zayıf/güvenilmez doğrulukta, ikincil ve kısa. Sistem yazı tipi; gradyan, emoji, süs yok.
 - **K-FR-052** Metinler String Catalog'dadır, cümle düzenindedir, hitap "siz"dir (UX-FR-040). Dini ifadeler ("cihet-i kıble" vb.) #39 ilmi incelemesinden onay almadan hiçbir ekranda gösterilmez; ilk sürümde yön yalnızca "Kıble" ve derece/tarif olarak anlatılır (Q5 kararı).
 
 ### Gizlilik
@@ -64,7 +65,7 @@ Kullanıcı namaz kılacağı yönü, reklamlı ve konumu sunucuya gönderen ayr
 - **K-AC-4 (K-FR-011, K-FR-015)** Göreli açı ve dairesel yumuşatma: başlık 350° → 10° geçişinde çıktı 0° üzerinden geçer, 180° savrulmaz.
 - **K-AC-5 (K-FR-020, K-FR-021)** Hizalama durum makinesi: 6° → 4° girişte tek haptik olayı; 4° ↔ 7° salınımında yeni olay yok; 9° çıkış, sonra 3° yeni olay.
 - **K-AC-6 (K-FR-012)** Doğruluk sınıflandırması: −1 → güvenilmez, 10 → iyi, 20 → zayıf, 40 → güvenilmez.
-- **K-AC-7 (K-FR-040)** Tarif metni (en yakın 5°'e yuvarlanır): göreli +30° → "Kıble sağınızda, 30 derece"; −47° → "Kıble solunuzda, 45 derece"; ±3° → "Kıbleye dönüksünüz"; 170° → "Kıble arkanızda". Duyuru yalnızca 10°'lik dilim değişince ve en sık 2 sn'de bir yapılır.
+- **K-AC-7 (K-FR-023, K-FR-040)** Talimat: göreli +35° → "Sağa 35° dönün"; −12.4° → "Sola 12° dönün"; hizalı → "Kıble yönündesiniz"; güvenilmez doğrulukta ±5° içinde → "Pusulayı ayarlayın". Duyuru yalnızca 10°'lik dilim değişince ve en sık 2 sn'de bir yapılır.
 - **K-AC-8** `swift test` yeşil; `xcodebuild` BUILD SUCCEEDED; kod taramasında yeni üçüncü parti bağımlılık ve ağ çağrısı yok.
 - **K-AC-9** Simülatörde K-FR-030 yolu ve DEBUG sahte başlıkla ok ekranı (hizalı/hizasız, açık/koyu, AX5) ekran görüntüleri alınır; cihazda gerçek pusulayla bilinen bir yöne karşı manuel kontrol yapılır.
 

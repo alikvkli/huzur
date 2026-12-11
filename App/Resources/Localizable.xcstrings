@@ -233,6 +233,9 @@
     "Ayrıntılar" : {
 
     },
+    "B" : {
+
+    },
     "Bağlanınca indirme kendiliğinden devam eder." : {
 
     },
@@ -308,14 +311,41 @@
     "Bugün %@." : {
       "extractionState" : "manual"
     },
+    "D" : {
+
+    },
     "Dini günler" : {
       "extractionState" : "manual"
     },
     "Dini günleri aç" : {
       "extractionState" : "manual"
     },
+    "G" : {
+
+    },
     "Kandil, bayram ve özel günlerde sabah 09.00" : {
       "extractionState" : "manual"
+    },
+    "Kuzeyden saat yönünde · %@" : {
+
+    },
+    "Kıble yönündesiniz" : {
+
+    },
+    "Kıble: %lld°" : {
+
+    },
+    "Kıble: %lld° · %@" : {
+
+    },
+    "Pusulayı ayarlayın" : {
+
+    },
+    "Sağa %lld° dönün" : {
+
+    },
+    "Sola %lld° dönün" : {
+
     },
     "Tebrik gönder" : {
       "extractionState" : "manual"
@@ -689,28 +719,7 @@
     "Kıble" : {
 
     },
-    "Kıble açısı %lld derece" : {
-
-    },
-    "Kıble arkanızda" : {
-
-    },
     "Kıble ekranının kaç kez açıldığı" : {
-
-    },
-    "Kıble pusulası" : {
-
-    },
-    "Kıble sağınızda, %lld derece" : {
-
-    },
-    "Kıble solunuzda, %lld derece" : {
-
-    },
-    "Kıble, kuzeyden saat yönünde %lld°" : {
-
-    },
-    "Kıbleye dönüksünüz" : {
 
     },
     "Kıbleyi bulmak için şehrinizi seçin" : {
@@ -811,9 +820,6 @@
 
     },
     "Pusula doğruluğu güvenilmez" : {
-
-    },
-    "Pusula doğruluğu iyi" : {
 
     },
     "Pusula doğruluğu zayıf" : {

@@ -10,7 +10,6 @@ struct QiblaView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var angleSize: CGFloat = 56
 
     @State private var compass = QiblaCompassModel(provider: QiblaCompassModel.makeDefaultProvider())
     @State private var showingCityPicker = false
@@ -53,9 +52,17 @@ struct QiblaView: View {
         }
     }
 
-    private var dialSize: CGFloat {
+    private var dialMaxSize: CGFloat {
         // Erişilebilirlik boyutlarında pusula küçülür, metin alta akar. (K-FR-041)
-        dynamicTypeSize.isAccessibilitySize ? 200 : 280
+        dynamicTypeSize.isAccessibilitySize ? 300 : 360
+    }
+
+    private var appearance: AtmospherePalette.Appearance {
+        effectiveColorScheme == .dark ? .dark : .light
+    }
+
+    private var alignedColor: Color {
+        Color(rgb: AtmospherePalette.alignedHex(appearance: appearance))
     }
 
     var body: some View {
@@ -64,7 +71,7 @@ struct QiblaView: View {
                 header
 
                 content
-                    .padding(.top, 32)
+                    .padding(.top, 40)
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
@@ -72,7 +79,7 @@ struct QiblaView: View {
         }
         .atmosphereBackground(atmosphere)
         .environment(\.colorScheme, effectiveColorScheme)
-        .sensoryFeedback(.impact(weight: .light), trigger: compass.alignmentCount)
+        .sensoryFeedback(.success, trigger: compass.alignmentCount)
         .onAppear {
             refreshDeviceCoordinates()
             updateRunning()
@@ -185,25 +192,28 @@ struct QiblaView: View {
         .accessibilityIdentifier("qibla.nearKaaba")
     }
 
-    /// K-FR-030: pusulasız cihaz ve simülatör.
+    /// K-FR-030: pusulasız cihaz ve simülatör. Kadran kuzeye göre sabittir.
     private func noCompassContent(bearing: Double, source: QiblaLocationSource) -> some View {
         let degrees = Int(bearing.rounded()) % 360
-        return VStack(alignment: .center, spacing: 12) {
-            angleText(degrees)
-            Text(PanelText.string("Kıble, kuzeyden saat yönünde \(degrees)°", arguments: [.integer(degrees)]))
-                .font(.body)
-                .foregroundStyle(atmosphere.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(PanelText.string("Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz."))
-                .font(.footnote)
-                .foregroundStyle(atmosphere.inkSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(source.caption)
-                .font(.footnote)
-                .foregroundStyle(atmosphere.inkSecondary)
-                .padding(.top, 8)
+        let caption = source.caption
+        return VStack(spacing: 0) {
+            dial(dialRotation: 0, qiblaRotation: bearing, isAligned: false, mode: .northUp)
+                .accessibilityHidden(true)
+
+            headline(PanelText.string("Kıble: \(degrees)°", arguments: [.integer(degrees)]), color: atmosphere.ink)
+                .padding(.top, 20)
+
+            VStack(spacing: 6) {
+                Text(PanelText.string("Kuzeyden saat yönünde · \(caption)", arguments: [.text(caption)]))
+                    .accessibilityIdentifier("qibla.angle")
+                Text(PanelText.string("Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz."))
+                    .padding(.top, 8)
+            }
+            .font(.footnote)
+            .foregroundStyle(atmosphere.inkSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity)
         .accessibilityIdentifier("qibla.noCompass")
@@ -211,61 +221,97 @@ struct QiblaView: View {
 
     private func compassContent(bearing: Double, source: QiblaLocationSource) -> some View {
         let degrees = Int(bearing.rounded()) % 360
-        let showAligned = compass.isAligned && compass.accuracy != .unreliable
-        let directionText = compass.relative.map(QiblaStrings.direction(relative:)) ?? PanelText.string("Pusula hazırlanıyor")
+        let turn = compass.turn
+        let isAligned = turn == .aligned
+        let instruction = turn.map(QiblaStrings.instruction) ?? PanelText.string("Pusula hazırlanıyor")
+        let caption = source.caption
 
-        return VStack(alignment: .center, spacing: 0) {
-            QiblaDial(
-                atmosphere: atmosphere,
+        return VStack(spacing: 0) {
+            dial(
                 dialRotation: compass.dialRotation,
-                arrowRotation: compass.arrowRotation,
-                isAligned: showAligned,
-                size: dialSize
+                qiblaRotation: compass.arrowRotation,
+                isAligned: isAligned,
+                mode: turn == nil ? .waiting : .live
             )
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(PanelText.string("Kıble pusulası")))
-            .accessibilityValue(Text(directionText))
+            .accessibilityLabel(Text(instruction))
             .accessibilityIdentifier("qibla.dial")
 
-            angleText(degrees)
-                .padding(.top, 28)
+            headline(instruction, color: isAligned ? alignedColor : atmosphere.ink)
+                .padding(.top, 20)
+                // Kadran aynı talimatı okur.
+                .accessibilityHidden(true)
 
             VStack(spacing: 6) {
-                Text(source.caption)
+                Text(PanelText.string("Kıble: \(degrees)° · \(caption)", arguments: [.integer(degrees), .text(caption)]))
+                    .accessibilityIdentifier("qibla.angle")
                 if compass.isMagnetic {
                     Text(PanelText.string("Manyetik kuzeye göre"))
-                }
-                if compass.heading != nil {
-                    Text(QiblaStrings.accuracy(compass.accuracy))
                 }
             }
             .font(.footnote)
             .foregroundStyle(atmosphere.inkSecondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 12)
-            .accessibilityElement(children: .combine)
+            .padding(.top, 8)
 
-            if compass.heading != nil, compass.accuracy.needsCalibrationHint {
-                Text(PanelText.string("Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın."))
-                    .font(.footnote)
-                    .foregroundStyle(atmosphere.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 16)
-                    .accessibilityIdentifier("qibla.calibrationHint")
+            if compass.heading != nil, let warning = QiblaStrings.accuracyWarning(compass.accuracy) {
+                calibrationHint(warning)
+                    .padding(.top, 20)
             }
         }
         .frame(maxWidth: .infinity)
     }
 
-    private func angleText(_ degrees: Int) -> some View {
-        Text(verbatim: "\(degrees)°")
-            .font(.system(size: angleSize, weight: .light).monospacedDigit())
-            .foregroundStyle(atmosphere.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .accessibilityLabel(Text(PanelText.string("Kıble açısı \(degrees) derece", arguments: [.integer(degrees)])))
-            .accessibilityIdentifier("qibla.angle")
+    private func dial(dialRotation: Double, qiblaRotation: Double, isAligned: Bool, mode: QiblaDial.Mode) -> some View {
+        QiblaDial(
+            atmosphere: atmosphere,
+            alignedColor: alignedColor,
+            onAlignedColor: Color(rgb: AtmospherePalette.onAlignedHex(appearance: appearance)),
+            dialRotation: dialRotation,
+            qiblaRotation: qiblaRotation,
+            isAligned: isAligned,
+            mode: mode
+        )
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: dialMaxSize)
+    }
+
+    private func headline(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.largeTitle.weight(.semibold).monospacedDigit())
+            .foregroundStyle(color)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private func calibrationHint(_ warning: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle")
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(warning)
+                    .fontWeight(.semibold)
+                Text(PanelText.string("Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın."))
+                    .foregroundStyle(atmosphere.inkSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.footnote)
+        .foregroundStyle(atmosphere.ink)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("qibla.calibrationHint")
+    }
+}
+
+private extension Color {
+    init(rgb hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
     }
 }

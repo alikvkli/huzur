@@ -19,6 +19,7 @@ Kural: `[T]` = önce test yazılır. `[P]` = paralel yapılabilir.
 - [x] K-T21 Haptik ve hizalı görünüm — K-FR-021, K-FR-022
 - [x] K-T22 VoiceOver tarifi, kısıtlı duyuru, Dynamic Type, Reduce Motion — K-FR-040…042
 - [x] K-T23 String Catalog metinleri — K-FR-052
+- [x] K-T24 Pusula yeniden tasarımı: üst işaretçi, Kâbe işareti, dönüş yayı, talimat metni (#184) — K-FR-021, K-FR-023, K-FR-040, K-FR-051
 
 ## Faz D — Entegrasyon ve doğrulama
 - [x] K-T30 `HomeView` giriş noktası + `NSLocationWhenInUseUsageDescription` — K-FR-050, K-FR-061
