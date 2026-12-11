@@ -480,6 +480,11 @@ public final class AppModel {
         #if DEBUG
         if UITestSupport.bootstrapPreview != nil { return }
         #endif
+        // Soğuk açılış (#202): `.task` ilk kareden önce çalışır; planlama ve uzak eşitleme kurulumu ana iş
+        // parçacığında sürdüğü için ekran o sürede boş (açılış ekranı) kalır. Önce ilk kare çizilsin.
+        if lastForegroundAt == nil {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
         guard bootstrap.phase == .ready else {
             retryBootstrap()
             return
