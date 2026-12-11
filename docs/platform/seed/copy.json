@@ -272,6 +272,10 @@
       "tr": "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:",
       "group": "Ayarlar"
     },
+    "B": {
+      "tr": "B",
+      "group": "Kıble"
+    },
     "Başla": {
       "tr": "Başla",
       "group": "Karşılama"
@@ -400,6 +404,10 @@
       "tr": "Cihazınızın konumunu kullanarak vakitleri hesaplar",
       "group": "Karşılama"
     },
+    "D": {
+      "tr": "D",
+      "group": "Kıble"
+    },
     "Dakika ayarı": {
       "tr": "Dakika ayarı",
       "group": "Ayarlar"
@@ -475,6 +483,10 @@
     "Favorilere ekle, %@": {
       "tr": "Favorilere ekle, %@",
       "group": "Ana ekran"
+    },
+    "G": {
+      "tr": "G",
+      "group": "Kıble"
     },
     "Geri": {
       "tr": "Geri",
@@ -732,6 +744,10 @@
       "tr": "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir.",
       "group": "Ayarlar"
     },
+    "Kuzeyden saat yönünde · %@": {
+      "tr": "Kuzeyden saat yönünde · %@",
+      "group": "Kıble"
+    },
     "Kâbe'nin yakınındasınız": {
       "tr": "Kâbe'nin yakınındasınız",
       "group": "Kıble"
@@ -764,8 +780,20 @@
       "tr": "Kıble solunuzda, %lld derece",
       "group": "Kıble"
     },
+    "Kıble yönündesiniz": {
+      "tr": "Kıble yönündesiniz",
+      "group": "Kıble"
+    },
     "Kıble, kuzeyden saat yönünde %lld°": {
       "tr": "Kıble, kuzeyden saat yönünde %lld°",
+      "group": "Kıble"
+    },
+    "Kıble: %lld°": {
+      "tr": "Kıble: %lld°",
+      "group": "Kıble"
+    },
+    "Kıble: %lld° · %@": {
+      "tr": "Kıble: %lld° · %@",
       "group": "Kıble"
     },
     "Kıbleye dönüksünüz": {
@@ -864,6 +892,10 @@
       "tr": "Pusula hazırlanıyor",
       "group": "Kıble"
     },
+    "Pusulayı ayarlayın": {
+      "tr": "Pusulayı ayarlayın",
+      "group": "Kıble"
+    },
     "Ra'd 13:28": {
       "tr": "Ra'd 13:28",
       "group": "Widget"
@@ -944,6 +976,10 @@
       "tr": "Sayım %lld, hedef %lld, tamamlanan tur %lld",
       "group": "Zikirmatik"
     },
+    "Sağa %lld° dönün": {
+      "tr": "Sağa %lld° dönün",
+      "group": "Kıble"
+    },
     "Ses": {
       "tr": "Ses",
       "group": "Bildirimler"
@@ -975,6 +1011,10 @@
     "Sistem sesi": {
       "tr": "Sistem sesi",
       "group": "Ayarlar"
+    },
+    "Sola %lld° dönün": {
+      "tr": "Sola %lld° dönün",
+      "group": "Kıble"
     },
     "Son 30 gün": {
       "tr": "Son 30 gün",

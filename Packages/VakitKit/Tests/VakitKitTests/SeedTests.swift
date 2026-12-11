@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VakitKit
 
 /// `docs/platform/seed/*.json` şema ve sayı testi (sözleşme §8.2, PV-T02).
 /// Dosyalar `scripts/export-seed.py` ile üretilir.
@@ -94,6 +95,32 @@ import Testing
             #expect(!key.isEmpty)
             #expect(!(entry["tr"] ?? "").isEmpty, "tr boş: \(key)")
             #expect(!(entry["group"] ?? "").isEmpty, "group boş: \(key)")
+        }
+    }
+
+    @Test func qiblaCopyUsesStringCatalogKeys() throws {
+        let seed = try seed("copy")
+        let data = try JSONSerialization.data(withJSONObject: seed)
+        let copy = RemoteCopy(bundle: try CopyBundle.decode(data))
+        let entries = try #require(seed["strings"] as? [String: [String: String]])
+        let degrees = 27
+        let caption = "Seçili şehir: Ankara"
+        let resources: [(LocalizedStringResource, [RemoteCopy.Argument])] = [
+            ("B", []),
+            ("D", []),
+            ("G", []),
+            ("Kuzeyden saat yönünde · \(caption)", [.text(caption)]),
+            ("Kıble yönündesiniz", []),
+            ("Kıble: \(degrees)°", [.integer(degrees)]),
+            ("Kıble: \(degrees)° · \(caption)", [.integer(degrees), .text(caption)]),
+            ("Pusulayı ayarlayın", []),
+            ("Sağa \(degrees)° dönün", [.integer(degrees)]),
+            ("Sola \(degrees)° dönün", [.integer(degrees)]),
+        ]
+        for (resource, arguments) in resources {
+            #expect(entries[resource.key]?["group"] == "Kıble")
+            let text = copy.string(resource.key, arguments: arguments, default: "")
+            #expect(text == String(localized: resource))
         }
     }
 
