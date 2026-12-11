@@ -233,6 +233,9 @@
     "Ayrıntılar" : {
 
     },
+    "B" : {
+
+    },
     "Bağlanınca indirme kendiliğinden devam eder." : {
 
     },
@@ -308,6 +311,9 @@
     "Bugün %@." : {
       "extractionState" : "manual"
     },
+    "D" : {
+
+    },
     "Bugünün namaz vakitleri şehrinize göre hesaplandı." : {
       "extractionState" : "manual"
     },
@@ -316,6 +322,9 @@
     },
     "Dini günleri aç" : {
       "extractionState" : "manual"
+    },
+    "G" : {
+
     },
     "Hazırlanıyor…" : {
       "extractionState" : "manual"
@@ -326,8 +335,29 @@
     "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
       "extractionState" : "manual"
     },
+    "Kuzeyden saat yönünde · %@" : {
+
+    },
+    "Kıble yönündesiniz" : {
+
+    },
+    "Kıble: %lld°" : {
+
+    },
+    "Kıble: %lld° · %@" : {
+
+    },
     "Namaz vakitleri şehirden şehre değişir. Konumunuzu kullanın ya da şehrinizi listeden seçin." : {
       "extractionState" : "manual"
+    },
+    "Pusulayı ayarlayın" : {
+
+    },
+    "Sağa %lld° dönün" : {
+
+    },
+    "Sola %lld° dönün" : {
+
     },
     "Tebrik gönder" : {
       "extractionState" : "manual"
@@ -695,34 +725,10 @@
     "Kerahat vakti bildirimi" : {
       "extractionState" : "manual"
     },
-    "Kilit ekranı" : {
-
-    },
     "Kıble" : {
 
     },
-    "Kıble açısı %lld derece" : {
-
-    },
-    "Kıble arkanızda" : {
-
-    },
     "Kıble ekranının kaç kez açıldığı" : {
-
-    },
-    "Kıble pusulası" : {
-
-    },
-    "Kıble sağınızda, %lld derece" : {
-
-    },
-    "Kıble solunuzda, %lld derece" : {
-
-    },
-    "Kıble, kuzeyden saat yönünde %lld°" : {
-
-    },
-    "Kıbleye dönüksünüz" : {
 
     },
     "Kıbleyi bulmak için şehrinizi seçin" : {
@@ -823,9 +829,6 @@
 
     },
     "Pusula doğruluğu güvenilmez" : {
-
-    },
-    "Pusula doğruluğu iyi" : {
 
     },
     "Pusula doğruluğu zayıf" : {
@@ -970,7 +973,7 @@
         }
       }
     },
-    "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür." : {
+    "Sıradaki vakte kalan süre kilit ekranında ve Dynamic Island’da görünür." : {
 
     },
     "Son 7 gün" : {
@@ -1049,6 +1052,9 @@
 
     },
     "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin." : {
+
+    },
+    "Vakit geri sayımı" : {
 
     },
     "Vakitleriniz hazır" : {

@@ -1,41 +1,32 @@
 import Foundation
 
-/// VoiceOver için kıble yön tarifi. (K-FR-040)
-public enum QiblaDirection: Sendable, Equatable {
-    /// |açı| ≤ 5°
-    case facing
-    /// Sağda; derece en yakın 5°'e yuvarlanmıştır.
+/// Kullanıcıya gösterilen ve VoiceOver'da okunan dönüş talimatı. (K-FR-023, K-FR-040)
+public enum QiblaTurn: Sendable, Equatable {
+    /// Kıbleye dönük (histerezisli durum, `AlignmentTracker`).
+    case aligned
+    /// Sağa dönülmeli; en yakın tam derece, en az 1.
     case right(degrees: Int)
-    /// Solda; derece en yakın 5°'e yuvarlanmıştır.
+    /// Sola dönülmeli; en yakın tam derece, en az 1.
     case left(degrees: Int)
-    /// |açı| > 135°
-    case behind
+    /// Kıbleye yakın görünüyor ama pusula güvenilmez; önce pusula ayarlanmalı. (K-FR-022)
+    case calibrate
 
-    public init(relative: Double) {
-        let angle = Qibla.relativeAngle(qibla: relative, heading: 0)
-        let magnitude = abs(angle)
-        if magnitude <= AlignmentTracker.enterThreshold {
-            self = .facing
-        } else if magnitude > 135 {
-            self = .behind
-        } else {
-            let rounded = Int((magnitude / 5).rounded()) * 5
-            self = angle > 0 ? .right(degrees: rounded) : .left(degrees: rounded)
+    public init(relative: Double, isAligned: Bool, accuracy: HeadingAccuracy = .good) {
+        if isAligned {
+            self = .aligned
+            return
         }
+        let angle = Qibla.relativeAngle(qibla: relative, heading: 0)
+        if accuracy == .unreliable, abs(angle) <= AlignmentTracker.enterThreshold {
+            self = .calibrate
+            return
+        }
+        let degrees = max(1, Int(abs(angle).rounded()))
+        self = angle < 0 ? .left(degrees: degrees) : .right(degrees: degrees)
     }
 }
 
-public enum QiblaDirectionText {
-    /// Türkçe tarif metni. Uygulama aynı metinleri String Catalog'dan `QiblaDirection` ile üretir.
-    public static func describe(relative: Double) -> String {
-        switch QiblaDirection(relative: relative) {
-        case .facing: "Kıbleye dönüksünüz"
-        case let .right(degrees): "Kıble sağınızda, \(degrees) derece"
-        case let .left(degrees): "Kıble solunuzda, \(degrees) derece"
-        case .behind: "Kıble arkanızda"
-        }
-    }
-
+public enum QiblaAnnouncement {
     /// 10°'lik dilim indeksi; duyuru yalnızca dilim değişince yapılır. (K-FR-040)
     public static func bucket(relative: Double) -> Int {
         Int((Qibla.relativeAngle(qibla: relative, heading: 0) / 10).rounded(.down))

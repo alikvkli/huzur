@@ -69,6 +69,15 @@ public struct AdhanSoundStore: Sendable {
         return name
     }
 
+    /// Önizleme de zamanlanan bildirimdeki etkin dosyayı kullanır.
+    public func currentURL(in bundle: Bundle = .main) -> URL? {
+        let name = currentName
+        if name == Self.defaultName {
+            return bundle.url(forResource: name, withExtension: nil)
+        }
+        return directory.appendingPathComponent(name)
+    }
+
     /// Planlayıcılar için: yalnız `.adhan` özel ses taşır.
     public func soundFileName(for sound: NotificationSound) -> String? {
         sound == .adhan ? currentName : nil

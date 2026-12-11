@@ -14,7 +14,7 @@ final class QiblaCompassModel {
     private(set) var isAligned = false
     /// Yalnızca hizalı duruma girişte artar; haptik tetikleyicisi. (K-FR-021)
     private(set) var alignmentCount = 0
-    /// Ok dönüşü; 180° geçişinde animasyon ters yöne savrulmasın diye sarılmamış (unwrapped) tutulur.
+    /// Kâbe işaretinin ekrandaki açısı (kıble − başlık); 180° geçişinde animasyon ters yöne savrulmasın diye sarılmamış (unwrapped) tutulur.
     private(set) var arrowRotation: Double = 0
     /// Kadran (K işareti) dönüşü = −başlık, sarılmamış.
     private(set) var dialRotation: Double = 0
@@ -52,6 +52,11 @@ final class QiblaCompassModel {
         heading.map { Qibla.relativeAngle(qibla: qibla, heading: $0) }
     }
 
+    /// Ekrandaki talimat. İlk okumaya kadar `nil`.
+    var turn: QiblaTurn? {
+        relative.map { QiblaTurn(relative: $0, isAligned: isAligned, accuracy: accuracy) }
+    }
+
     func start() {
         provider.onReading = { [weak self] reading in
             self?.handle(reading)
@@ -86,38 +91,41 @@ final class QiblaCompassModel {
             arrowRotation = relative
         }
 
-        if let event = tracker.update(relative: relative, accuracy: accuracy) {
-            isAligned = tracker.isAligned
-            if event == .entered {
-                alignmentCount += 1
-            }
+        let event = tracker.update(relative: relative, accuracy: accuracy)
+        isAligned = tracker.isAligned
+        if event == .entered {
+            alignmentCount += 1
         }
 
-        if UIAccessibility.isVoiceOverRunning,
-           throttle.shouldAnnounce(bucket: QiblaDirectionText.bucket(relative: relative), at: .now) {
-            AccessibilityNotification.Announcement(QiblaStrings.direction(relative: relative)).post()
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        // Hizalanma beklemeden duyurulur; diğerleri dilim değişince ve seyreltilerek.
+        let due = throttle.shouldAnnounce(bucket: QiblaAnnouncement.bucket(relative: relative), at: .now)
+        if event == .entered || (due && !isAligned) {
+            let turn = QiblaTurn(relative: relative, isAligned: isAligned, accuracy: accuracy)
+            AccessibilityNotification.Announcement(QiblaStrings.instruction(turn)).post()
         }
     }
 }
 
 /// Kıble ekranı metinleri (String Catalog). Dini ifadeler #39 onayı olmadan eklenmez. (K-FR-052)
 enum QiblaStrings {
-    static func direction(relative: Double) -> String {
-        switch QiblaDirection(relative: relative) {
-        case .facing:
-            PanelText.string("Kıbleye dönüksünüz")
+    static func instruction(_ turn: QiblaTurn) -> String {
+        switch turn {
+        case .aligned:
+            PanelText.string("Kıble yönündesiniz")
         case let .right(degrees):
-            PanelText.string("Kıble sağınızda, \(degrees) derece", arguments: [.integer(degrees)])
+            PanelText.string("Sağa \(degrees)° dönün", arguments: [.integer(degrees)])
         case let .left(degrees):
-            PanelText.string("Kıble solunuzda, \(degrees) derece", arguments: [.integer(degrees)])
-        case .behind:
-            PanelText.string("Kıble arkanızda")
+            PanelText.string("Sola \(degrees)° dönün", arguments: [.integer(degrees)])
+        case .calibrate:
+            PanelText.string("Pusulayı ayarlayın")
         }
     }
 
-    static func accuracy(_ accuracy: HeadingAccuracy) -> String {
+    /// Yalnızca zayıf ve güvenilmez doğrulukta gösterilir.
+    static func accuracyWarning(_ accuracy: HeadingAccuracy) -> String? {
         switch accuracy {
-        case .good: PanelText.string("Pusula doğruluğu iyi")
+        case .good: nil
         case .weak: PanelText.string("Pusula doğruluğu zayıf")
         case .unreliable: PanelText.string("Pusula doğruluğu güvenilmez")
         }

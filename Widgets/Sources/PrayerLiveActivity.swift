@@ -38,61 +38,66 @@ struct PrayerLiveActivity: Widget {
             )
 
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(context.state.targetName)
-                            .font(.system(.headline))
+                DynamicIslandExpandedRegion(.center) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(context.state.targetName)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+
+                            Text(context.state.locationName)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        .accessibilityElement(children: .combine)
+
+                        Spacer(minLength: 0)
+
+                        Text(clock)
+                            .font(.system(.title2, weight: .light).monospacedDigit())
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
-
-                        Text(context.state.locationName)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                            .layoutPriority(1)
                     }
-                    .accessibilityElement(children: .combine)
-                }
-
-                DynamicIslandExpandedRegion(.trailing) {
-                    Text(clock)
-                        .font(.system(.title2, weight: .light).monospacedDigit())
-                        .lineLimit(1)
-                        .layoutPriority(1)
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(spacing: 6) {
                         if let start = context.state.progressStart,
                            start < context.state.targetDate {
-                            ProgressView(
-                                timerInterval: start...context.state.targetDate,
-                                countsDown: false,
-                                label: { EmptyView() },
-                                currentValueLabel: { EmptyView() }
-                            )
-                            .progressViewStyle(.linear)
-                            .controlSize(.mini)
-                            .tint(atmosphere.accent)
-                            .accessibilityHidden(true)
+                            WidgetRemainingText.linearIntervalProgress(from: start, to: context.state.targetDate)
+                                .controlSize(.mini)
+                                .tint(atmosphere.accent)
+                                .accessibilityHidden(true)
                         }
 
                         WidgetRemainingText.view(to: context.state.targetDate)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
+                            .monospacedDigit()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity)
                     .padding(.top, 4)
                 }
             } compactLeading: {
-                Text(context.state.targetName)
-                    .font(.system(.caption, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                ViewThatFits(in: .horizontal) {
+                    Text(context.state.targetName)
+                        .lineLimit(1)
+                    Text(verbatim: String(context.state.targetName.prefix(1)))
+                }
+                .font(.caption.weight(.semibold))
+                .accessibilityLabel(Text(verbatim: context.state.targetName))
             } compactTrailing: {
                 Text(clock)
                     .font(.caption.weight(.light).monospacedDigit())
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             } minimal: {
                 if let start = context.state.progressStart,
                    start < context.state.targetDate {
@@ -111,6 +116,8 @@ struct PrayerLiveActivity: Widget {
                         .accessibilityLabel(Text(verbatim: context.state.targetName))
                 }
             }
+            .contentMargins(.horizontal, 20, for: .expanded)
+            .contentMargins(.bottom, 14, for: .expanded)
             .widgetURL(AppDeepLink.nextPrayer.url)
         }
     }
@@ -165,6 +172,7 @@ struct LockScreenLiveActivityView: View {
             WidgetRemainingText.view(to: state.targetDate)
                 .font(.caption)
                 .foregroundStyle(atmosphere.inkSecondary)
+                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
 

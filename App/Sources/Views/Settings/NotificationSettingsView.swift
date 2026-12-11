@@ -97,6 +97,9 @@ private struct PrayerPreferenceDetailView: View {
     let model: AppModel
     let prayer: Prayer
 
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var soundPreview = NotificationSoundPreview()
+
     private var preference: PrayerPreference {
         model.settings.preference(for: prayer)
     }
@@ -139,21 +142,30 @@ private struct PrayerPreferenceDetailView: View {
             }
 
             Section {
-                Picker(
-                    PanelText.string("Ses"),
-                    selection: Binding(
-                        get: { preference.sound },
-                        set: { sound in
-                            updatePreference { $0.sound = sound }
+                ForEach(NotificationSound.allCases, id: \.self) { sound in
+                    Button {
+                        updatePreference { $0.sound = sound }
+                        soundPreview.play(sound)
+                    } label: {
+                        HStack {
+                            Text(sound.displayName)
+                            Spacer()
+                            if soundPreview.playing == sound {
+                                Image(systemName: "speaker.wave.2")
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
+                            }
+                            if preference.sound == sound {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                            }
                         }
-                    )
-                ) {
-                    ForEach(NotificationSound.allCases, id: \.self) { sound in
-                        Text(sound.displayName).tag(sound)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(preference.sound == sound ? .isSelected : [])
                 }
-                .pickerStyle(.inline)
-                .labelsHidden()
                 .disabled(!preference.enabled)
             } header: {
                 Text(PanelText.string("Ses"))
@@ -161,6 +173,13 @@ private struct PrayerPreferenceDetailView: View {
         }
         .navigationTitle(prayer.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { soundPreview.stop() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { soundPreview.stop() }
+        }
+        .onChange(of: preference.enabled) { _, enabled in
+            if !enabled { soundPreview.stop() }
+        }
     }
 
     private func reminderOptionText(_ option: Int) -> Text {

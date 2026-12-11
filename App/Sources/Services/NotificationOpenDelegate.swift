@@ -18,6 +18,22 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
         return true
     }
 
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        Self.foregroundPresentationOptions(for: notification.request.content)
+    }
+
+    nonisolated static func foregroundPresentationOptions(for content: UNNotificationContent) -> UNNotificationPresentationOptions {
+        switch content.threadIdentifier {
+        case "vakit.\(PlannedNotification.Kind.prayer.rawValue)", "vakit.\(PlannedNotification.Kind.reminder.rawValue)":
+            content.sound == nil ? [.banner, .list] : [.banner, .list, .sound]
+        default:
+            []
+        }
+    }
+
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let thread = response.notification.request.content.threadIdentifier
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,

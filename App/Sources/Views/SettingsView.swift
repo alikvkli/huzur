@@ -97,8 +97,8 @@ struct SettingsView: View {
                         LockScreenSettingsView(model: model)
                     } label: {
                         SettingsRow(
-                            title: PanelText.string("Kilit ekranı"),
-                            systemImage: "lock.fill",
+                            title: PanelText.string("Vakit geri sayımı"),
+                            systemImage: "clock",
                             color: .indigo,
                             value: model.settings.liveActivityEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
                         )
