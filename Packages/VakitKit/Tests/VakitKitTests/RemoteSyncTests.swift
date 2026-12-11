@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 @testable import VakitKit
 import Synchronization
@@ -274,16 +273,16 @@ struct RemoteSyncFlowTests {
         #expect(f.state.load().consecutiveFailures == 3)
     }
 
-    @Test("Ezan sesi: tur sonucu adhanChanged taşır; sonraki turda değişmez")
-    func adhanChangedInOutcome() async {
+    @Test("Kısıtlı ağda yeni ezan sesi kurulur ve yeniden planlama tetiklenir; 304 yeniden indirmez")
+    func adhanChangedInOutcome() async throws {
         let f = Fixture()
-        let bytes = Data("m4a".utf8)
-        let h = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
-        let config = TestBundles.data(#"{"flags":{"metrics":false},"minSupportedAppVersion":"1.0.0","audio":{"adhan":{"path":"v1/audio/\#(h).m4a","sha256":"\#(h)","durationMs":20000}}}"#)
-        f.publish([.config: (config, 1)])
-        f.server.respond(to: "/v1/audio/\(h).m4a", with: .ok(bytes))
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("adhan-sync-\(UUID().uuidString)")
-        let store = AdhanSoundStore(directory: dir, defaults: UserDefaults(suiteName: "adhan-sync-\(UUID().uuidString)")!)
+        let defaults = try #require(UserDefaults(suiteName: dir.lastPathComponent))
+        defer {
+            defaults.removePersistentDomain(forName: dir.lastPathComponent)
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let store = AdhanSoundStore(directory: dir, defaults: defaults)
         let sync = RemoteSync(
             endpoints: RemoteEndpoints(configBaseURL: f.server.baseURL.absoluteString, metricsBaseURL: nil),
             cache: f.cache, appVersion: AppVersion("1.0.0")!, verifier: TestKeys.verifier,
@@ -292,15 +291,45 @@ struct RemoteSyncFlowTests {
             configSession: f.server.makeSession(), metricsSession: f.server.makeSession(),
             now: { [clock = f.clock] in clock.now }
         )
-        guard case .ran(let first) = await sync.run(trigger: .background, metricsEnabled: false) else {
-            Issue.record("Tur çalışmadı"); return
+        var expectedNames: [String] = []
+        for version in 1...3 {
+            let bytes = Data("m4a-\(version)".utf8)
+            let sha = AdhanSoundStore.sha256Hex(bytes)
+            let path = "v1/audio/\(sha).m4a"
+            let expectedName = "adhan-\(sha.prefix(12)).caf"
+            expectedNames.append(expectedName)
+            let config = TestBundles.data(#"{"flags":{"metrics":false},"minSupportedAppVersion":"1.0.0","audio":{"adhan":{"path":"\#(path)","sha256":"\#(sha)","durationMs":20000}}}"#)
+            f.publish([.config: (config, version)], etag: "\"m\(version)\"")
+            f.server.respond(to: "/\(path)", with: .ok(bytes))
+            let previousName = store.currentName
+            let trigger: RemoteSync.Trigger = version == 1 ? .foreground : .background
+            if version == 2 {
+                // Config yeni sesi gösterebilirken ses dosyası henüz cihaza inmemiş olabilir.
+                #expect(await sync.bootstrap().updated == [.config])
+                #expect(store.currentName == previousName)
+            }
+
+            guard case .ran(let updated) = await sync.run(trigger: trigger, metricsEnabled: false, isResourceConstrained: true) else {
+                Issue.record("Tur çalışmadı")
+                return
+            }
+            #expect(updated.adhanChanged)
+            #expect(updated.status == (version == 2 ? .notModified : .checked))
+            #expect(store.currentName == expectedName)
+            #expect(store.currentName != previousName)
+            let previewURL = try #require(store.currentURL())
+            #expect(try Data(contentsOf: previewURL) == bytes)
+
+            guard case .ran(let cached) = await sync.run(trigger: trigger, metricsEnabled: false, isResourceConstrained: true) else {
+                Issue.record("Önbellek turu çalışmadı")
+                return
+            }
+            #expect(cached.status == .notModified)
+            #expect(!cached.adhanChanged)
+            #expect(f.server.requests(to: "/\(path)").map(\.allowsConstrainedNetworkAccess) == [true])
         }
-        #expect(first.adhanChanged)
-        #expect(store.currentName == "adhan-\(h.prefix(12)).caf")
-        guard case .ran(let second) = await sync.run(trigger: .background, metricsEnabled: false) else {
-            Issue.record("Tur çalışmadı"); return
-        }
-        #expect(!second.adhanChanged)
+        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(Set(names) == Set(expectedNames.suffix(2)))
     }
 
     @Test("Arka plan tetiği eşiği beklemez")

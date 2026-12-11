@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// `config.audio.adhan` (sözleşme §8.5): panelde "Uygulamada" işaretli ezan sesi.
 public struct AdhanAudio: Sendable, Hashable, Decodable {
@@ -34,6 +35,7 @@ public struct AudioConfig: Sendable, Hashable, Decodable {
 /// Her hata gömülü varsayılana (`adhan_short.caf`) düşer.
 public struct AdhanSoundStore: Sendable {
     public static let defaultName = "adhan_short.caf"
+    private static let logger = Logger(subsystem: "com.cloudkit.vakit.app", category: "AdhanSound")
     static let filePrefix = "adhan-"
     private static let defaultsKey = "vakit.adhan.currentName.v1"
     private static let shaKey = "vakit.adhan.sha256.v1"
@@ -139,7 +141,10 @@ public struct AdhanSoundStore: Sendable {
         fetch: Fetch,
         convert: Convert
     ) async -> Install {
-        guard let expected = Self.expectedPath(forSHA256: audio.sha256), audio.path == expected else { return .failed }
+        guard let expected = Self.expectedPath(forSHA256: audio.sha256), audio.path == expected else {
+            Self.logger.error("Ezan sesi yolu veya SHA-256 değeri geçersiz")
+            return .failed
+        }
         let name = Self.fileName(forSHA256: audio.sha256)
         let target = directory.appendingPathComponent(name)
         if FileManager.default.fileExists(atPath: target.path), shaMap[name] == audio.sha256 { return .installed(name) }
@@ -149,10 +154,15 @@ public struct AdhanSoundStore: Sendable {
         do {
             data = try await fetch(url)
         } catch {
-            return Self.isCancellation(error) || Task.isCancelled ? .unchanged : .failed
+            if Self.isCancellation(error) || Task.isCancelled { return .unchanged }
+            Self.logger.error("Ezan sesi indirilemedi: \(error.localizedDescription, privacy: .private)")
+            return .failed
         }
         guard !Task.isCancelled else { return .unchanged }
-        guard Self.sha256Hex(data) == audio.sha256 else { return .failed }
+        guard Self.sha256Hex(data) == audio.sha256 else {
+            Self.logger.error("İndirilen ezan sesinin SHA-256 değeri uyuşmuyor")
+            return .failed
+        }
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let temp = directory.appendingPathComponent(".\(UUID().uuidString).tmp.caf")
@@ -165,6 +175,7 @@ public struct AdhanSoundStore: Sendable {
             defaults.set(map, forKey: Self.shaKey)
             return .installed(name)
         } catch {
+            Self.logger.error("Ezan sesi dönüştürülemedi veya kaydedilemedi: \(error.localizedDescription, privacy: .private)")
             return .failed
         }
     }
