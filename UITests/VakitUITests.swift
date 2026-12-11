@@ -40,14 +40,15 @@ final class VakitUITests: XCTestCase {
         XCTAssertTrue(title.exists)
     }
 
-    func testBootstrapLoadingExposesBundleProgressWithoutRetry() {
+    func testBootstrapLoadingKeepsCityButtonsDisabledWithoutRetry() {
         app.launchArguments += ["-uiTestBootstrapState", "loading"]
         app.launch()
 
-        let title = app.staticTexts["remoteBootstrap.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
-        XCTAssertEqual(title.label, "Vakit hazırlanıyor")
-        XCTAssertEqual(app.staticTexts["remoteBootstrap.progress"].value as? String, "8 paketten 5 tanesi")
+        let progress = app.descendants(matching: .any)["remoteBootstrap.progress"].firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 5))
+        XCTAssertEqual(progress.value as? String, "8 paketten 5 tanesi")
+        XCTAssertFalse(app.buttons["Konumumu kullan"].isEnabled)
+        XCTAssertFalse(app.buttons["Şehri listeden seç"].isEnabled)
         XCTAssertFalse(app.buttons["remoteBootstrap.retry"].exists)
     }
 

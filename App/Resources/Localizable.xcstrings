@@ -308,13 +308,25 @@
     "Bugün %@." : {
       "extractionState" : "manual"
     },
+    "Bugünün namaz vakitleri şehrinize göre hesaplandı." : {
+      "extractionState" : "manual"
+    },
     "Dini günler" : {
       "extractionState" : "manual"
     },
     "Dini günleri aç" : {
       "extractionState" : "manual"
     },
+    "Hazırlanıyor…" : {
+      "extractionState" : "manual"
+    },
     "Kandil, bayram ve özel günlerde sabah 09.00" : {
+      "extractionState" : "manual"
+    },
+    "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
+      "extractionState" : "manual"
+    },
+    "Namaz vakitleri şehirden şehre değişir. Konumunuzu kullanın ya da şehrinizi listeden seçin." : {
       "extractionState" : "manual"
     },
     "Tebrik gönder" : {

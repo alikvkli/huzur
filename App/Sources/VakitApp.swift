@@ -83,20 +83,14 @@ private struct RootContentView: View {
     @ViewBuilder
     private var content: some View {
         Group {
-            switch model.bootstrap.phase {
-            case .ready:
-                Group {
-                    if model.needsOnboarding {
-                        OnboardingView(model: model)
-                    } else {
-                        MainTabsView(model: model, selectedTab: $selectedTab, showingReligiousDays: $showingReligiousDays)
-                    }
-                }
-                .preferredColorScheme(preferredColorScheme)
-            case .loading, .waitingForNetwork, .serverError:
-                RemoteBootstrapView(state: model.bootstrap, retry: model.retryBootstrap)
+            // Yapılandırma hazır değilken de onboarding görünür; yükleme ve hata durumu orada gösterilir.
+            if model.bootstrap.phase == .ready && !model.needsOnboarding {
+                MainTabsView(model: model, selectedTab: $selectedTab, showingReligiousDays: $showingReligiousDays)
+            } else {
+                OnboardingView(model: model)
             }
         }
+        .preferredColorScheme(preferredColorScheme)
         .onOpenURL { url in
             guard let link = AppDeepLink(url: url) else { return }
             selectedTab = link == .dhikr ? .dhikr : .times
