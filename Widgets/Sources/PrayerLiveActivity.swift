@@ -79,6 +79,8 @@ struct PrayerLiveActivity: Widget {
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
