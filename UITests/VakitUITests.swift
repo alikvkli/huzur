@@ -181,7 +181,7 @@ final class VakitUITests: XCTestCase {
     }
 
     private func openSettings() {
-        let settings = app.tabBars.buttons["tab.settings"]
+        let settings = app.tabBars.buttons["Ayarlar"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 10), "Ayarlar açılmadı")
@@ -336,7 +336,7 @@ final class RamadanUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sıradaki vakit"].waitForExistence(timeout: 10))
         XCTAssertFalse(element("home.ramadanHero").exists)
 
-        app.tabBars.buttons["tab.settings"].tap()
+        app.tabBars.buttons["Ayarlar"].tap()
         XCTAssertTrue(app.navigationBars["Ayarlar"].waitForExistence(timeout: 5))
         XCTAssertFalse(element("settings.ramadan").exists, "Ramazan satırı 30 gün kala görünmeli")
         XCTAssertFalse(element("settings.imsakiye").exists, "İmsakiye satırı 30 gün kala görünmeli")
@@ -346,7 +346,7 @@ final class RamadanUITests: XCTestCase {
     func testImsakiyeRowVisibleThirtyDaysBefore() throws {
         try launch(at: "2027-01-20T12:00:00+03:00")
 
-        let settings = app.tabBars.buttons["tab.settings"]
+        let settings = app.tabBars.buttons["Ayarlar"]
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(element("settings.imsakiye").waitForExistence(timeout: 5), "İmsakiye satırı görünmüyor")
