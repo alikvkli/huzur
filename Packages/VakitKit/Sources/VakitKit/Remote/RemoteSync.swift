@@ -209,7 +209,7 @@ public actor RemoteSync {
         metricsEnabled: Bool,
         isResourceConstrained: Bool = false
     ) async -> RefreshResult {
-        let result = await refreshIfDue(trigger: trigger, isResourceConstrained: isResourceConstrained)
+        let result = await refreshIfDue(trigger: trigger)
         if !Task.isCancelled {
             await flushMetrics(enabled: metricsEnabled, isConstrained: isResourceConstrained)
         }
@@ -217,7 +217,7 @@ public actor RemoteSync {
     }
 
     /// Yalnızca uzak yapılandırma turu.
-    public func refreshIfDue(trigger: Trigger, isResourceConstrained: Bool = false) async -> RefreshResult {
+    public func refreshIfDue(trigger: Trigger) async -> RefreshResult {
         guard let client else { return .disabled }
         let startedAt = now()
         if trigger == .foreground, !schedule.isDue(at: startedAt) {
@@ -250,20 +250,19 @@ public actor RemoteSync {
             flags = EffectiveRemoteConfig.load(cache: cache, appVersion: appVersion, verifier: verifier).flags
         }
         if case .failed = outcome.status {} else {
-            outcome.adhanChanged = await syncAdhanSound(allowDownload: !isResourceConstrained)
+            outcome.adhanChanged = await syncAdhanSound()
         }
         return .ran(outcome)
     }
 
     /// Panelden gelen ezan sesini indirir/çevirir (§8.5). Sonuç `AdhanSoundStore.currentName`'e yansır.
     @discardableResult
-    func syncAdhanSound(allowDownload: Bool = true) async -> Bool {
+    private func syncAdhanSound() async -> Bool {
         guard let adhan, let baseURL, let client, !Task.isCancelled else { return false }
         let audio = EffectiveRemoteConfig.load(cache: cache, appVersion: appVersion, verifier: verifier).config?.audio?.adhan
         return await adhan.store.update(
             audio: audio,
             baseURL: baseURL,
-            allowDownload: allowDownload,
             fetch: { url in try await client.downloadFile(url) },
             convert: adhan.convert
         )

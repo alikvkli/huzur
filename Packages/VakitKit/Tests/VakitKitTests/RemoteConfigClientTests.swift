@@ -398,14 +398,14 @@ struct RemoteConfigClientTests {
         #expect(f.cache.manifestData() == nil)
     }
 
-    @Test("Dosya indirme: Düşük Veri kapalı, yönlendirme/200 dışı hata, başka host reddedilir")
+    @Test("Ezan sesi Düşük Veri Modu'nda indirilebilir; yönlendirme ve başka host reddedilir")
     func downloadFileBoundary() async throws {
         let f = Fixture()
         let client = f.client()
         let ok = f.server.baseURL.appending(path: "v1/audio/x.m4a")
         f.server.respond(to: "/v1/audio/x.m4a", with: .ok(Data("ses".utf8)))
         #expect(try await client.downloadFile(ok) == Data("ses".utf8))
-        #expect(f.server.requests(to: "/v1/audio/x.m4a").allSatisfy { !$0.allowsConstrainedNetworkAccess })
+        #expect(f.server.requests(to: "/v1/audio/x.m4a").map(\.allowsConstrainedNetworkAccess) == [true])
 
         f.server.respond(to: "/v1/audio/r.m4a", with: .status(302, headers: ["Location": "https://evil.example.com/a.m4a"]))
         await #expect(throws: (any Error).self) { try await client.downloadFile(f.server.baseURL.appending(path: "v1/audio/r.m4a")) }

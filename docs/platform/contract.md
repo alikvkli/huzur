@@ -195,6 +195,7 @@ Ayrıntı: `specs/010-panel-v2/spec.md`. v1.1'den farklı olan kurallar burada. 
 - Panelde "Ezan Sesleri" listesinde en fazla bir ses "Uygulamada" olarak işaretlenir. İşaret değişince otomatik yayın yapılır (§8.1).
 - Yükleme kuralı: m4a, en fazla 5 MB ve **en fazla 30 sn**. Süre MP4 `mvhd` başlığından okunur. 30 sn'yi aşan dosya `422` ile reddedilir ("Ses 30 saniyeden uzun. Kısaltıp yeniden yükleyin.").
 - `config` paketi: `audio: { adhan: { path: "v1/audio/<sha256>.m4a", sha256, durationMs } | null }`. `null` olursa uygulama gömülü varsayılanı (`adhan_short.caf`) kullanır.
+- Etkin ezan sesi, gerekli `config` paketinin bir parçası olarak Düşük Veri ve Düşük Güç modlarında da indirilir. Cihazda aynı SHA-256 için geçerli bir dosya varsa yeniden indirilmez.
 - iOS dosyayı `{PUBLIC_BASE_URL}/<path>` adresinden indirir ve sha256'yı doğrular. Sonra dosyayı `Library/Sounds/adhan-<sha256 ilk 12>.caf` olarak yerelde caf'e çevirir. Bildirimler bu adı kullanır. Dosya adında özet bulunduğu için eski bildirimler eski sesi korur. İndirme ya da çevirme başarısız olursa gömülü varsayılan kullanılır. Eski dosyalar bir sonraki planlamada silinir.
 
 ## 9. v1.3 — Tebrikler: `greetings` paketi (2026-12-10)

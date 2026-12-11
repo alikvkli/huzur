@@ -191,7 +191,8 @@ public actor RemoteConfigClient {
             throw URLError(.badURL)
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeouts.bundle)
-        request.allowsConstrainedNetworkAccess = false
+        // Etkin ezan sesi de config paketi gibi Düşük Veri Modu'nda güncellenir (RC-FR-062).
+        request.allowsConstrainedNetworkAccess = true
         let (data, response) = try await session.data(for: request, delegate: NoRedirectDelegate())
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
