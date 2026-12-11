@@ -314,9 +314,6 @@
     "D" : {
 
     },
-    "Bugünün namaz vakitleri şehrinize göre hesaplandı." : {
-      "extractionState" : "manual"
-    },
     "Dini günler" : {
       "extractionState" : "manual"
     },
@@ -325,6 +322,9 @@
     },
     "G" : {
 
+    },
+    "Gece" : {
+      "extractionState" : "manual"
     },
     "Hazırlanıyor…" : {
       "extractionState" : "manual"
@@ -358,6 +358,9 @@
     },
     "Sola %lld° dönün" : {
 
+    },
+    "Sıradaki: %@" : {
+      "extractionState" : "manual"
     },
     "Tebrik gönder" : {
       "extractionState" : "manual"

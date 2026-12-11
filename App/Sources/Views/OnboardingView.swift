@@ -29,7 +29,9 @@ struct OnboardingView: View {
     /// Kurulumu bitirmiş ama önbelleği olmayan kullanıcı: şehir sorulmaz, yalnızca indirme beklenir.
     private var isRestoring: Bool { !model.needsOnboarding }
 
-    private var showsTimes: Bool { !isRestoring && isReady && model.settings.location != nil }
+    private var showsTimes: Bool {
+        !isRestoring && isReady && model.settings.location != nil && model.todayTimes != nil
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -107,7 +109,14 @@ struct OnboardingView: View {
     private var cityScreen: some View {
         Group {
             if showsTimes {
-                timesPage
+                PrayerReadyView(model: model) {
+                    showingCityPicker = true
+                } next: {
+                    path.append(.notifications)
+                }
+                // Şehir değişince yolculuk yeni vakitlerle baştan oynar.
+                .id(model.settings.location?.name)
+                .toolbar(.hidden, for: .navigationBar)
             } else {
                 locationPage
             }
@@ -266,149 +275,6 @@ struct OnboardingView: View {
         .accessibilityIdentifier("remoteBootstrap.countdown")
     }
 
-    // MARK: - Adım 1: Vakitler hazır
-
-    private var timesPage: some View {
-        let entries = timeEntries
-        let nextIndex = entries.firstIndex { $0.prayer == model.nextPrayer?.prayer && $0.date == model.nextPrayer?.date }
-        return page(
-            title: PanelText.string("Vakitleriniz hazır"),
-            body: PanelText.string("Bugünün namaz vakitleri şehrinize göre hesaplandı.")
-        ) {
-            DayArcView(positions: arcPositions(entries), nextIndex: nextIndex, reduceMotion: reduceMotion)
-        } extra: {
-            timesCard(entries, nextIndex: nextIndex)
-                .padding(.top, 24)
-            if let error = model.locationService.lastErrorMessage {
-                note(error)
-            }
-        } actions: {
-            primaryButton(title: PanelText.string("Devam et")) { path.append(.notifications) }
-        }
-    }
-
-    private var timeEntries: [(prayer: Prayer, date: Date?)] {
-        if let times = model.todayTimes {
-            return times.ordered.map { (prayer: $0.prayer, date: $0.date) }
-        }
-        return Prayer.allCases.map { (prayer: $0, date: nil) }
-    }
-
-    /// İşaretler vakitlerin gerçek aralıklarını izler; saatler henüz yoksa eşit dağılır.
-    private func arcPositions(_ entries: [(prayer: Prayer, date: Date?)]) -> [Double] {
-        if let first = entries.first?.date, let last = entries.last?.date, last > first {
-            let span = last.timeIntervalSince(first)
-            return entries.map { ($0.date ?? first).timeIntervalSince(first) / span }
-        }
-        return entries.indices.map { Double($0) / Double(max(entries.count - 1, 1)) }
-    }
-
-    private func timesCard(_ entries: [(prayer: Prayer, date: Date?)], nextIndex: Int?) -> some View {
-        VStack(spacing: 0) {
-            if let location = model.settings.location {
-                cityRow(location.name)
-                Divider()
-                    .padding(.horizontal, 16)
-            }
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(spacing: 4) {
-                        ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
-                            timeCell(entry, isNext: index == nextIndex)
-                        }
-                    }
-                } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
-                        ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
-                            timeCell(entry, isNext: index == nextIndex)
-                        }
-                    }
-                }
-            }
-            .padding(8)
-        }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private func cityRow(_ name: String) -> some View {
-        Button {
-            showingCityPicker = true
-        } label: {
-            // Erişilebilirlik boyutlarında yan yana sığmazsa alt alta dizilir.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    cityName(name)
-                        .fixedSize()
-                    Spacer(minLength: 0)
-                    changeLabel
-                }
-                VStack(spacing: 4) {
-                    cityName(name)
-                    changeLabel
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(minHeight: 52)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(PanelText.string("Şehir: \(name)", arguments: [.text(name)]))
-        .accessibilityHint(PanelText.string("Şehri değiştir"))
-    }
-
-    private func cityName(_ name: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "location.fill")
-                .font(.footnote)
-            Text(name)
-                .font(.headline)
-        }
-    }
-
-    private var changeLabel: some View {
-        HStack(spacing: 4) {
-            Text(PanelText.string("Değiştir"))
-                .font(.subheadline)
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-        }
-        .foregroundStyle(.secondary)
-        .fixedSize()
-    }
-
-    private func timeCell(_ entry: (prayer: Prayer, date: Date?), isNext: Bool) -> some View {
-        let clock = entry.date.map { PrayerTimeFormat.clockString(for: $0, timeZone: model.activeTimeZone) }
-        return VStack(spacing: 2) {
-            Text(entry.prayer.displayName)
-                .font(.footnote.weight(isNext ? .semibold : .regular))
-                .foregroundStyle(isNext ? .primary : .secondary)
-            Text(clock ?? "--:--")
-                .font(.title3.weight(isNext ? .bold : .regular).monospacedDigit())
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 8)
-        .background {
-            if isNext {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.tertiarySystemFill))
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenTime(entry.prayer, clock: clock))
-        .accessibilityValue(isNext ? PanelText.string("Sıradaki vakit") : "")
-    }
-
-    private func spokenTime(_ prayer: Prayer, clock: String?) -> String {
-        if let clock {
-            return PanelText.string("\(prayer.displayName) \(clock)", arguments: [.text("\(prayer.displayName)"), .text("\(clock)")])
-        }
-        return PanelText.string("\(prayer.displayName) henüz hesaplanmadı", arguments: [.text("\(prayer.displayName)")])
-    }
-
     // MARK: - Adım 2: Bildirim
 
     private var isDenied: Bool {
@@ -488,12 +354,7 @@ struct OnboardingView: View {
         isLoading: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            PrimaryButtonLabel(title: title, isLoading: isLoading)
-        }
-        .prominentButtonStyle()
-        .buttonBorderShape(.roundedRectangle(radius: 14))
-        .controlSize(.large)
+        OnboardingPrimaryButton(title: title, isLoading: isLoading, action: action)
     }
 
     private func secondaryButton(title: String, action: @escaping () -> Void) -> some View {
@@ -505,6 +366,22 @@ struct OnboardingView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+    }
+}
+
+/// Onboarding'in alt güvenli alandaki tam genişlik belirgin düğmesi (50 pt).
+struct OnboardingPrimaryButton: View {
+    let title: String
+    var isLoading = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            PrimaryButtonLabel(title: title, isLoading: isLoading)
+        }
+        .prominentButtonStyle()
+        .buttonBorderShape(.roundedRectangle(radius: 14))
+        .controlSize(.large)
     }
 }
 
