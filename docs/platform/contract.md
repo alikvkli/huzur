@@ -279,8 +279,9 @@ Hepsi §5 ve §7.3 kimlik doğrulaması ve CSRF kuralına tabidir.
 | Uç | İş |
 |---|---|
 | `POST /admin/v1/greetings` | `multipart/form-data`, bir ya da birden çok görsel veya video. Ortak alan: `categoryKey` (zorunlu). Öğeler taslak (`reviewed: false`) oluşur. |
+| `POST /admin/v1/greetings/import-url` | Bağlantıdan içe aktarma (§9.7). JSON: `{ "url", "categoryKey" }`. Yanıt `POST /admin/v1/greetings` ile aynı (`created`, `rejected`). |
 | `GET /admin/v1/greetings` | Sayfalı liste (§7.4), `category` ve `type` filtresi; dosya adresleri ve `processing: pending\|ready\|failed` (+ `processingError`) ile. |
-| `GET /admin/v1/greetings/{id}` | Tek öğe, aynı alanlar. |
+| `GET /admin/v1/greetings/{id}` | Tek öğe, aynı alanlar. Bağlantıdan eklenen öğede `sourceUrl` de döner (yalnız panel; pakete girmez). |
 | `PUT /admin/v1/greetings/{id}` | `categoryKey`, `alt`, `date`, `visibleFrom`, `visibleUntil`, `sortOrder`, `reviewed` (verilmezse `true`, §8.1). `reviewed: true` iken `alt` boşsa `422`. Paneldeki onay anahtarı `reviewed` alanıdır; `false` öğeyi paketten çıkarır. |
 | `PUT /admin/v1/greetings/order` | `{ "ids": [ … ] }`: sıraya göre `sortOrder` yazar. |
 | `DELETE /admin/v1/greetings/{id}` | Kaydı siler; dosyalar sonraki başarılı yayından sonra, başka kayıt kullanmıyorsa temizlenir. |
@@ -306,6 +307,19 @@ Tür, dosya içeriğinden doğrulanır (uzantıya güvenilmez). İstek başına 
 ### 9.6 Yayın
 - `greetings`, yayının ürettiği kind'lara eklenir. Sürüm, kanonik bayt ve yazım sırası kuralları aynıdır (§7.2): önce dosyalar, sonra paket, en son manifest.
 - Öğe ve kategori kaydı, sıralaması ve silinmesi §8.1 otomatik yayınını tetikler.
+
+### 9.7 Bağlantıdan içe aktarma (2026-12-11)
+`POST /admin/v1/greetings/import-url`, `url`'deki medyayı sunucuda indirir ve §9.5 işleme hattına sokar: aynı sınırlar, üstveri silme, poster, `sha256` tekilleştirme. Öğeler taslak oluşur, `sourceUrl` saklanır. İndirilen ara dosyalar işlem bitince silinir.
+
+| Bağlantı türü | Yöntem |
+|---|---|
+| Doğrudan dosya (görsel/video) | Gövde indirilir; tür içerikten doğrulanır. İçe aktarmada görsel için WebP de kabul edilir (JPEG'e dönüştürülür). |
+| Instagram (gönderi, reels), TikTok | `yt-dlp` ile en iyi kalite, filigransız; çoklu gönderide her öğe ayrı tebrik olur (en fazla 20). |
+| Diğer HTML sayfası | `og:video`, yoksa `og:image` (ve `twitter:image`) indirilir. Bulunamazsa `422`. |
+
+- **Güvenlik:** yalnız `http`/`https`. Ad çözümlendikten sonra döngü, özel, yerel, link-local ve çok noktaya yayın adresleri reddedilir; her yönlendirmede (en çok 5) yeniden denetlenir. Boyut sınırı akış sırasında uygulanır; zaman aşımı bağlantı için 10 sn, toplam 90 sn. Oturum ya da çerez kullanılmaz.
+- **Hatalar:** `422` ile `rejected[].reason` sade Türkçe, ne olduğunu ve ne yapılacağını söyler (ör. "Bu gönderi gizli ya da silinmiş. Herkese açık bir gönderinin bağlantısını deneyin."). `filename` alanında bağlantı yer alır.
+- `yt-dlp` sürümü imajda sabitlenir ve tek satırla güncellenir.
 
 ## 10. v1.4 — Dini günler: `days` paketi (2026-12-10)
 Ayrıntı: `specs/014-dini-gunler/spec.md`. Değişiklik eklemelidir: `days` kind'ını tanımayan istemci onu yok sayar (§8.2).
