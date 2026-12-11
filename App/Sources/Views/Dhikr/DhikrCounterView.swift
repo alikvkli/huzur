@@ -73,6 +73,7 @@ struct DhikrCounterView: View {
         .navigationTitle(isPresented ? PanelText.string("Zikirmatik") : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
+        .toolbarColorScheme(effectiveColorScheme, for: .tabBar)
         .toolbar {
             if isPresented {
                 ToolbarItem(placement: .cancellationAction) {

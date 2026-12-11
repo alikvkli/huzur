@@ -176,6 +176,7 @@ struct GreetingsView: View {
                     .foregroundStyle(.white)
             }
         }
+        .toolbarColorScheme(.dark, for: .tabBar)
         .onAppear {
             isPresented = true
             today = CivilDate(AppClock.now, timeZone: GreetingFeed.timeZone)
