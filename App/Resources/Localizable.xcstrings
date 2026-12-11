@@ -713,9 +713,6 @@
     "Kerahat vakti bildirimi" : {
       "extractionState" : "manual"
     },
-    "Kilit ekranı" : {
-
-    },
     "Kıble" : {
 
     },
@@ -964,7 +961,7 @@
         }
       }
     },
-    "Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür." : {
+    "Sıradaki vakte kalan süre kilit ekranında ve Dynamic Island’da görünür." : {
 
     },
     "Son 7 gün" : {
@@ -1043,6 +1040,9 @@
 
     },
     "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin." : {
+
+    },
+    "Vakit geri sayımı" : {
 
     },
     "Vakitleriniz hazır" : {

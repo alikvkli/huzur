@@ -17,7 +17,7 @@ struct LockScreenSettingsView: View {
                     )
                 )
             } footer: {
-                Text(PanelText.string("Sıradaki vakit kilit ekranında ve Dynamic Island'da görünür. Pil kullanımı çok düşüktür."))
+                Text(PanelText.string("Sıradaki vakte kalan süre kilit ekranında ve Dynamic Island’da görünür."))
             }
 
             Section {
@@ -27,7 +27,7 @@ struct LockScreenSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .navigationTitle(PanelText.string("Kilit ekranı"))
+        .navigationTitle(PanelText.string("Vakit geri sayımı"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
