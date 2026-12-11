@@ -27,6 +27,30 @@ struct NotificationsTests {
         )!
     }
 
+    @Test("Per-prayer sound changes carry through to the new plan", arguments: NotificationSound.allCases)
+    func perPrayerSoundSelection(sound: NotificationSound) throws {
+        let location = Self.istanbulLocation()
+        let now = Self.makeDate(year: 2026, month: 6, day: 21, hour: 1, minute: 0, timeZone: location.timeZone)
+        var settings = UserSettings()
+        settings.location = location
+        let planner = NotificationPlanner(horizonDays: 1)
+        let previous = planner.plan(now: now, settings: settings, content: nil)
+        settings.prayerPreferences[.ogle] = PrayerPreference(reminderMinutes: 15, sound: sound)
+        let plan = planner.plan(now: now, settings: settings, content: nil)
+
+        let prayer = try #require(plan.first { $0.prayer == .ogle && $0.kind == .prayer })
+        let reminder = try #require(plan.first { $0.prayer == .ogle && $0.kind == .reminder })
+        #expect(previous.first { $0.id == prayer.id }?.sound == .adhan)
+        #expect(prayer.sound == sound)
+        #expect(prayer.isTimeSensitive)
+        #expect(reminder.sound == (sound == .silent ? .silent : .system))
+
+        let split = PrayerAlarmPlan.split(plan: plan, alarmPrayers: [.ogle])
+        #expect(split.alarms.contains(prayer))
+        #expect(split.notifications.contains(reminder))
+        #expect(!split.notifications.contains(prayer))
+    }
+
     // MARK: - AC-2 / FR-022: 64-notification budget, fallback placement, unique IDs, future fireDates
 
     @Test("AC-2 / FR-022: 6 prayers enabled + 15 min reminders + verse/hadith over 30 days yields 64 notifications ending with fallback")

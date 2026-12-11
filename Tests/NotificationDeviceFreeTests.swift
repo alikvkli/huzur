@@ -121,6 +121,29 @@ struct NotificationDeviceFreeTests {
         #expect(seenKinds.isSuperset(of: [.prayer, .reminder, .fallback]))
     }
 
+    @Test(arguments: NotificationSound.allCases)
+    func foregroundPrayerPresentationUsesScheduledSound(sound: NotificationSound) throws {
+        var settings = Self.fullSettings()
+        settings.prayerPreferences[.ogle]?.sound = sound
+        let timeZone = try #require(settings.location?.timeZone)
+        let now = try #require(ISO8601DateFormatter().date(from: "2026-12-11T01:00:00Z"))
+        let plan = NotificationPlanner(horizonDays: 1).plan(now: now, settings: settings, content: nil)
+        let calendar = Calendar(identifier: .gregorian)
+        let prayer = try #require(plan.first { $0.kind == .prayer && $0.prayer == .ogle })
+        let request = NotificationScheduler.makeRequest(for: prayer, calendar: calendar, timeZone: timeZone,
+                                                        adhanSound: AdhanSoundStore.defaultName)
+        let options = NotificationOpenDelegate.foregroundPresentationOptions(for: request.content)
+        #expect(options.contains(.banner))
+        #expect(options.contains(.sound) == (sound != .silent))
+        #expect((request.content.sound == nil) == (sound == .silent))
+        #expect((request.content.sound == .default) == (sound == .system))
+
+        let unrelated = UNMutableNotificationContent()
+        unrelated.threadIdentifier = "vakit.ayet"
+        unrelated.sound = .default
+        #expect(NotificationOpenDelegate.foregroundPresentationOptions(for: unrelated).isEmpty)
+    }
+
     @Test func religiousDayRequestKeepsTurkeyTimeZone() throws {
         let now = try #require(ISO8601DateFormatter().date(from: "2026-12-10T05:00:00Z"))
         let data = Data("""
