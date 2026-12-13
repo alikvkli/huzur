@@ -24,12 +24,13 @@ struct MetricsPayload: Encodable, Sendable {
     let day: String
     let appVersion: String
     let osMajor: Int
+    let platform: String
     let counters: [String: Int]
 }
 
 /// Anonim, günlük toplu sayaç istemcisi (RC-FR-050…056, Anayasa I).
 ///
-/// Gönderilen tek şey: yerel gün, uygulama sürümü, ana iOS sürümü ve izin listesindeki sayaçlar.
+/// Gönderilen tek şey: yerel gün, uygulama sürümü, ana iOS sürümü, platform (`"ios"`) ve izin listesindeki sayaçlar.
 /// Tanımlayıcı, konum, şehir, cihaz modeli, dil, çerez ya da zaman damgası gönderilmez.
 public actor MetricsClient {
     private let endpoint: URL
@@ -147,6 +148,7 @@ public actor MetricsClient {
             day: day.rawValue,
             appVersion: appVersion.description,
             osMajor: osMajor,
+            platform: "ios",
             counters: Dictionary(uniqueKeysWithValues: counters.map { ($0.key.rawValue, $0.value) })
         )
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: Self.timeout)
