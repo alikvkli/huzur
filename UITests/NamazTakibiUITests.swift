@@ -19,10 +19,8 @@ final class NamazTakibiUITests: XCTestCase {
         let noon = app.buttons["home.prayerRow.ogle.check"]
         let night = app.buttons["home.prayerRow.yatsi.check"]
         XCTAssertTrue(noonRow.waitForExistence(timeout: 10))
-        XCTAssertFalse(noon.exists)
-        XCTAssertFalse(night.exists)
 
-        toggleTracking(in: app, from: "0", to: "1")
+        // İlk kurulumda takip açık gelir.
         XCTAssertTrue(noon.waitForExistence(timeout: 10))
         XCTAssertTrue(noon.isEnabled)
         XCTAssertEqual(noon.label, "Öğle, kılınmadı")
