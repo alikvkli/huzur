@@ -1,1 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0E1424"/><clipPath id="c"><rect width="1024" height="640"/></clipPath><circle cx="512" cy="640" r="250" fill="#E8C27A" clip-path="url(#c)"/><rect x="152" y="640" width="720" height="28" fill="#E9ECF4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Glazed Iznik turquoise architectural wall -->
+    <linearGradient id="iznikWall" x1="0.1" y1="0.06" x2="0.9" y2="0.94">
+      <stop offset="0%" stop-color="#1F7A55"/>
+      <stop offset="50%" stop-color="#155F42"/>
+      <stop offset="100%" stop-color="#0B402C"/>
+    </linearGradient>
+
+    <!-- Soft top-left ceramic sheen -->
+    <radialGradient id="wallSheen" cx="0.22" cy="0.14" r="0.78">
+      <stop offset="0%" stop-color="#8BE8C0" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#8BE8C0" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Deep tranquil sanctuary back-wall shadow -->
+    <linearGradient id="sanctuaryShadow" x1="0.1" y1="0.05" x2="0.9" y2="0.95">
+      <stop offset="0%" stop-color="#031A10"/>
+      <stop offset="55%" stop-color="#062619"/>
+      <stop offset="100%" stop-color="#0B3826"/>
+    </linearGradient>
+
+    <!-- Left stone reveal in cool architectural shadow -->
+    <linearGradient id="leftRevealShadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#082E1F"/>
+      <stop offset="100%" stop-color="#031A11"/>
+    </linearGradient>
+
+    <!-- Right stone reveal catching direct warm afternoon sun -->
+    <linearGradient id="rightRevealSun" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
+      <stop offset="0%" stop-color="#F7D58E"/>
+      <stop offset="48%" stop-color="#E2A44F"/>
+      <stop offset="100%" stop-color="#C17D2F"/>
+    </linearGradient>
+
+    <!-- Crisp projected sunlight arch on the deep sanctuary back wall -->
+    <linearGradient id="sunlightWall" x1="0.2" y1="0.08" x2="0.82" y2="0.94">
+      <stop offset="0%" stop-color="#FFF9EB"/>
+      <stop offset="52%" stop-color="#FCE8BC"/>
+      <stop offset="100%" stop-color="#F2C87A"/>
+    </linearGradient>
+
+    <!-- Warm sunlit stone threshold floor -->
+    <linearGradient id="sunlitFloor" x1="0.05" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#F5CD81"/>
+      <stop offset="45%" stop-color="#FBE8BE"/>
+      <stop offset="100%" stop-color="#FFF7E4"/>
+    </linearGradient>
+
+    <!-- Subtle diffused light penumbra along the sunlit arch projection -->
+    <filter id="sunSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+
+    <!-- Monumental Ottoman 7-24-25 two-centered pointed arch (W=576, hw=288, R=400, apex=152, base=872) -->
+    <path id="archOuter" d="
+      M 224 872
+      L 224 536
+      A 400 400 0 0 1 512 152
+      A 400 400 0 0 1 800 536
+      L 800 872
+      Z
+    "/>
+
+    <!-- Symmetrical 1-point perspective recessed back-wall opening (W=440, hw=220, R=305.56, apex=242.7, base=804) -->
+    <path id="archBack" d="
+      M 292 804
+      L 292 536
+      A 305.56 305.56 0 0 1 512 242.7
+      A 305.56 305.56 0 0 1 732 536
+      L 732 804
+      Z
+    "/>
+
+    <!-- Shifted arch representing crisp afternoon sunlight projected onto the back wall (+168, +166) -->
+    <path id="archSunProj" d="
+      M 392 1038
+      L 392 702
+      A 400 400 0 0 1 680 318
+      A 400 400 0 0 1 968 702
+      L 968 1038
+      Z
+    "/>
+
+    <clipPath id="outerArchClip">
+      <use href="#archOuter"/>
+    </clipPath>
+
+    <clipPath id="backWallClip">
+      <use href="#archBack"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed glazed Iznik turquoise wall -->
+  <rect width="1024" height="1024" fill="url(#iznikWall)"/>
+  <rect width="1024" height="1024" fill="url(#wallSheen)"/>
+
+  <!-- Interior architectural recess clipped cleanly to the outer pointed arch -->
+  <g clip-path="url(#outerArchClip)">
+    <!-- 1. Left stone reveal (in deep cool shadow, x <= 512) -->
+    <rect x="220" y="148" width="292" height="728" fill="url(#leftRevealShadow)"/>
+
+    <!-- 2. Right stone reveal (bathed in warm afternoon sunlight, x >= 512) -->
+    <rect x="512" y="148" width="292" height="728" fill="url(#rightRevealSun)"/>
+
+    <!-- Clean vertical architectural soffit ridge meeting cleanly at the apex -->
+    <line x1="512" y1="152" x2="512" y2="243" stroke="#7A4918" stroke-width="2" opacity="0.32"/>
+
+    <!-- 3. Recessed sanctuary back wall -->
+    <use href="#archBack" fill="url(#sanctuaryShadow)"/>
+
+    <!-- 4. Projected sunlit arch cleanly clipped inside the sanctuary back wall -->
+    <g clip-path="url(#backWallClip)">
+      <!-- Subtle diffused atmospheric penumbra -->
+      <use href="#archSunProj" fill="#FCE3AD" opacity="0.28" filter="url(#sunSoft)"/>
+      <!-- Primary razor-crisp sunlit projection -->
+      <use href="#archSunProj" fill="url(#sunlightWall)"/>
+    </g>
+
+    <!-- 5. Threshold stone floor sill (y = 804 to 872) -->
+    <polygon points="224,872 292,804 392,804 334,872" fill="#072B1C"/>
+    <polygon points="334,872 392,804 732,804 800,872" fill="url(#sunlitFloor)"/>
+    <!-- Perspective architectural join along right jamb & floor -->
+    <line x1="732" y1="804" x2="800" y2="872" stroke="#C17D2F" stroke-width="3" opacity="0.48"/>
+    <!-- Subtle inner floor shadow line at back wall base -->
+    <line x1="392" y1="804" x2="732" y2="804" stroke="#E0A854" stroke-width="2" opacity="0.4"/>
+
+    <!-- Subtle top-left interior depth shadow beneath front opening lip -->
+    <path d="M 224 872 L 224 536 A 400 400 0 0 1 512 152" fill="none" stroke="#010E08" stroke-width="14" opacity="0.30"/>
+  </g>
+
+  <!-- Crisp architectural catchlight strictly along lower-right carved sill edge -->
+  <path d="M 800 536 L 800 872 L 224 872" fill="none" stroke="#8BE8C0" stroke-width="3" opacity="0.24" stroke-linejoin="miter"/>
+</svg>
