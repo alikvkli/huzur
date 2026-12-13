@@ -226,6 +226,7 @@ struct DependencyAuditTests {
         // 3d. Tüm Swift hedeflerinde yalnızca birinci parti (VakitKit) ve Apple sistem çerçeveleri import edilebilir.
         let allowedVakitKitImports: Set<String> = [
             "CryptoKit",
+            "Darwin",
             "Foundation",
             "os",
         ]
@@ -235,6 +236,7 @@ struct DependencyAuditTests {
             "AppIntents",
             "AVFoundation",
             "BackgroundTasks",
+            "Charts",
             "Combine",
             "CoreLocation",
             "VakitKit",

@@ -11,6 +11,7 @@ struct DhikrCounterView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 112
     private let tapSize: CGFloat = 168
+    @State private var showingHistory = false
     @State private var showingList = false
     @State private var showingEditor = false
     @State private var needsWidgetReload = false
@@ -38,7 +39,7 @@ struct DhikrCounterView: View {
     }
 
     private var isCounterVisible: Bool {
-        isOnScreen && scenePhase == .active && !showingList && !showingEditor
+        isOnScreen && scenePhase == .active && !showingHistory && !showingList && !showingEditor
     }
 
     var body: some View {
@@ -80,7 +81,8 @@ struct DhikrCounterView: View {
                     Button(PanelText.string("Kapat")) { dismiss() }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Geçmiş") { showingHistory = true }
                 Button {
                     showingList = true
                 } label: {
@@ -88,6 +90,11 @@ struct DhikrCounterView: View {
                         .labelStyle(.iconOnly)
                 }
             }
+        }
+        .sheet(isPresented: $showingHistory) {
+            NavigationStack { DhikrHistoryView(store: model.dhikrHistoryStore) }
+                .environment(\.colorScheme, systemColorScheme)
+                .tint(Color.accentColor)
         }
         .sheet(isPresented: $showingList) {
             NavigationStack { DhikrListView(model: model, atmosphere: atmosphere) }
@@ -274,7 +281,7 @@ struct DhikrCounterView: View {
     }
 
     private func increment() {
-        let event = model.updateDhikr(reloadWidget: false) { $0.updateSelected { $0.increment() } }
+        let event = model.incrementDhikr()
         guard let event else { return }
         needsWidgetReload = true
         if model.dhikr.hapticsEnabled {
