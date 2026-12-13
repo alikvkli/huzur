@@ -64,10 +64,10 @@ private struct SkyCanvas: View {
                 gradient(glow, from: SkyStyle.glowStartY, to: 1, startsOpaque: false)
             }
             // Yıldız parıltısı ve bulut kayması yavaştır; düşük kare hızı pil için yeter.
-            animated(framesPerSecond: 12, isPaused: stars.isEmpty) { graphics, size, time in
+            animated(framesPerSecond: 8, isPaused: stars.isEmpty) { graphics, size, time in
                 drawStars(in: graphics, size: size, time: time)
             }
-            animated(framesPerSecond: 10, isPaused: clouds.isEmpty) { graphics, size, time in
+            animated(framesPerSecond: 8, isPaused: clouds.isEmpty) { graphics, size, time in
                 drawClouds(in: graphics, size: size, time: time)
             }
             .opacity(clouds.isEmpty ? 0 : 1)

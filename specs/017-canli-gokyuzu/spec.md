@@ -14,7 +14,7 @@
 
 **GK-FR-003.** Vakit değişince katmanlar yumuşak geçişle değişir.
 
-**GK-NFR-001.** Hareketi Azalt ya da Düşük Güç modu açıkken görünüm durağandır. Uygulama etkin değilken veya ekran görünmüyorken (başka sekme, üstte başka sayfa) animasyon çalışmaz. Kare hızı en çok 12 fps.
+**GK-NFR-001.** Hareketi Azalt ya da Düşük Güç modu açıkken görünüm durağandır. Uygulama etkin değilken veya ekran görünmüyorken (başka sekme, üstte başka sayfa) animasyon çalışmaz. Kare hızı en çok 8 fps.
 
 **GK-NFR-002.** Yıldız ve bulut yerleşimi sabit tohumdan üretilir; her açılışta aynıdır. Görsel varlık eklenmez.
 
