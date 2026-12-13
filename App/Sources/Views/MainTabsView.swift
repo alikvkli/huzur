@@ -55,7 +55,7 @@ struct MainTabsView: View {
             }
 
             if visibleTabs.contains(.dhikr) {
-                Tab(PanelText.string("Zikirmatik"), systemImage: "circle.dotted", value: .dhikr) {
+                Tab(PanelText.string("Zikirmatik"), image: "tesbih", value: .dhikr) {
                     NavigationStack {
                         DhikrCounterView(model: model)
                     }
