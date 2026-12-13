@@ -3,6 +3,8 @@ import SwiftUI
 
 struct HomeView: View {
     let model: AppModel
+    /// Vakitler sekmesi seçili mi; değilse gökyüzü animasyonu durur.
+    let isSelected: Bool
     @Binding var showingReligiousDays: Bool
     let openGreetings: (String) -> Void
 
@@ -14,13 +16,18 @@ struct HomeView: View {
     @State private var showingCityPicker = false
     @State private var showingQibla = QiblaDebug.openOnLaunch
     @State private var showingFavorites = false
+    @State private var isOnScreen = true
 
     private var hasLocation: Bool {
         model.settings.location != nil && model.todayTimes != nil && model.nextPrayer != nil
     }
 
     private var currentPrayer: Prayer? {
-        model.currentPrayer?.prayer
+        SkyDebug.forcedPhase?.representativePrayer ?? model.currentPrayer?.prayer
+    }
+
+    private var isSkyVisible: Bool {
+        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites
     }
 
     private var atmosphere: Atmosphere {
@@ -69,7 +76,19 @@ struct HomeView: View {
                     model.refreshDerivedState(now: AppClock.adjust(newDate))
                 }
             }
+            .background {
+                if hasLocation {
+                    SkyLayer(
+                        phase: SkyPhase(currentPrayer: currentPrayer),
+                        appearance: systemColorScheme == .dark ? .dark : .light,
+                        isVisible: isSkyVisible
+                    )
+                    .ignoresSafeArea()
+                }
+            }
             .atmosphereBackground(atmosphere)
+            .onAppear { isOnScreen = true }
+            .onDisappear { isOnScreen = false }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: atmosphereTransitionKey)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
