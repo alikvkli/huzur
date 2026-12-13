@@ -11,7 +11,27 @@
       "extractionState" : "manual"
     },
     "%lld gün" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "/ %lld" : {
 
@@ -181,6 +201,17 @@
     "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
 
     },
+    "Adet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count"
+          }
+        }
+      }
+    },
     "Adım %lld / %lld" : {
       "localizations" : {
         "tr" : {
@@ -302,8 +333,27 @@
     "Bu gece %@. Hayırlı kandiller." : {
       "extractionState" : "manual"
     },
+    "Bu hafta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        }
+      }
+    },
     "Bugün" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
     },
     "Bugün %@" : {
       "extractionState" : "manual"
@@ -326,8 +376,63 @@
     "Gece" : {
       "extractionState" : "manual"
     },
+    "Geçmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
+    "Geçmişi sil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete history"
+          }
+        }
+      }
+    },
+    "Gün serisi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        }
+      }
+    },
+    "Günlük zikir sayıları" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily dhikr counts"
+          }
+        }
+      }
+    },
     "Hazırlanıyor…" : {
       "extractionState" : "manual"
+    },
+    "Henüz zikir geçmişi yok." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no dhikr history yet."
+          }
+        }
+      }
     },
     "Kandil, bayram ve özel günlerde sabah 09.00" : {
       "extractionState" : "manual"
@@ -498,7 +603,15 @@
 
     },
     "Gün" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        }
+      }
     },
     "Gün %lld" : {
 
@@ -702,7 +815,15 @@
 
     },
     "Kapat" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
     },
     "Kaydet" : {
 
@@ -810,7 +931,15 @@
 
     },
     "Önceki gün" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        }
+      }
     },
     "Örnek bildirim: %@ vakti, %@" : {
       "localizations" : {
@@ -891,6 +1020,17 @@
     "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
 
     },
+    "Seçili günde zikir kaydı yok." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dhikr was recorded on this day."
+          }
+        }
+      }
+    },
     "Seçili şehir: %@" : {
 
     },
@@ -937,7 +1077,15 @@
 
     },
     "Sil" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
     },
     "şimdi" : {
 
@@ -980,16 +1128,40 @@
 
     },
     "Son 7 gün" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days"
+          }
+        }
+      }
     },
     "Son 30 gün" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 30 days"
+          }
+        }
+      }
     },
     "Son planlanan" : {
 
     },
     "Sonraki gün" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        }
+      }
     },
     "Sonuçlar" : {
 
@@ -1016,7 +1188,15 @@
 
     },
     "Toplam" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
+          }
+        }
+      }
     },
     "Tüm bildirimler uygulama ayarlarından kapatılmış." : {
 
@@ -1067,7 +1247,15 @@
 
     },
     "Vazgeç" : {
-
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
     },
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Vakit'i seçin." : {
 
@@ -1090,11 +1278,44 @@
     "Yok" : {
 
     },
+    "Zaman aralığı" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time range"
+          }
+        }
+      }
+    },
     "Zamana Duyarlı" : {
 
     },
     "Zikir adı" : {
 
+    },
+    "Zikir geçmişi silinsin mi?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete dhikr history?"
+          }
+        }
+      }
+    },
+    "Zikir geçmişine erişilemedi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not access dhikr history."
+          }
+        }
+      }
     },
     "Zikir sıfırlansın mı?" : {
 

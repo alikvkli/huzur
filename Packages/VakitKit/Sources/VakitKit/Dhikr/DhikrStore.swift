@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Zikirmatik durumu: liste, seçili zikir ve haptik tercihi. Eksik anahtarlar varsayılan alır.
 public struct DhikrState: Codable, Sendable, Hashable {
@@ -52,9 +53,32 @@ public struct DhikrState: Codable, Sendable, Hashable {
 public struct DhikrStore: @unchecked Sendable {
     public static let key = "dhikr.state.v1"
     private let defaults: UserDefaults
+    public let historyStore: DhikrHistoryStore
 
-    public init(defaults: UserDefaults? = UserDefaults(suiteName: SettingsStore.appGroup)) {
+    public init(
+        defaults: UserDefaults? = UserDefaults(suiteName: SettingsStore.appGroup),
+        historyStore: DhikrHistoryStore = DhikrHistoryStore()
+    ) {
         self.defaults = defaults ?? .standard
+        self.historyStore = historyStore
+    }
+
+    @discardableResult
+    public func incrementSelected(at date: Date = .now, calendar: Calendar = .autoupdatingCurrent) -> DhikrEvent? {
+        let increment = mutate { state in
+            state.updateSelected { dhikr in
+                let event = dhikr.increment()
+                return (event, dhikr)
+            }
+        }
+        guard let (event, dhikr) = increment else { return nil }
+        do {
+            try historyStore.record(dhikr, at: date, calendar: calendar)
+        } catch {
+            Logger(subsystem: SettingsStore.appGroup, category: "DhikrHistory")
+                .error("Could not record a dhikr count: \(error.localizedDescription, privacy: .private)")
+        }
+        return event
     }
 
     public func load() -> DhikrState {
