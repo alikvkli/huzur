@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ayarlar satır simgesi: dolu renkli kare içinde beyaz sembol (iOS Ayarlar dili).
 struct SettingsIcon: View {
-    let systemName: String
+    let symbol: Image
     let color: Color
 
     @ScaledMetric(relativeTo: .body) private var scaledSide: CGFloat = 29
@@ -15,7 +15,7 @@ struct SettingsIcon: View {
             .fill(color)
             .frame(width: side, height: side)
             .overlay {
-                Image(systemName: systemName)
+                symbol
                     .font(.system(size: side * 0.52, weight: .semibold))
                     .foregroundStyle(.white)
             }
@@ -26,9 +26,25 @@ struct SettingsIcon: View {
 /// Ayarlar kök ekranı satırı: simge, başlık ve sağda ikincil özet.
 struct SettingsRow: View {
     let title: String
-    let systemImage: String
+    private let symbol: Image
     let color: Color
-    var value: String = ""
+    let value: String
+
+    init(title: String, systemImage: String, color: Color, value: String = "") {
+        self.init(title: title, symbol: Image(systemName: systemImage), color: color, value: value)
+    }
+
+    /// Asset kataloğundaki özel semboller için (ör. tesbih).
+    init(title: String, image: String, color: Color, value: String = "") {
+        self.init(title: title, symbol: Image(image), color: color, value: value)
+    }
+
+    private init(title: String, symbol: Image, color: Color, value: String) {
+        self.title = title
+        self.symbol = symbol
+        self.color = color
+        self.value = value
+    }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -66,7 +82,7 @@ struct SettingsRow: View {
     }
 
     private var icon: some View {
-        SettingsIcon(systemName: systemImage, color: color)
+        SettingsIcon(symbol: symbol, color: color)
     }
 
     private var titleText: some View {

@@ -87,7 +87,7 @@ struct SettingsView: View {
                     NavigationLink {
                         DhikrSettingsView(model: model)
                     } label: {
-                        SettingsRow(title: PanelText.string("Zikirmatik"), systemImage: "circle.dotted", color: .teal)
+                        SettingsRow(title: PanelText.string("Zikirmatik"), image: "tesbih", color: .teal)
                     }
                 }
 
