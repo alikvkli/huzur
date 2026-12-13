@@ -2,7 +2,7 @@ import Foundation
 
 /// Namaz ve kaza takibinin kalıcı durumu. Ayarlardan bağımsız silinebilir. (NT-FR-001, 002)
 public struct TrackingState: Codable, Equatable, Sendable {
-    /// Varsayılan kapalı; kapatmak veriyi silmez (NT-FR-001).
+    /// Kayıtlı durum yoksa `TrackingStore.load` açık başlatır; kapatmak veriyi silmez (NT-FR-001).
     public var enabled: Bool
     public var log: PrayerLog
     public var qada: QadaLedger
@@ -38,11 +38,16 @@ public struct TrackingStore: @unchecked Sendable {
         self.defaults = defaults ?? .standard
     }
 
+    /// İlk kurulumda takip açık başlar ve başlangıç günü bugündür (NT-FR-001).
     /// Yüklerken 400 günden eski işaretler atılır (NT-NFR-003, AC-6).
     public func load(today: DayKey = DayKey(date: Date())) -> TrackingState {
         guard let data = defaults.data(forKey: Self.key),
               var state = try? JSONDecoder().decode(TrackingState.self, from: data)
-        else { return TrackingState() }
+        else {
+            var initial = TrackingState()
+            initial.setEnabled(true, today: today)
+            return initial
+        }
         let dayCount = state.log.days.count
         state.log.prune(today: today)
         if state.log.days.count != dayCount { save(state) }
