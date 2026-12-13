@@ -1,46 +1,24 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
-    "%@ mübarek olsun." : {
-      "extractionState" : "manual"
+    "%@ · %@" : {
+
     },
     "%@ · %lld gün sonra" : {
       "extractionState" : "manual"
     },
-    "%@ · %lld. gün" : {
-      "extractionState" : "manual"
-    },
-    "%lld gün" : {
-      "extractionState" : "manual",
+    "%@ · %lld tur tamamlandı" : {
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days"
-                }
-              }
-            }
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld tur tamamlandı"
           }
         }
       }
     },
-    "/ %lld" : {
-
-    },
-    "/ %lld · %lld. tur" : {
-
-    },
-    "%@ · %@" : {
-
+    "%@ · %lld. gün" : {
+      "extractionState" : "manual"
     },
     "%@ · Kerahat vakti başladı." : {
       "extractionState" : "manual"
@@ -48,40 +26,17 @@
     "%@ %@" : {
 
     },
-    "%@ henüz hesaplanmadı" : {
-
-    },
     "%@ için 0 ile 99999 arasında bir sayı girin." : {
 
     },
-    "%@ vakti" : {
+    "%@ mübarek olsun." : {
+      "extractionState" : "manual"
+    },
+    "%@ tebrikleri" : {
 
     },
     "%@ vaktine %lld dakika kaldı" : {
       "extractionState" : "manual"
-    },
-    "%@, %@" : {
-
-    },
-    "%@, %@, geçti" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, geçti"
-          }
-        }
-      }
-    },
-    "%@, %@, sıradaki vakit" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@, sıradaki vakit"
-          }
-        }
-      }
     },
     "%@, %lld kaza kaldı" : {
 
@@ -147,9 +102,6 @@
     "%lld / %lld" : {
 
     },
-    "%lld / %lld paket indirildi" : {
-
-    },
     "%lld dakika önce" : {
 
     },
@@ -161,6 +113,29 @@
     },
     "%lld dk sonra" : {
       "extractionState" : "manual"
+    },
+    "%lld gün" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld paketten %lld tanesi" : {
 
@@ -195,9 +170,6 @@
     "Açık" : {
 
     },
-    "Açıksa günde bir kez yalnızca şu toplamlar gönderilir:" : {
-
-    },
     "Ad en fazla 40 karakter olabilir. Hedef girerseniz 1 ile 9999 arasında olmalı." : {
 
     },
@@ -208,16 +180,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Count"
-          }
-        }
-      }
-    },
-    "Adım %lld / %lld" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Adım %1$lld / %2$lld"
           }
         }
       }
@@ -235,9 +197,6 @@
 
     },
     "Alarm olarak çal" : {
-
-    },
-    "Ana ekranda Vakit widget'ı olup olmadığı" : {
 
     },
     "Anonim kullanım istatistiği" : {
@@ -261,6 +220,9 @@
     "Ayarlar'ı aç" : {
 
     },
+    "Ayet mealleri" : {
+
+    },
     "Ayrıntılar" : {
 
     },
@@ -268,6 +230,9 @@
 
     },
     "Bağlanınca indirme kendiliğinden devam eder." : {
+
+    },
+    "Bağlantınızı kontrol edip tekrar deneyin." : {
 
     },
     "Başla" : {
@@ -283,9 +248,6 @@
 
     },
     "Bildirim izni henüz verilmedi." : {
-
-    },
-    "Bildirim izninin açık olup olmadığı" : {
 
     },
     "Bildirimler" : {
@@ -344,6 +306,12 @@
         }
       }
     },
+    "Bu kategoride henüz tebrik yok." : {
+
+    },
+    "bugün" : {
+
+    },
     "Bugün" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -361,7 +329,37 @@
     "Bugün %@." : {
       "extractionState" : "manual"
     },
+    "Bugün, %@" : {
+
+    },
+    "Bulunduğum yeri kullan" : {
+
+    },
+    "Bulunduğunuz konuma göre" : {
+
+    },
+    "Büyükşehirler" : {
+
+    },
+    "Canlı Etkinlik" : {
+
+    },
+    "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
+
+    },
+    "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
+
+    },
     "D" : {
+
+    },
+    "Değiştir" : {
+
+    },
+    "Destek" : {
+
+    },
+    "Devam et" : {
 
     },
     "Dini günler" : {
@@ -370,11 +368,86 @@
     "Dini günleri aç" : {
       "extractionState" : "manual"
     },
+    "Diyanet" : {
+
+    },
+    "Dokunsal geri bildirim" : {
+
+    },
+    "Dosya hazırlanıyor…" : {
+
+    },
+    "Dün, %@" : {
+
+    },
+    "Durdur" : {
+
+    },
+    "Duyuruyu kapat" : {
+
+    },
+    "Düzenle" : {
+
+    },
+    "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili; günümüz Türkçesiyle sadeleştirilmiştir" : {
+
+    },
+    "emrahddd, Freesound, CC0" : {
+
+    },
+    "Evet" : {
+
+    },
+    "Ezan" : {
+
+    },
+    "Ezan (kısa)" : {
+      "extractionState" : "manual"
+    },
+    "Ezan sesi" : {
+
+    },
+    "Favori" : {
+
+    },
+    "Favoriler" : {
+
+    },
+    "Favorilerden çıkar" : {
+
+    },
+    "Favorilerden çıkar, %@" : {
+
+    },
+    "Favorilere ekle" : {
+
+    },
+    "Favorilere ekle, %@" : {
+
+    },
+    "Fotoğraflar’a kaydedilemedi. Biraz sonra tekrar deneyin." : {
+
+    },
+    "Fotoğraflara erişim izni yok" : {
+
+    },
+    "Fotoğraflara indir" : {
+
+    },
+    "Fotoğraflara kaydedildi" : {
+
+    },
     "G" : {
 
     },
     "Gece" : {
       "extractionState" : "manual"
+    },
+    "Geçici izin" : {
+
+    },
+    "Geçici İzin" : {
+
     },
     "Geçmiş" : {
       "extractionState" : "manual",
@@ -398,192 +471,6 @@
         }
       }
     },
-    "Gün serisi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current streak"
-          }
-        }
-      }
-    },
-    "Günlük zikir sayıları" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily dhikr counts"
-          }
-        }
-      }
-    },
-    "Hazırlanıyor…" : {
-      "extractionState" : "manual"
-    },
-    "Henüz zikir geçmişi yok." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There is no dhikr history yet."
-          }
-        }
-      }
-    },
-    "Kandil, bayram ve özel günlerde sabah 09.00" : {
-      "extractionState" : "manual"
-    },
-    "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
-      "extractionState" : "manual"
-    },
-    "Kuzeyden saat yönünde · %@" : {
-
-    },
-    "Kıble yönündesiniz" : {
-
-    },
-    "Kıble: %lld°" : {
-
-    },
-    "Kıble: %lld° · %@" : {
-
-    },
-    "Namaz vakitleri şehirden şehre değişir. Konumunuzu kullanın ya da şehrinizi listeden seçin." : {
-      "extractionState" : "manual"
-    },
-    "Pusulayı ayarlayın" : {
-
-    },
-    "Sağa %lld° dönün" : {
-
-    },
-    "Sola %lld° dönün" : {
-
-    },
-    "Sıradaki: %@" : {
-      "extractionState" : "manual"
-    },
-    "Tebrik gönder" : {
-      "extractionState" : "manual"
-    },
-    "Yaklaşan dini gün bilgisi henüz yok." : {
-      "extractionState" : "manual"
-    },
-    "Yarın" : {
-      "extractionState" : "manual"
-    },
-    "Yarın %@" : {
-      "extractionState" : "manual"
-    },
-    "bugün" : {
-
-    },
-    "Bugün, %@" : {
-
-    },
-    "Bugünün vakitleri" : {
-
-    },
-    "Bugünün vakitleri %@ için hesaplandı. Başka bir şehirdeyseniz değiştirebilirsiniz." : {
-
-    },
-    "Bulunduğum yeri kullan" : {
-
-    },
-    "Bulunduğunuz konuma göre" : {
-
-    },
-    "Büyükşehirler" : {
-
-    },
-    "Canlı Etkinlik" : {
-
-    },
-    "Cihazınızın konumunu kullanarak vakitleri hesaplar" : {
-
-    },
-    "Destek" : {
-
-    },
-    "Değiştir" : {
-
-    },
-    "Devam et" : {
-
-    },
-    "Diyanet" : {
-
-    },
-    "Dokunsal geri bildirim" : {
-
-    },
-    "Dün, %@" : {
-
-    },
-    "Durdur" : {
-
-    },
-    "Duyuruyu kapat" : {
-
-    },
-    "Düzenle" : {
-
-    },
-    "emrahddd, Freesound, CC0" : {
-
-    },
-    "Evet" : {
-
-    },
-    "Ezan" : {
-
-    },
-    "Ezan (kısa)" : {
-      "extractionState" : "manual"
-    },
-    "Ezan sesi" : {
-
-    },
-    "Ayet mealleri" : {
-
-    },
-    "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili; günümüz Türkçesiyle sadeleştirilmiştir" : {
-
-    },
-    "Hadisler" : {
-
-    },
-    "Sahîh-i Buhârî, Sahîh-i Müslim, Câmi‘u’t-Tirmizî, Sünen-i Ebû Dâvûd ve Riyâzü’s-Sâlihîn" : {
-
-    },
-    "Favoriler" : {
-
-    },
-    "Favorilerden çıkar" : {
-
-    },
-    "Favorilerden çıkar, %@" : {
-
-    },
-    "Favorilere ekle" : {
-
-    },
-    "Favorilere ekle, %@" : {
-
-    },
-    "Geçici izin" : {
-
-    },
-    "Geçici İzin" : {
-
-    },
-    "Geri" : {
-
-    },
     "Geri al" : {
 
     },
@@ -593,10 +480,10 @@
     "Gizlilik politikası" : {
 
     },
-    "Görsel olarak paylaş" : {
+    "Görsel olarak paylaş, %@" : {
 
     },
-    "Görsel olarak paylaş, %@" : {
+    "Görsel yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin." : {
 
     },
     "Görünüm" : {
@@ -616,6 +503,17 @@
     "Gün %lld" : {
 
     },
+    "Gün serisi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        }
+      }
+    },
     "Güncelleme notunu kapat" : {
 
     },
@@ -625,8 +523,16 @@
     "Güneş doğdu" : {
       "extractionState" : "manual"
     },
-    "Günün altı vaktini ve sıradakini gösterir." : {
-
+    "Günlük zikir sayıları" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily dhikr counts"
+          }
+        }
+      }
     },
     "Günün ayeti" : {
 
@@ -635,9 +541,6 @@
       "extractionState" : "manual"
     },
     "Günün ayeti bildirim saati" : {
-
-    },
-    "Günün ayeti için Vakit'i açın" : {
 
     },
     "Günün ayeti ve hadisi" : {
@@ -655,6 +558,9 @@
     "Günün hadisi bildirim saati" : {
 
     },
+    "Hadisler" : {
+
+    },
     "Hakkında" : {
 
     },
@@ -670,16 +576,38 @@
     "Hayır" : {
 
     },
+    "Hazırlanıyor…" : {
+      "extractionState" : "manual"
+    },
     "Hedef (isteğe bağlı)" : {
 
     },
     "Hedef %lld" : {
 
     },
+    "Hedef %lld · %lld kaldı" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hedef %1$lld · %2$lld kaldı"
+          }
+        }
+      }
+    },
     "Hedef yok" : {
 
     },
     "Hedefe ulaşıldı" : {
+
+    },
+    "Hedefsiz" : {
+
+    },
+    "Hedefsiz sayım" : {
+
+    },
+    "Henüz favori tebriğiniz yok." : {
 
     },
     "Henüz favorilere ayet veya hadis eklemediniz." : {
@@ -697,8 +625,19 @@
     "Henüz Sorulmadı" : {
 
     },
-    "Her gün bir ayet, meali ve künyesiyle." : {
+    "Henüz tebrik yok." : {
 
+    },
+    "Henüz zikir geçmişi yok." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no dhikr history yet."
+          }
+        }
+      }
     },
     "Her vakit girdiğinde kısa bir bildirim gönderelim. Rahatsız Etmeyin açıkken de ulaşır; istediğiniz zaman kapatabilirsiniz." : {
 
@@ -706,22 +645,7 @@
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
 
     },
-    "Vakit" : {
-
-    },
-    "Vakit · Şehir seçin" : {
-
-    },
-    "Vakit hazırlanıyor" : {
-
-    },
-    "Vakit'in yeni bir sürümü var." : {
-
-    },
     "İçerik" : {
-
-    },
-    "İçerik bekleniyor" : {
 
     },
     "İftar" : {
@@ -760,7 +684,7 @@
     "İmsakiye · %@" : {
 
     },
-    "İndirme ilerlemesi" : {
+    "İndir" : {
 
     },
     "İndirme tamamlanamadı" : {
@@ -778,9 +702,6 @@
     "ISNA" : {
 
     },
-    "İstanbul · 13:00" : {
-
-    },
     "İzin" : {
 
     },
@@ -796,12 +717,6 @@
     "K" : {
       "comment" : "Kıble pusulası kadranındaki kuzey işareti."
     },
-    "Kaynaklar ve atıflar" : {
-
-    },
-    "Kullanım istatistiği" : {
-
-    },
     "Kâbe'nin yakınındasınız" : {
 
     },
@@ -810,6 +725,9 @@
     },
     "Kalan toplam" : {
 
+    },
+    "Kandil, bayram ve özel günlerde sabah 09.00" : {
+      "extractionState" : "manual"
     },
     "Kapalı" : {
 
@@ -825,7 +743,13 @@
         }
       }
     },
+    "Kategori" : {
+
+    },
     "Kaydet" : {
+
+    },
+    "Kaynaklar ve atıflar" : {
 
     },
     "Kaza namazları" : {
@@ -849,10 +773,34 @@
     "Kerahat vakti bildirimi" : {
       "extractionState" : "manual"
     },
+    "Keşfet" : {
+      "extractionState" : "manual"
+    },
+    "Keşfet yenilenemedi" : {
+
+    },
+    "Keşfet yenileniyor" : {
+
+    },
+    "Keşfet yüklenemedi. Biraz sonra tekrar deneyin." : {
+
+    },
+    "Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin." : {
+
+    },
+    "Keşfet'e göz at" : {
+
+    },
     "Kıble" : {
 
     },
-    "Kıble ekranının kaç kez açıldığı" : {
+    "Kıble yönündesiniz" : {
+
+    },
+    "Kıble: %lld°" : {
+
+    },
+    "Kıble: %lld° · %@" : {
 
     },
     "Kıbleyi bulmak için şehrinizi seçin" : {
@@ -888,13 +836,19 @@
     "Konumunuz yalnızca bu cihazda kalır. 5 km'den fazla yer değiştirdiğinizde vakitler kendiliğinden güncellenir." : {
 
     },
+    "Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
+      "extractionState" : "manual"
+    },
     "Koyu" : {
 
     },
-    "Manyetik kuzeye göre" : {
+    "Kullanım istatistiği" : {
 
     },
-    "Metni paylaş" : {
+    "Kuzeyden saat yönünde · %@" : {
+
+    },
+    "Manyetik kuzeye göre" : {
 
     },
     "Metni paylaş, %@" : {
@@ -906,28 +860,22 @@
     "MWL" : {
 
     },
+    "Namaz bildirimlerinin sürmesi için Vakit'i bir kez açın." : {
+      "extractionState" : "manual"
+    },
     "Namaz işaretleri ve kaza sayıları silinecek." : {
 
     },
     "Namaz takibi" : {
 
     },
-    "Namaz vakitleri şehirden şehre değişir. Konumunuz yalnızca vakitleri hesaplamak için kullanılır, hiçbir yere gönderilmez." : {
-
+    "Namaz vakitleri şehirden şehre değişir. Konumunuzu kullanın ya da şehrinizi listeden seçin." : {
+      "extractionState" : "manual"
     },
     "Namaz vakitleri ve günlük içerikler indiriliyor. Bu işlem yalnızca ilk açılışta yapılır." : {
 
     },
-    "Sürüm %@ (%@)" : {
-
-    },
-    "Verileriniz bu cihazda kalır." : {
-
-    },
     "Öğle" : {
-
-    },
-    "Okumak için dokunun" : {
 
     },
     "Önceki gün" : {
@@ -937,16 +885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Previous day"
-          }
-        }
-      }
-    },
-    "Örnek bildirim: %@ vakti, %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Örnek bildirim: %1$@ vakti, %2$@"
           }
         }
       }
@@ -969,6 +907,9 @@
     "Pusula hazırlanıyor" : {
 
     },
+    "Pusulayı ayarlayın" : {
+
+    },
     "Ramazan" : {
 
     },
@@ -977,9 +918,6 @@
     },
     "Ramazan bayramınız mübarek olsun" : {
       "extractionState" : "manual"
-    },
-    "Ramazan modunun açık olup olmadığı" : {
-
     },
     "Ramazan'ın %lld. günü" : {
       "extractionState" : "manual"
@@ -994,6 +932,12 @@
 
     },
     "Sabah" : {
+
+    },
+    "Sağa %lld° dönün" : {
+
+    },
+    "Sahîh-i Buhârî, Sahîh-i Müslim, Câmi‘u’t-Tirmizî, Sünen-i Ebû Dâvûd ve Riyâzü’s-Sâlihîn" : {
 
     },
     "Sahur hatırlatması" : {
@@ -1018,6 +962,9 @@
 
     },
     "Sayım %lld, hedef %lld, tamamlanan tur %lld" : {
+
+    },
+    "Saymak için dokunun" : {
 
     },
     "Seçili günde zikir kaydı yok." : {
@@ -1067,10 +1014,16 @@
     "Şehrinizi seçin" : {
 
     },
-    "Şehrinizi seçmek için dokunun" : {
+    "Ses" : {
 
     },
-    "Ses" : {
+    "Sesi aç" : {
+
+    },
+    "Sesi açmak için dokunun" : {
+
+    },
+    "Sesi kapat" : {
 
     },
     "Sessiz" : {
@@ -1087,9 +1040,6 @@
         }
       }
     },
-    "şimdi" : {
-
-    },
     "Şimdi değil" : {
 
     },
@@ -1103,12 +1053,6 @@
 
     },
     "Sıfırla" : {
-
-    },
-    "Sıradaki" : {
-
-    },
-    "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir." : {
 
     },
     "Sıradaki vakit" : {
@@ -1125,6 +1069,12 @@
       }
     },
     "Sıradaki vakte kalan süre kilit ekranında ve Dynamic Island’da görünür." : {
+
+    },
+    "Sıradaki: %@" : {
+      "extractionState" : "manual"
+    },
+    "Sola %lld° dönün" : {
 
     },
     "Son 7 gün" : {
@@ -1169,6 +1119,9 @@
     "Sorun giderme" : {
 
     },
+    "Sürüm %@ (%@)" : {
+
+    },
     "Tamam" : {
 
     },
@@ -1178,6 +1131,18 @@
     "Tarihler tahminidir" : {
 
     },
+    "Tebriği kaydetmek için Ayarlar’dan Fotoğraflar’a ekleme izni verin." : {
+
+    },
+    "Tebrik gönder" : {
+      "extractionState" : "manual"
+    },
+    "Tebrik indirilemedi" : {
+
+    },
+    "Tebrik kaydedilemedi" : {
+
+    },
     "Tekrar dene" : {
 
     },
@@ -1185,6 +1150,9 @@
 
     },
     "Telefonu havada 8 çizerek hareket ettirin, mıknatıs ve metalden uzaklaşın." : {
+
+    },
+    "Titreşim" : {
 
     },
     "Toplam" : {
@@ -1210,34 +1178,37 @@
     "Tüm takip verisini sil" : {
 
     },
+    "Tüm tebrikleri göster" : {
+
+    },
+    "Tümü" : {
+
+    },
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
 
     },
     "Ümmü'l-Kurâ" : {
 
     },
-    "Uygulamanın kaç kez açıldığı" : {
-
-    },
     "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
 
     },
-    "Namaz bildirimlerinin sürmesi için Vakit'i bir kez açın." : {
-      "extractionState" : "manual"
+    "Vakit geri sayımı" : {
+
     },
     "Vakit girince haber verelim mi?" : {
 
     },
-    "Keşfet" : {
-      "extractionState" : "manual"
+    "Vakit hazırlanıyor" : {
+
+    },
+    "Vakit'in yeni bir sürümü var." : {
+
     },
     "Vakitler" : {
 
     },
     "Vakitleri hesaplamak için bulunduğunuz yeri ya da bir şehri seçin." : {
-
-    },
-    "Vakit geri sayımı" : {
 
     },
     "Vakitleriniz hazır" : {
@@ -1257,10 +1228,31 @@
         }
       }
     },
+    "Verileriniz bu cihazda kalır." : {
+
+    },
+    "Video oynatılamadı. Bağlantınızı kontrol edip tekrar deneyin." : {
+
+    },
+    "Video yüklenemedi. Bağlantınızı kontrol edin." : {
+
+    },
+    "Videoyu oynat" : {
+
+    },
     "Widget eklemek için ana ekranda boş bir yere basılı tutun, sol üstteki Düzenle'ye ve ardından Widget ekle'ye dokunun, Vakit'i seçin." : {
 
     },
+    "Yaklaşan dini gün bilgisi henüz yok." : {
+      "extractionState" : "manual"
+    },
     "Yaklaşık %lld dakika sürer." : {
+      "extractionState" : "manual"
+    },
+    "Yarın" : {
+      "extractionState" : "manual"
+    },
+    "Yarın %@" : {
       "extractionState" : "manual"
     },
     "Yatsı" : {
@@ -1278,6 +1270,9 @@
     "Yok" : {
 
     },
+    "Yükleniyor…" : {
+
+    },
     "Zaman aralığı" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1290,6 +1285,9 @@
       }
     },
     "Zamana Duyarlı" : {
+
+    },
+    "Zikir" : {
 
     },
     "Zikir adı" : {
@@ -1320,10 +1318,13 @@
     "Zikir sıfırlansın mı?" : {
 
     },
-    "Zikirler" : {
+    "Zikirlerim" : {
 
     },
     "Zikirmatik" : {
+
+    },
+    "Zikri değiştir" : {
 
     },
     "Zikri düzenle" : {
@@ -1333,99 +1334,6 @@
 
     },
     "Zikri seçer" : {
-
-    },
-    "Sesi aç" : {
-
-    },
-    "Sesi kapat" : {
-
-    },
-    "Videoyu oynat" : {
-
-    },
-    "Favori" : {
-
-    },
-    "İndir" : {
-
-    },
-    "Fotoğraflara indir" : {
-
-    },
-    "Video oynatılamadı. Bağlantınızı kontrol edip tekrar deneyin." : {
-
-    },
-    "Video yüklenemedi. Bağlantınızı kontrol edin." : {
-
-    },
-    "Görsel yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin." : {
-
-    },
-    "%@ tebrikleri" : {
-
-    },
-    "Fotoğraflara kaydedildi" : {
-
-    },
-    "Dosya hazırlanıyor…" : {
-
-    },
-    "Fotoğraflara erişim izni yok" : {
-
-    },
-    "Tebrik kaydedilemedi" : {
-
-    },
-    "Keşfet yenilenemedi" : {
-
-    },
-    "Tebrik indirilemedi" : {
-
-    },
-    "Bağlantınızı kontrol edip tekrar deneyin." : {
-
-    },
-    "Tebriği kaydetmek için Ayarlar’dan Fotoğraflar’a ekleme izni verin." : {
-
-    },
-    "Fotoğraflar’a kaydedilemedi. Biraz sonra tekrar deneyin." : {
-
-    },
-    "Yükleniyor…" : {
-
-    },
-    "Keşfet yenileniyor" : {
-
-    },
-    "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
-
-    },
-    "Kategori" : {
-
-    },
-    "Tümü" : {
-
-    },
-    "Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin." : {
-
-    },
-    "Keşfet yüklenemedi. Biraz sonra tekrar deneyin." : {
-
-    },
-    "Henüz favori tebriğiniz yok." : {
-
-    },
-    "Bu kategoride henüz tebrik yok." : {
-
-    },
-    "Henüz tebrik yok." : {
-
-    },
-    "Keşfet'e göz at" : {
-
-    },
-    "Tüm tebrikleri göster" : {
 
     }
   },
