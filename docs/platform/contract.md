@@ -64,21 +64,22 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 ```
 POST {API_BASE_URL}/public/v1/metrics
 Content-Type: application/json
-{ "day": "2026-12-08", "appVersion": "1.0.0", "osMajor": 18,
+{ "day": "2026-12-08", "appVersion": "1.0.0", "osMajor": 18, "platform": "ios",
   "counters": { "app_open": 3, "notif_permission_on": 1, "ramadan_mode_on": 1, "widget_installed": 1, "qibla_open": 0 } }
 → 204
 ```
 
 - Gönderim Türkiye takvimine göre günde en fazla bir kez denenir. Yalnızca tamamlanmış günlerin sayaçları gönderilir. Ağ hatası, `429` veya `5xx` nedeniyle bekleyen gün, saklama süresi içinde sonraki güne kalır. Kullanıcı Ayarlar'dan kapatabilir; `config.flags.metrics = false` iken hiç gönderilmez.
+- `platform` alanı isteğe bağlıdır; izin listesi `"ios" | "android"`. Alan gönderilmezse sunucu `"ios"` kabul eder (eski iOS sürümleriyle geriye dönük uyumluluk); izin listesi dışındaki değerler `400` ile reddedilir.
 - Sayaç anahtarları sabit bir izin listesinden gelir (sunucu bilinmeyen anahtarı atar). Değerler 0–1000 aralığına kırpılır.
-- Sunucu isteği yalnızca `(day, appVersion, osMajor, counter)` toplamına ekler; ham istek, IP, User-Agent saklanmaz ve loglanmaz. Kötüye kullanım için Redis tabanlı hız sınırı uygulanır; IP yalnızca bellekte, kısa ömürlü ve tuzlu hash olarak tutulur, kalıcı yazılmaz.
+- Sunucu isteği yalnızca `(day, appVersion, osMajor, platform, counter)` toplamına ekler; ham istek, IP, User-Agent saklanmaz ve loglanmaz. Kötüye kullanım için Redis tabanlı hız sınırı uygulanır; IP yalnızca bellekte, kısa ömürlü ve tuzlu hash olarak tutulur, kalıcı yazılmaz.
 
 ## 5. Admin API (özet)
 
 - Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.
 - Kaynaklar (CRUD + taslak/onaylı durum): `/admin/v1/flags`, `/content-items`, `/ramadan-years`, `/copy-strings`, `/announcements`, `/city-overrides`, `/audio-assets`, `/greetings`, `/greeting-categories` (§9.4).
 - Yayın: `GET /admin/v1/releases/status` (yayın öncesi durum), `POST /admin/v1/releases` (onaylı içerikten paketleri üret, imzala, S3'e yaz, manifest'i güncelle), `GET /admin/v1/releases` (son yayınlar listesi). Geri alma ve yayın farkı yoktur (karar 2026-12-08, kullanıcı; §7.2).
-- Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor`.
+- Metrik raporu: `GET /admin/v1/metrics?from&to&groupBy=day|appVersion|osMajor[&platform=ios|android]`.
 - Denetim kaydı tutulmaz (karar 2026-12-08, kullanıcı: panele tek yönetici girer). Ne zaman ne yayınlandığı `releases` kaydında, onaylar ilgili kaydın `reviewedAt`/`reviewNote` alanlarında görülür. Güvenlik olayları (`login_failed`, `locked`, `refresh_reuse`) yalnızca uygulama loguna, kişisel veri içermeden yazılır.
 - OpenAPI: `/v3/api-docs`; web istemcisi bu şemadan tip üretir.
 - `reviewed` alanı yalnızca açık bir "Onayla" eylemiyle `true` olur; onaylayan ve tarih kaydedilir. Dini içerikte onay tek yönetici tarafından verilir (karar 2026-12-08); ilmi inceleme kaydı `reviewNote` alanında tutulur.
@@ -136,7 +137,7 @@ Sözleşme `v1` (son netleştirme v1.1, §7). Kırıcı değişiklik `v2` yoluyl
 ### 7.6 Metrik
 - `day` kabul penceresi: sunucunun UTC tarihine göre `[bugün-8, bugün+1]` (Türkiye yerel günü UTC'nin önünde olabilir); dışı `204` ile sessizce atılır.
 - Hız sınırı Redis'tedir, dolayısıyla birden çok API örneğinde tutarlıdır. IP, Redis'te günlük rastgele tuzla (Redis'te, 24 saat TTL, kalıcı yazılmaz) hash'lenir; anahtar TTL'i 24 saattir.
-- `metrics_daily`, her `(day, appVersion, osMajor, counter)` satırında sayaç toplamını ve o sayacı içeren gönderim sayısını tutar. Raporda gönderimler önce aynı `(day, appVersion, osMajor)` içindeki sayaç sayılarının en büyüğüyle hesaplanır, ardından seçilen gruba göre toplanır. Tüm sayaçları taşıyan iOS istekleri bu yöntemle birer kez sayılır. Eksik sayaç taşıyan isteklerde geçmiş toplam yalnızca bir alt sınır olarak hesaplanabilir.
+- `metrics_daily`, her `(day, appVersion, osMajor, platform, counter)` satırında sayaç toplamını ve o sayacı içeren gönderim sayısını tutar (`platform` eksikse `"ios"` sayılır). Raporda isteğe bağlı `platform=ios|android` süzgeci uygulanır; gönderimler önce aynı `(day, appVersion, osMajor, platform)` içindeki sayaç sayılarının en büyüğüyle hesaplanır, ardından seçilen gruba göre toplanır. Tüm sayaçları taşıyan istemci istekleri bu yöntemle birer kez sayılır. Eksik sayaç taşıyan isteklerde geçmiş toplam yalnızca bir alt sınır olarak hesaplanabilir.
 - Rapor alt eşiği: `reports < 10` olan gruplar raporda ayrı gösterilmez, "diğer" altında birleştirilir.
 
 ### 7.7 Dağıtım adresleri ve adlandırma (2026-12-08, revize)

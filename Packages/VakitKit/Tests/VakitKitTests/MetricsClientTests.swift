@@ -80,10 +80,11 @@ struct MetricsClientTests {
         #expect(recorded.request.allowsConstrainedNetworkAccess == false)
 
         let json = try recorded.jsonObject()
-        #expect(Set(json.keys) == ["day", "appVersion", "osMajor", "counters"])
+        #expect(Set(json.keys) == ["day", "appVersion", "osMajor", "platform", "counters"])
         #expect(json["day"] as? String == "2026-12-07")
         #expect(json["appVersion"] as? String == "1.2.0")
         #expect(json["osMajor"] as? Int == 18)
+        #expect(json["platform"] as? String == "ios")
         let counters = try #require(json["counters"] as? [String: Int])
         #expect(counters == [
             "app_open": 2,
