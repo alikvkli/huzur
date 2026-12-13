@@ -40,7 +40,11 @@ struct MainTabsView: View {
     private var tabs: some View {
         TabView(selection: Binding(get: { visibleSelection }, set: { selectedTab = $0 })) {
             Tab(PanelText.string("Vakitler"), systemImage: "clock", value: .times) {
-                HomeView(model: model, showingReligiousDays: $showingReligiousDays) { category in
+                HomeView(
+                    model: model,
+                    isSelected: visibleSelection == .times,
+                    showingReligiousDays: $showingReligiousDays
+                ) { category in
                     model.pendingGreetingCategory = category
                     selectedTab = .greetings
                 }
