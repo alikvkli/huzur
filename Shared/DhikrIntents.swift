@@ -13,7 +13,7 @@ struct IncrementDhikrIntent: AppIntent {
         let remote = EffectiveRemoteConfig.loadShared()
         guard remote.isReady, remote.flags.widgets, remote.flags.dhikr else { return .result() }
 
-        let event = DhikrStore().mutate { $0.updateSelected { $0.increment() } }
+        let event = DhikrStore().incrementSelected()
         if event != nil {
             WidgetCenter.shared.reloadTimelines(ofKind: Self.widgetKind)
         }

@@ -16,12 +16,12 @@ Kullanıcı günün namazlarını kılıp kılmadığını ve geçmişten kalan 
 2. **Mehmet, unuttu.** Dün akşamki namazı işaretlemeyi unutmuş. Takip sayfasında dünü seçip Akşam'ı işaretliyor.
 3. **Zeynep, kaza borcu.** Yıllar önce kılmadığı namazları tahmin ediyor; her vakit için sayı giriyor (Sabah 400, Öğle 400…). Her kaza kıldığında ilgili satırda "−1"e dokunuyor ve kalan sayıyı görüyor.
 4. **Ali, istatistik.** Son 30 günde her vaktin kaç gün kılındığını görüyor ("Sabah 21/30").
-5. **Selin, kullanmıyor.** Özellik varsayılan kapalı olduğundan ana ekranında hiçbir işaret görmüyor.
+5. **Selin, kullanmıyor.** Özelliği Ayarlar'dan kapatıyor; ana ekranında hiçbir işaret görmüyor.
 
 ## Gereksinimler
 
 ### Açma / kapama
-- **NT-FR-001** Ayarlar'da "Namaz takibi" anahtarı vardır, varsayılan **kapalı**. Kapalıyken ana ekranda işaret ve takip girişi görünmez; kayıtlı veri silinmez.
+- **NT-FR-001** Ayarlar'da "Namaz takibi" anahtarı vardır, ilk kurulumda **açık** gelir (takip başlangıcı kurulum günü; #209). Kullanıcının kapatma tercihi korunur. Kapalıyken ana ekranda işaret ve takip girişi görünmez; kayıtlı veri silinmez.
 - **NT-FR-002** "Tüm takip verisini sil" eylemi (onaylı) işaretleri ve kaza sayılarını siler.
 
 ### Kılındı işareti

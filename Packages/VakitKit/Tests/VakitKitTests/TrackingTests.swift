@@ -186,16 +186,17 @@ struct TrackingTests {
 
     // MARK: NT-T14
 
-    @Test("NT-FR-001: varsayılan kapalı; kaydet/yükle; App Group anahtarı")
+    @Test("NT-FR-001: ilk kurulumda açık; kaydet/yükle; App Group anahtarı")
     func storeRoundTrip() throws {
         let defaults = try #require(UserDefaults(suiteName: "TrackingTests.\(UUID().uuidString)"))
         let store = TrackingStore(defaults: defaults)
         let today = DayKey(year: 2026, month: 12, day: 8)
         var state = store.load(today: today)
-        #expect(state == TrackingState())
-        #expect(!state.enabled)
+        #expect(state.enabled)
+        #expect(state.log.trackingStartedOn == today)
+        #expect(state.log.days.isEmpty)
+        #expect(state.qada == QadaLedger())
 
-        state.setEnabled(true, today: today)
         state.log.toggle(.ikindi, on: today)
         state.qada.set(.ikindi, to: 4)
         store.save(state)

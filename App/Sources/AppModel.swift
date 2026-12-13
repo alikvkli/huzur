@@ -214,6 +214,14 @@ public final class AppModel {
         return result
     }
 
+    var dhikrHistoryStore: DhikrHistoryStore { dhikrStore.historyStore }
+
+    func incrementDhikr() -> DhikrEvent? {
+        let event = dhikrStore.incrementSelected(at: AppClock.now)
+        reloadDhikr()
+        return event
+    }
+
     func reloadDhikrWidget() {
         WidgetCenter.shared.reloadTimelines(ofKind: IncrementDhikrIntent.widgetKind)
     }
