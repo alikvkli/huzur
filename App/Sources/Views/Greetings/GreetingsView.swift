@@ -149,6 +149,7 @@ struct GreetingsView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     categoryMenu
+                        .tourTarget(.explore)
                     if connection == .offline, !feed.items.isEmpty {
                         Text("Çevrimdışı. İndirilen tebrikler gösteriliyor.")
                             .font(.caption)

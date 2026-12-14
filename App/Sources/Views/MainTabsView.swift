@@ -10,6 +10,8 @@ struct MainTabsView: View {
     @Binding var selectedTab: MainTab
     @Binding var showingReligiousDays: Bool
 
+    @State private var tour = FeatureTour()
+
     private var visibleTabs: [MainTab] {
         var tabs: [MainTab] = [.times]
         if model.remote.flags.greetings { tabs.append(.greetings) }
@@ -29,6 +31,29 @@ struct MainTabsView: View {
             } else {
                 tabs
             }
+        }
+        .environment(tour)
+        .allowsHitTesting(tour.current == nil)
+        .accessibilityHidden(tour.current != nil)
+        .overlay {
+            if let step = tour.current {
+                FeatureTourOverlay(tour: tour, step: step) { skip in
+                    tour.advance(skip: skip)
+                    selectedTab = tour.current?.tab ?? .times
+                }
+            }
+        }
+        .onAppear {
+            guard model.showFeatureTour else { return }
+            model.showFeatureTour = false
+            guard selectedTab == .times, !showingReligiousDays else { return }
+            tour.start(model: model)
+        }
+        .onChange(of: selectedTab) { _, tab in
+            if let step = tour.current, tab != step.tab { tour.advance(skip: true) }
+        }
+        .onChange(of: showingReligiousDays) { _, showing in
+            if showing { tour.advance(skip: true) }
         }
         .onChange(of: selectedTab != visibleSelection, initial: true) { _, selectionIsHidden in
             if selectionIsHidden {
@@ -52,7 +77,7 @@ struct MainTabsView: View {
             .accessibilityIdentifier("tab.times")
 
             if visibleTabs.contains(.greetings) {
-                Tab(PanelText.string("Keşfet"), systemImage: "safari", value: .greetings) {
+                Tab(PanelText.string("Keşfet"), systemImage: "rectangle.stack", value: .greetings) {
                     GreetingsView(model: model)
                 }
                 .accessibilityIdentifier("tab.greetings")

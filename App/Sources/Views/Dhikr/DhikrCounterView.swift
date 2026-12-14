@@ -160,6 +160,7 @@ struct DhikrCounterView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .tourTarget(.dhikrPicker)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint(PanelText.string("Zikri değiştir"))
 
@@ -192,6 +193,7 @@ struct DhikrCounterView: View {
                             .foregroundStyle(atmosphere.accent)
                     }
                     .frame(width: tapSize, height: tapSize)
+                    .tourTarget(.dhikr)
                     Text(PanelText.string("Saymak için dokunun"))
                         .font(VakitFont.rowTime)
                         .multilineTextAlignment(.center)

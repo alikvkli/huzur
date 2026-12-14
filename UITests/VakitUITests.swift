@@ -9,7 +9,7 @@ final class VakitUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        try app.useRemoteFixture()
+        try app.useRemoteFixture(flags: ["qibla": true, "greetings": true, "dhikr": true])
         // Her test temiz bir durumla başlar (yalnızca Debug derlemesinde etkin).
         app.launchArguments += ["-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
     }
@@ -148,7 +148,31 @@ final class VakitUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func completeOnboarding(city: String) {
+    func testSkipTour() {
+        app.launch()
+        completeOnboarding(city: "Ankara", skip: true)
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "-uiTestReset" }
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Vakitler"].waitForExistence(timeout: 10))
+    }
+
+    func testTourWithoutOptionalFeatures() throws {
+        try app.useRemoteFixture(flags: [
+            "qibla": false, "tracking": false, "greetings": false, "dhikr": false, "liveActivity": false,
+        ])
+        app.launch()
+        completeOnboarding(city: "Ankara", features: ["city", "notifications", "appearance"])
+    }
+
+    private func completeOnboarding(
+        city: String,
+        features: [String] = [
+            "city", "qibla", "tracking", "explore", "dhikrPicker", "dhikr",
+            "notifications", "appearance", "countdown",
+        ],
+        skip: Bool = false
+    ) {
         let pickFromList = app.buttons["Şehri listeden seç"]
         XCTAssertTrue(pickFromList.waitForExistence(timeout: 15), "Onboarding şehir adımı açılmadı")
         pickFromList.tap()
@@ -173,6 +197,15 @@ final class VakitUITests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(finishButton.waitForExistence(timeout: 10), "Onboarding bildirim adımı açılmadı")
         finishButton.tap()
+
+        for feature in features {
+            XCTAssertTrue(app.staticTexts["tour.\(feature)"].waitForExistence(timeout: 8))
+            if skip {
+                app.buttons["Turu atla"].tap()
+                break
+            }
+            app.buttons["tour.next"].tap()
+        }
 
         XCTAssertTrue(
             app.tabBars.buttons["Vakitler"].waitForExistence(timeout: 10),

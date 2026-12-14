@@ -235,6 +235,12 @@
     "Bağlantınızı kontrol edip tekrar deneyin." : {
 
     },
+    "Başka bir şehrin vakitlerini görmek için şehir adına dokunun." : {
+
+    },
+    "Başka bir zikre geçmek veya kendi zikrinizi eklemek için zikir adına dokunun." : {
+
+    },
     "Başla" : {
 
     },
@@ -272,6 +278,9 @@
 
     },
     "Bir azalt" : {
+
+    },
+    "Bitir" : {
 
     },
     "Bitti" : {
@@ -336,6 +345,9 @@
 
     },
     "Bulunduğunuz konuma göre" : {
+
+    },
+    "Buradan bir kategori seçin. Tebrik kartları arasında geçmek için yukarı kaydırın." : {
 
     },
     "Büyükşehirler" : {
@@ -645,6 +657,9 @@
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
 
     },
+    "Her zikirde bu alana dokunun. Sayaç her dokunuşta bir artar." : {
+
+    },
     "İçerik" : {
 
     },
@@ -658,6 +673,9 @@
       "extractionState" : "manual"
     },
     "İkindi" : {
+
+    },
+    "İleri" : {
 
     },
     "İlk kurulum için gereken içeriklere şu anda ulaşılamıyor." : {
@@ -792,6 +810,9 @@
 
     },
     "Kıble" : {
+
+    },
+    "Kıble yönünü bulmak için bu pusulaya dokunun." : {
 
     },
     "Kıble yönündesiniz" : {
@@ -993,6 +1014,9 @@
     "Şehir listesinden seçin" : {
 
     },
+    "Şehir seçimi" : {
+
+    },
     "Şehir seçin" : {
 
     },
@@ -1069,6 +1093,9 @@
       }
     },
     "Sıradaki vakte kalan süre kilit ekranında ve Dynamic Island’da görünür." : {
+
+    },
+    "Sıradaki vakte kalan süreyi kilit ekranında görmek için bu özelliği buradan açabilirsiniz." : {
 
     },
     "Sıradaki: %@" : {
@@ -1184,10 +1211,16 @@
     "Tümü" : {
 
     },
+    "Turu atla" : {
+
+    },
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
 
     },
     "Ümmü'l-Kurâ" : {
+
+    },
+    "Uygulama temasını Sistem, Açık veya Koyu olarak değiştirebilirsiniz." : {
 
     },
     "Vakit bildirimleri Odak modundayken de gelir (Zamana Duyarlı)." : {
@@ -1212,6 +1245,9 @@
 
     },
     "Vakitleriniz hazır" : {
+
+    },
+    "Vakti giren namazları kıldığınızda buradaki daireye dokunarak işaretleyebilirsiniz." : {
 
     },
     "Varsayılanları geri yükle" : {
@@ -1291,6 +1327,9 @@
 
     },
     "Zikir adı" : {
+
+    },
+    "Zikir seçimi" : {
 
     },
     "Zikir geçmişi silinsin mi?" : {

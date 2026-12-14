@@ -8,6 +8,7 @@ struct HomeView: View {
     @Binding var showingReligiousDays: Bool
     let openGreetings: (String) -> Void
 
+    @Environment(FeatureTour.self) private var tour: FeatureTour?
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -60,17 +61,24 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if hasLocation {
-                            populatedContent(now: AppClock.adjust(context.date))
-                        } else {
-                            emptyStateContent
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if hasLocation {
+                                populatedContent(now: AppClock.adjust(context.date))
+                            } else {
+                                emptyStateContent
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 8)
+                        .padding(.bottom, 40)
+                    }
+                    .onChange(of: tour?.current) { _, step in
+                        if step == .tracking {
+                            withAnimation { proxy.scrollTo(FeatureTour.Step.tracking, anchor: .center) }
                         }
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 40)
                 }
                 .onChange(of: context.date) { _, newDate in
                     model.refreshDerivedState(now: AppClock.adjust(newDate))
@@ -94,14 +102,16 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     cityButton
+                        .tourTarget(.city)
                 }
                 .standaloneGlassToolbarItem()
 
                 if model.remote.flags.qibla {
                     ToolbarItem(placement: .topBarTrailing) {
-                        toolbarButton("Kıble", systemImage: "location.north.fill", id: "home.qibla") {
+                        toolbarButton("Kıble", systemImage: "safari", id: "home.qibla") {
                             showingQibla = true
                         }
+                        .tourTarget(.qibla)
                     }
                 }
             }
@@ -401,6 +411,8 @@ struct HomeView: View {
                         model.toggleTrackedPrayer(trackedPrayer, on: day)
                     }
                     .accessibilityIdentifier("home.prayerRow.\(prayer.rawValue).check")
+                    .tourTarget(prayer == .imsak ? .tracking : nil)
+                    .id(prayer == .imsak ? FeatureTour.Step.tracking : nil)
                 } else {
                     Color.clear
                         .frame(width: PrayerMarkButton.hitSize, height: PrayerMarkButton.hitSize)

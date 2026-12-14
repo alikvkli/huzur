@@ -4,20 +4,28 @@ import SwiftUI
 /// Ayarlar kök ekranı: gruplanmış gezinme satırları ve mevcut değerin özeti. (UX-FR-022)
 struct SettingsView: View {
     let model: AppModel
+    @Environment(FeatureTour.self) private var tour: FeatureTour?
 
     var body: some View {
-        Form {
-            prayerTimesSection
-            appearanceSection
+        ScrollViewReader { proxy in
+            Form {
+                prayerTimesSection
+                appearanceSection
 
-            // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.
-            if model.isRamadanFeatureAvailable {
-                RamadanSettingsSection(model: model)
+                // RM-FR-005, RM-FR-010: Ramazan ayarları; İmsakiye satırı Ramazan'a 30 gün kala ve Ramazan sürerken görünür.
+                if model.isRamadanFeatureAvailable {
+                    RamadanSettingsSection(model: model)
+                }
+
+                contentSection
+                privacySection
+                aboutSection
             }
-
-            contentSection
-            privacySection
-            aboutSection
+            .onChange(of: tour?.current, initial: true) { _, step in
+                if let step, step.tab == .settings {
+                    withAnimation { proxy.scrollTo(step, anchor: .center) }
+                }
+            }
         }
         .navigationTitle(PanelText.string("Ayarlar"))
         .navigationBarTitleDisplayMode(.large)
@@ -37,6 +45,8 @@ struct SettingsView: View {
             }
             .pickerStyle(.menu)
             .accessibilityIdentifier("settings.appearance")
+            .tourTarget(.appearance)
+            .id(FeatureTour.Step.appearance)
         }
     }
 
@@ -52,7 +62,9 @@ struct SettingsView: View {
                 NotificationSettingsView(model: model)
             } label: {
                 SettingsRow(title: PanelText.string("Bildirimler"), systemImage: "bell.fill", color: .red, value: notificationsSummary)
+                    .tourTarget(.notifications)
             }
+            .id(FeatureTour.Step.notifications)
 
             if model.remote.flags.tracking {
                 NavigationLink {
@@ -102,7 +114,9 @@ struct SettingsView: View {
                             color: .indigo,
                             value: model.settings.liveActivityEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
                         )
+                        .tourTarget(.countdown)
                     }
+                    .id(FeatureTour.Step.countdown)
                 }
             }
         }

@@ -261,7 +261,11 @@ public final class AppModel {
         }
     }
 
+    // Yalnızca ilk kurulumun tamamlandığı oturumda gösterilir.
+    var showFeatureTour = false
+
     public func completeOnboarding() {
+        showFeatureTour = !settings.onboardingCompleted
         updateSettings { settings in
             settings.onboardingCompleted = true
         }
