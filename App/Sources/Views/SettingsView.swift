@@ -32,6 +32,7 @@ struct SettingsView: View {
         .task {
             await model.refreshHealthOnly()
         }
+        .replayScreen("/settings")
     }
 
     private var appearanceSection: some View {
@@ -55,7 +56,7 @@ struct SettingsView: View {
             NavigationLink {
                 LocationSettingsView(model: model)
             } label: {
-                SettingsRow(title: PanelText.string("Konum"), systemImage: "location.fill", color: .blue, value: locationSummary)
+                SettingsRow(title: PanelText.string("Konum"), systemImage: "location.fill", color: .blue, value: locationSummary, masksValue: true)
             }
 
             NavigationLink {
@@ -135,6 +136,18 @@ struct SettingsView: View {
                 )
             }
             .accessibilityIdentifier("settings.usageStatisticsRow")
+
+            NavigationLink {
+                SessionReplaySettingsView(model: model)
+            } label: {
+                SettingsRow(
+                    title: PanelText.string("Ekran kaydı"),
+                    systemImage: "record.circle",
+                    color: .gray,
+                    value: model.sessionReplayEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
+                )
+            }
+            .accessibilityIdentifier("settings.sessionReplayRow")
         }
     }
 

@@ -50,6 +50,7 @@ struct PrayerTrackingView: View {
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
+        .replayScreen("/tracking")
     }
 
     private func dayStepper(day: DayKey, today: DayKey, oldest: DayKey) -> some View {
@@ -176,6 +177,7 @@ struct PrayerTrackingView: View {
             Text(title)
             Spacer()
             value.monospacedDigit()
+                .replayMasked()
         }
         .font(.footnote)
         .foregroundStyle(atmosphere.ink)

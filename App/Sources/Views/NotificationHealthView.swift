@@ -20,6 +20,7 @@ struct NotificationHealthView: View {
         .task {
             await model.refreshHealthOnly()
         }
+        .replayScreen("/settings/notification-health")
     }
 
     private var summarySection: some View {

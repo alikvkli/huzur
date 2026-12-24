@@ -35,5 +35,6 @@ struct RamadanSettingsView: View {
         }
         .navigationTitle(PanelText.string("Ramazan"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/ramadan")
     }
 }

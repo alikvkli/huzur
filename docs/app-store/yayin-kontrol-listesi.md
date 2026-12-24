@@ -8,7 +8,8 @@ Ek olarak: `cd Packages/VakitKit && swift test`, `xcodegen generate && xcodebuil
 
 ## App Store Connect girişi
 - [ ] Ad, alt başlık, tanıtım, anahtar kelimeler, açıklama, sürüm notu: `docs/app-store/metadata-tr.md`
-- [ ] App Privacy: veri toplanıyor → Usage Data / Product Interaction, Data Not Linked to You, izleme yok, amaç Analytics (`docs/privacy/app-privacy-etiketi.md`); başka tür işaretlenmez
+- [ ] **Oturum kaydı (#223):** Guideline 2.5.14 (açık rıza ve görünür gösterge) ve KVKK kararı verildi; saklama süresi gizlilik politikasında
+- [ ] App Privacy: veri toplanıyor → Usage Data / Product Interaction + Other Usage Data, Diagnostics / Performance Data, Data Not Linked to You, izleme yok, amaç Analytics (`docs/privacy/app-privacy-etiketi.md`); başka tür işaretlenmez
 - [ ] Privacy Policy / Support / Marketing URL'leri canlı ve 200 dönüyor
 - [ ] Ekran görüntüleri (6.9" yeterli) `docs/app-store/screenshots/`
 - [ ] Uygulama ikonu: `docs/app-store/icon/AppIcon.svg` kaynak; Assets'teki 1024 px ikon güncel

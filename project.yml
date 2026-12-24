@@ -22,6 +22,9 @@ settings:
 packages:
   VakitKit:
     path: Packages/VakitKit
+  # Spec 018: doğrulanmış yerel arşiv (SHA-256 specs/018-oturum-kaydi/plan.md).
+  SessionReplay:
+    path: Vendor/SessionReplay-0.6.0/session-replay.sessionreplay
 targets:
   Vakit:
     type: application
@@ -88,6 +91,7 @@ targets:
         com.apple.developer.usernotifications.time-sensitive: true
     dependencies:
       - package: VakitKit
+      - package: SessionReplay
       - target: VakitWidgets
         embed: true
   VakitWidgets:
@@ -137,6 +141,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: Vakit
+      # Yalnızca modül görünürlüğü; kod uygulamadan gelir.
+      - package: SessionReplay
+        link: false
   VakitUITests:
     type: bundle.ui-testing
     platform: iOS

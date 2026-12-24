@@ -1,6 +1,6 @@
 # Vakit Gizlilik Politikası
 
-Son güncelleme: 15 Aralık 2026
+Son güncelleme: 24 Aralık 2026
 
 Bu politika Vakit’in Android ve iOS sürümlerini kapsar. Vakit, namaz vakitlerini ve kıble yönünü cihazınızda hesaplar. Uygulama hesap açmanızı gerektirmez ve reklam içermez.
 
@@ -38,11 +38,19 @@ Bu istatistiklerle birlikte ilgili gün, uygulama sürümü, platform (Android v
 - Sunucu, kötüye kullanımı önlemek için IP adresinizden tek yönlü bir özet üretir. Bu özeti en fazla 24 saat geçici bellekte tutar. İstatistik kayıtlarında IP adresinizi saklamaz.
 - Seçeneği istediğiniz zaman Ayarlar'dan kapatabilirsiniz; kapalıyken kullanım istatistikleri gönderilmez.
 
+## Ekran kaydı (iOS)
+iOS sürümünde ekran kaydı **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
+- Şehriniz, kıble dereceniz, namaz işaretleriniz, kaza ve zikir kayıtlarınız ile yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
+- Vakit saatleri ve kıble kadranı görüntüde kalır. Bunlardan ve saat diliminden bulunduğunuz bölge yaklaşık olarak anlaşılabilir.
+- Görüntülerle birlikte cihaz modeli, iOS sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
+- Kaydı istediğiniz zaman Ayarlar > Gizlilik > Ekran kaydı bölümünden kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
+- Kullanım istatistiğini kapattıysanız ve ekran kaydı için ayrıca seçim yapmadıysanız kayıt yapılmaz. Düşük Veri ve Düşük Güç modunda da kayıt yapılmaz.
+
 ## Verilerin paylaşılması
-Vakit kullanım istatistiklerini üçüncü taraflarla paylaşmaz, satmaz veya reklam amacıyla kullanmaz. Bir görseli ya da videoyu paylaşmayı seçerseniz içerik, seçtiğiniz uygulamaya aktarılır. Kaydettiğiniz dosyalar siz silene kadar cihazınızda kalabilir.
+Vakit kullanım istatistiklerini ve ekran kayıtlarını üçüncü taraflarla paylaşmaz, satmaz veya reklam amacıyla kullanmaz. Bir görseli ya da videoyu paylaşmayı seçerseniz içerik, seçtiğiniz uygulamaya aktarılır. Kaydettiğiniz dosyalar siz silene kadar cihazınızda kalabilir.
 
 ## Çocuklar
-Vakit her yaş grubuna yöneliktir. Çocuklardan ad, e-posta adresi veya yaş bilgisi istemez. Yukarıda açıklanan kullanım istatistiği ayarı tüm yaş grupları için geçerlidir.
+Vakit her yaş grubuna yöneliktir. Çocuklardan ad, e-posta adresi veya yaş bilgisi istemez. Yukarıda açıklanan kullanım istatistiği ve ekran kaydı ayarları tüm yaş grupları için geçerlidir.
 
 ## Değişiklikler
 Bu metin değişirse güncel hâli bu sayfada yayımlanır.

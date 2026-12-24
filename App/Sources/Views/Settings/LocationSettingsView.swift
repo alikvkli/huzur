@@ -9,7 +9,10 @@ struct LocationSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Şehir", value: model.settings.location?.name ?? PanelText.string("Seçilmedi"))
+                LabeledContent("Şehir") {
+                    Text(model.settings.location?.name ?? PanelText.string("Seçilmedi"))
+                        .replayMasked()
+                }
             }
 
             Section {
@@ -53,5 +56,6 @@ struct LocationSettingsView: View {
                 model.selectCity(city)
             }
         }
+        .replayScreen("/settings/location")
     }
 }

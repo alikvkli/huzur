@@ -172,7 +172,7 @@ struct DependencyAuditTests {
 
     // MARK: - 3. Üçüncü parti SDK ve harici paket yasağı (RC-FR-001, RC-AC-13, Anayasa I & VI)
 
-    @Test("Projede üçüncü parti SDK, harici SwiftPM paketi veya ikili çerçeve yoktur")
+    @Test("Session Replay (spec 018) dışında üçüncü parti SDK, harici SwiftPM paketi veya ikili çerçeve yoktur")
     func noThirdPartySDKsOrExternalPackages() throws {
         // 3a. Packages/VakitKit/Package.swift içinde harici .package(...) bağımlılığı olmamalı.
         let packageSwiftURL = Self.repoRoot.appendingPathComponent("Packages/VakitKit/Package.swift")
@@ -272,6 +272,9 @@ struct DependencyAuditTests {
                 let relPath = Self.relativePath(of: fileURL)
                 let stripped = Self.stripCommentsAndStringLiterals(try String(contentsOf: fileURL, encoding: .utf8))
                 for (lineNo, module) in Self.extractImports(fromStripped: stripped) where !target.allowed.contains(module) {
+                    // Spec 018 NFR-001: tek onaylı SDK, tek giriş noktası.
+                    if module == "SessionReplay", relPath == "App/Sources/Services/SessionRecording.swift" { continue }
+                    if module == "SessionReplay", relPath == "Tests/SessionRecordingTests.swift" { continue }
                     unexpectedImports.append("\(relPath):\(lineNo): import \(module)")
                 }
             }

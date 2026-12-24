@@ -95,6 +95,7 @@ struct HomeView: View {
                 }
             }
             .atmosphereBackground(atmosphere)
+            .replayScreen("/home")
             .onAppear { isOnScreen = true }
             .onDisappear { isOnScreen = false }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: atmosphereTransitionKey)
@@ -163,6 +164,7 @@ struct HomeView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.65 : 1)
                         .frame(maxWidth: 132)
+                        .replayMasked()
                     Image(systemName: "chevron.down")
                         .font(.caption2.weight(.semibold))
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)

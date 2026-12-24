@@ -18,5 +18,6 @@ struct DhikrSettingsView: View {
         }
         .navigationTitle(PanelText.string("Zikirmatik"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/dhikr")
     }
 }

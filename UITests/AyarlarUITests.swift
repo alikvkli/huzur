@@ -35,6 +35,42 @@ final class AyarlarUITests: XCTestCase {
     }
 
     @MainActor
+    func testSessionReplayCanBeTurnedOff() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try app.useRemoteFixture()
+        defer { app.terminate() }
+        app.launchArguments = [
+            "-uiTestReset", "-uiTestCity", "İstanbul",
+            "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-ApplePersistenceIgnoreState", "YES",
+        ]
+        app.launch()
+
+        let settings = app.tabBars.buttons["Ayarlar"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+
+        let row = element("settings.sessionReplayRow", in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Açık"), row.label)
+        row.tap()
+
+        let toggle = app.switches["settings.sessionReplay"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        toggle.switches.firstMatch.tap()
+        let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "0"), object: toggle)
+        wait(for: [disabled], timeout: 5)
+
+        app.navigationBars.buttons["Ayarlar"].tap()
+        let updated = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == YES AND label CONTAINS %@", "Kapalı"),
+            object: row
+        )
+        wait(for: [updated], timeout: 5)
+    }
+
+    @MainActor
     func testUsageStatisticsAndAboutScreens() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -77,6 +113,8 @@ final class AyarlarUITests: XCTestCase {
         wait(for: [rowUpdated], timeout: 10)
 
         let about = element("settings.about", in: app)
+        // Liste tembel çizilir; satır ekranın altında kalabilir.
+        if !about.waitForExistence(timeout: 2) || !about.isHittable { app.swipeUp() }
         XCTAssertTrue(about.waitForExistence(timeout: 10))
         about.tap()
 

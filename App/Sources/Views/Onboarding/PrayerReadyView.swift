@@ -189,6 +189,7 @@ struct PrayerReadyView: View {
                 .font(.footnote)
             Text(name)
                 .font(.headline)
+                .replayMasked()
         }
     }
 

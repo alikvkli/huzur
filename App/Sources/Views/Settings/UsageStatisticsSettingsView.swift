@@ -22,6 +22,7 @@ struct UsageStatisticsSettingsView: View {
         }
         .navigationTitle(PanelText.string("Kullanım istatistiği"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/usage-statistics")
     }
 }
 

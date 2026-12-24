@@ -47,6 +47,7 @@ struct DhikrHistoryView: View {
         .alert("Zikir geçmişine erişilemedi.", isPresented: $showingError) {
             Button("Kapat", role: .cancel) {}
         }
+        .replayScreen("/dhikr/history")
     }
 
     private func summary(_ history: DhikrHistory) -> some View {
@@ -71,6 +72,7 @@ struct DhikrHistoryView: View {
             LabeledContent {
                 Text("\(history.streak) gün")
                     .font(VakitFont.rowTime)
+                    .replayMasked()
             } label: {
                 Text("Gün serisi")
                     .font(VakitFont.rowName)
@@ -86,6 +88,7 @@ struct DhikrHistoryView: View {
             Text(value, format: .number)
                 .font(VakitFont.verse)
                 .monospacedDigit()
+                .replayMasked()
         }
         .accessibilityElement(children: .combine)
     }
@@ -114,9 +117,11 @@ struct DhikrHistoryView: View {
                     LabeledContent {
                         Text(entry.count, format: .number)
                             .font(VakitFont.rowTime)
+                            .replayMasked()
                     } label: {
                         Text(entry.name)
                             .font(VakitFont.rowName)
+                            .replayMasked()
                     }
                 }
             }
@@ -202,6 +207,7 @@ struct DhikrHistoryView: View {
             }
         }
         .frame(height: chartHeight)
+        .replayMasked()
         .accessibilityLabel(Text("Günlük zikir sayıları"))
     }
 

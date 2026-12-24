@@ -67,6 +67,7 @@ struct NotificationSettingsView: View {
         .task {
             await model.refreshHealthOnly()
         }
+        .replayScreen("/settings/notifications")
     }
 
     private func shortSoundName(_ sound: NotificationSound) -> String {
@@ -180,6 +181,7 @@ private struct PrayerPreferenceDetailView: View {
         .onChange(of: preference.enabled) { _, enabled in
             if !enabled { soundPreview.stop() }
         }
+        .replayScreen("/settings/notifications/prayer")
     }
 
     private func reminderOptionText(_ option: Int) -> Text {

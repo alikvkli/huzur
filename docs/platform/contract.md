@@ -74,6 +74,10 @@ Content-Type: application/json
 - Sayaç anahtarları sabit bir izin listesinden gelir (sunucu bilinmeyen anahtarı atar). Değerler 0–1000 aralığına kırpılır.
 - Sunucu isteği yalnızca `(day, appVersion, osMajor, platform, counter)` toplamına ekler; ham istek, IP, User-Agent saklanmaz ve loglanmaz. Kötüye kullanım için Redis tabanlı hız sınırı uygulanır; IP yalnızca bellekte, kısa ömürlü ve tuzlu hash olarak tutulur, kalıcı yazılmaz.
 
+### 4.1 Oturum kaydı (iOS, spec 018)
+
+iOS uygulaması, Session Replay SDK'sı ile `https://replay-collector.cloudkit.com.tr` adresine ekran kaydı gönderir. Kayıt varsayılan açıktır ve Ayarlar'dan kapatılır. Admin API bu veriyi almaz ve `config.flags.metrics` onu etkilemez. Kapsam ve maskeleme: `specs/018-oturum-kaydi/spec.md`.
+
 ## 5. Admin API (özet)
 
 - Kimlik doğrulama: tek yönetici. `POST /admin/v1/auth/login` (kullanıcı adı + parola) → kısa ömürlü JWT (HttpOnly cookie) + yenileme. Hız sınırı ve kilitleme.

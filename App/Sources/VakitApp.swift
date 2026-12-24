@@ -24,14 +24,17 @@ struct VakitApp: App {
     var body: some Scene {
         WindowGroup {
             RootContentView(model: model, notificationOpen: notificationDelegate.notificationOpen)
+                .background { SessionRecordingAnchor().accessibilityHidden(true) }
                 .task {
                     await model.handleForeground()
+                    SessionRecording.refresh()
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     if newPhase == .active {
                         Task {
                             // Yerel plan önce; uzak tur her açılışta, başarısızlıkta geri çekilmeyle (RC-FR-060, 064).
                             await model.handleForeground()
+                            SessionRecording.refresh()
                         }
                     }
                 }

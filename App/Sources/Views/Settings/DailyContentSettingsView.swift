@@ -62,6 +62,7 @@ struct DailyContentSettingsView: View {
         }
         .navigationTitle(PanelText.string("Günün ayeti ve hadisi"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/daily-content")
     }
 
     private func timeOfDayBinding(

@@ -29,21 +29,23 @@ struct SettingsRow: View {
     private let symbol: Image
     let color: Color
     let value: String
+    let masksValue: Bool
 
-    init(title: String, systemImage: String, color: Color, value: String = "") {
-        self.init(title: title, symbol: Image(systemName: systemImage), color: color, value: value)
+    init(title: String, systemImage: String, color: Color, value: String = "", masksValue: Bool = false) {
+        self.init(title: title, symbol: Image(systemName: systemImage), color: color, value: value, masksValue: masksValue)
     }
 
     /// Asset kataloğundaki özel semboller için (ör. tesbih).
-    init(title: String, image: String, color: Color, value: String = "") {
-        self.init(title: title, symbol: Image(image), color: color, value: value)
+    init(title: String, image: String, color: Color, value: String = "", masksValue: Bool = false) {
+        self.init(title: title, symbol: Image(image), color: color, value: value, masksValue: masksValue)
     }
 
-    private init(title: String, symbol: Image, color: Color, value: String) {
+    private init(title: String, symbol: Image, color: Color, value: String, masksValue: Bool) {
         self.title = title
         self.symbol = symbol
         self.color = color
         self.value = value
+        self.masksValue = masksValue
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -90,8 +92,15 @@ struct SettingsRow: View {
             .foregroundStyle(.primary)
     }
 
+    @ViewBuilder
     private var valueText: some View {
-        Text(value)
-            .foregroundStyle(.secondary)
+        if masksValue {
+            Text(value)
+                .foregroundStyle(.secondary)
+                .replayMasked()
+        } else {
+            Text(value)
+                .foregroundStyle(.secondary)
+        }
     }
 }

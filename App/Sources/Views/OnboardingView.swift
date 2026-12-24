@@ -50,6 +50,7 @@ struct OnboardingView: View {
         .task {
             await model.refreshHealthOnly()
         }
+        .replayScreen("/onboarding")
     }
 
     // MARK: - Ortak düzen

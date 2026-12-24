@@ -37,6 +37,7 @@ struct AboutView: View {
         }
         .navigationTitle(PanelText.string("Hakkında"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/about")
     }
 
     private var identity: some View {
@@ -55,7 +56,7 @@ struct AboutView: View {
             Text(versionText)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("about.version")
-            Text(PanelText.string("Verileriniz bu cihazda kalır."))
+            Text(PanelText.string("Konumunuz ve ibadet kayıtlarınız bu cihazda kalır."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

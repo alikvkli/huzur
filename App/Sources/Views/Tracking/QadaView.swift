@@ -45,9 +45,11 @@ struct QadaView: View {
                             .foregroundStyle(atmosphere.ink)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
+                            .replayMasked()
                         Text(PanelText.string("Bu ay \(monthlyCount) kaza kılındı", arguments: [.integer(monthlyCount)]))
                             .font(.footnote)
                             .foregroundStyle(atmosphere.inkSecondary)
+                            .replayMasked()
                     }
 
                     VStack(spacing: 0) {
@@ -62,6 +64,7 @@ struct QadaView: View {
                         rowLayout {
                             Text(PanelText.string("\(completion.prayer.trackingName): 1 azaldı", arguments: [.text("\(completion.prayer.trackingName)")]))
                                 .foregroundStyle(atmosphere.inkSecondary)
+                                .replayMasked()
                             Button {
                                 model.updateTracking {
                                     $0.qada.undo(completion.prayer, now: completion.date, timeZone: completion.timeZone)
@@ -128,6 +131,7 @@ struct QadaView: View {
             guard !Task.isCancelled, lastCompletion?.id == id else { return }
             lastCompletion = nil
         }
+        .replayScreen("/tracking/qada")
     }
 
     private var parsedCount: Int? {
@@ -152,6 +156,7 @@ struct QadaView: View {
                 Text(count, format: .number)
                     .font(VakitFont.rowTime)
                     .foregroundStyle(atmosphere.ink)
+                    .replayMasked()
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RC-T41 / T-047: üçüncü parti SDK yok, modül sınırları, ağ kullanımı, Privacy Manifest tutarlılığı.
+# RC-T41 / T-047: Session Replay (spec 018) dışında üçüncü parti SDK yok, modül sınırları, ağ kullanımı, Privacy Manifest tutarlılığı.
 # Kullanım: scripts/check-dependencies.sh  (repo kökünden veya herhangi bir yerden)
 set -u
 cd "$(dirname "$0")/.."
@@ -14,14 +14,18 @@ for f in $(git ls-files | grep -E '(^|/)(Package\.resolved|Podfile(\.lock)?|Cart
 for f in $(git ls-files | grep -E '(^|/)Package\.swift$'); do
   grep -nE '\.package\(' "$f" && bad "$f uzak/yerel paket bağımlılığı içeriyor"
 done
-# project.yml: yalnızca yerel VakitKit paketi
+# project.yml: yalnızca yerel VakitKit ve SessionReplay paketleri
 pk=$(awk '/^packages:/{f=1;next} /^[a-zA-Z]/{f=0} f && /^  [A-Za-z0-9_-]+:/{print $1}' project.yml | tr -d ':' | sort -u | tr '\n' ' ')
-[ "$pk" = "VakitKit " ] || bad "project.yml packages beklenen: 'VakitKit', bulunan: '$pk'"
+[ "$pk" = "SessionReplay VakitKit " ] || bad "project.yml packages beklenen: 'SessionReplay VakitKit', bulunan: '$pk'"
 grep -nE '^\s+url:|github\.com' project.yml && bad "project.yml uzak paket adresi içeriyor"
 
 # 2. Yalnızca Apple çerçeveleri import edilir
 allowed='Foundation|SwiftUI|VakitKit|CoreLocation|WidgetKit|UIKit|os|Observation|CryptoKit|AlarmKit|UserNotifications|ActivityKit|Network|AppIntents|Combine|CoreMotion|CoreHaptics|AVFoundation|StoreKit|Testing|XCTest|BackgroundTasks|MapKit|Security|SwiftData|CoreGraphics|LocalAuthentication|AudioToolbox|SafariServices|WatchKit|Charts|MessageUI|ImageIO|Photos|PhotosUI|AVKit|UniformTypeIdentifiers'
 unknown=$(grep -rhoE '^\s*(@[A-Za-z_]+ )?import +[A-Za-z0-9_]+' $SRC --include=*.swift | awk '{print $NF}' | sort -u | grep -vE "^($allowed)$")
+# Spec 018 NFR-001: SessionReplay yalnızca tek dosyadan import edilir.
+unknown=$(echo "$unknown" | grep -vx 'SessionReplay')
+sr=$(grep -rlE '^\s*(@[A-Za-z_]+ )?import +SessionReplay' $SRC --include=*.swift | grep -vx 'App/Sources/Services/SessionRecording.swift')
+[ -z "$sr" ] || bad "SessionReplay izin verilmeyen dosyada: $(echo $sr)"
 [ -z "$unknown" ] || bad "izin listesinde olmayan import: $(echo $unknown)"
 grep -rniE 'import +(firebase|sentry|crashlytics|amplitude|mixpanel|appsflyer|adjust|googlemobileads|facebook|segment|posthog|datadog|bugsnag)' $SRC --include=*.swift -l && bad "reklam/analitik SDK adı bulundu"
 
@@ -33,13 +37,13 @@ extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(R
 [ -z "$extra" ] || bad "URLSession izin verilmeyen dosyada: $(echo $extra)"
 grep -rnE 'WKWebView|SFSafariViewController|URLSessionWebSocket|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
 
-# 5. Privacy Manifest tutarlılığı (App: ProductInteraction; Widgets: toplama yok)
+# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData; Widgets: toplama yok)
 python3 -I - <<'PY' || fail=1
 import plistlib, sys
 ok = True
 def load(p):
     with open(p, 'rb') as f: return plistlib.load(f)
-for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction"]), ("Widgets", [])):
+for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData"]), ("Widgets", [])):
     d = load(f"{name}/Resources/PrivacyInfo.xcprivacy")
     if d.get("NSPrivacyTracking") is not False: print(f"HATA: {name} NSPrivacyTracking false değil"); ok = False
     if d.get("NSPrivacyTrackingDomains"): print(f"HATA: {name} izleme alan adı var"); ok = False

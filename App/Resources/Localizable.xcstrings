@@ -226,6 +226,9 @@
     "Ayrıntılar" : {
 
     },
+    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Şehriniz, namaz, kaza ve zikir kayıtlarınız görüntüde kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir." : {
+
+    },
     "B" : {
 
     },
@@ -354,6 +357,12 @@
 
     },
     "Canlı Etkinlik" : {
+
+    },
+    "Ekran kaydı" : {
+
+    },
+    "Konumunuz ve ibadet kayıtlarınız bu cihazda kalır." : {
 
     },
     "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
@@ -1263,9 +1272,6 @@
           }
         }
       }
-    },
-    "Verileriniz bu cihazda kalır." : {
-
     },
     "Video oynatılamadı. Bağlantınızı kontrol edip tekrar deneyin." : {
 

@@ -29,5 +29,6 @@ struct LockScreenSettingsView: View {
         }
         .navigationTitle(PanelText.string("Vakit geri sayımı"))
         .navigationBarTitleDisplayMode(.inline)
+        .replayScreen("/settings/lock-screen")
     }
 }

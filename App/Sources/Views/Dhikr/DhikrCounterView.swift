@@ -52,6 +52,7 @@ struct DhikrCounterView: View {
             }
         }
         .environment(\.colorScheme, effectiveColorScheme)
+        .replayScreen("/dhikr")
     }
 
     private var counter: some View {
@@ -151,6 +152,7 @@ struct DhikrCounterView: View {
                             .font(VakitFont.heroName)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                            .replayMasked()
                         Image(systemName: "chevron.down")
                             .font(VakitFont.heroLabel)
                             .foregroundStyle(atmosphere.inkSecondary)
@@ -169,6 +171,7 @@ struct DhikrCounterView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.1)
                     .accessibilityHidden(true)
+                    .replayMasked()
 
                 progress(for: dhikr)
                     .accessibilityHidden(true)
@@ -234,6 +237,7 @@ struct DhikrCounterView: View {
                 : PanelText.string("Hedef \(target) · \(remaining) kaldı", arguments: [.integer(target), .integer(remaining)])
 
             ProgressView(value: progress)
+                .replayMasked()
                 .tint(atmosphere.accent)
             Text(dhikr.rounds > 0
                 ? PanelText.string("\(status) · \(dhikr.rounds) tur tamamlandı", arguments: [.text(status), .integer(dhikr.rounds)])
@@ -241,6 +245,7 @@ struct DhikrCounterView: View {
                 .font(VakitFont.rowTime)
                 .foregroundStyle(atmosphere.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .replayMasked()
         } else {
             Text(PanelText.string("Hedefsiz sayım"))
                 .font(VakitFont.rowTime)

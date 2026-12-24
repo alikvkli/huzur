@@ -29,6 +29,7 @@ struct ReligiousDaysView: View {
         }
         .foregroundStyle(atmosphere.ink)
         .atmosphereBackground(atmosphere)
+        .replayScreen("/religious-days")
     }
 
     private func calendarList(_ calendar: ReligiousDaysCalendar, feed: GreetingFeed?) -> some View {

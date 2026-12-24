@@ -115,6 +115,7 @@ struct ImsakiyeView: View {
                 .accessibilityIdentifier("imsakiye.share")
             }
         }
+        .replayScreen("/imsakiye")
     }
 
     // MARK: Satırlar
@@ -270,6 +271,7 @@ struct ImsakiyeView: View {
             Text(verbatim: [model.settings.method.shortName, model.settings.location?.name]
                 .compactMap { $0 }
                 .joined(separator: " · "))
+                .replayMasked()
             if period.isEstimated {
                 Text(PanelText.string("Tarihler tahminidir"))
             }

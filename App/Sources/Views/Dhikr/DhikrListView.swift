@@ -64,6 +64,7 @@ struct DhikrListView: View {
         .sheet(item: $editingDhikr) { dhikr in
             NavigationStack { DhikrEditView(model: model, atmosphere: atmosphere, dhikr: dhikr) }
         }
+        .replayScreen("/dhikr/list")
     }
 
     private func row(_ dhikr: Dhikr) -> some View {
@@ -83,6 +84,7 @@ struct DhikrListView: View {
                 Text(dhikr.name)
                     .foregroundStyle(atmosphere.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .replayMasked()
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 HStack {
                     if selected {
@@ -93,6 +95,7 @@ struct DhikrListView: View {
                     Text(dhikr.target?.formatted() ?? PanelText.string("Hedefsiz"))
                         .font(VakitFont.rowTime)
                         .foregroundStyle(atmosphere.inkSecondary)
+                        .replayMasked()
                 }
                 .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
             }

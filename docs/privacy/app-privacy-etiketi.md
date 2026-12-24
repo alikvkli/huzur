@@ -3,17 +3,19 @@
 Kaynak: RC-FR-070, `docs/platform/contract.md` §4 ve §7.6. App Store Connect → App Privacy formunu doldururken bu yanıtları kullanın.
 
 ## Veri toplanıyor mu?
-**Evet.** Anonim kullanım istatistiği varsayılan olarak açıktır ve Ayarlar'dan kapatılabilir.
+**Evet.** Anonim kullanım istatistiği ve ekran kaydı (spec 018) varsayılan olarak açıktır; ikisi de Ayarlar'dan kapatılabilir.
 
 ## Toplanan veri türleri
 | Kategori | Tür | Kullanıcıya bağlı mı | İzleme | Amaç |
 |---|---|---|---|---|
 | Usage Data | Product Interaction | Hayır (Data Not Linked to You) | Hayır | Analytics |
+| Usage Data | Other Usage Data (ekran kaydı) | Hayır (Data Not Linked to You) | Hayır | Analytics |
+| Diagnostics | Performance Data (kare hızı) | Hayır (Data Not Linked to You) | Hayır | Analytics |
 
 Başka hiçbir tür işaretlenmez. Özellikle:
 - **Location**: toplanmıyor. Konum yalnızca cihazda işlenir; Apple'ın tanımına göre cihazdan çıkmayan veri "toplanan" sayılmaz.
 - **Identifiers** (User ID / Device ID): yok.
-- **Diagnostics** (çökme, performans): yok. Uygulama içinde çökme raporlama SDK'sı yok.
+- **Crash Data**: yok. Uygulama içinde çökme raporlama SDK'sı yok.
 - **Contact Info, Health, Financial, Contacts, User Content, Browsing/Search History, Purchases, Sensitive Info**: yok.
 
 ## İzleme (Tracking)
@@ -21,7 +23,7 @@ Başka hiçbir tür işaretlenmez. Özellikle:
 
 ## Privacy Manifest (`PrivacyInfo.xcprivacy`) ile tutarlılık
 - `NSPrivacyTracking = false`, `NSPrivacyTrackingDomains` boş.
-- `NSPrivacyCollectedDataTypes`: `NSPrivacyCollectedDataTypeProductInteraction`, linked=false, tracking=false, purpose=`NSPrivacyCollectedDataTypePurposeAnalytics`.
+- `NSPrivacyCollectedDataTypes`: `NSPrivacyCollectedDataTypeProductInteraction`, `NSPrivacyCollectedDataTypeOtherUsageData`, `NSPrivacyCollectedDataTypePerformanceData`; hepsinde linked=false, tracking=false, purpose=`NSPrivacyCollectedDataTypePurposeAnalytics`.
 
 ## Gizlilik politikası adresi
 https://app.huzur.cloudkit.com.tr/gizlilik/ — kaynak `site/public/gizlilik/index.html` (Dokploy servisi: `site`). Metin değişirse `docs/privacy/gizlilik-politikasi.md` ile birlikte güncellenir.

@@ -46,6 +46,8 @@ public final class AppModel {
     public private(set) var remote: EffectiveRemoteConfig
     /// Ayarlar'daki "Anonim kullanım istatistiği" anahtarı (RC-FR-054).
     public private(set) var metricsEnabled: Bool
+    /// "Ekran kaydı" anahtarı (spec 018).
+    private(set) var sessionReplayEnabled: Bool
     /// Kapatılan duyuru kimlikleri (RC-FR-035).
     public private(set) var dismissedAnnouncementIDs: Set<String>
     /// Kapatılan güncelleme notunun sürüm eşiği (RC-FR-031).
@@ -104,6 +106,7 @@ public final class AppModel {
         #endif
         PanelText.update(remote.remoteCopy)
         self.metricsEnabled = AppRemote.metricsEnabled
+        self.sessionReplayEnabled = SessionRecording.isEnabled
         self.dismissedAnnouncementIDs = RemoteDismissals.announcementIDs
         self.dismissedUpdateNoteVersion = RemoteDismissals.updateNoteVersion
         // Listeden seçilmiş eski şehir kaydına plaka kodu ekle; önbellekte düzeltme varsa uygula (RC-FR-036).
@@ -551,6 +554,9 @@ public final class AppModel {
         guard enabled != metricsEnabled else { return }
         metricsEnabled = enabled
         AppRemote.metricsEnabled = enabled
+        // Kayıt için ayrı seçim yapılmadıysa bu ayarı izler.
+        sessionReplayEnabled = SessionRecording.isEnabled
+        SessionRecording.refresh()
         Task {
             if enabled {
                 await refreshStateMetrics()
@@ -559,6 +565,11 @@ public final class AppModel {
                 await AppRemote.sync.clearMetrics()
             }
         }
+    }
+
+    func setSessionReplayEnabled(_ enabled: Bool) {
+        sessionReplayEnabled = enabled
+        SessionRecording.isEnabled = enabled
     }
 
     /// Olay sayacı. `API_BASE_URL` boşsa, ayar ya da `flags.metrics` kapalıysa sayılmaz.

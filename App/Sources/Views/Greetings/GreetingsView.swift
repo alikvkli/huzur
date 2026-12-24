@@ -223,6 +223,7 @@ struct GreetingsView: View {
             if connection.isOnline { await prefetch() }
         }
         .modifier(GreetingActionPresentation(actions: actions))
+        .replayScreen("/greetings")
     }
 
     private func pages(bottomInset: CGFloat) -> some View {

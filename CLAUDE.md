@@ -19,7 +19,8 @@ xcodegen generate && xcodebuild -project Vakit.xcodeproj -scheme Vakit -destinat
 ```
 
 ## Kurallar
-- Reklam/analitik SDK yok, konum cihazdan çıkmaz (Anayasa I). Ağ yalnızca docs/platform/contract.md kapsamında (imzalı paket + anonim metrik).
+- Session Replay (spec 018) dışında reklam/analitik SDK yok, konum cihazdan çıkmaz (Anayasa I). Ağ yalnızca docs/platform/contract.md kapsamında (imzalı paket + anonim metrik + oturum kaydı).
+- Şehir, namaz, kaza ya da zikir verisi yazan her yeni SwiftUI öğesi `.replayMasked()` alır.
 - `VakitKit` public API'si değişirse App ve Widgets derlemesi de doğrulanır.
 - Dini içerik `reviewed: true` olmadan yayına girmez.
 

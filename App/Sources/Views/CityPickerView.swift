@@ -30,6 +30,7 @@ struct CityPickerView: View {
                     }
                 } else if filteredCities.isEmpty {
                     ContentUnavailableView.search(text: searchText)
+                        .replayMasked()
                 } else {
                     Section(PanelText.string("Sonuçlar")) {
                         ForEach(filteredCities) { city in
@@ -55,6 +56,7 @@ struct CityPickerView: View {
                 }
             }
         }
+        .replayScreen("/city-picker")
     }
 
     private func cityRow(_ city: TurkishCity) -> some View {
@@ -84,6 +86,7 @@ struct CityPickerView: View {
             }
             .padding(.vertical, 4)
             .contentShape(Rectangle())
+            .replayMasked()
         }
         // Liste satırları vurgu rengini (yeşil) almasın; metin her zaman birincil renkte kalır.
         .buttonStyle(.plain)

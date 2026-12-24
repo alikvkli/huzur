@@ -98,6 +98,7 @@ struct QiblaView: View {
             }
             .environment(\.colorScheme, systemColorScheme)
         }
+        .replayScreen("/qibla")
     }
 
     private func refreshDeviceCoordinates() {
@@ -187,6 +188,7 @@ struct QiblaView: View {
             Text(source.caption)
                 .font(.footnote)
                 .foregroundStyle(atmosphere.inkSecondary)
+                .replayMasked()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("qibla.nearKaaba")
@@ -201,11 +203,13 @@ struct QiblaView: View {
                 .accessibilityHidden(true)
 
             headline(PanelText.string("Kıble: \(degrees)°", arguments: [.integer(degrees)]), color: atmosphere.ink)
+                .replayMasked()
                 .padding(.top, 20)
 
             VStack(spacing: 6) {
                 Text(PanelText.string("Kuzeyden saat yönünde · \(caption)", arguments: [.text(caption)]))
                     .accessibilityIdentifier("qibla.angle")
+                    .replayMasked()
                 Text(PanelText.string("Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz."))
                     .padding(.top, 8)
             }
@@ -245,6 +249,7 @@ struct QiblaView: View {
             VStack(spacing: 6) {
                 Text(PanelText.string("Kıble: \(degrees)° · \(caption)", arguments: [.integer(degrees), .text(caption)]))
                     .accessibilityIdentifier("qibla.angle")
+                    .replayMasked()
                 if compass.isMagnetic {
                     Text(PanelText.string("Manyetik kuzeye göre"))
                 }

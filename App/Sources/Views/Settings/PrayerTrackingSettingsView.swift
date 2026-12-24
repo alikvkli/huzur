@@ -36,5 +36,6 @@ struct PrayerTrackingSettingsView: View {
         } message: {
             Text(PanelText.string("Namaz işaretleri ve kaza sayıları silinecek."))
         }
+        .replayScreen("/settings/prayer-tracking")
     }
 }
