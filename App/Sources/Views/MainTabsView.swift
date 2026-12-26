@@ -9,6 +9,7 @@ struct MainTabsView: View {
     let model: AppModel
     @Binding var selectedTab: MainTab
     @Binding var showingReligiousDays: Bool
+    @Binding var showingFasting: Bool
 
     @State private var tour = FeatureTour()
 
@@ -46,13 +47,16 @@ struct MainTabsView: View {
         .onAppear {
             guard model.showFeatureTour else { return }
             model.showFeatureTour = false
-            guard selectedTab == .times, !showingReligiousDays else { return }
+            guard selectedTab == .times, !showingReligiousDays, !showingFasting else { return }
             tour.start(model: model)
         }
         .onChange(of: selectedTab) { _, tab in
             if let step = tour.current, tab != step.tab { tour.advance(skip: true) }
         }
         .onChange(of: showingReligiousDays) { _, showing in
+            if showing { tour.advance(skip: true) }
+        }
+        .onChange(of: showingFasting) { _, showing in
             if showing { tour.advance(skip: true) }
         }
         .onChange(of: selectedTab != visibleSelection, initial: true) { _, selectionIsHidden in
@@ -68,7 +72,8 @@ struct MainTabsView: View {
                 HomeView(
                     model: model,
                     isSelected: visibleSelection == .times,
-                    showingReligiousDays: $showingReligiousDays
+                    showingReligiousDays: $showingReligiousDays,
+                    showingFasting: $showingFasting
                 ) { category in
                     model.pendingGreetingCategory = category
                     selectedTab = .greetings

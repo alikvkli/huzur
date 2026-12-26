@@ -21,7 +21,7 @@ public enum BackgroundRefresh {
         }
     }
 
-    public static func scheduleNext(now: Date = .now) {
+    public static func scheduleNext(now: Date = AppClock.now) {
         let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
         request.earliestBeginDate = now.addingTimeInterval(refreshInterval)
         try? BGTaskScheduler.shared.submit(request)
@@ -47,7 +47,7 @@ public enum BackgroundRefresh {
     ///
     /// Sıra (RC-FR-060, 061): önce bildirim yeniden planı (ağsız, her zaman tamamlanır), sonra uzak tur ve metrik.
     /// Görevin süresi dolarsa çağıran `Task` iptal edilir; bu, süren uzak turu iptal eder, plan etkilenmez.
-    public static func performHeadlessRefresh(now: Date = .now) async {
+    public static func performHeadlessRefresh(now: Date = AppClock.now) async {
         await planLocally(now: now)
 
         guard !Task.isCancelled else { return }
@@ -82,7 +82,13 @@ public enum BackgroundRefresh {
             copy: remote.ramadanCopy,
             kerahat: remote.flags.kerahat ? remote.kerahatCalculator : nil,
             religiousDays: remote.religiousDaysCalendar(at: now),
-            religiousDaysCopy: remote.religiousDaysCopy
+            religiousDaysCopy: remote.religiousDaysCopy,
+            personalReminders: remote.personalReminders(
+                fasting: FastingStore().load(),
+                settings: settings,
+                now: now,
+                timeZone: timeZone
+            )
         )
         _ = await NotificationScheduler.shared.apply(
             plan: planned,

@@ -389,7 +389,7 @@ struct FastingTests {
         #expect(reminder.kind == .fasting)
         #expect(reminder.fireDate == exactFire)
         #expect(reminder.title == "Ramazan'a 30 gün kaldı")
-        #expect(reminder.body == "Oruç takibine göz atmak ister misin?")
+        #expect(reminder.body == "Oruç takibine göz atmak ister misiniz?")
         #expect(!reminder.title.contains("47") && !reminder.body.contains("47"))
         #expect(!reminder.title.localizedCaseInsensitiveContains("kaza"))
         #expect(!reminder.body.localizedCaseInsensitiveContains("kaza"))
