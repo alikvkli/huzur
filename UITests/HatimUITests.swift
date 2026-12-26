@@ -109,6 +109,33 @@ final class HatimUITests: XCTestCase {
         }
     }
 
+    /// Biri bitince ekran öteki hatme geçer; ikinci dokunuş ona yazılmaz ve bitirme geri alınabilir.
+    func testFinishingOneOfTwoLeavesTheOtherUntouched() throws {
+        let app = try launch("2027-02-19")
+        defer { app.terminate() }
+        openHatim(app)
+        tap("start", in: app)
+        let option = app.buttons["hatim.option.ramadan"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        option.tap()
+        tap("confirm", in: app)
+        tap("start", in: app)
+        tap("confirm", in: app)
+        tap("bulk", in: app)
+        tap("juz.30", in: app)
+        let count = app.staticTexts["hatim.count"]
+        XCTAssertEqual(count.label, "30 / 30")
+        app.swipeDown()
+        app.buttons["hatim.primary"].doubleTap()
+        let undo = app.buttons["hatim.undoFinish"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["hatim.primary"].label, "12. cüzü okudum")
+        XCTAssertEqual(count.label, "0 / 30")
+        undo.tap()
+        XCTAssertTrue(app.buttons["hatim.personal"].waitForExistence(timeout: 5))
+        XCTAssertEqual(count.label, "30 / 30")
+    }
+
     func testSettingsToggle() throws {
         let app = try launch("2027-01-09")
         defer { app.terminate() }

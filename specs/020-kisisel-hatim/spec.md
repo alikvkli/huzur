@@ -31,7 +31,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **HT-FR-010** Cüzler 1–30 ızgarasında gösterilir. Dokunmak okundu işaretini koyar ya da kaldırır. Sıra zorunlu değildir.
 - **HT-FR-011** "Toplu işaretle" eylemi "Hangi cüze kadar okudunuz?" diye sorar; dokunulan cüze kadar 1'den başlayarak hepsini işaretler. Seçim yapılmadan vazgeçilebilir. 30 cüz okunmuşken eylem görünmez. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
 - **HT-FR-012** 30 cüz işaretlenince "Hatim tamamlandı" ve "Hatmi bitir" görünür. Kullanıcı bitirene kadar işaret kaldırılabilir; hatim kendiliğinden kapanmaz.
-- **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir. Ekrandan ayrılana kadar "Geri al" ile bitirme geri alınabilir.
+- **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir. Ekrandan ayrılana kadar "Geri al" ile bitirme geri alınabilir; öteki hatim sürerken de böyledir. Hızlı ikinci dokunuş öteki hatme yazılmaz.
 - **HT-FR-014** Yarım hatim silinebilir (onaylı); geçmişe yazılmaz. Geçmişten kayıt silinebilir.
 - **HT-FR-015** Izgaranın üstündeki ana düğme tek dokunuşla bir cüz işaretler ("12. cüzü okudum"). Mukabelede bugünün okunmamış ilk cüzünü, kişisel hatimde okunmamış en küçük cüzü seçer. Mukabelede bugünün cüzleri bitmişse düğmenin yerinde "12. cüz okundu" bilgisi durur ve ızgara yer değiştirmez; Ramazan sürmüyorsa düğme görünmez. 30 cüz okunmuşsa yerini "Hatmi bitir" alır.
 
