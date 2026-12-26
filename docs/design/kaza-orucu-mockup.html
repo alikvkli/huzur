@@ -94,7 +94,7 @@ function fasting(scr,o){
   function draw(){
     let h=back+`<h1>Oruç takibi</h1>`;
     if(!o.today)h+=`<div class="s">Kalan kaza orucu</div><div class="num"><strong>${s.debt}</strong><button class="a">Düzenle</button></div>
-      <div class="s">Bu yıl ${s.year} kaza orucu tuttun</div>
+      <div class="s">Bu yıl ${s.year} kaza orucu tuttunuz</div>
       <button class="main" data-a="one" ${s.debt?'':'disabled'}>1 kaza orucu tuttum</button>`;
     if(s.undo)h+='<div class="undo"><span>1 azaldı</span><button class="a" data-a="undo">Geri al</button></div>';
     if(o.today){
@@ -108,7 +108,7 @@ function fasting(scr,o){
         <div class="s" style="margin-bottom:8px">Önceki günler</div>`;
       for(let n=t-1;n>0;n--){const k=s.marks[n];
         h+=`<div class="day"><span>${n}</span><div>${dateOf(n)}<small>${wdOf(n)}${s.linked.has(n)?' · borca eklendi':''}</small></div><div><button class="mark ${k||'none'}" data-a="pick" data-n="${n}">${k?icon[k]+(k==='f'?'Tuttum':'Tutmadım'):'İşaretle'}</button>${k==='m'&&!s.linked.has(n)?`<button class="mini" data-a="ask" data-n="${n}">Borca ekle</button>`:''}</div></div>`}
-    } else h+=`<h2>Ramazan</h2><div class="line" style="margin-top:8px"><span>Başlangıç</span><span>8 Şubat Pazartesi</span></div><div class="line last"><span>Kalan</span><span>44 gün</span></div><p class="s" style="margin-top:10px">Ramazan'da tuttuğun günleri burada işaretleyebilirsin.</p>`;
+    } else h+=`<h2>Ramazan</h2><div class="line" style="margin-top:8px"><span>Başlangıç</span><span>8 Şubat Pazartesi</span></div><div class="line last"><span>Kalan</span><span>44 gün</span></div><p class="s" style="margin-top:10px">Ramazan'da tuttuğunuz günleri burada işaretleyebilirsiniz.</p>`;
     sc.innerHTML=h;
     scr.querySelector('.veil')?.remove();
     if(s.dlg){const n=s.dlg.n,v=document.createElement('div');v.className='veil';
@@ -134,10 +134,10 @@ phone('','14:20','Vakitler ekranı','Listenin altına tek satır eklenir. Sayı 
 
 const st=phone('settings','14:20','Ayarlar ve bildirim','Bildirimde borç sayısı ve “kaza” sözcüğü geçmez.');
 st.querySelector('.scroll').innerHTML=back+`<h1>Oruç takibi</h1>
- <div class="group"><div class="line"><span>Oruç takibi</span><button class="sw" role="switch" aria-checked="true" aria-label="Oruç takibi"></button></div></div><p class="s foot">Kapatınca kayıtların silinmez.</p>
- <div class="group"><div class="line"><span>Ramazan'dan önce hatırlat</span><button class="sw" role="switch" aria-checked="true" aria-label="Ramazan'dan önce hatırlat"></button></div></div><p class="s foot">Kaza borcun varsa Ramazan'a 30 gün kala tek bildirim gelir.</p>
- <div class="group"><button class="line" style="color:#c5221f">Oruç verisini sil</button></div><p class="s foot">Kayıtların yalnızca bu telefonda durur.</p>
- <div class="s" style="padding-left:16px">Bildirim</div><div class="notif"><b>Ramazan'a 30 gün kaldı</b>Oruç takibine göz atmak ister misin?</div>`;
+ <div class="group"><div class="line"><span>Oruç takibi</span><button class="sw" role="switch" aria-checked="true" aria-label="Oruç takibi"></button></div></div><p class="s foot">Kapatınca kayıtlarınız silinmez.</p>
+ <div class="group"><div class="line"><span>Ramazan'dan önce hatırlat</span><button class="sw" role="switch" aria-checked="true" aria-label="Ramazan'dan önce hatırlat"></button></div></div><p class="s foot">Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir.</p>
+ <div class="group"><button class="line" style="color:#c5221f">Oruç verisini sil</button></div><p class="s foot">Kayıtlarınız yalnızca bu telefonda durur.</p>
+ <div class="s" style="padding-left:16px">Bildirim</div><div class="notif"><b>Ramazan'a 30 gün kaldı</b>Oruç takibine göz atmak ister misiniz?</div>`;
 st.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')});
 </script>
 </body>

@@ -113,7 +113,7 @@ struct NotificationDeviceFreeTests {
             seenKinds.insert(item.kind)
             let expected: UNNotificationInterruptionLevel = switch item.kind {
             case .prayer, .sahur, .reminder, .fallback: .timeSensitive
-            case .kerahat, .ayet, .hadis, .religiousDay: .active
+            case .kerahat, .ayet, .hadis, .religiousDay, .fasting: .active
             }
             #expect(request.content.interruptionLevel == expected, "\(item.kind) beklenmeyen seviye")
             #expect(item.isTimeSensitive == (expected == .timeSensitive))

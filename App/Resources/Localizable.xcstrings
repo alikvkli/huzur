@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "%@ için kalan sayı 1 artar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining count will increase by 1 for %@."
+          }
+        }
+      }
+    },
     "%@ · %@" : {
 
     },
@@ -19,6 +29,16 @@
     },
     "%@ · %lld. gün" : {
       "extractionState" : "manual"
+    },
+    "%@ · borca eklendi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · added to make-up fasts"
+          }
+        }
+      }
     },
     "%@ · Kerahat vakti başladı." : {
       "extractionState" : "manual"
@@ -158,8 +178,54 @@
     "%lld vakit açık" : {
 
     },
+    "%lld. gün, %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld, %2$@, %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld. gün, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "0 ile 9999 arasında bir sayı girin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a number between 0 and 9999."
+          }
+        }
+      }
+    },
+    "1 azaldı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decreased by 1"
+          }
+        }
+      }
+    },
     "1 dakikadan az" : {
       "extractionState" : "manual"
+    },
+    "1 kaza orucu tuttum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed 1 make-up fast"
+          }
+        }
+      }
     },
     "7 gün" : {
 
@@ -247,6 +313,16 @@
     "Başla" : {
 
     },
+    "Başlangıç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts"
+          }
+        }
+      }
+    },
     "Bildirim" : {
 
     },
@@ -289,6 +365,16 @@
     "Bitti" : {
 
     },
+    "Borca ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to make-up fasts"
+          }
+        }
+      }
+    },
     "Bu akşam Kadir Gecesi" : {
       "extractionState" : "manual"
     },
@@ -320,6 +406,28 @@
     },
     "Bu kategoride henüz tebrik yok." : {
 
+    },
+    "Bu yıl %lld kaza orucu tuttunuz" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You completed %lld make-up fast this year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You completed %lld make-up fasts this year"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "bugün" : {
 
@@ -361,6 +469,126 @@
     },
     "Ekran kaydı" : {
 
+    },
+    "Geçen Ramazan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Ramadan"
+          }
+        }
+      }
+    },
+    "İşareti kaldır" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove mark"
+          }
+        }
+      }
+    },
+    "İşaretle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark"
+          }
+        }
+      }
+    },
+    "işaretlenmedi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not marked"
+          }
+        }
+      }
+    },
+    "Kalan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining"
+          }
+        }
+      }
+    },
+    "Kalan kaza orucu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining make-up fasts"
+          }
+        }
+      }
+    },
+    "Kapatınca kayıtlarınız silinmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turning this off keeps your records."
+          }
+        }
+      }
+    },
+    "Kayıtlarınız yalnızca bu telefonda durur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your records stay only on this iPhone."
+          }
+        }
+      }
+    },
+    "Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends a single notification 30 days before Ramadan if you have remaining make-up fasts."
+          }
+        }
+      }
+    },
+    "Kaza borcuna eklendi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to make-up fasts"
+          }
+        }
+      }
+    },
+    "Kaza borcuna eklensin mi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to make-up fasts?"
+          }
+        }
+      }
+    },
+    "Kaza orucu borcu ve Ramazan işaretleri silinecek." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your make-up fast count and Ramadan marks will be deleted."
+          }
+        }
+      }
     },
     "Konumunuz ve ibadet kayıtlarınız bu cihazda kalır." : {
 
@@ -919,6 +1147,67 @@
         }
       }
     },
+    "Önceki günler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous days"
+          }
+        }
+      }
+    },
+    "Oruç takibi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting tracker"
+          }
+        }
+      }
+    },
+    "Oruç takibi ekranı açıkken kayıt durur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording pauses while the fasting tracker screen is open."
+          }
+        }
+      }
+    },
+    "Oruç takibine göz atmak ister misiniz?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Would you like to check your fasting tracker?"
+          }
+        }
+      }
+    },
+    "Oruç verisi silinsin mi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete fasting data?"
+          }
+        }
+      }
+    },
+    "Oruç verisini sil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete fasting data"
+          }
+        }
+      }
+    },
     "Paylaş" : {
 
     },
@@ -948,6 +1237,37 @@
     },
     "Ramazan bayramınız mübarek olsun" : {
       "extractionState" : "manual"
+    },
+    "Ramazan'a 30 gün kaldı" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days until Ramadan"
+          }
+        }
+      }
+    },
+    "Ramazan'da tuttuğunuz günleri burada işaretleyebilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can mark your fasting days here during Ramadan."
+          }
+        }
+      }
+    },
+    "Ramazan'dan önce hatırlat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind before Ramadan"
+          }
+        }
+      }
     },
     "Ramazan'ın %lld. günü" : {
       "extractionState" : "manual"
@@ -1226,6 +1546,56 @@
     "Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar" : {
 
     },
+    "Tutmadım" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did not fast"
+          }
+        }
+      }
+    },
+    "tutmadım" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "did not fast"
+          }
+        }
+      }
+    },
+    "tutmadım, borca eklendi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "did not fast, added to make-up fasts"
+          }
+        }
+      }
+    },
+    "Tuttum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasted"
+          }
+        }
+      }
+    },
+    "tuttum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fasted"
+          }
+        }
+      }
+    },
     "Ümmü'l-Kurâ" : {
 
     },
@@ -1380,6 +1750,16 @@
     },
     "Zikri seçer" : {
 
+    },
+    "“Tuttum” iftar vaktinde açılır, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Fasted” unlocks at iftar, %@."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

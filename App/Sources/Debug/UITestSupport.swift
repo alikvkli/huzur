@@ -89,11 +89,13 @@ enum UITestSupport {
             groupDefaults.removeObject(forKey: settingsKey)
             groupDefaults.removeObject(forKey: SettingsStore.appearanceKey)
             groupDefaults.removeObject(forKey: TrackingStore.key)
+            groupDefaults.removeObject(forKey: FastingStore.key)
             groupDefaults.synchronize()
         }
         UserDefaults.standard.removeObject(forKey: settingsKey)
         UserDefaults.standard.removeObject(forKey: SettingsStore.appearanceKey)
         UserDefaults.standard.removeObject(forKey: TrackingStore.key)
+        UserDefaults.standard.removeObject(forKey: FastingStore.key)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
 
         if let cityName = injectedCityName, let city = remoteFixture?.cities?.items.first(where: { $0.name == cityName }) {

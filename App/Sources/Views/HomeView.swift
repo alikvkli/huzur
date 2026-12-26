@@ -6,6 +6,7 @@ struct HomeView: View {
     /// Vakitler sekmesi seçili mi; değilse gökyüzü animasyonu durur.
     let isSelected: Bool
     @Binding var showingReligiousDays: Bool
+    @Binding var showingFasting: Bool
     let openGreetings: (String) -> Void
 
     @Environment(FeatureTour.self) private var tour: FeatureTour?
@@ -28,7 +29,7 @@ struct HomeView: View {
     }
 
     private var isSkyVisible: Bool {
-        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites
+        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites && !showingReligiousDays && !showingFasting
     }
 
     private var atmosphere: Atmosphere {
@@ -120,6 +121,9 @@ struct HomeView: View {
             .toolbarColorScheme(effectiveColorScheme, for: .tabBar)
             .navigationDestination(isPresented: $showingReligiousDays) {
                 ReligiousDaysView(model: model, atmosphere: atmosphere, openGreetings: openGreetings)
+            }
+            .navigationDestination(isPresented: $showingFasting) {
+                FastingView(model: model)
             }
         }
         .environment(\.colorScheme, effectiveColorScheme)
@@ -379,7 +383,8 @@ struct HomeView: View {
                     .accessibilityHidden(true)
             }
 
-            if model.remote.flags.tracking && model.tracking.enabled {
+            let showsPrayerTracking = model.remote.flags.tracking && model.tracking.enabled
+            if showsPrayerTracking {
                 NavigationLink {
                     PrayerTrackingView(model: model)
                 } label: {
@@ -387,6 +392,17 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 4)
+            }
+
+            if model.isFastingAvailable {
+                Button {
+                    showingFasting = true
+                } label: {
+                    PrayerTrackingLinkLabel(title: PanelText.string("Oruç takibi"), atmosphere: atmosphere)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, showsPrayerTracking ? 0 : 4)
+                .accessibilityIdentifier("home.fasting")
             }
         }
     }

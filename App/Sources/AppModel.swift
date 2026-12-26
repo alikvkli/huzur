@@ -14,6 +14,7 @@ public final class AppModel {
     }
     public private(set) var dhikr: DhikrState
     public private(set) var tracking: TrackingState
+    public private(set) var fasting: FastingState
     public private(set) var todayTimes: DayPrayerTimes?
     public private(set) var currentPrayer: (prayer: Prayer, date: Date)?
     public private(set) var nextPrayer: (prayer: Prayer, date: Date)?
@@ -62,6 +63,8 @@ public final class AppModel {
     @ObservationIgnored
     private let trackingStore: TrackingStore
     @ObservationIgnored
+    private let fastingStore: FastingStore
+    @ObservationIgnored
     private let dailyFavoritesStore: DailyFavoritesStore
     @ObservationIgnored
     private let scheduler: NotificationScheduler
@@ -86,12 +89,14 @@ public final class AppModel {
         locationService: LocationService? = nil,
         dhikrStore: DhikrStore = DhikrStore(),
         trackingStore: TrackingStore = TrackingStore(),
+        fastingStore: FastingStore = FastingStore(),
         dailyFavoritesStore: DailyFavoritesStore = DailyFavoritesStore()
     ) {
         self.store = store
         self.appearance = store.appearance
         self.dhikrStore = dhikrStore
         self.trackingStore = trackingStore
+        self.fastingStore = fastingStore
         self.dailyFavoritesStore = dailyFavoritesStore
         self.dailyFavorites = dailyFavoritesStore.load()
         self.scheduler = scheduler
@@ -132,6 +137,14 @@ public final class AppModel {
         let today = DayKey(date: now, timeZone: loaded.location?.timeZone ?? .current)
         self.tracking = trackingStore.load(today: today)
 
+        let storedFasting = fastingStore.load()
+        var initialFasting = storedFasting
+        initialFasting.prune(today: today, calendar: remote.ramadanMode(settings: loaded).calendar)
+        if initialFasting != storedFasting {
+            fastingStore.save(initialFasting)
+        }
+        self.fasting = initialFasting
+
         let locService = locationService ?? LocationService()
         locService.cities = remote.cities?.items ?? []
         locService.isLocationEnabled = remote.isReady
@@ -168,6 +181,9 @@ public final class AppModel {
 
     /// Ramazan özelliği uzaktan kapatılmadıysa `true` (RC-FR-030).
     public var isRamadanFeatureAvailable: Bool { remote.flags.ramadanMode }
+
+    /// Oruç takibi özelliği uzaktan ve kullanıcı ayarında açıksa `true` (KO-FR-001, 003).
+    public var isFastingAvailable: Bool { remote.flags.tracking && fasting.enabled }
 
     public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
@@ -257,6 +273,60 @@ public final class AppModel {
         tracking = trackingStore.deleteAll(today: today)
     }
 
+    private struct FastingReminderTrigger: Equatable {
+        let enabled: Bool
+        let reminderEnabled: Bool
+        let hasDebt: Bool
+
+        init(_ state: FastingState) {
+            enabled = state.enabled
+            reminderEnabled = state.reminderEnabled
+            hasDebt = state.ledger.remaining > 0
+        }
+    }
+
+    public func updateFasting(_ mutate: (inout FastingState) -> Void) {
+        let previousTrigger = FastingReminderTrigger(fasting)
+        var updated = fasting
+        mutate(&updated)
+        guard updated != fasting else { return }
+        fastingStore.save(updated)
+        fasting = updated
+        if FastingReminderTrigger(updated) != previousTrigger {
+            scheduleCoalescedReschedule()
+        }
+    }
+
+    @discardableResult
+    func markFast(_ mark: FastMark, on day: DayKey, now: Date = AppClock.now) -> Bool {
+        let timeZone = activeTimeZone
+        let maghrib = settings.safeSchedule()?.day(now)[.aksam]
+        guard remote.flags.tracking,
+              fasting.enabled,
+              FastingLog.canMark(mark, on: day, now: now, maghrib: maghrib, timeZone: timeZone)
+        else { return false }
+        updateFasting { $0.mark(mark, on: day) }
+        return true
+    }
+
+    func clearFastMark(on day: DayKey) {
+        guard remote.flags.tracking, fasting.enabled else { return }
+        updateFasting { $0.clearMark(on: day) }
+    }
+
+    @discardableResult
+    func addFastToDebt(_ day: DayKey) -> Bool {
+        guard remote.flags.tracking, fasting.enabled else { return false }
+        var added = false
+        updateFasting { added = $0.addToDebt(day) }
+        return added
+    }
+
+    public func deleteFastingData() {
+        fasting = fastingStore.deleteAll()
+        scheduleCoalescedReschedule()
+    }
+
     public func selectCity(_ city: TurkishCity) {
         let location = city.savedLocation
         updateSettings { settings in
@@ -335,8 +405,23 @@ public final class AppModel {
         let currentSettings = settings
         let currentRemote = remote
         let timeZone = activeTimeZone
+        let planned = plannedNotifications(now: now)
+        plannedNotificationsCount = planned.count
+
+        healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone, alarmPrayers: alarmPrayers)
+        WidgetCenter.shared.reloadAllTimelines()
+        await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse, remote: currentRemote)
+        BackgroundRefresh.scheduleNext(now: now)
+        rescheduleCount += 1
+    }
+
+    /// Mevcut ayar, uzak yapılandırma ve kişisel hatırlatmalarla bildirim planını üretir.
+    func plannedNotifications(now: Date = AppClock.now) -> [PlannedNotification] {
+        let currentSettings = settings
+        let currentRemote = remote
+        let timeZone = activeTimeZone
         let selector = DailyContentSelector(seed: currentSettings.contentSeed, timeZone: timeZone, remote: currentRemote)
-        let planned = NotificationPlanner().plan(
+        return NotificationPlanner().plan(
             now: now,
             settings: currentSettings,
             content: currentRemote.flags.dailyContent ? selector : nil,
@@ -345,15 +430,14 @@ public final class AppModel {
             copy: currentRemote.ramadanCopy,
             kerahat: currentRemote.flags.kerahat ? currentRemote.kerahatCalculator : nil,
             religiousDays: currentRemote.religiousDaysCalendar(at: now),
-            religiousDaysCopy: currentRemote.religiousDaysCopy
+            religiousDaysCopy: currentRemote.religiousDaysCopy,
+            personalReminders: currentRemote.personalReminders(
+                fasting: fasting,
+                settings: currentSettings,
+                now: now,
+                timeZone: timeZone
+            )
         )
-        plannedNotificationsCount = planned.count
-
-        healthSnapshot = await scheduler.apply(plan: planned, timeZone: timeZone, alarmPrayers: alarmPrayers)
-        WidgetCenter.shared.reloadAllTimelines()
-        await LiveActivityController.shared.sync(settings: currentSettings, now: now, verse: todayVerse, remote: currentRemote)
-        BackgroundRefresh.scheduleNext(now: now)
-        rescheduleCount += 1
     }
 
     func retryBootstrap() {
@@ -588,5 +672,27 @@ public final class AppModel {
 
         let widgets = (try? await WidgetCenter.shared.currentConfigurations()) ?? []
         await AppRemote.sync.setState(.widgetInstalled, !widgets.isEmpty, enabled: enabled)
+    }
+}
+
+extension EffectiveRemoteConfig {
+    /// Ön plan ve arka plan yeniden planlamalarının paylaştığı kişisel hatırlatma üreticisi (KO-FR-003, 030).
+    func personalReminders(
+        fasting: FastingState,
+        settings: UserSettings,
+        now: Date,
+        timeZone: TimeZone
+    ) -> [PersonalReminder] {
+        guard flags.tracking else { return [] }
+        var reminders: [PersonalReminder] = []
+        if let fastingReminder = FastingReminder.make(
+            state: fasting,
+            now: now,
+            calendar: ramadanMode(settings: settings).calendar,
+            timeZone: timeZone
+        ) {
+            reminders.append(fastingReminder)
+        }
+        return reminders
     }
 }

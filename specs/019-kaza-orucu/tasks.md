@@ -15,15 +15,15 @@
 
 ## Faz B: Uygulama
 - [x] KO-T20 [T] `SessionRecording` askıya alma ve `.replaySuspended()`: KO-NFR-002, AC-9
-- [ ] KO-T21 `AppModel` durumu ve bütün plan çağrıları: KO-FR-001, 003, 030
-- [ ] KO-T22 [P] `FastingView`: KO-FR-010…013, 020…027, 032
-- [ ] KO-T23 [P] Ayarlar ekranı, ana ekran ve ayar satırları: KO-FR-001…003, 030
-- [ ] KO-T24 Bildirim kategorisi ve bildirimden ekran açma: KO-FR-030, 031
-- [ ] KO-T25 Metinler: String Catalog (TR, EN), `seed/copy.json`, test paketi: KO-NFR-005
-- [ ] KO-T26 Gizlilik politikası, `site`, App Store metni, Ekran kaydı metni, spec 018 FR-003: KO-NFR-002
+- [x] KO-T21 `AppModel` durumu ve bütün plan çağrıları: KO-FR-001, 003, 030
+- [x] KO-T22 [P] `FastingView`: KO-FR-010…013, 020…027, 032
+- [x] KO-T23 [P] Ayarlar ekranı, ana ekran ve ayar satırları: KO-FR-001…003, 030
+- [x] KO-T24 Bildirim kategorisi ve bildirimden ekran açma: KO-FR-030, 031
+- [x] KO-T25 Metinler: String Catalog (TR, EN), `seed/copy.json`, test paketi: KO-NFR-005
+- [x] KO-T26 Gizlilik politikası, `site`, App Store metni, Ekran kaydı metni, spec 018 FR-003: KO-NFR-002
 
 ## Faz C: Doğrulama
-- [ ] KO-T40 `swift test`, App + Widgets `xcodebuild`
-- [ ] KO-T41 [T] UI testi: tarih enjeksiyonuyla işaretleme, borca ekleme, ayrı aç/kapa: AC-1, AC-3, AC-4
+- [x] KO-T40 `swift test`, App + Widgets `xcodebuild`
+- [x] KO-T41 [T] UI testi: tarih enjeksiyonuyla işaretleme, borca ekleme, ayrı aç/kapa: AC-1, AC-3, AC-4
 - [ ] KO-T42 Erişilebilirlik: VoiceOver, AX5, koyu mod: KO-NFR-004
-- [ ] KO-T43 Gizlilik taraması: ağ, metrik, log ve izin eklenmemiş: KO-NFR-001
+- [x] KO-T43 Gizlilik taraması: ağ, metrik, log ve izin eklenmemiş: KO-NFR-001

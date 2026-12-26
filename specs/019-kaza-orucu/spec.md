@@ -44,7 +44,7 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 
 ### Hatırlatma
 - **KO-FR-030** "Ramazan'dan önce hatırlat" anahtarı varsayılan kapalıdır. Açıksa ve borç 0'dan büyükse, sıradaki Ramazan'ın başlangıcından 30 gün önce yerel saatle 10.00'da tek bildirim kurulur.
-- **KO-FR-031** Bildirim kilit ekranında görünebileceği için borç sayısını ve "kaza" sözcüğünü içermez. Metin: "Ramazan'a 30 gün kaldı" / "Oruç takibine göz atmak ister misin?"
+- **KO-FR-031** Bildirim kilit ekranında görünebileceği için borç sayısını ve "kaza" sözcüğünü içermez. Metin: "Ramazan'a 30 gün kaldı" / "Oruç takibine göz atmak ister misiniz?"
 - **KO-FR-032** O an geçmişse o yıl bildirim kurulmaz. Oruç ekranı Ramazan'a kalan günü her durumda yazar.
 - **KO-FR-033** Hatırlatma 64 sınırı içinde en fazla 1 yer kullanır. Vakit, sahur, ön hatırlatma, kerahat, dini gün ve yedek bildirimlerinden yer almaz; gerekirse ayet/hadisten alır, yer yoksa kurulmaz.
 

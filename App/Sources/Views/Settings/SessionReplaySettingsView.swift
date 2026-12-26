@@ -17,7 +17,10 @@ struct SessionReplaySettingsView: View {
                 )
                 .accessibilityIdentifier("settings.sessionReplay")
             } footer: {
-                Text(PanelText.string("Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Şehriniz, namaz, kaza ve zikir kayıtlarınız görüntüde kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir."))
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(PanelText.string("Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Şehriniz, namaz, kaza ve zikir kayıtlarınız görüntüde kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir."))
+                    Text(PanelText.string("Oruç takibi ekranı açıkken kayıt durur."))
+                }
             }
         }
         .navigationTitle(PanelText.string("Ekran kaydı"))

@@ -29,7 +29,7 @@ public enum FastingReminder: Sendable {
             kind: .fasting,
             fireDate: fireDate,
             title: PanelText.string("Ramazan'a 30 gün kaldı"),
-            body: PanelText.string("Oruç takibine göz atmak ister misin?")
+            body: PanelText.string("Oruç takibine göz atmak ister misiniz?")
         )
     }
 }
