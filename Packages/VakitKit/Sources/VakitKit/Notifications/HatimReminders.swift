@@ -16,9 +16,9 @@ public enum HatimReminders: Sendable {
             return PersonalReminder(
                 id: (last ? "hatim-last-" : "hatim-daily-") + day.description,
                 kind: .hatim, fireDate: fire,
-                title: last ? PanelText.string("Hatminin son günü") : PanelText.string("Bugünkü okuman"),
-                body: last ? PanelText.string("Kalan cüzlerine bakmak ister misin?")
-                           : PanelText.string("Hatmine kaldığın yerden devam edebilirsin.")
+                title: last ? PanelText.string("Hatminizin son günü") : PanelText.string("Bugünkü okumanız"),
+                body: last ? PanelText.string("Kalan cüzlerinize bakmak ister misiniz?")
+                           : PanelText.string("Hatminize kaldığınız yerden devam edebilirsiniz.")
             )
         }
 

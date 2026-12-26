@@ -29,7 +29,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 
 ### Cüz işaretleme
 - **HT-FR-010** Cüzler 1–30 ızgarasında gösterilir. Dokunmak okundu işaretini koyar ya da kaldırır. Sıra zorunlu değildir.
-- **HT-FR-011** "Toplu işaretle" eylemi "Hangi cüze kadar okudun?" diye sorar; dokunulan cüze kadar 1'den başlayarak hepsini işaretler. Seçim yapılmadan vazgeçilebilir. 30 cüz okunmuşken eylem görünmez. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
+- **HT-FR-011** "Toplu işaretle" eylemi "Hangi cüze kadar okudunuz?" diye sorar; dokunulan cüze kadar 1'den başlayarak hepsini işaretler. Seçim yapılmadan vazgeçilebilir. 30 cüz okunmuşken eylem görünmez. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
 - **HT-FR-012** 30 cüz işaretlenince "Hatim tamamlandı" ve "Hatmi bitir" görünür. Kullanıcı bitirene kadar işaret kaldırılabilir; hatim kendiliğinden kapanmaz.
 - **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir.
 - **HT-FR-014** Yarım hatim silinebilir (onaylı); geçmişe yazılmaz. Geçmişten kayıt silinebilir.
@@ -48,7 +48,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **HT-FR-030** "Okuma hatırlatması" anahtarı varsayılan kapalıdır; açılınca saat seçilir (varsayılan 21.00). Bütün süren hatimler için ortaktır ve günde en fazla bir bildirim gelir.
 - **HT-FR-031** Bugünden başlayarak en fazla 3 gün kurulur ve plan her yenilendiğinde uzar. Uygulama uzun süre açılmazsa hatırlatma kendiliğinden susar.
 - **HT-FR-032** Hedefi o gün için tamamlanmış ve süresi dolmuş hatimler bildirim üretmez. Süresiz hatim, bitene kadar her gün sayılır. Mukabele başlamadan bildirim gelmez.
-- **HT-FR-033** Süreli hatmin son gününde bildirim "Hatminin son günü" başlığını taşır. Bildirim, hatim başladığı anda kurulur; HT-FR-031'deki 3 gün sınırına girmez ve hatim başına 1 yer kullanır. Aynı günün günlük bildirimi kurulmaz.
+- **HT-FR-033** Süreli hatmin son gününde bildirim "Hatminizin son günü" başlığını taşır. Bildirim, hatim başladığı anda kurulur; HT-FR-031'deki 3 gün sınırına girmez ve hatim başına 1 yer kullanır. Aynı günün günlük bildirimi kurulmaz.
 - **HT-FR-034** Bildirimler hatim adını ve cüz sayısını içermez. Aynı güne iki son gün denk gelirse tek bildirim kurulur.
 - **HT-FR-035** Hatim en fazla 5 yer kullanır. Vakit, sahur, ön hatırlatma, kerahat, dini gün, oruç ve yedek bildirimlerinden yer almaz; gerekirse ayet/hadisten alır. Yer yetmezse önce günlük, sonra son gün bildirimi düşer.
 
