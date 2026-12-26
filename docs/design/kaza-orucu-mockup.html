@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaza orucu taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--foreground,#1c1c1e);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;border-radius:6px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:32px 16px;justify-items:center}
+figure{width:100%;max-width:346px}
+figcaption{font-size:13px;margin-top:10px;padding:0 8px;color:var(--muted-foreground,#6b6b70)}
+figcaption b{color:var(--foreground,#1c1c1e);font-weight:600;display:block}
+.phone{height:716px;border-radius:48px;background:#111;padding:8px}
+.screen{--top:#EEF2F0;--bottom:#D9E4E2;--ink:#1D2A2A;--ink2:rgba(29,42,42,.68);--sep:rgba(29,42,42,.16);--accent-ink:#1F6B5C;--on:#fff;--panel:#fbfdfc;
+ position:relative;height:100%;border-radius:40px;overflow:hidden;background:linear-gradient(var(--top),var(--bottom));color:var(--ink);font-size:17px;line-height:1.3}
+.night{--top:#0E1424;--bottom:#1C2540;--ink:#E9ECF4;--ink2:rgba(233,236,244,.7);--sep:rgba(233,236,244,.18);--accent-ink:#9FB4E8;--on:#1A1A1A;--panel:#2a3350}
+.settings{--top:#f2f2f7;--bottom:#f2f2f7;--ink:#1c1c1e;--ink2:#6b6b70;--sep:#dcdce0}
+.status{position:absolute;inset:0 0 auto;height:48px;display:flex;justify-content:space-between;align-items:center;padding:2px 28px 0;font-weight:600;font-size:15px;z-index:3}
+.status::after{content:"";width:22px;height:11px;border-radius:3px;border:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) 1px 50%/13px 6px no-repeat}
+.status::before{content:"";position:absolute;left:50%;top:9px;width:100px;height:29px;margin-left:-50px;border-radius:16px;background:#000}
+.scroll{position:absolute;inset:48px 0 0;overflow-y:auto;scrollbar-width:none;padding:6px 22px 36px}
+.scroll::-webkit-scrollbar{display:none}
+.back{display:flex;align-items:center;height:40px;color:var(--accent-ink);width:44px}
+.back svg,.chev{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.back svg{width:20px;height:20px}.chev{width:12px;height:12px;color:var(--ink2);flex:none}
+h1{font-size:32px;line-height:38px;font-weight:700;margin-bottom:16px}
+h2{font-size:20px;font-weight:600;margin-top:30px}
+.s{font-size:13px;color:var(--ink2)}
+.num{display:flex;align-items:baseline;justify-content:space-between}
+.num strong{font-size:52px;line-height:1.1;font-weight:300;font-variant-numeric:tabular-nums}
+.a{color:var(--accent-ink);min-height:44px;font-weight:500}
+.main{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--accent-ink);color:var(--on);font-weight:600;text-align:center;margin:14px 0 8px}
+.main:disabled{opacity:.35}
+.undo{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--ink2)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:.5px solid var(--sep);width:100%;font-variant-numeric:tabular-nums}
+.line.last{border-bottom:.5px solid var(--sep)}
+.line.past{color:var(--ink2)} .line.cur{font-weight:600}
+.today{padding:12px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.two button{min-height:46px;border-radius:23px;border:1.5px solid var(--accent-ink);color:var(--accent-ink);text-align:center;font-weight:600}
+.two button[aria-pressed=true]{background:var(--accent-ink);color:var(--on)}
+.two button:disabled{border-color:var(--sep);color:var(--ink2);font-weight:400}
+.day{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;min-height:54px;border-top:.5px solid var(--sep);font-variant-numeric:tabular-nums}
+.day>span:first-child{color:var(--ink2)}
+.day small{display:block;font-size:13px;color:var(--ink2)}
+.mark{min-height:44px;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mark.none{color:var(--accent-ink)}
+.mini{font-size:13px;color:var(--accent-ink);font-weight:500;min-height:28px;display:block}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;z-index:9;padding:26px}
+.dlg{background:var(--panel);border-radius:28px;padding:22px 18px 16px;width:100%}
+.dlg h3{font-size:18px;font-weight:600}.dlg p{font-size:15px;color:var(--ink2);margin:5px 0 16px}
+.dlg button{display:block;width:100%;min-height:48px;border-radius:24px;text-align:center;font-weight:600;color:var(--accent-ink);margin-top:8px;background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+.dlg button.p{background:var(--accent-ink);color:var(--on)}
+.dlg button.q{background:none;font-weight:400}
+.clock{font-size:64px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.group{background:#fff;border-radius:24px;padding:0 16px;margin-bottom:8px}
+.group .line:first-child{border-top:0}.group .line{padding:9px 0}
+.foot{padding:0 16px 22px}
+.sw{width:50px;height:30px;border-radius:15px;background:#d1d1d6;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff}
+.sw[aria-checked=true]{background:#12602F}.sw[aria-checked=true]::after{left:22px}
+.notif{background:#fff;border-radius:22px;padding:13px 16px;margin-top:6px;font-size:15px}
+.notif b{display:block}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+const back='<button class="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
+const chev='<svg class="chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3"/></svg>';
+const icon={f:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7 5.3-5.8"/></svg>',m:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/></svg>'};
+const wd=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const dateOf=n=>`${n+7} Şubat`, wdOf=n=>wd[(n-1)%7];
+function phone(cls,time,title,cap){
+  const f=document.createElement('figure');
+  f.innerHTML=`<div class="phone"><div class="screen ${cls}"><div class="status"><span>${time}</span></div><div class="scroll"></div></div></div><figcaption><b>${title}</b>${cap}</figcaption>`;
+  stage.append(f);return f.querySelector('.screen');
+}
+function fasting(scr,o){
+  const s={debt:o.debt,year:o.year,undo:false,marks:{...o.marks},linked:new Set(o.linked||[]),dlg:o.dlg||null};
+  const set=(n,m)=>{ if(s.linked.has(n)&&m!=='m'){s.linked.delete(n);s.debt=Math.max(0,s.debt-1)}
+    if(m)s.marks[n]=m;else delete s.marks[n];
+    s.dlg=m==='m'&&!s.linked.has(n)?{t:'debt',n}:null };
+  const act={
+    one(){s.debt--;s.year++;s.undo=true}, undo(){s.debt++;s.year--;s.undo=false},
+    pick(n){s.dlg={t:'pick',n}}, f(n){set(n,'f')}, m(n){set(n,'m')}, clear(n){set(n,null)},
+    ask(n){s.dlg={t:'debt',n}}, add(n){s.linked.add(n);s.debt++;s.dlg=null}, close(){s.dlg=null}};
+  const sc=scr.querySelector('.scroll');
+  function draw(){
+    let h=back+`<h1>Oruç takibi</h1>`;
+    if(!o.today)h+=`<div class="s">Kalan kaza orucu</div><div class="num"><strong>${s.debt}</strong><button class="a">Düzenle</button></div>
+      <div class="s">Bu yıl ${s.year} kaza orucu tuttun</div>
+      <button class="main" data-a="one" ${s.debt?'':'disabled'}>1 kaza orucu tuttum</button>`;
+    if(s.undo)h+='<div class="undo"><span>1 azaldı</span><button class="a" data-a="undo">Geri al</button></div>';
+    if(o.today){
+      const t=o.today,m=s.marks[t];
+      h+=`<h2 style="margin-top:0">Ramazan'ın ${t}. günü</h2><div class="today"><div class="s">Bugün, ${dateOf(t)} ${wdOf(t)}</div><div class="two">
+        <button data-a="f" data-n="${t}" aria-pressed="${m==='f'}" ${o.iftar?'':'disabled'}>Tuttum</button>
+        <button data-a="m" data-n="${t}" aria-pressed="${m==='m'}">Tutmadım</button></div>
+        ${o.iftar?'':`<div class="s" style="margin-top:8px">“Tuttum” iftar vaktinde açılır, 18.49.</div>`}
+        ${s.linked.has(t)?'<div class="s" style="margin-top:8px">Kaza borcuna eklendi</div>':m==='m'?`<button class="mini" style="margin-top:8px" data-a="ask" data-n="${t}">Borca ekle</button>`:''}</div>
+        <div class="line last" style="margin:4px 0 26px"><span>Kalan kaza orucu</span><span style="display:flex;align-items:center;gap:16px"><b style="font-weight:600">${s.debt}</b><button class="a">Düzenle</button></span></div>
+        <div class="s" style="margin-bottom:8px">Önceki günler</div>`;
+      for(let n=t-1;n>0;n--){const k=s.marks[n];
+        h+=`<div class="day"><span>${n}</span><div>${dateOf(n)}<small>${wdOf(n)}${s.linked.has(n)?' · borca eklendi':''}</small></div><div><button class="mark ${k||'none'}" data-a="pick" data-n="${n}">${k?icon[k]+(k==='f'?'Tuttum':'Tutmadım'):'İşaretle'}</button>${k==='m'&&!s.linked.has(n)?`<button class="mini" data-a="ask" data-n="${n}">Borca ekle</button>`:''}</div></div>`}
+    } else h+=`<h2>Ramazan</h2><div class="line" style="margin-top:8px"><span>Başlangıç</span><span>8 Şubat Pazartesi</span></div><div class="line last"><span>Kalan</span><span>44 gün</span></div><p class="s" style="margin-top:10px">Ramazan'da tuttuğun günleri burada işaretleyebilirsin.</p>`;
+    sc.innerHTML=h;
+    scr.querySelector('.veil')?.remove();
+    if(s.dlg){const n=s.dlg.n,v=document.createElement('div');v.className='veil';
+      v.innerHTML=s.dlg.t==='debt'
+       ?`<div class="dlg" role="dialog"><h3>Kaza borcuna eklensin mi?</h3><p>${dateOf(n)} için kalan sayı 1 artar.</p><button class="p" data-a="add" data-n="${n}">Borca ekle</button><button data-a="close">Şimdi değil</button></div>`
+       :`<div class="dlg" role="dialog"><h3>${dateOf(n)} ${wdOf(n)}</h3><p>Ramazan'ın ${n}. günü</p><button data-a="f" data-n="${n}">Tuttum</button><button data-a="m" data-n="${n}">Tutmadım</button>${s.marks[n]?`<button class="q" data-a="clear" data-n="${n}">İşareti kaldır</button>`:''}<button class="q" data-a="close">Vazgeç</button></div>`;
+      scr.append(v)}
+  }
+  scr.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const y=sc.scrollTop;act[b.dataset.a](+b.dataset.n);draw();sc.scrollTop=y});
+  draw();
+}
+const marks={1:'f',2:'f',3:'f',4:'f',5:'m',6:'m',7:'f',8:'f',9:'f',10:'f'};
+
+fasting(phone('','14:20','Ramazan sürerken','Dokunarak deneyebilirsin. Bugün öne gelir; kaza düğmesi Ramazan\'da gizlenir.'),{debt:24,year:3,marks,linked:[6],today:12});
+fasting(phone('','14:20','“Tutmadım” seçilince','Neden sorulmaz. Yanıt vermeden kapatmak borcu değiştirmez.'),{debt:24,year:3,marks:{...marks,12:'m'},linked:[6],today:12,dlg:{t:'debt',n:12}});
+fasting(phone('','14:20','Ramazan dışında','Kaza orucu buradan düşülür. Düğmeye dokununca “Geri al” çıkar.'),{debt:23,year:4,marks:{}});
+fasting(phone('night','20:35','İftardan sonra, gece görünümü','“Tuttum” artık seçilebilir.'),{debt:24,year:3,marks:{...marks,11:'f',12:'f'},linked:[6],today:12,iftar:1});
+
+phone('','14:20','Vakitler ekranı','Listenin altına tek satır eklenir. Sayı yazmaz.').querySelector('.scroll').innerHTML=
+ `<div style="height:44px"></div><div class="s" style="font-size:15px">Sıradaki vakit</div><div style="font-size:26px;font-weight:600">İkindi</div><div class="clock">15.36</div><div style="color:var(--ink2);margin-bottom:26px">1 sa 16 dk</div>`+
+ [['İmsak','06.48','past'],['Güneş','08.18','past'],['Öğle','13.13','cur'],['İkindi','15.36',''],['Akşam','17.47',''],['Yatsı','19.12','']].map(r=>`<div class="line ${r[2]}" style="min-height:43px"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')+
+ `<button class="line" style="margin-top:4px"><span>Namaz takibi</span>${chev}</button><button class="line last"><span>Oruç takibi</span>${chev}</button>`;
+
+const st=phone('settings','14:20','Ayarlar ve bildirim','Bildirimde borç sayısı ve “kaza” sözcüğü geçmez.');
+st.querySelector('.scroll').innerHTML=back+`<h1>Oruç takibi</h1>
+ <div class="group"><div class="line"><span>Oruç takibi</span><button class="sw" role="switch" aria-checked="true" aria-label="Oruç takibi"></button></div></div><p class="s foot">Kapatınca kayıtların silinmez.</p>
+ <div class="group"><div class="line"><span>Ramazan'dan önce hatırlat</span><button class="sw" role="switch" aria-checked="true" aria-label="Ramazan'dan önce hatırlat"></button></div></div><p class="s foot">Kaza borcun varsa Ramazan'a 30 gün kala tek bildirim gelir.</p>
+ <div class="group"><button class="line" style="color:#c5221f">Oruç verisini sil</button></div><p class="s foot">Kayıtların yalnızca bu telefonda durur.</p>
+ <div class="s" style="padding-left:16px">Bildirim</div><div class="notif"><b>Ramazan'a 30 gün kaldı</b>Oruç takibine göz atmak ister misin?</div>`;
+st.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')});
+</script>
+</body>
+</html>
