@@ -28,7 +28,7 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 
 ### Kaza orucu borcu
 - **KO-FR-010** Kullanıcı borcu elle girer ve düzeltir (0…9999).
-- **KO-FR-011** "1 kaza orucu tuttum" borcu 1 azaltır, 0'ın altına inmez. Hemen ardından "Geri al" sunulur. Ramazan sürerken bu düğme gizlidir (bugünün "Tuttum" düğmesiyle karışır); kalan borç tek satırda görünür ve düzeltilebilir. `flags.ramadanMode` kapalıysa düğme her zaman görünür.
+- **KO-FR-011** "1 kaza orucu tuttum" borcu 1 azaltır, 0'ın altına inmez. Hemen ardından en az 10 saniye "Geri al" sunulur (VoiceOver açıkken kendiliğinden kalkmaz); bu sürede art arda yapılan dokunuşların hepsini geri alır. Borç 0 iken düğme görünmez: hiç kayıt yoksa yerine "Kaza sayısını gir", borç bittiyse "Kaza orucu borcunuz yok." gelir. Ramazan sürerken bu düğme gizlidir (bugünün "Tuttum" düğmesiyle karışır); kalan borç tek satırda görünür ve düzeltilebilir. `flags.ramadanMode` kapalıysa düğme her zaman görünür.
 - **KO-FR-012** Bu yıl (miladi) tutulan kaza orucu sayısı gösterilir. Elle düzeltme bu sayacı değiştirmez.
 - **KO-FR-013** Uygulama borcu hesaplamaz; yaş, geçmiş yıl ya da özel hal sormaz.
 
@@ -47,6 +47,7 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 - **KO-FR-031** Bildirim kilit ekranında görünebileceği için borç sayısını ve "kaza" sözcüğünü içermez. Metin: "Ramazan'a 30 gün kaldı" / "Oruç takibine göz atmak ister misiniz?"
 - **KO-FR-032** O an geçmişse o yıl bildirim kurulmaz. Oruç ekranı Ramazan'a kalan günü her durumda yazar.
 - **KO-FR-033** Hatırlatma 64 sınırı içinde en fazla 1 yer kullanır. Vakit, sahur, ön hatırlatma, kerahat, dini gün ve yedek bildirimlerinden yer almaz; gerekirse ayet/hadisten alır, yer yoksa kurulmaz.
+- **KO-FR-034** Hatırlatma açılırken bildirim izni hiç sorulmamışsa istenir. İzin reddedilmişse bu yazılır ve Ayarlar'a geçiş sunulur.
 
 ### Kalite
 - **KO-NFR-001** Veri yalnızca App Group içinde saklanır. Ağa, anonim metriğe ve loglara yazılmaz; yeni izin ya da SDK yoktur.
@@ -65,7 +66,7 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 
 ## Kabul kriterleri
 - **AC-1** Namaz takibi kapalı, oruç takibi açıkken oruç satırı görünür. Kapatıp açınca borç aynıdır (KO-FR-001).
-- **AC-2** Borç 0 iken "1 kaza orucu tuttum" etkisizdir. 5 iken borç 4, yıl sayacı +1 olur; geri al ikisini de eski hâline getirir (KO-FR-011, 012).
+- **AC-2** Borç 0 iken "1 kaza orucu tuttum" görünmez. 5 iken borç 4, yıl sayacı +1 olur; geri al ikisini de eski hâline getirir (KO-FR-011, 012).
 - **AC-3** Akşam'dan önce bugün "Tuttum" seçilemez, "Tutmadım" seçilir. Yarın işaretlenemez (KO-FR-021).
 - **AC-4** "Tutmadım" → "Şimdi değil" borcu değiştirmez; "Borca ekle" 1 artırır. Aynı gün ikinci kez eklenemez (KO-FR-022, 023).
 - **AC-5** Borca bağlı gün "Tuttum" yapılınca borç 1 azalır, yıl sayacı değişmez. Borç 0 ise 0 kalır (KO-FR-024).

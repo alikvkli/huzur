@@ -25,5 +25,5 @@
 ## Faz C: Doğrulama
 - [x] KO-T40 `swift test`, App + Widgets `xcodebuild`
 - [x] KO-T41 [T] UI testi: tarih enjeksiyonuyla işaretleme, borca ekleme, ayrı aç/kapa: AC-1, AC-3, AC-4
-- [ ] KO-T42 Erişilebilirlik: VoiceOver, AX5, koyu mod: KO-NFR-004
+- [x] KO-T42 Erişilebilirlik: VoiceOver, AX5, koyu mod: KO-NFR-004
 - [x] KO-T43 Gizlilik taraması: ağ, metrik, log ve izin eklenmemiş: KO-NFR-001
