@@ -3,7 +3,10 @@ import VakitKit
 
 struct HatimHistoryView: View {
     let model: AppModel
+    @Environment(\.colorScheme) private var scheme
     @State private var deleting: UUID?
+
+    private var atmosphere: Atmosphere { .forPrayer(model.currentPrayer?.prayer, colorScheme: scheme) }
 
     var body: some View {
         List(model.hatim.finished) { item in
@@ -17,7 +20,7 @@ struct HatimHistoryView: View {
                     } else {
                         Text(PanelText.string("Kişisel hatim"))
                     }
-                    Text(verbatim: "\(start) – \(end)").font(.subheadline).foregroundStyle(.secondary)
+                    Text(verbatim: "\(start) – \(end)").font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Button(role: .destructive) { deleting = item.id } label: {
@@ -26,10 +29,16 @@ struct HatimHistoryView: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel(PanelText.string("Hatmi sil"))
             }
+            .listRowBackground(Color.clear)
+            .listRowSeparatorTint(atmosphere.separator)
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .foregroundStyle(atmosphere.ink)
+        .atmosphereBackground(atmosphere)
+        .toolbarColorScheme(scheme, for: .navigationBar)
         .overlay {
-            if model.hatim.finished.isEmpty { Text(PanelText.string("Henüz biten hatim yok.")).foregroundStyle(.secondary) }
+            if model.hatim.finished.isEmpty { Text(PanelText.string("Henüz biten hatim yok.")).foregroundStyle(atmosphere.inkSecondary) }
         }
         .navigationTitle(PanelText.string("Biten hatimler"))
         .alert(PanelText.string("Hatim silinsin mi?"), isPresented: Binding(

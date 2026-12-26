@@ -2657,6 +2657,106 @@
           }
         }
       }
+    },
+    "Hatim geçmişe eklendi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm added to history."
+          }
+        }
+      }
+    },
+    "bugünün cüzü" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today's juz"
+          }
+        }
+      }
+    },
+    "sıradaki" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "next"
+          }
+        }
+      }
+    },
+    "Bu cüze kadar hepsini işaretler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marks everything up to this juz"
+          }
+        }
+      }
+    },
+    "Yeni tarih seç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a new date"
+          }
+        }
+      }
+    },
+    "Süresiz yap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove end date"
+          }
+        }
+      }
+    },
+    "Önceki cüzleri okuduysanız işaretleyin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you have read the earlier juz, mark them."
+          }
+        }
+      }
+    },
+    "Kalan cüzler bugünden bu tarihe yeniden dağıtılır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining juz are spread from today to this date."
+          }
+        }
+      }
+    },
+    "İşaretleriniz silinir, geçmişe eklenmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your marks will be deleted and not added to history."
+          }
+        }
+      }
+    },
+    "%@ biter · günde %lld cüz, son gün %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends %@ · %lld juz a day, %lld on the last day"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

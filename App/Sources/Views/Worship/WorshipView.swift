@@ -50,10 +50,9 @@ struct WorshipView: View {
 }
 
 private struct WorshipRootView: View {
-    /// Yalnızca son eylem geri alınır; ekrandan ayrılınca kalkar (IB-FR-016).
-    private enum LastAction: Equatable {
-        case fast(FastingActions.Completion)
-        case juz(Int, hatim: UUID)
+    private struct ReadJuz: Equatable {
+        let juz: Int
+        let hatim: UUID
     }
 
     let model: AppModel
@@ -62,12 +61,15 @@ private struct WorshipRootView: View {
     @Environment(FeatureTour.self) private var tour: FeatureTour?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lastAction: LastAction?
+    /// Bölümün son eylemi geri alınabilir; ekrandan ayrılınca kalkar (IB-FR-016).
+    @State private var lastFast: FastingActions.Completion?
+    @State private var lastJuz: ReadJuz?
+    /// Eylem düğmesi yerinde "Geri al"a döner; hızlı ikinci dokunuş işlemi geri almasın.
+    @State private var lastChange = Date.distantPast
     @State private var isEnteringDebt = false
     @State private var isStartingHatim = false
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
-    private var title: String { PanelText.string("İbadet") }
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -81,12 +83,11 @@ private struct WorshipRootView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        if isLarge {
-                            Text(title)
-                                .font(.largeTitle.bold())
-                                .foregroundStyle(atmosphere.ink)
-                                .accessibilityAddTraits(.isHeader)
-                        }
+                        Text(PanelText.string("İbadet"))
+                            .font(.largeTitle.bold())
+                            .foregroundStyle(atmosphere.ink)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 12)
                         Text(verbatim: dateLine(today: today, ramadanDay: ramadanDay))
                             .font(.subheadline)
                             .foregroundStyle(atmosphere.inkSecondary)
@@ -100,7 +101,8 @@ private struct WorshipRootView: View {
                     }
                     .padding(.horizontal, 24)
                     .padding(.bottom, 24)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: lastAction)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: lastFast)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.hatim)
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.fasting)
                 }
                 .onChange(of: tour?.current, initial: true) { _, step in
@@ -110,15 +112,15 @@ private struct WorshipRootView: View {
         }
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
-        .navigationTitle(isLarge ? "" : title)
-        .navigationBarTitleDisplayMode(isLarge ? .inline : .large)
+        // Başlık içerikle aynı hizada durur; açılan ekranlar kendi çubuğunu gösterir.
+        .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.selection, trigger: model.tracking.log)
         .sensoryFeedback(.selection, trigger: model.fasting)
         .sensoryFeedback(.selection, trigger: model.hatim)
         .sheet(isPresented: $isEnteringDebt) {
             FastingDebtEditor(remaining: model.fasting.ledger.remaining, atmosphere: atmosphere) { count in
                 model.updateFasting { $0.ledger.set(to: count) }
-                lastAction = nil
+                lastFast = nil
             }
             .replaySuspended()
         }
@@ -126,7 +128,10 @@ private struct WorshipRootView: View {
             NavigationStack { HatimStartView(model: model) { _ in } }
                 .replaySuspended()
         }
-        .onDisappear { lastAction = nil }
+        .onDisappear {
+            lastFast = nil
+            lastJuz = nil
+        }
         // Oruç ve hatim burada da işaretlenir; dokunma konumu işareti ele verir (IB-NFR-001).
         .replaySuspended()
     }
@@ -140,6 +145,12 @@ private struct WorshipRootView: View {
     private func tourStep(_ route: WorshipRoute, in sections: [WorshipRoute]) -> FeatureTour.Step? {
         if route == .dhikr { return .dhikr }
         return route == sections.first ? .worship : nil
+    }
+
+    private func guarded(_ action: () -> Void) {
+        guard Date.now.timeIntervalSince(lastChange) > 0.5 else { return }
+        lastChange = .now
+        action()
     }
 
     // MARK: - Bölümler
@@ -197,14 +208,16 @@ private struct WorshipRootView: View {
                         .foregroundStyle(atmosphere.ink)
                     FastingTodayView(model: model, today: today, now: now, atmosphere: atmosphere)
                 }
-            } else if case .fast(let completion) = lastAction {
+            } else if let completion = lastFast {
                 WorshipRow(title: debt, button: PanelText.string("Geri al"), identifier: "worship.fasting.undo", atmosphere: atmosphere) {
-                    FastingActions(model: model).undo([completion])
-                    lastAction = nil
+                    guarded {
+                        FastingActions(model: model).undo([completion])
+                        lastFast = nil
+                    }
                 }
             } else if ledger.remaining > 0 {
                 WorshipRow(title: debt, button: PanelText.string("1 gün tuttum"), identifier: "worship.fasting.perform", atmosphere: atmosphere) {
-                    lastAction = FastingActions(model: model).performOne().map(LastAction.fast)
+                    guarded { lastFast = FastingActions(model: model).performOne() }
                 }
             } else if ledger.performedByYear.values.contains(where: { $0 > 0 }) {
                 WorshipRow(title: PanelText.string("Kaza orucu borcunuz yok."), atmosphere: atmosphere)
@@ -251,15 +264,17 @@ private struct WorshipRootView: View {
         let calendar = model.ramadanMode.calendar
         let status = HatimPlan.status(for: item, today: today, calendar: calendar)
         let headline = status.headline(for: item, zone: model.activeTimeZone)
-        if case .juz(let juz, hatim: item.id) = lastAction, item.completed.contains(juz) {
+        if let juz = lastJuz?.juz, lastJuz?.hatim == item.id, item.completed.contains(juz) {
             WorshipRow(
                 title: PanelText.string("\(juz). cüz okundu", arguments: [.integer(juz)]),
                 button: PanelText.string("Geri al"),
                 identifier: "worship.hatim.undo",
                 atmosphere: atmosphere
             ) {
-                model.updateHatim { $0.update(id: item.id) { $0.unmark([juz]) } }
-                lastAction = nil
+                guarded {
+                    model.updateHatim { $0.update(id: item.id) { $0.unmark([juz]) } }
+                    lastJuz = nil
+                }
             }
         } else if item.isComplete {
             WorshipRow(title: headline, atmosphere: atmosphere) {
@@ -279,12 +294,10 @@ private struct WorshipRootView: View {
                 identifier: "worship.hatim.read",
                 atmosphere: atmosphere
             ) {
-                model.updateHatim { $0.update(id: item.id) { $0.markRead(juz) } }
-                lastAction = .juz(juz, hatim: item.id)
-                if UIAccessibility.isVoiceOverRunning {
-                    AccessibilityNotification.Announcement(
-                        PanelText.string("\(juz). cüz okundu", arguments: [.integer(juz)])
-                    ).post()
+                guarded {
+                    model.updateHatim { $0.update(id: item.id) { $0.markRead(juz) } }
+                    lastJuz = ReadJuz(juz: juz, hatim: item.id)
+                    hatimAnnounce(PanelText.string("\(juz). cüz okundu", arguments: [.integer(juz)]))
                 }
             }
         } else {

@@ -1803,6 +1803,46 @@
     "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.": {
       "tr": "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.",
       "group": "İbadet"
+    },
+    "Hatim geçmişe eklendi.": {
+      "tr": "Hatim geçmişe eklendi.",
+      "group": "Hatim"
+    },
+    "bugünün cüzü": {
+      "tr": "bugünün cüzü",
+      "group": "Hatim"
+    },
+    "sıradaki": {
+      "tr": "sıradaki",
+      "group": "Hatim"
+    },
+    "Bu cüze kadar hepsini işaretler": {
+      "tr": "Bu cüze kadar hepsini işaretler",
+      "group": "Hatim"
+    },
+    "Yeni tarih seç": {
+      "tr": "Yeni tarih seç",
+      "group": "Hatim"
+    },
+    "Süresiz yap": {
+      "tr": "Süresiz yap",
+      "group": "Hatim"
+    },
+    "Önceki cüzleri okuduysanız işaretleyin.": {
+      "tr": "Önceki cüzleri okuduysanız işaretleyin.",
+      "group": "Hatim"
+    },
+    "Kalan cüzler bugünden bu tarihe yeniden dağıtılır.": {
+      "tr": "Kalan cüzler bugünden bu tarihe yeniden dağıtılır.",
+      "group": "Hatim"
+    },
+    "İşaretleriniz silinir, geçmişe eklenmez.": {
+      "tr": "İşaretleriniz silinir, geçmişe eklenmez.",
+      "group": "Hatim"
+    },
+    "%@ biter · günde %lld cüz, son gün %lld": {
+      "tr": "%@ biter · günde %lld cüz, son gün %lld",
+      "group": "Hatim"
     }
   }
 }

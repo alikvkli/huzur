@@ -30,7 +30,7 @@ struct HatimTests {
         h.markThrough(6)
         h.markRead(30)
         #expect(HatimPlan.status(for: h, today: start, calendar: calendar()) == .open(next: 7))
-        h.term = .until(start)
+        h.setEnd(start, today: start)
         let tomorrow = start.adding(days: 1)
         #expect(HatimPlan.status(for: h, today: tomorrow, calendar: calendar()) == .expired(remaining: 23))
         #expect(HatimPlan.primaryJuz(for: h, today: tomorrow, calendar: calendar()) == 7)
@@ -103,7 +103,7 @@ struct HatimTests {
         let h = Hatim(startedOn: start, term: .open)
         #expect(state.start(h) == true)
         #expect(state.start(Hatim(startedOn: start, term: .until(start))) == false)
-        state.update(id: h.id) { $0.term = .ramadan(hijriYear: 1448) }
+        state.update(id: h.id) { $0 = Hatim(id: h.id, startedOn: h.startedOn, term: .ramadan(hijriYear: 1448)) }
         #expect(state.active.last == h)
         state.update(id: h.id) { $0.markThrough(30) }
         #expect(state.active.last?.isComplete == true && state.finished.isEmpty)
@@ -189,8 +189,7 @@ struct HatimTests {
         #expect(ids(CivilDate(start).adding(days: -3).noon(in: zone)) == [last])
         h.markThrough(10)
         h.markRead(12)
-        #expect(ids(today).contains("hatim-daily-2027-02-19"))
-        h.markRead(11)
+        // Bugünün cüzü okunduysa eski bir cüz kalsa da o gün bildirim gelmez (AC-10).
         #expect(!ids(today).contains("hatim-daily-2027-02-19"))
         #expect(ids(CivilDate(start).adding(days: 30).noon(in: zone)).isEmpty)
         h.markThrough(30)
@@ -201,6 +200,45 @@ struct HatimTests {
         #expect(ids(today).count == 3)
         h.markThrough(30)
         #expect(ids(today).isEmpty)
+    }
+
+    @Test("HT-FR-027: Yeni bitiş tarihi kalan cüzleri bugünden dağıtır")
+    func replanning() throws {
+        var h = Hatim(startedOn: start, term: .until(start.adding(days: 9)), completed: Set(1...10))
+        let today = start.adding(days: 20)
+        h.setEnd(today.adding(days: 19), today: today)
+        guard case .active(let day) = HatimPlan.status(for: h, today: today, calendar: calendar()) else {
+            Issue.record("Hatim sürmeli"); return
+        }
+        #expect(day.dayNumber == 1 && day.totalDays == 20 && day.todayRemaining == 1 && day.carriedOver == 0)
+        guard case .active(let last) = HatimPlan.status(for: h, today: today.adding(days: 19), calendar: calendar()) else {
+            Issue.record("Son gün sürmeli"); return
+        }
+        #expect(last.todayRemaining == 20 && last.carriedOver == 19)
+        #expect(try JSONDecoder().decode(Hatim.self, from: JSONEncoder().encode(h)) == h)
+
+        let same = h
+        h.setEnd(today.adding(days: 19), today: today.adding(days: 3))
+        #expect(h == same)
+        h.setEnd(nil, today: today)
+        #expect(h.term == .open && h.replan == nil)
+        let original = ramadan
+        var mukabele = original
+        mukabele.setEnd(today, today: today)
+        #expect(mukabele == original)
+    }
+
+    @Test("HT-FR-013: Bitirme geri alınabilir")
+    func undoFinish() {
+        let h = Hatim(startedOn: start, term: .open, completed: Set(1...30))
+        var state = HatimState(active: [h])
+        #expect(state.finish(id: h.id, on: start) == true)
+        #expect(state.undoFinish(id: h.id) == true)
+        #expect(state.active == [h] && state.finished.isEmpty)
+        #expect(state.finish(id: h.id, on: start) == true)
+        #expect(state.start(Hatim(startedOn: start, term: .open)) == true)
+        #expect(state.undoFinish(id: h.id) == false)
+        #expect(state.finished.count == 1)
     }
 
     @Test("AC-11")

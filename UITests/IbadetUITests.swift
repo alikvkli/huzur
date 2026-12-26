@@ -30,7 +30,8 @@ final class IbadetUITests: XCTestCase {
         let perform = app.buttons["worship.fasting.perform"]
         XCTAssertTrue(perform.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["18 gün kaza"].exists)
-        perform.tap()
+        // Hızlı ikinci dokunuş, yerine gelen "Geri al"a basmış sayılmaz.
+        perform.doubleTap()
         XCTAssertTrue(app.staticTexts["17 gün kaza"].waitForExistence(timeout: 5))
         app.buttons["worship.fasting.undo"].tap()
         XCTAssertTrue(app.staticTexts["18 gün kaza"].waitForExistence(timeout: 5))

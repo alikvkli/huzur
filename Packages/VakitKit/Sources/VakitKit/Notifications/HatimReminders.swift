@@ -30,7 +30,7 @@ public enum HatimReminders: Sendable {
             guard !ends.contains(day), let daily = reminder(on: day, last: false) else { continue }
             let pending = ongoing.contains { hatim in
                 switch HatimPlan.status(for: hatim, today: day, calendar: calendar) {
-                case .active(let plan): plan.todayRemaining > 0 || plan.carriedOver > 0
+                case .active(let plan): plan.todayRemaining > 0
                 case .open: day >= hatim.startedOn
                 case .complete, .expired, .notStarted: false
                 }

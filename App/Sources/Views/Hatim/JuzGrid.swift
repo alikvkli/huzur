@@ -5,6 +5,9 @@ struct JuzGrid: View {
     let completed: Set<Int>
     let highlighted: Set<Int>
     let atmosphere: Atmosphere
+    /// Vurgulu cüzün VoiceOver açıklaması ("bugünün cüzü" / "sıradaki").
+    let highlightLabel: String
+    var hint = ""
     let select: (Int) -> Void
     @Environment(\.dynamicTypeSize) private var size
 
@@ -16,10 +19,12 @@ struct JuzGrid: View {
                 let current = highlighted.contains(n) && !read
                 let shape = RoundedRectangle(cornerRadius: 15)
                 Button { select(n) } label: {
-                    HStack(spacing: 3) {
+                    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 3))
+                    layout {
                         if read { Image(systemName: "checkmark").font(.caption2.bold()) }
                         Text(verbatim: String(n)).monospacedDigit()
                     }
+                    .padding(.horizontal, 4)
                     .font(.callout.weight(read || current ? .semibold : .regular))
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, minHeight: 48)
@@ -29,7 +34,9 @@ struct JuzGrid: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(PanelText.string("\(n). cüz", arguments: [.integer(n)]))
-                .accessibilityValue(read ? PanelText.string("okundu") : PanelText.string("okunmadı"))
+                .accessibilityValue(read ? PanelText.string("okundu")
+                    : current ? PanelText.string("okunmadı") + ", " + highlightLabel : PanelText.string("okunmadı"))
+                .accessibilityHint(hint)
                 .accessibilityIdentifier("hatim.juz.\(n)")
             }
         }

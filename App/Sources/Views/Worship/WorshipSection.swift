@@ -161,6 +161,13 @@ struct WorshipProgressLine: View {
     }
 }
 
+/// Pasif vakitte sistemin ek soldurmasını uygulamaz; ad okunur kalır.
+private struct WorshipMarkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 /// Vakit adı altında işaret dairesi; büyük yazıda satır olur.
 struct WorshipPrayerMark: View {
     let prayer: ObligatoryPrayer
@@ -197,7 +204,7 @@ struct WorshipPrayerMark: View {
             .frame(maxWidth: .infinity, minHeight: 60)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WorshipMarkStyle())
         .disabled(!canMark)
         .accessibilityLabel(isMarked
             ? PanelText.string("\(name), kılındı", arguments: [.text(name)])
