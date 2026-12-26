@@ -804,16 +804,6 @@
         }
       }
     },
-    "1 azaldı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decreased by 1"
-          }
-        }
-      }
-    },
     "1 dakikadan az" : {
       "extractionState" : "manual"
     },
@@ -881,7 +871,14 @@
 
     },
     "Ayarlar'da aç" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Settings"
+          }
+        }
+      }
     },
     "Ayarlar'ı aç" : {
 
@@ -1050,7 +1047,14 @@
       "extractionState" : "manual"
     },
     "Bugün, %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today, %@"
+          }
+        }
+      }
     },
     "Bulunduğum yeri kullan" : {
 
@@ -1180,16 +1184,6 @@
         }
       }
     },
-    "Kaza orucu borcu ve Ramazan işaretleri silinecek." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your make-up fast count and Ramadan marks will be deleted."
-          }
-        }
-      }
-    },
     "Konumunuz ve ibadet kayıtlarınız bu cihazda kalır." : {
 
     },
@@ -1236,7 +1230,14 @@
 
     },
     "Düzenle" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
     },
     "Elmalılı Hamdi Yazır, Hak Dini Kur’an Dili; günümüz Türkçesiyle sadeleştirilmiştir" : {
 
@@ -1321,7 +1322,14 @@
       }
     },
     "Geri al" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
     },
     "Gizlilik" : {
 
@@ -1552,7 +1560,14 @@
 
     },
     "İptal" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
     },
     "ISNA" : {
 
@@ -1602,7 +1617,14 @@
 
     },
     "Kaydet" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
     },
     "Kaynaklar ve atıflar" : {
 
@@ -1611,7 +1633,14 @@
 
     },
     "Kaza sayısını düzenle" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit make-up count"
+          }
+        }
+      }
     },
     "Kaza sayısını düzenler" : {
 
@@ -1830,7 +1859,14 @@
 
     },
     "Ramazan" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramadan"
+          }
+        }
+      }
     },
     "Ramazan bayramı arifesi" : {
       "extractionState" : "manual"
@@ -1870,7 +1906,15 @@
       }
     },
     "Ramazan'ın %lld. günü" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld of Ramadan"
+          }
+        }
+      }
     },
     "Ramazan'ın tüm günlerinin vakitlerini gösterir" : {
 
@@ -1994,7 +2038,14 @@
       }
     },
     "Şimdi değil" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
     },
     "Şimdi tekrar dene" : {
 
@@ -2085,7 +2136,14 @@
 
     },
     "Tarihler tahminidir" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates are estimated"
+          }
+        }
+      }
     },
     "Tebriği kaydetmek için Ayarlar’dan Fotoğraflar’a ekleme izni verin." : {
 
@@ -2357,6 +2415,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Fasted” unlocks at iftar, %@."
+          }
+        }
+      }
+    },
+    "%lld azaldı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduced by %lld"
+          }
+        }
+      }
+    },
+    "%lld azaldı, kalan %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduced by %lld, %lld remaining"
+          }
+        }
+      }
+    },
+    "Bildirim izni kapalı. Hatırlatma için izin verin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off. Allow them to get the reminder."
+          }
+        }
+      }
+    },
+    "Borca eklendi, kalan %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to make-up fasts, %lld remaining"
+          }
+        }
+      }
+    },
+    "Kalan kaza orucu: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make-up fasts remaining: %lld"
+          }
+        }
+      }
+    },
+    "Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your make-up fasts, yearly count and Ramadan marks will be deleted."
+          }
+        }
+      }
+    },
+    "Kaza orucu borcunuz yok." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no make-up fasts left."
+          }
+        }
+      }
+    },
+    "Kaza orucunuz varsa sayısını girin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you have make-up fasts, enter how many."
+          }
+        }
+      }
+    },
+    "Kaza sayısını gir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter make-up fasts"
           }
         }
       }

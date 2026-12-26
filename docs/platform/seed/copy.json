@@ -436,10 +436,6 @@
       "tr": "0 ile 9999 arasında bir sayı girin.",
       "group": "Oruç takibi"
     },
-    "1 azaldı": {
-      "tr": "1 azaldı",
-      "group": "Oruç takibi"
-    },
     "1 dakikadan az": {
       "tr": "1 dakikadan az",
       "group": "Vakitler"
@@ -1011,10 +1007,6 @@
     "Kaza namazları": {
       "tr": "Kaza namazları",
       "group": "Namaz takibi"
-    },
-    "Kaza orucu borcu ve Ramazan işaretleri silinecek.": {
-      "tr": "Kaza orucu borcu ve Ramazan işaretleri silinecek.",
-      "group": "Oruç takibi"
     },
     "Kaza sayısını düzenle": {
       "tr": "Kaza sayısını düzenle",
@@ -1763,6 +1755,42 @@
     "−%lld dk": {
       "tr": "−%lld dk",
       "group": "Kıble"
+    },
+    "%lld azaldı": {
+      "tr": "%lld azaldı",
+      "group": "Oruç takibi"
+    },
+    "%lld azaldı, kalan %lld": {
+      "tr": "%lld azaldı, kalan %lld",
+      "group": "Oruç takibi"
+    },
+    "Bildirim izni kapalı. Hatırlatma için izin verin.": {
+      "tr": "Bildirim izni kapalı. Hatırlatma için izin verin.",
+      "group": "Oruç takibi"
+    },
+    "Borca eklendi, kalan %lld": {
+      "tr": "Borca eklendi, kalan %lld",
+      "group": "Oruç takibi"
+    },
+    "Kalan kaza orucu: %lld": {
+      "tr": "Kalan kaza orucu: %lld",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek.": {
+      "tr": "Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek.",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucu borcunuz yok.": {
+      "tr": "Kaza orucu borcunuz yok.",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucunuz varsa sayısını girin.": {
+      "tr": "Kaza orucunuz varsa sayısını girin.",
+      "group": "Oruç takibi"
+    },
+    "Kaza sayısını gir": {
+      "tr": "Kaza sayısını gir",
+      "group": "Oruç takibi"
     }
   }
 }
