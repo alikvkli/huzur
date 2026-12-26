@@ -96,7 +96,7 @@ struct NotificationsTests {
             switch item.kind {
             case .prayer, .sahur, .reminder:
                 #expect(item.isTimeSensitive)
-            case .ayet, .hadis, .kerahat, .religiousDay:
+            case .ayet, .hadis, .kerahat, .religiousDay, .fasting:
                 #expect(!item.isTimeSensitive)
             case .fallback:
                 Issue.record("Unexpected fallback before last slot")

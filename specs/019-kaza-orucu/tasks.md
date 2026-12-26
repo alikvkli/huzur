@@ -7,11 +7,11 @@
 - [ ] KO-T02 Açık soru 1'i #39'a ekle; yayından önce kararı spec'e işle
 
 ## Faz A: VakitKit
-- [ ] KO-T10 [T] `FastingLedger`: KO-FR-010…012, AC-2
-- [ ] KO-T11 [T] `FastingLog`, `DayKey`/`CivilDate` dönüşümü, son biten Ramazan sorgusu: KO-FR-020, 021, 026, AC-3, AC-6
-- [ ] KO-T12 [T] `FastingState` borç bağı kuralları: KO-FR-022…024, AC-4, AC-5
-- [ ] KO-T13 [T] `FastingStore`: Codable geri uyum, budama, silme: KO-FR-001, 002, KO-NFR-003, 005, AC-10
-- [ ] KO-T14 [T] Planlayıcıda kişisel hatırlatma girişi ve bütçe: KO-FR-030…033, AC-7, AC-8
+- [x] KO-T10 [T] `FastingLedger`: KO-FR-010…012, AC-2
+- [x] KO-T11 [T] `FastingLog`, `DayKey`/`CivilDate` dönüşümü, son biten Ramazan sorgusu: KO-FR-020, 021, 026, AC-3, AC-6
+- [x] KO-T12 [T] `FastingState` borç bağı kuralları: KO-FR-022…024, AC-4, AC-5
+- [x] KO-T13 [T] `FastingStore`: Codable geri uyum, budama, silme: KO-FR-001, 002, KO-NFR-003, 005, AC-10
+- [x] KO-T14 [T] Planlayıcıda kişisel hatırlatma girişi ve bütçe: KO-FR-030…033, AC-7, AC-8
 
 ## Faz B: Uygulama
 - [x] KO-T20 [T] `SessionRecording` askıya alma ve `.replaySuspended()`: KO-NFR-002, AC-9

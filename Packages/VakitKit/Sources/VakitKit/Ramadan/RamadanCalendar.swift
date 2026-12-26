@@ -184,6 +184,17 @@ public struct RamadanCalendar: Sendable {
         period(containing: day) ?? nextPeriod(after: day)
     }
 
+    /// Gün Ramazan içindeyse o dönem, değilse son biten dönem. (KO-FR-020)
+    public func latestPeriod(onOrBefore day: CivilDate) -> RamadanPeriod {
+        if let current = period(containing: day) { return current }
+        let year = Self.hijriYear(of: day)
+        for candidate in stride(from: year + 1, through: year - 2, by: -1) {
+            let p = period(hijriYear: candidate)
+            if p.end < day { return p }
+        }
+        preconditionFailure("İki hicri yıl içinde mutlaka bitmiş bir Ramazan vardır")
+    }
+
     /// 1 tabanlı Ramazan günü; Ramazan dışında `nil`.
     public func dayNumber(for date: Date, timeZone: TimeZone) -> Int? {
         let day = CivilDate(date, timeZone: timeZone)
