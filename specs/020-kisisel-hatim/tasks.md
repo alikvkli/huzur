@@ -7,10 +7,10 @@
 - [ ] HT-T02 Açık soru 1'i #39'a ekle; yayından önce kararı spec'e işle
 
 ## Faz A: VakitKit
-- [ ] HT-T10 [T] `Hatim` modeli, işaretleme, toplu işaretleme ve geri al: HT-FR-010, 011, AC-7
-- [ ] HT-T11 [T] `HatimPlan`: HT-FR-004, 015, 020…025, AC-3…AC-6, AC-9, AC-13
-- [ ] HT-T12 [T] `HatimStore`: tür sınırı, bitirme, geçmiş, silme, Codable geri uyum: HT-FR-001…003, 005, 012…014, 040, 041, HT-NFR-003, 005, AC-1, AC-2, AC-8
-- [ ] HT-T13 [T] `HatimReminders` ve planlayıcı bütçesi: HT-FR-030…035, AC-10, AC-11
+- [x] HT-T10 [T] `Hatim` modeli, işaretleme, toplu işaretleme ve geri al: HT-FR-010, 011, AC-7
+- [x] HT-T11 [T] `HatimPlan`: HT-FR-004, 015, 020…025, AC-3…AC-6, AC-9, AC-13
+- [x] HT-T12 [T] `HatimStore`: tür sınırı, bitirme, geçmiş, silme, Codable geri uyum: HT-FR-001…003, 005, 012…014, 040, 041, HT-NFR-003, 005, AC-1, AC-2, AC-8
+- [x] HT-T13 [T] `HatimReminders` ve planlayıcı bütçesi: HT-FR-030…035, AC-10, AC-11
 
 ## Faz B: Uygulama
 - [ ] HT-T20 `AppModel` durumu ve bütün plan çağrıları: HT-FR-030, 040, 042
