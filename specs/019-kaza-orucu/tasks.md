@@ -14,7 +14,7 @@
 - [ ] KO-T14 [T] Planlayıcıda kişisel hatırlatma girişi ve bütçe: KO-FR-030…033, AC-7, AC-8
 
 ## Faz B: Uygulama
-- [ ] KO-T20 [T] `SessionRecording` askıya alma ve `.replaySuspended()`: KO-NFR-002, AC-9
+- [x] KO-T20 [T] `SessionRecording` askıya alma ve `.replaySuspended()`: KO-NFR-002, AC-9
 - [ ] KO-T21 `AppModel` durumu ve bütün plan çağrıları: KO-FR-001, 003, 030
 - [ ] KO-T22 [P] `FastingView`: KO-FR-010…013, 020…027, 032
 - [ ] KO-T23 [P] Ayarlar ekranı, ana ekran ve ayar satırları: KO-FR-001…003, 030

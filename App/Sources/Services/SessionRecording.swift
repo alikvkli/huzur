@@ -10,13 +10,42 @@ enum SessionRecording {
 
     private static weak var window: UIWindow?
     private static var isRunning = false
-    private static var lastScreen: String?
+    private(set) static var lastScreen: String?
+    private(set) static var suspensionCount = 0
+
+    /// En az bir hassas ekran açıkken kayıt askıdadır.
+    static var isSuspended: Bool { suspensionCount > 0 }
 
     /// Kullanıcı seçim yapmadıysa kullanım istatistiği ayarını izler: istatistiği kapatmış kişi kaydedilmez.
     static var isEnabled: Bool {
         get { AppRemote.groupDefaults.object(forKey: enabledKey) as? Bool ?? AppRemote.metricsEnabled }
         set {
             AppRemote.groupDefaults.set(newValue, forKey: enabledKey)
+            refresh()
+        }
+    }
+
+    /// Kayıt başlatma kararı; tüm koşullar sağlanmadan kayıt çalışmaz.
+    static func shouldRecord(
+        isEnabled: Bool,
+        isTesting: Bool,
+        isConstrained: Bool,
+        isSuspended: Bool
+    ) -> Bool {
+        isEnabled && !isTesting && !isConstrained && !isSuspended
+    }
+
+    /// Hassas ekran açıkken kaydı durdurur; iç içe ekranlar sayaçla izlenir.
+    static func beginSuspension() {
+        suspensionCount += 1
+        stop()
+    }
+
+    /// Son askı kalktığında koşullar izin veriyorsa kaydı yeniden başlatır.
+    static func endSuspension() {
+        guard suspensionCount > 0 else { return }
+        suspensionCount -= 1
+        if suspensionCount == 0 {
             refresh()
         }
     }
@@ -28,9 +57,14 @@ enum SessionRecording {
         refresh()
     }
 
-    /// Ayarı ve ağ koşulunu uygular. Düşük Veri ve Düşük Güç modunda kayıt yapılmaz.
+    /// Ayarı, ağ koşulunu ve askı durumunu uygular. Düşük Veri ve Düşük Güç modunda kayıt yapılmaz.
     static func refresh() {
-        guard isEnabled, !isTesting, !AppRemote.isResourceConstrained, let window else {
+        guard shouldRecord(
+            isEnabled: isEnabled,
+            isTesting: isTesting,
+            isConstrained: AppRemote.isResourceConstrained,
+            isSuspended: isSuspended
+        ), let window else {
             stop()
             return
         }
@@ -40,8 +74,9 @@ enum SessionRecording {
         if let lastScreen { SessionReplay.screen(lastScreen) }
     }
 
-    /// SwiftUI ekranlarının sabit adı; içine şehir ya da kullanıcı metni konmaz.
+    /// SwiftUI ekranlarının sabit adı; içine şehir ya da kullanıcı metni konmaz. Askıda yoksayılır.
     static func screen(_ name: String) {
+        guard !isSuspended else { return }
         lastScreen = name
         SessionReplay.screen(name)
     }
@@ -88,6 +123,25 @@ private struct ReplayMask: UIViewRepresentable {
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
+/// Görünüm başına tek askı sayar; tekrarlı onAppear/onDisappear çağrılarına dayanıklıdır.
+private struct ReplaySuspension: ViewModifier {
+    @State private var isSuspending = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard !isSuspending else { return }
+                isSuspending = true
+                SessionRecording.beginSuspension()
+            }
+            .onDisappear {
+                guard isSuspending else { return }
+                isSuspending = false
+                SessionRecording.endSuspension()
+            }
+    }
+}
+
 extension View {
     /// Bu öğenin alanını oturum kaydında örter. Ekrandaki görünümü ve dokunmayı değiştirmez.
     /// SDK SwiftUI metinlerini okuyamaz; şehir ve ibadet verisi yazan her küçük öğe bununla işaretlenir.
@@ -98,5 +152,10 @@ extension View {
     /// Ekran göründüğünde kayda sabit bir ad yazar.
     func replayScreen(_ name: String) -> some View {
         onAppear { SessionRecording.screen(name) }
+    }
+
+    /// Görünüm ekrandayken oturum kaydını tamamen durdurur (KO-NFR-002).
+    func replaySuspended() -> some View {
+        modifier(ReplaySuspension())
     }
 }
