@@ -14,7 +14,7 @@ Bitiş tarihi değişince `G`, `startedOn`'dan yeni tarihe kadar yeniden hesapla
 ### App
 - `AppModel`: `hatim` durumu, `updateHatim`; işaret, süre ya da hatırlatma değişince bildirim planı yenilenir. Art arda dokunuşlarda yenileme geciktirilip birleştirilir. Bütün `plan(...)` çağrıları hatim hatırlatmalarını da geçirir.
 - `Views/Hatim/`: `HatimView`, `JuzGrid`, `HatimStartView`, `HatimHistoryView`. `JuzGrid` durum ve dokunma eylemi alır, `AppModel` bilmez; grup işi yeniden kullanabilir.
-- `Views/Settings/HatimSettingsView.swift`; `HomeView` ve `SettingsView`'a birer satır. Yeni sekme açılmaz.
+- `Views/Settings/HatimSettingsView.swift`; `HomeView` ve `SettingsView`'a birer satır. `HomeView` satırı geçicidir; spec 021 ile İbadet sekmesine taşınır.
 - `NotificationScheduler` kategorisi, `NotificationOpenDelegate` ile hatim ekranını açma, `.replaySuspended()`.
 
 ### Metinler ve gizlilik
