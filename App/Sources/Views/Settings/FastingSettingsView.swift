@@ -1,10 +1,17 @@
 import VakitKit
 import SwiftUI
+import UIKit
 
 struct FastingSettingsView: View {
     let model: AppModel
 
+    @Environment(\.openURL) private var openURL
     @State private var confirmsDeletion = false
+
+    private var showsPermissionWarning: Bool {
+        model.fasting.enabled && model.fasting.reminderEnabled
+            && model.healthSnapshot.authorizationStatus == .denied
+    }
 
     var body: some View {
         Form {
@@ -24,11 +31,22 @@ struct FastingSettingsView: View {
                     get: { model.fasting.reminderEnabled },
                     set: { enabled in
                         model.updateFasting { $0.reminderEnabled = enabled }
+                        if enabled, model.healthSnapshot.authorizationStatus == .notDetermined {
+                            Task { _ = await model.requestNotificationPermission() }
+                        }
                     }
                 ))
                 .disabled(!model.fasting.enabled)
+
+                if showsPermissionWarning {
+                    Button(PanelText.string("Ayarlar'da aç")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                }
             } footer: {
-                Text(PanelText.string("Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir."))
+                Text(showsPermissionWarning
+                    ? PanelText.string("Bildirim izni kapalı. Hatırlatma için izin verin.")
+                    : PanelText.string("Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir."))
             }
 
             Section {
@@ -47,7 +65,7 @@ struct FastingSettingsView: View {
                 model.deleteFastingData()
             }
         } message: {
-            Text(PanelText.string("Kaza orucu borcu ve Ramazan işaretleri silinecek."))
+            Text(PanelText.string("Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek."))
         }
         .replayScreen("/settings/fasting")
     }

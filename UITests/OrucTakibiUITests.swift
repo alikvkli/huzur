@@ -83,6 +83,22 @@ final class OrucTakibiUITests: XCTestCase {
         XCTAssertTrue(todayFasted.isEnabled)
         todayFasted.tap()
         XCTAssertTrue(todayFasted.isSelected)
+        app.buttons["fasting.today.clear"].tap()
+        XCTAssertFalse(todayFasted.isSelected)
+
+        // Geçmiş gün: seçim, borç sorusu ve satır etiketi.
+        let day = app.buttons["fasting.day.11"]
+        day.tap()
+        let missedAction = app.buttons.matching(
+            NSPredicate(format: "label == 'Tutmadım' AND identifier != 'fasting.today.missed'")
+        ).firstMatch
+        XCTAssertTrue(missedAction.waitForExistence(timeout: 5))
+        missedAction.tap()
+        let alert = app.alerts["Kaza borcuna eklensin mi?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["Borca ekle"].tap()
+        XCTAssertTrue(app.staticTexts["fasting.remaining"].wait(for: \.label, toEqual: "1", timeout: 5))
+        XCTAssertTrue(day.label.contains("tutmadım, borca eklendi"))
     }
 
     @MainActor
@@ -106,25 +122,33 @@ final class OrucTakibiUITests: XCTestCase {
         let edit = app.buttons["fasting.edit"]
         XCTAssertTrue(remaining.waitForExistence(timeout: 10))
         XCTAssertEqual(remaining.label, "0")
-        XCTAssertFalse(performOne.isEnabled)
+        XCTAssertFalse(performOne.exists)
 
-        edit.tap()
-        let field = app.textFields["Kalan kaza orucu"]
+        // Borç yokken ana düğme girişi açar; klavye hazır gelir, sınır dışı sayı kaydedilmez.
+        app.buttons["fasting.enterDebt"].tap()
+        let field = app.textFields["fasting.debtField"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("\(XCUIKeyboardKey.delete.rawValue)5")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        field.typeText("12000")
+        XCTAssertFalse(app.buttons["Kaydet"].isEnabled)
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "5")
         app.buttons["Kaydet"].tap()
 
         XCTAssertTrue(remaining.wait(for: \.label, toEqual: "5", timeout: 5))
         XCTAssertTrue(performOne.isEnabled)
 
+        // Art arda iki dokunuş tek "Geri al" ile tamamen geri alınır.
         performOne.tap()
         XCTAssertTrue(remaining.wait(for: \.label, toEqual: "4", timeout: 5))
+        performOne.tap()
+        XCTAssertTrue(remaining.wait(for: \.label, toEqual: "3", timeout: 5))
 
         let undo = app.buttons["fasting.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         undo.tap()
         XCTAssertTrue(remaining.wait(for: \.label, toEqual: "5", timeout: 5))
+        XCTAssertTrue(app.staticTexts["Bu yıl 0 kaza orucu tuttunuz"].exists)
+        XCTAssertTrue(edit.isHittable)
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
 

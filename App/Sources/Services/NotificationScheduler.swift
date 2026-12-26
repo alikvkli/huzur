@@ -55,6 +55,7 @@ public actor NotificationScheduler {
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .hadis), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .religiousDay), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .fasting), actions: [], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.categoryIdentifier(for: .hatim), actions: [], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.categoryIdentifier(for: .fallback), actions: [], intentIdentifiers: []),
         ]
         center.setNotificationCategories(categories)

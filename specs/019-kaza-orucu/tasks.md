@@ -4,7 +4,7 @@
 
 ## Faz 0: Kararlar
 - [x] KO-T01 Görsel taslak (oruç ekranı, ana ekran satırı, ayarlar) ve kullanıcı onayı
-- [ ] KO-T02 Açık soru 1'i #39'a ekle; yayından önce kararı spec'e işle
+- [x] KO-T02 Açık soru 1 #39'a eklendi; karar yayından önce spec'e işlenecek
 
 ## Faz A: VakitKit
 - [x] KO-T10 [T] `FastingLedger`: KO-FR-010…012, AC-2
@@ -25,5 +25,5 @@
 ## Faz C: Doğrulama
 - [x] KO-T40 `swift test`, App + Widgets `xcodebuild`
 - [x] KO-T41 [T] UI testi: tarih enjeksiyonuyla işaretleme, borca ekleme, ayrı aç/kapa: AC-1, AC-3, AC-4
-- [ ] KO-T42 Erişilebilirlik: VoiceOver, AX5, koyu mod: KO-NFR-004
+- [x] KO-T42 Erişilebilirlik: VoiceOver, AX5, koyu mod: KO-NFR-004
 - [x] KO-T43 Gizlilik taraması: ağ, metrik, log ve izin eklenmemiş: KO-NFR-001
