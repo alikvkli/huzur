@@ -12,7 +12,7 @@ Kullanıcıların uygulamada nerede takıldığını görmek ve hataları yenide
 
 - FR-001 — Kayıt varsayılan açıktır. Kullanıcı ayrı seçim yapmadıysa "Anonim kullanım istatistiği" ayarını izler; istatistiği kapatmış kişi kaydedilmez.
 - FR-002 — Ayarlar → Gizlilik → Ekran kaydı ekranı neyin gönderildiğini açıklar ve kaydı kapatır. Kapatınca kayıt hemen durur, gönderilmemiş veri silinir ve seçim yeni açılışta korunur.
-- FR-003 — Şehir adı, kıble derecesi, namaz işaretleri, kaza sayıları ve zikir verileri görüntü cihazdan çıkmadan örtülür. Metin girişleri SDK tarafından örtülür. SDK, SwiftUI metinlerini okuyamadığı için her öğe `replayMasked()` ile işaretlenir.
+- FR-003 — Şehir adı, kıble derecesi, namaz işaretleri, kaza sayıları ve zikir verileri görüntü cihazdan çıkmadan örtülür. Metin girişleri SDK tarafından örtülür. SDK, SwiftUI metinlerini okuyamadığı için her öğe `replayMasked()` ile işaretlenir. Oruç takibi ekranı görünürken kayıt tamamen durur (`replaySuspended()`, spec 019 KO-NFR-002).
 - FR-004 — Menü, başlık, düğme ve açıklama yazıları okunur kalır. `maskAllText` ve `wireframeOnly` kullanılmaz.
 - FR-005 — Kullanıcı kimliği, konum veya şehir gönderilmez; `identify` çağrılmaz (hesap yok).
 - FR-006 — Düşük Veri ve Düşük Güç modunda kayıt yapılmaz. Testlerde kayıt başlamaz.
