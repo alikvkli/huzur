@@ -29,7 +29,7 @@
 
 ## Faz D: Doğrulama
 - [ ] HG-T40 API testleri, `swift test`, App + Widgets `xcodebuild`
-- [ ] HG-T41 [T] İki cihazla uçtan uca: katılma, eşzamanlı alma, dağıtma, çevrimdışı: AC-1, AC-2, AC-7
+- [ ] HG-T41 [T] İki cihazla uçtan uca: katılma, eşzamanlı alma, dağıtma, çevrimdışı, sunucu kapalıyken uygulama: HG-NFR-014, AC-1, AC-2, AC-7
 - [ ] HG-T42 Erişilebilirlik ve arayüz denetimi: HG-NFR-012
 - [ ] HG-T43 Gizlilik taraması: ağ, log, metrik, oturum kaydı: HG-NFR-001, 004, 007, HG-FR-062
 - [ ] HG-T44 Hukuk görüşü (açık soru 2) ve yük testi
