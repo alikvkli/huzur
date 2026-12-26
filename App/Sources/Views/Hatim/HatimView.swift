@@ -12,6 +12,8 @@ struct HatimView: View {
     @State private var editing: Edit?
     /// "Hatmi bitir" dokunuşu bu ekrandayken geri alınabilir.
     @State private var justFinished: UUID?
+    /// Yer değiştiren düğmelere düşen ikinci dokunuşu yutar. Bitirince ekran öteki hatme geçtiği için burada durur.
+    @State private var lastChange = Date.distantPast
 
     private struct Edit: Identifiable {
         let item: Hatim
@@ -35,6 +37,7 @@ struct HatimView: View {
                         if size.isAccessibilitySize {
                             Text(PanelText.string("Hatim")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                         }
+                        if let justFinished { finishedNote(justFinished) }
                         if let item = active.first(where: { $0.id == selection }) ?? active.first {
                             if active.count > 1 {
                                 switcher(active, current: item)
@@ -42,6 +45,7 @@ struct HatimView: View {
                             if let name = item.name { Text(name).font(.headline) }
                             HatimProgress(
                                 model: model, item: item, today: today, atmosphere: atmosphere,
+                                lastChange: $lastChange,
                                 chooseEnd: { editing = Edit(item: item, choosesNewEnd: true) },
                                 finish: { finish(item, on: today) },
                                 reveal: { id in withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) } }
@@ -53,10 +57,12 @@ struct HatimView: View {
                                 history
                             }
                         } else {
-                            if let justFinished { finishedNote(justFinished) }
                             Text(PanelText.string("Okuduğunuz cüzleri burada takip edebilirsiniz."))
                                 .foregroundStyle(atmosphere.inkSecondary)
-                            Button { starting = true } label: {
+                            Button {
+                                guard lastChange.allowsNextTap else { return }
+                                starting = true
+                            } label: {
                                 Text(PanelText.string("Hatim başlat")).hatimAction(atmosphere)
                             }
                             .accessibilityIdentifier("hatim.start")
@@ -65,7 +71,11 @@ struct HatimView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(20)
+                    .id("hatim.top")
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.hatim)
+                }
+                .onChange(of: justFinished) { _, id in
+                    if id != nil { proxy.scrollTo("hatim.top", anchor: .top) }
                 }
             }
         }
@@ -78,6 +88,10 @@ struct HatimView: View {
         .navigationBarTitleDisplayMode(size.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(scheme, for: .navigationBar)
+        .closesOnExternalOpen {
+            starting = false
+            editing = nil
+        }
         .sheet(isPresented: $starting) {
             NavigationStack { HatimStartView(model: model) { selection = $0; justFinished = nil } }
                 .replaySuspended()
@@ -141,6 +155,7 @@ struct HatimView: View {
 
     private func finish(_ item: Hatim, on today: DayKey) {
         model.updateHatim { $0.finish(id: item.id, on: today) }
+        lastChange = .now
         justFinished = item.id
         hatimAnnounce(PanelText.string("Hatim geçmişe eklendi."))
     }
@@ -152,6 +167,8 @@ struct HatimView: View {
                 .font(.headline)
             if !size.isAccessibilitySize { Spacer() }
             Button {
+                guard lastChange.allowsNextTap else { return }
+                lastChange = .now
                 model.updateHatim { $0.undoFinish(id: id) }
                 selection = id
                 justFinished = nil
@@ -197,17 +214,20 @@ extension View {
     }
 }
 
+private extension Date {
+    var allowsNextTap: Bool { Date.now.timeIntervalSince(self) > 0.5 }
+}
+
 private struct HatimProgress: View {
     let model: AppModel
     let item: Hatim
     let today: DayKey
     let atmosphere: Atmosphere
+    @Binding var lastChange: Date
     let chooseEnd: () -> Void
     let finish: () -> Void
     let reveal: (String) -> Void
     @State private var bulk = false
-    /// Yer değiştiren düğmelere düşen ikinci dokunuşu yutar.
-    @State private var lastChange = Date.distantPast
     @State private var added: Set<Int> = []
     @Environment(\.dynamicTypeSize) private var size
 
@@ -277,7 +297,6 @@ private struct HatimProgress: View {
                         change { added = $0.markThrough(n) }
                         let marked = added.count
                         hatimAnnounce(PanelText.string("\(marked) cüz işaretlendi", arguments: [.integer(marked)]))
-                        if size.isAccessibilitySize, marked > 0 { reveal("hatim.undoRow") }
                     } else {
                         change { $0.toggle(n) }
                     }
@@ -311,6 +330,14 @@ private struct HatimProgress: View {
                 .accessibilityIdentifier("hatim.bulk")
             }
         }
+        .onChange(of: added) { _, marks in
+            guard size.isAccessibilitySize, !marks.isEmpty else { return }
+            // "Geri al" satırı ancak bu güncellemeden sonra yerleşir.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(100))
+                reveal("hatim.undoRow")
+            }
+        }
     }
 
     private var countText: String {
@@ -323,7 +350,7 @@ private struct HatimProgress: View {
     }
 
     private func guarded(_ action: () -> Void) {
-        guard Date.now.timeIntervalSince(lastChange) > 0.4 else { return }
+        guard lastChange.allowsNextTap else { return }
         action()
     }
 

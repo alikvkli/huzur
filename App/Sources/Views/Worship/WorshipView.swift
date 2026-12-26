@@ -68,6 +68,7 @@ private struct WorshipRootView: View {
     @State private var lastChange = Date.distantPast
     @State private var isEnteringDebt = false
     @State private var isStartingHatim = false
+    @State private var isAddingDhikr = false
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
@@ -117,6 +118,15 @@ private struct WorshipRootView: View {
         .sensoryFeedback(.selection, trigger: model.tracking.log)
         .sensoryFeedback(.selection, trigger: model.fasting)
         .sensoryFeedback(.selection, trigger: model.hatim)
+        .closesOnExternalOpen {
+            isEnteringDebt = false
+            isStartingHatim = false
+            isAddingDhikr = false
+        }
+        .sheet(isPresented: $isAddingDhikr) {
+            NavigationStack { DhikrEditView(model: model, atmosphere: atmosphere) }
+                .replaySuspended()
+        }
         .sheet(isPresented: $isEnteringDebt) {
             FastingDebtEditor(remaining: model.fasting.ledger.remaining, atmosphere: atmosphere) { count in
                 model.updateFasting { $0.ledger.set(to: count) }
@@ -209,14 +219,14 @@ private struct WorshipRootView: View {
                     FastingTodayView(model: model, today: today, now: now, atmosphere: atmosphere)
                 }
             } else if let completion = lastFast {
-                WorshipRow(title: debt, button: PanelText.string("Geri al"), identifier: "worship.fasting.undo", atmosphere: atmosphere) {
+                WorshipRow(title: debt, button: PanelText.string("Geri al"), buttonLabel: PanelText.string("Kaza orucunu geri al"), identifier: "worship.fasting.undo", atmosphere: atmosphere) {
                     guarded {
                         FastingActions(model: model).undo([completion])
                         lastFast = nil
                     }
                 }
             } else if ledger.remaining > 0 {
-                WorshipRow(title: debt, button: PanelText.string("1 gün tuttum"), identifier: "worship.fasting.perform", atmosphere: atmosphere) {
+                WorshipRow(title: debt, button: PanelText.string("1 gün tuttum"), buttonLabel: PanelText.string("1 kaza orucu tuttum"), identifier: "worship.fasting.perform", atmosphere: atmosphere) {
                     guarded { lastFast = FastingActions(model: model).performOne() }
                 }
             } else if ledger.performedByYear.values.contains(where: { $0 > 0 }) {
@@ -225,6 +235,7 @@ private struct WorshipRootView: View {
                 WorshipRow(
                     title: PanelText.string("Kaza orucunuzu ekleyin"),
                     button: PanelText.string("Ekle"),
+                    buttonLabel: PanelText.string("Kaza orucu ekle"),
                     identifier: "worship.fasting.add",
                     atmosphere: atmosphere
                 ) { isEnteringDebt = true }
@@ -252,6 +263,7 @@ private struct WorshipRootView: View {
                 WorshipRow(
                     title: PanelText.string("Kendi hızınızda bir hatim okuyun"),
                     button: PanelText.string("Başlat"),
+                    buttonLabel: PanelText.string("Hatim başlat"),
                     identifier: "worship.hatim.start",
                     atmosphere: atmosphere
                 ) { isStartingHatim = true }
@@ -264,16 +276,20 @@ private struct WorshipRootView: View {
         let calendar = model.ramadanMode.calendar
         let status = HatimPlan.status(for: item, today: today, calendar: calendar)
         let headline = status.headline(for: item, zone: model.activeTimeZone)
+        let carriedOver = item.isRamadan ? status.carriedOverText : nil
         if let juz = lastJuz?.juz, lastJuz?.hatim == item.id, item.completed.contains(juz) {
             WorshipRow(
                 title: PanelText.string("\(juz). cüz okundu", arguments: [.integer(juz)]),
                 button: PanelText.string("Geri al"),
+                buttonLabel: PanelText.string("\(juz). cüzü geri al", arguments: [.integer(juz)]),
                 identifier: "worship.hatim.undo",
                 atmosphere: atmosphere
             ) {
                 guarded {
                     model.updateHatim { $0.update(id: item.id) { $0.unmark([juz]) } }
                     lastJuz = nil
+                    let count = item.completed.count - 1
+                    hatimAnnounce(PanelText.string("\(count) / 30", arguments: [.integer(count)]))
                 }
             }
         } else if item.isComplete {
@@ -288,7 +304,7 @@ private struct WorshipRootView: View {
             let next = PanelText.string("Sıradaki: \(juz). cüz", arguments: [.integer(juz)])
             WorshipRow(
                 title: item.isRamadan ? headline : next,
-                caption: item.isRamadan || headline == next ? nil : headline,
+                caption: item.isRamadan ? carriedOver : (headline == next ? nil : headline),
                 button: PanelText.string("Okudum"),
                 buttonLabel: PanelText.string("\(juz). cüzü okudum", arguments: [.integer(juz)]),
                 identifier: "worship.hatim.read",
@@ -301,24 +317,36 @@ private struct WorshipRootView: View {
                 }
             }
         } else {
-            WorshipRow(title: headline, atmosphere: atmosphere)
+            WorshipRow(title: headline, caption: carriedOver, atmosphere: atmosphere) { EmptyView() }
         }
     }
 
     private var dhikrSection: some View {
         WorshipSection(route: .dhikr, title: PanelText.string("Zikirmatik"), atmosphere: atmosphere) {
-            let dhikr = model.dhikr.selected
-            WorshipRow(title: dhikr?.name ?? PanelText.string("Yeni zikir ekle"), caption: dhikr.map(dhikrCount), atmosphere: atmosphere) {
-                NavigationLink(value: WorshipRoute.dhikr) {
-                    WorshipPill(
-                        title: dhikr == nil
-                            ? PanelText.string("Ekle")
-                            : (dhikr?.count == 0 ? PanelText.string("Başla") : PanelText.string("Devam et")),
-                        atmosphere: atmosphere
-                    )
+            if let dhikr = model.dhikr.selected {
+                WorshipRow(title: dhikr.name, caption: dhikrCount(dhikr), atmosphere: atmosphere) {
+                    NavigationLink(value: WorshipRoute.dhikr) {
+                        WorshipPill(
+                            title: dhikr.count == 0 ? PanelText.string("Başla") : PanelText.string("Devam et"),
+                            atmosphere: atmosphere
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(PanelText.string("Zikirmatiği aç"))
+                    .accessibilityInputLabels([
+                        dhikr.count == 0 ? PanelText.string("Başla") : PanelText.string("Devam et"),
+                        PanelText.string("Zikirmatiği aç"),
+                    ])
+                    .accessibilityIdentifier("worship.dhikr.open")
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("worship.dhikr.open")
+            } else {
+                WorshipRow(
+                    title: PanelText.string("Yeni zikir ekle"),
+                    button: PanelText.string("Ekle"),
+                    buttonLabel: PanelText.string("Yeni zikir ekle"),
+                    identifier: "worship.dhikr.add",
+                    atmosphere: atmosphere
+                ) { isAddingDhikr = true }
             }
         }
     }
@@ -330,6 +358,11 @@ private struct WorshipRootView: View {
 }
 
 private extension HatimStatus {
+    var carriedOverText: String? {
+        guard case .active(let day) = self, day.carriedOver > 0 else { return nil }
+        return PanelText.string("Önceki günlerden \(day.carriedOver) cüz kaldı", arguments: [.integer(day.carriedOver)])
+    }
+
     var isGoalMet: Bool {
         if case .active(let day) = self { return day.todayRemaining == 0 }
         return false

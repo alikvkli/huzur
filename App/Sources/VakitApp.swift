@@ -57,6 +57,7 @@ private struct RootContentView: View {
     let notificationOpen: NotificationOpenDelegate.Destination?
     @SceneStorage("main.selectedTab") private var selectedTab: MainTab = .times
     @State private var showingReligiousDays = false
+    @State private var externalOpenCount = 0
     @State private var pendingReligiousDaysOpen = false
     @State private var worshipPath: [WorshipRoute] = []
     /// Bildirim ya da widget'tan gelen, sekmeler hazır olunca açılacak ekran (IB-FR-021).
@@ -102,8 +103,10 @@ private struct RootContentView: View {
             }
         }
         .preferredColorScheme(preferredColorScheme)
+        .environment(\.externalOpenCount, externalOpenCount)
         .onOpenURL { url in
             guard let link = AppDeepLink(url: url) else { return }
+            externalOpenCount += 1
             if link == .dhikr {
                 openWorship(.dhikr)
             } else {
@@ -112,6 +115,7 @@ private struct RootContentView: View {
             }
         }
         .onChange(of: notificationOpen, initial: true) { _, event in
+            if event != nil { externalOpenCount += 1 }
             switch event {
             case .times:
                 pendingWorshipRoute = nil

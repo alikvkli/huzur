@@ -101,6 +101,7 @@ struct FastingView: View {
             ),
             model: model
         )
+        .closesOnExternalOpen { isEditingDebt = false }
         .sheet(isPresented: $isEditingDebt) {
             FastingDebtEditor(remaining: model.fasting.ledger.remaining, atmosphere: atmosphere) { count in
                 model.updateFasting { $0.ledger.set(to: count) }
@@ -636,7 +637,7 @@ struct FastingDebtEditor: View {
             }
             .atmosphereBackground(atmosphere)
             .tint(atmosphere.accent)
-            .navigationTitle(PanelText.string("Kaza sayısını düzenle"))
+            .navigationTitle(PanelText.string("Kaza orucu sayısı"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(colorScheme, for: .navigationBar)
             .toolbar {

@@ -25,15 +25,15 @@ Namaz ve oruç takibi Vakitler listesinin altında iki küçük bağlantı olara
 - **IB-FR-010** **Namaz**: Bugünün beş vakti daire olarak gösterilir; kurallar NT-FR-010 ve 011'dir. İşaret Vakitler'dekiyle aynı kayıttır, iki ekran hep aynıdır. Kaza borcu varsa başlıkta "12 kaza" yazar, yoksa yazmaz.
 - **IB-FR-011** **Oruç, Ramazan dışında**: Borç varsa "18 gün kaza" ve "1 gün tuttum" görünür; düğme KO-FR-011'deki eylemdir ve yerini "Geri al"a bırakır. Hiç kayıt yoksa "Kaza orucunuzu ekleyin" ve borç girişini açan "Ekle" görünür. Borç bittiyse "Kaza orucu borcunuz yok" yazar, düğme görünmez.
 - **IB-FR-012** **Oruç, Ramazan'da**: Bugünün sorusu ve "Tuttum" / "Tutmadım" görünür. Akşam kuralı ve borca ekleme sorusu KO-FR-021…024 ile aynıdır. Borç varsa başlıkta yazar. `flags.ramadanMode` kapalıysa IB-FR-011 geçerlidir.
-- **IB-FR-013** **Hatim**: Süren hatmin bugünkü hedefi, "11 / 30", ilerleme çizgisi ve "Okudum" görünür. Okudum `HatimPlan.primaryJuz` cüzünü işaretler ve "Geri al" sunar. Hedef yoksa ya da tamamsa düğme görünmez; 30 cüz okunmuşsa "Hatmi bitir" hatim ekranını açar.
+- **IB-FR-013** **Hatim**: Süren hatmin bugünkü hedefi, "11 / 30", ilerleme çizgisi ve "Okudum" görünür. Okudum `HatimPlan.primaryJuz` cüzünü işaretler ve "Geri al" sunar. Mukabelede önceki günlerden cüz kaldıysa alt satırda yazar. Hedef yoksa ya da tamamsa düğme görünmez; 30 cüz okunmuşsa "Hatmi bitir" hatim ekranını açar.
 - **IB-FR-014** İki hatim sürüyorsa Ramazan'da mukabele, diğer günlerde kişisel hatim gösterilir; öteki başlığa dokununca açılan ekrandadır. Bölümün adı Ramazan'da mukabele gösterilirken "Mukabele"dir. Süren hatim yoksa tek cümle ve "Başlat" görünür.
-- **IB-FR-015** **Zikirmatik**: Seçili zikir, sayısı ve "Devam et" görünür; sayı 0 ise düğme "Başla"dır. İkisi de sayacı açar; bu ekranda sayılmaz. Zikir yoksa "Yeni zikir ekle" görünür.
-- **IB-FR-016** "Geri al" o bölümdeki son eylemi geri alır ve ekrandan ayrılınca kalkar. Düğme yerinde değiştiği için hızlı ikinci dokunuş işlemi geri almaz.
+- **IB-FR-015** **Zikirmatik**: Seçili zikir, sayısı ve "Devam et" görünür; sayı 0 ise düğme "Başla"dır. İkisi de sayacı açar; bu ekranda sayılmaz. Zikir yoksa "Yeni zikir ekle" görünür ve düğmesi ekleme sayfasını açar.
+- **IB-FR-016** "Geri al" o bölümdeki son eylemi geri alır ve ekrandan ayrılınca kalkar. Düğme yerinde değiştiği için hızlı ikinci dokunuş işlemi geri almaz; namaz ve oruç işaretini de silmez.
 - **IB-FR-017** Seri, rozet, yüzdelik başarı, toplam puan ya da yargılayan metin yoktur (NT-FR-032, HT-FR-026).
 
 ### Diğer ekranlar
 - **IB-FR-020** Vakitler'deki "Namaz takibi", "Oruç takibi" ve "Hatim" satırları kalkar. Vakit satırlarındaki işaret daireleri kalır.
-- **IB-FR-021** Zikirmatik widget'ı İbadet'i seçip sayacı doğrudan açar; geri dönünce İbadet kökü görünür. Oruç ve hatim bildirimleri İbadet'i seçip kendi ekranını açar. Vakit ve dini gün hedefleri değişmez.
+- **IB-FR-021** Zikirmatik widget'ı İbadet'i seçip sayacı doğrudan açar; geri dönünce İbadet kökü görünür. Oruç ve hatim bildirimleri İbadet'i seçip kendi ekranını açar. Önde açık sayfa varsa kapanır. Vakit ve dini gün hedefleri değişmez.
 - **IB-FR-022** Özellik turu yeni düzene uyar: İbadet sekmesi tanıtılır, zikir adımı sekme kökündeki Zikirmatik bölümünü gösterir. Turu tamamlamış kullanıcıya yeniden gösterilmez.
 - **IB-FR-023** Ayarlar'daki aç/kapa satırları yerinde kalır.
 

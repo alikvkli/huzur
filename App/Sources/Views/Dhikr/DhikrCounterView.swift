@@ -78,6 +78,11 @@ struct DhikrCounterView: View {
                 }
             }
         }
+        .closesOnExternalOpen {
+            showingHistory = false
+            showingList = false
+            showingEditor = false
+        }
         .sheet(isPresented: $showingHistory) {
             NavigationStack { DhikrHistoryView(store: model.dhikrHistoryStore) }
                 .environment(\.colorScheme, systemColorScheme)
