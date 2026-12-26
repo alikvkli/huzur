@@ -4,7 +4,7 @@
 
 ## Faz 0: Kararlar
 - [x] KO-T01 Görsel taslak (oruç ekranı, ana ekran satırı, ayarlar) ve kullanıcı onayı
-- [ ] KO-T02 Açık soru 1'i #39'a ekle; yayından önce kararı spec'e işle
+- [x] KO-T02 Açık soru 1 #39'a eklendi; karar yayından önce spec'e işlenecek
 
 ## Faz A: VakitKit
 - [x] KO-T10 [T] `FastingLedger`: KO-FR-010…012, AC-2
