@@ -5,21 +5,21 @@ import VakitKit
 @Observable
 final class FeatureTour {
     enum Step: String, Hashable {
-        case city, qibla, tracking, explore, dhikrPicker, dhikr, notifications, appearance, countdown
+        case city, qibla, tracking, worship, dhikr, explore, notifications, appearance, countdown
 
         var tab: MainTab {
             switch self {
             case .city, .qibla, .tracking: .times
             case .explore: .greetings
-            case .dhikrPicker, .dhikr: .dhikr
+            case .worship, .dhikr: .worship
             case .notifications, .appearance, .countdown: .settings
             }
         }
 
         var isCapsule: Bool {
             switch self {
-            case .city, .qibla, .tracking, .explore, .dhikr: true
-            case .dhikrPicker, .notifications, .appearance, .countdown: false
+            case .city, .qibla, .tracking, .explore: true
+            case .worship, .dhikr, .notifications, .appearance, .countdown: false
             }
         }
 
@@ -29,7 +29,7 @@ final class FeatureTour {
             case .qibla: PanelText.string("Kıble")
             case .tracking: PanelText.string("Namaz takibi")
             case .explore: PanelText.string("Keşfet")
-            case .dhikrPicker: PanelText.string("Zikir seçimi")
+            case .worship: PanelText.string("İbadet")
             case .dhikr: PanelText.string("Zikirmatik")
             case .notifications: PanelText.string("Bildirimler")
             case .appearance: PanelText.string("Görünüm")
@@ -47,10 +47,10 @@ final class FeatureTour {
                 PanelText.string("Vakti giren namazları kıldığınızda buradaki daireye dokunarak işaretleyebilirsiniz.")
             case .explore:
                 PanelText.string("Buradan bir kategori seçin. Tebrik kartları arasında geçmek için yukarı kaydırın.")
-            case .dhikrPicker:
-                PanelText.string("Başka bir zikre geçmek veya kendi zikrinizi eklemek için zikir adına dokunun.")
+            case .worship:
+                PanelText.string("Takipleriniz bu sekmede. Günlük işaretleri buradan yapabilir, ayrıntılar için başlığa dokunabilirsiniz.")
             case .dhikr:
-                PanelText.string("Her zikirde bu alana dokunun. Sayaç her dokunuşta bir artar.")
+                PanelText.string("Sayacı açmak ve kaldığınız yerden sürdürmek için buraya dokunun.")
             case .notifications:
                 PanelText.string("Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz.")
             case .appearance:
@@ -71,11 +71,10 @@ final class FeatureTour {
         steps = [.city]
         if flags.qibla { steps.append(.qibla) }
         if flags.tracking, model.tracking.enabled { steps.append(.tracking) }
+        let sections = model.worshipSections
+        if sections.contains(where: { $0 != .dhikr }) { steps.append(.worship) }
+        if sections.contains(.dhikr) { steps.append(.dhikr) }
         if flags.greetings { steps.append(.explore) }
-        if flags.dhikr, model.dhikr.selected != nil {
-            steps.append(.dhikrPicker)
-            steps.append(.dhikr)
-        }
         steps.append(.notifications)
         steps.append(.appearance)
         if flags.liveActivity { steps.append(.countdown) }

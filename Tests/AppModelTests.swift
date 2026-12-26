@@ -191,6 +191,55 @@ struct AppModelTests {
         #expect(store.load().reminderEnabled)
     }
 
+    @Test func worshipSectionsFollowFlagsAndSettings() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let model = AppModel(
+            store: SettingsStore(defaults: defaults),
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: FastingStore(defaults: defaults),
+            hatimStore: HatimStore(defaults: defaults)
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+        #expect(model.worshipSections == [.prayer, .fasting, .hatim, .dhikr])
+
+        model.updateFasting { $0.enabled = false }
+        #expect(model.worshipSections == [.prayer, .hatim, .dhikr])
+
+        await model.applyRemote(try Self.fixtureRemoteConfig(trackingEnabled: false))
+        #expect(model.worshipSections == [.dhikr])
+
+        // Kayıtlı Zikirmatik seçimi İbadet olarak açılır (AC-9).
+        #expect(MainTab(rawValue: "dhikr") == .worship)
+    }
+
+    @Test func featuredHatimPrefersMukabeleOnlyInRamadan() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let model = AppModel(
+            store: SettingsStore(defaults: defaults),
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: FastingStore(defaults: defaults),
+            hatimStore: HatimStore(defaults: defaults)
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+        let day = DayKey(year: 2027, month: 2, day: 10)
+        let mukabele = Hatim(startedOn: day, term: .ramadan(hijriYear: 1448))
+        let personal = Hatim(startedOn: day, term: .open)
+        model.updateHatim { $0.start(mukabele) }
+        #expect(model.featuredHatim(isRamadan: false)?.id == mukabele.id)
+        model.updateHatim { $0.start(personal) }
+        #expect(model.featuredHatim(isRamadan: true)?.id == mukabele.id)
+        #expect(model.featuredHatim(isRamadan: false)?.id == personal.id)
+
+        await model.applyRemote(try Self.fixtureRemoteConfig(ramadanEnabled: false))
+        #expect(model.featuredHatim(isRamadan: true)?.id == personal.id)
+    }
+
     @Test func deletingTrackingDataPreservesFastingAndViceVersa() throws {
         let suiteName = "AppModelTests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suiteName))

@@ -168,7 +168,7 @@ final class VakitUITests: XCTestCase {
     private func completeOnboarding(
         city: String,
         features: [String] = [
-            "city", "qibla", "tracking", "explore", "dhikrPicker", "dhikr",
+            "city", "qibla", "tracking", "worship", "dhikr", "explore",
             "notifications", "appearance", "countdown",
         ],
         skip: Bool = false

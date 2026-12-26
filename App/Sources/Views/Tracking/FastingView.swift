@@ -13,18 +13,12 @@ struct FastingView: View {
 
     @State private var isEditingDebt = false
     /// Geri alma süresi içindeki dokunuşlar; "Geri al" hepsini birden alır.
-    @State private var completions: [Completion] = []
+    @State private var completions: [FastingActions.Completion] = []
     @State private var dialogDay: DayEntry?
-    @State private var debtAlertDay: DayEntry?
+    @State private var debtAlertDay: DayKey?
     /// Borç sorusu sorulan gün; soru kapanana kadar satırdaki "Borca ekle" gizlenir.
     @State private var questionedDay: DayKey?
     @State private var pendingAlertTask: Task<Void, Never>?
-
-    private struct Completion {
-        let id = UUID()
-        let date: Date
-        let timeZone: TimeZone
-    }
 
     private struct DayEntry: Identifiable, Equatable {
         let ramadanDay: Int
@@ -33,6 +27,8 @@ struct FastingView: View {
 
         var id: DayKey { dayKey }
     }
+
+    private var actions: FastingActions { FastingActions(model: model) }
 
     private var atmosphere: Atmosphere {
         .forPrayer(model.currentPrayer?.prayer, colorScheme: colorScheme)
@@ -43,7 +39,6 @@ struct FastingView: View {
             let now = AppClock.adjust(context.date)
             let timeZone = model.activeTimeZone
             let todayCivil = CivilDate(now, timeZone: timeZone)
-            let todayKey = DayKey(todayCivil)
             let calendar = model.ramadanMode.calendar
             let activeRamadan: (period: RamadanPeriod, dayNumber: Int)? = {
                 guard model.isRamadanFeatureAvailable,
@@ -68,7 +63,6 @@ struct FastingView: View {
                                 period: activeRamadan.period,
                                 todayRamadanDay: activeRamadan.dayNumber,
                                 todayCivil: todayCivil,
-                                todayKey: todayKey,
                                 now: now,
                                 timeZone: timeZone
                             )
@@ -99,22 +93,14 @@ struct FastingView: View {
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
-        .alert(
-            PanelText.string("Kaza borcuna eklensin mi?"),
+        .fastingDebtQuestion(
+            for: debtAlertDay,
             isPresented: Binding(
                 get: { debtAlertDay != nil },
                 set: { if !$0 { debtAlertDay = nil; questionedDay = nil } }
             ),
-            presenting: debtAlertDay
-        ) { entry in
-            Button(PanelText.string("Borca ekle")) {
-                addToDebt(entry.dayKey)
-            }
-            Button(PanelText.string("Şimdi değil"), role: .cancel) {}
-        } message: { entry in
-            let dayMonth = Self.format(entry.civilDate, timeZone: model.activeTimeZone, pattern: "d MMMM")
-            Text(PanelText.string("\(dayMonth) için kalan sayı 1 artar.", arguments: [.text(dayMonth)]))
-        }
+            model: model
+        )
         .sheet(isPresented: $isEditingDebt) {
             FastingDebtEditor(remaining: model.fasting.ledger.remaining, atmosphere: atmosphere) { count in
                 model.updateFasting { $0.ledger.set(to: count) }
@@ -277,21 +263,10 @@ struct FastingView: View {
         period: RamadanPeriod,
         todayRamadanDay: Int,
         todayCivil: CivilDate,
-        todayKey: DayKey,
         now: Date,
         timeZone: TimeZone
     ) -> some View {
         let debt = model.fasting.ledger.remaining
-        let todayMark = model.fasting.log.marks[todayKey]
-        let isTodayLinked = model.fasting.log.linkedDays.contains(todayKey)
-        let maghrib = model.settings.safeSchedule()?.day(now)[.aksam]
-        let canMarkTodayFasted = FastingLog.canMark(
-            .fasted,
-            on: todayKey,
-            now: now,
-            maghrib: maghrib,
-            timeZone: timeZone
-        )
         let todayFormatted = Self.format(todayCivil, timeZone: timeZone, pattern: "d MMMM EEEE")
 
         VStack(alignment: .leading, spacing: 10) {
@@ -306,76 +281,8 @@ struct FastingView: View {
 
             if period.isEstimated { estimatedNote }
 
-            let capsuleLayout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: 10))
-                : AnyLayout(HStackLayout(spacing: 10))
-
-            capsuleLayout {
-                todayCapsuleButton(
-                    title: PanelText.string("Tuttum"),
-                    isSelected: todayMark == .fasted,
-                    isEnabled: canMarkTodayFasted,
-                    identifier: "fasting.today.fasted"
-                ) {
-                    if todayMark == .fasted {
-                        clearMark(on: todayKey)
-                    } else {
-                        markFasted(on: todayKey)
-                    }
-                }
-
-                todayCapsuleButton(
-                    title: PanelText.string("Tutmadım"),
-                    isSelected: todayMark == .missed,
-                    isEnabled: true,
-                    identifier: "fasting.today.missed"
-                ) {
-                    if todayMark == .missed {
-                        clearMark(on: todayKey)
-                    } else {
-                        let wasLinked = model.fasting.log.linkedDays.contains(todayKey)
-                        if model.markFast(.missed, on: todayKey), !wasLinked {
-                            pendingAlertTask?.cancel()
-                            questionedDay = todayKey
-                            debtAlertDay = DayEntry(
-                                ramadanDay: todayRamadanDay,
-                                civilDate: todayCivil,
-                                dayKey: todayKey
-                            )
-                        }
-                    }
-                }
-            }
-            .padding(.top, 2)
-
-            if !canMarkTodayFasted, let maghrib {
-                let iftarClock = PrayerTimeFormat.clockString(for: maghrib, timeZone: timeZone)
-                Text(PanelText.string("“Tuttum” iftar vaktinde açılır, \(iftarClock).", arguments: [.text(iftarClock)]))
-                    .font(.footnote)
-                    .foregroundStyle(atmosphere.inkSecondary)
-            }
-
-            if todayMark != nil, questionedDay != todayKey {
-                rowLayout {
-                    if todayMark == .missed {
-                        if isTodayLinked {
-                            Text(PanelText.string("Kaza borcuna eklendi"))
-                                .font(.footnote)
-                                .foregroundStyle(atmosphere.inkSecondary)
-                        } else {
-                            textButton(PanelText.string("Borca ekle")) { addToDebt(todayKey) }
-                                .accessibilityIdentifier("fasting.addToDebt")
-                        }
-                    }
-
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Spacer()
-                    }
-
-                    textButton(PanelText.string("İşareti kaldır")) { clearMark(on: todayKey) }
-                        .accessibilityIdentifier("fasting.today.clear")
-                }
-            }
+            FastingTodayView(model: model, today: todayCivil, now: now, atmosphere: atmosphere)
+                .padding(.top, 2)
         }
 
         VStack(spacing: 0) {
@@ -417,53 +324,13 @@ struct FastingView: View {
     // MARK: - Eylemler
 
     private func performOne() {
-        let now = AppClock.now
-        let timeZone = model.activeTimeZone
-        var didPerform = false
-        model.updateFasting { didPerform = $0.ledger.performOne(now: now, timeZone: timeZone) }
-        guard didPerform else { return }
-        completions.append(Completion(date: now, timeZone: timeZone))
-        let count = completions.count
-        let remaining = model.fasting.ledger.remaining
-        announce(PanelText.string("\(count) azaldı, kalan \(remaining)", arguments: [.integer(count), .integer(remaining)]))
+        guard let completion = actions.performOne(previous: completions.count) else { return }
+        completions.append(completion)
     }
 
     private func undoCompletions() {
-        model.updateFasting { state in
-            for completion in completions.reversed() {
-                state.ledger.undo(now: completion.date, timeZone: completion.timeZone)
-            }
-        }
+        actions.undo(completions)
         completions = []
-        announceRemaining()
-    }
-
-    private func addToDebt(_ day: DayKey) {
-        model.addFastToDebt(day)
-        let remaining = model.fasting.ledger.remaining
-        announce(PanelText.string("Borca eklendi, kalan \(remaining)", arguments: [.integer(remaining)]))
-    }
-
-    private func markFasted(on day: DayKey) {
-        let before = model.fasting.ledger.remaining
-        _ = model.markFast(.fasted, on: day)
-        if model.fasting.ledger.remaining != before { announceRemaining() }
-    }
-
-    private func clearMark(on day: DayKey) {
-        let before = model.fasting.ledger.remaining
-        model.clearFastMark(on: day)
-        if model.fasting.ledger.remaining != before { announceRemaining() }
-    }
-
-    private func announceRemaining() {
-        let remaining = model.fasting.ledger.remaining
-        announce(PanelText.string("Kalan kaza orucu: \(remaining)", arguments: [.integer(remaining)]))
-    }
-
-    private func announce(_ text: String) {
-        guard voiceOverEnabled else { return }
-        AccessibilityNotification.Announcement(text).post()
     }
 
     // MARK: - Bileşenler
@@ -478,16 +345,15 @@ struct FastingView: View {
 
     @ViewBuilder
     private func dayActions(for entry: DayEntry) -> some View {
-        Button(PanelText.string("Tuttum")) { markFasted(on: entry.dayKey) }
+        Button(PanelText.string("Tuttum")) { actions.markFasted(on: entry.dayKey) }
         Button(PanelText.string("Tutmadım")) {
-            let wasLinked = model.fasting.log.linkedDays.contains(entry.dayKey)
-            if model.markFast(.missed, on: entry.dayKey), !wasLinked {
+            if actions.markMissed(on: entry.dayKey) {
                 // Seçim menüsü kapanırken yeni uyarı düşmesin diye kapanışı bekle.
                 scheduleDebtAlert(for: entry)
             }
         }
         if model.fasting.log.marks[entry.dayKey] != nil {
-            Button(PanelText.string("İşareti kaldır"), role: .destructive) { clearMark(on: entry.dayKey) }
+            Button(PanelText.string("İşareti kaldır"), role: .destructive) { actions.clearMark(on: entry.dayKey) }
         }
         Button(PanelText.string("Vazgeç"), role: .cancel) {}
     }
@@ -504,52 +370,6 @@ struct FastingView: View {
                 .background(atmosphere.accent, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
-    }
-
-    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(atmosphere.accent)
-                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func todayCapsuleButton(
-        title: String,
-        isSelected: Bool,
-        isEnabled: Bool,
-        identifier: String,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(VakitFont.rowName.weight(isEnabled ? .semibold : .regular))
-                .foregroundStyle(
-                    isSelected
-                        ? atmosphere.onAccent
-                        : (isEnabled ? atmosphere.accent : atmosphere.inkSecondary)
-                )
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .padding(.horizontal, 12)
-                .background {
-                    if isSelected {
-                        Capsule().fill(atmosphere.accent)
-                    } else {
-                        Capsule().strokeBorder(
-                            isEnabled ? atmosphere.accent : atmosphere.separator,
-                            lineWidth: 1.5
-                        )
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }
 
@@ -638,7 +458,9 @@ struct FastingView: View {
             }
 
             if mark == .missed, !isLinked, questionedDay != dayKey {
-                textButton(PanelText.string("Borca ekle")) { addToDebt(dayKey) }
+                FastingTextButton(title: PanelText.string("Borca ekle"), atmosphere: atmosphere) {
+                    actions.addToDebt(dayKey)
+                }
                 // Eylem, gün numarasının değil tarihin altında durur.
                 .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : 36)
                 .accessibilityHint(fullDate)
@@ -728,7 +550,7 @@ struct FastingView: View {
         pendingAlertTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            debtAlertDay = entry
+            debtAlertDay = entry.dayKey
         }
     }
 
@@ -745,7 +567,7 @@ struct FastingView: View {
             .accessibilityHidden(true)
     }
 
-    private static func format(_ day: CivilDate, timeZone: TimeZone, pattern: String) -> String {
+    static func format(_ day: CivilDate, timeZone: TimeZone, pattern: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "tr_TR")
         formatter.timeZone = timeZone
@@ -755,7 +577,7 @@ struct FastingView: View {
 }
 
 /// Borç girişi; başlangıç değerini kendi durumunda tutar, böylece ilk açılışta da doğrudur.
-private struct FastingDebtEditor: View {
+struct FastingDebtEditor: View {
     let atmosphere: Atmosphere
     let onSave: (Int) -> Void
 

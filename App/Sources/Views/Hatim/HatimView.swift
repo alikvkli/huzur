@@ -208,15 +208,8 @@ private struct HatimProgress: View {
     @ViewBuilder private func goal(_ status: HatimStatus) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             switch status {
-            case .complete:
-                Text(PanelText.string("Hatim tamamlandı"))
-            case .expired(let n):
-                Text(PanelText.string("Süre doldu, \(n) cüz kaldı", arguments: [.integer(n)]))
-            case .open(let n):
-                Text(PanelText.string("Sıradaki: \(n). cüz", arguments: [.integer(n)]))
-            case .notStarted(let start):
-                let date = start.hatimDate(model.activeTimeZone)
-                Text(PanelText.string("Başlangıç: \(date)", arguments: [.text(date)]))
+            case .complete, .expired, .open, .notStarted:
+                Text(status.headline(for: item, zone: model.activeTimeZone))
             case .active(let day):
                 let n = day.dayNumber
                 let end = day.endsOn.hatimDate(model.activeTimeZone)
@@ -224,16 +217,7 @@ private struct HatimProgress: View {
                      ? PanelText.string("Ramazan'ın \(n). günü", arguments: [.integer(n)])
                      : PanelText.string("\(n). gün · \(end) günü bitiyor", arguments: [.integer(n), .text(end)]))
                     .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
-                let unread = day.todayJuz.filter { !item.completed.contains($0) }
-                if day.todayRemaining == 0 {
-                    Text(PanelText.string("Bugünün hedefi tamam"))
-                } else if let first = unread.first, let last = unread.last, first != last {
-                    Text(PanelText.string("Bugün \(first). ve \(last). cüz", arguments: [.integer(first), .integer(last)]))
-                } else if let first = unread.first {
-                    Text(PanelText.string("Bugün \(first). cüz", arguments: [.integer(first)]))
-                } else {
-                    Text(PanelText.string("Bugün \(day.todayRemaining) cüz", arguments: [.integer(day.todayRemaining)]))
-                }
+                Text(status.headline(for: item, zone: model.activeTimeZone))
                 if day.carriedOver > 0 {
                     Text(PanelText.string("Önceki günlerden \(day.carriedOver) cüz kaldı", arguments: [.integer(day.carriedOver)]))
                         .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
@@ -241,5 +225,32 @@ private struct HatimProgress: View {
             }
         }
         .font(.title.bold())
+    }
+}
+
+extension HatimStatus {
+    /// Hatim ekranının ve İbadet sekmesinin ortak durum cümlesi.
+    func headline(for item: Hatim, zone: TimeZone) -> String {
+        switch self {
+        case .complete:
+            return PanelText.string("Hatim tamamlandı")
+        case .expired(let n):
+            return PanelText.string("Süre doldu, \(n) cüz kaldı", arguments: [.integer(n)])
+        case .open(let n):
+            return PanelText.string("Sıradaki: \(n). cüz", arguments: [.integer(n)])
+        case .notStarted(let start):
+            let date = start.hatimDate(zone)
+            return PanelText.string("Başlangıç: \(date)", arguments: [.text(date)])
+        case .active(let day):
+            let unread = day.todayJuz.filter { !item.completed.contains($0) }
+            if day.todayRemaining == 0 {
+                return PanelText.string("Bugünün hedefi tamam")
+            } else if let first = unread.first, let last = unread.last, first != last {
+                return PanelText.string("Bugün \(first). ve \(last). cüz", arguments: [.integer(first), .integer(last)])
+            } else if let first = unread.first {
+                return PanelText.string("Bugün \(first). cüz", arguments: [.integer(first)])
+            }
+            return PanelText.string("Bugün \(day.todayRemaining) cüz", arguments: [.integer(day.todayRemaining)])
+        }
     }
 }

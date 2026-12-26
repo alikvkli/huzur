@@ -16,10 +16,7 @@ final class HatimUITests: XCTestCase {
     }
 
     private func openHatim(_ app: XCUIApplication) {
-        let link = app.buttons["home.hatim"]
-        for _ in 0..<3 where !link.exists || !link.isHittable { app.swipeUp() }
-        XCTAssertTrue(link.waitForExistence(timeout: 10))
-        link.tap()
+        app.openWorship("hatim")
     }
 
     private func tap(_ id: String, in app: XCUIApplication) {
@@ -110,8 +107,9 @@ final class HatimUITests: XCTestCase {
             if enabled {
                 openHatim(app)
             } else {
-                app.swipeUp()
-                XCTAssertFalse(app.buttons["home.hatim"].exists)
+                app.tabBars.buttons["İbadet"].tap()
+                XCTAssertTrue(app.buttons["worship.fasting"].waitForExistence(timeout: 5))
+                XCTAssertFalse(app.buttons["worship.hatim"].exists)
             }
         }
     }

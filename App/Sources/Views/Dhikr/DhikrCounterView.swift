@@ -5,8 +5,6 @@ import UIKit
 struct DhikrCounterView: View {
     let model: AppModel
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isPresented) private var isPresented
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 112
@@ -43,14 +41,7 @@ struct DhikrCounterView: View {
     }
 
     var body: some View {
-        Group {
-            if isPresented {
-                // The existing Home entry presents the counter directly as a full-screen cover.
-                NavigationStack { counter }
-            } else {
-                counter
-            }
-        }
+        counter
         .environment(\.colorScheme, effectiveColorScheme)
         .replayScreen("/dhikr")
     }
@@ -72,16 +63,11 @@ struct DhikrCounterView: View {
         .foregroundStyle(atmosphere.ink)
         .tint(atmosphere.ink)
         .atmosphereBackground(atmosphere)
-        .navigationTitle(isPresented ? PanelText.string("Zikirmatik") : "")
+        .navigationTitle(PanelText.string("Zikirmatik"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
         .toolbarColorScheme(effectiveColorScheme, for: .tabBar)
         .toolbar {
-            if isPresented {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(PanelText.string("Kapat")) { dismiss() }
-                }
-            }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button("Geçmiş") { showingHistory = true }
                 Button {
@@ -162,7 +148,6 @@ struct DhikrCounterView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .tourTarget(.dhikrPicker)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint(PanelText.string("Zikri değiştir"))
 
@@ -196,7 +181,6 @@ struct DhikrCounterView: View {
                             .foregroundStyle(atmosphere.accent)
                     }
                     .frame(width: tapSize, height: tapSize)
-                    .tourTarget(.dhikr)
                     Text(PanelText.string("Saymak için dokunun"))
                         .font(VakitFont.rowTime)
                         .multilineTextAlignment(.center)

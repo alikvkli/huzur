@@ -159,12 +159,10 @@ final class OrucTakibiUITests: XCTestCase {
             switchTitle: "Namaz takibi",
             expectedValue: "0"
         )
-        let fastingRow = app.buttons["home.fasting"]
-        if !fastingRow.waitForExistence(timeout: 2) || !fastingRow.isHittable {
-            app.swipeUp()
-        }
+        app.tabBars.buttons["İbadet"].tap()
+        let fastingRow = app.buttons["worship.fasting"]
         XCTAssertTrue(fastingRow.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["Namaz takibi"].exists)
+        XCTAssertFalse(app.buttons["worship.prayer"].exists)
 
         // Oruç takibi kapatılınca satır kaybolur.
         setSettingToggle(
@@ -173,17 +171,14 @@ final class OrucTakibiUITests: XCTestCase {
             switchTitle: "Oruç takibi",
             expectedValue: "0"
         )
-        XCTAssertTrue(fastingRow.waitForNonExistence(timeout: 5))
+        app.tabBars.buttons["İbadet"].tap()
+        XCTAssertTrue(app.buttons["worship.hatim"].waitForExistence(timeout: 5))
+        XCTAssertFalse(fastingRow.exists)
     }
 
     @MainActor
     private func openFasting(in app: XCUIApplication) {
-        let link = app.buttons["home.fasting"]
-        for _ in 0..<3 where !link.exists || !link.isHittable {
-            app.swipeUp()
-        }
-        XCTAssertTrue(link.waitForExistence(timeout: 10))
-        link.tap()
+        app.openWorship("fasting")
     }
 
     @MainActor

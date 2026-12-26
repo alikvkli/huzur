@@ -58,10 +58,9 @@ private struct RootContentView: View {
     @SceneStorage("main.selectedTab") private var selectedTab: MainTab = .times
     @State private var showingReligiousDays = false
     @State private var pendingReligiousDaysOpen = false
-    @State private var showingFasting = false
-    @State private var pendingFastingOpen = false
-    @State private var showingHatim = false
-    @State private var pendingHatimOpen = false
+    @State private var worshipPath: [WorshipRoute] = []
+    /// Bildirim ya da widget'tan gelen, sekmeler hazır olunca açılacak ekran (IB-FR-021).
+    @State private var pendingWorshipRoute: WorshipRoute?
 
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
@@ -96,8 +95,7 @@ private struct RootContentView: View {
                     model: model,
                     selectedTab: $selectedTab,
                     showingReligiousDays: $showingReligiousDays,
-                    showingFasting: $showingFasting,
-                    showingHatim: $showingHatim
+                    worshipPath: $worshipPath
                 )
             } else {
                 OnboardingView(model: model)
@@ -106,56 +104,41 @@ private struct RootContentView: View {
         .preferredColorScheme(preferredColorScheme)
         .onOpenURL { url in
             guard let link = AppDeepLink(url: url) else { return }
-            selectedTab = link == .dhikr ? .dhikr : .times
+            if link == .dhikr {
+                openWorship(.dhikr)
+            } else {
+                pendingWorshipRoute = nil
+                selectedTab = .times
+            }
         }
         .onChange(of: notificationOpen, initial: true) { _, event in
             switch event {
             case .times:
+                pendingWorshipRoute = nil
                 pendingReligiousDaysOpen = false
                 showingReligiousDays = false
-                pendingFastingOpen = false
-                showingFasting = false
-                pendingHatimOpen = false
-                showingHatim = false
                 selectedTab = .times
             case .religiousDays:
-                pendingFastingOpen = false
-                showingFasting = false
-                pendingHatimOpen = false
-                showingHatim = false
+                pendingWorshipRoute = nil
                 pendingReligiousDaysOpen = true
                 openPendingReligiousDays()
             case .fasting:
-                pendingHatimOpen = false
-                showingHatim = false
-                pendingReligiousDaysOpen = false
-                showingReligiousDays = false
-                pendingFastingOpen = true
-                openPendingFasting()
+                openWorship(.fasting)
             case .hatim:
-                pendingFastingOpen = false
-                showingFasting = false
-                pendingReligiousDaysOpen = false
-                showingReligiousDays = false
-                pendingHatimOpen = true
-                openPendingHatim()
+                openWorship(.hatim)
             case nil:
                 break
             }
         }
         .onChange(of: tabsAreReady) { _, _ in
             openPendingReligiousDays()
-            openPendingFasting()
-            openPendingHatim()
+            openPendingWorship()
         }
         .onChange(of: model.remote.flags.religiousDays) { _, enabled in
             if !enabled { showingReligiousDays = false }
         }
-        .onChange(of: model.isFastingAvailable) { _, available in
-            if !available { showingFasting = false }
-        }
-        .onChange(of: model.isHatimAvailable) { _, available in
-            if !available { showingHatim = false }
+        .onChange(of: model.worshipSections) { _, available in
+            worshipPath.removeAll { !available.contains($0) }
         }
         #if DEBUG
         .overlay(alignment: .topLeading) {
@@ -174,19 +157,19 @@ private struct RootContentView: View {
         showingReligiousDays = true
     }
 
-    private func openPendingFasting() {
-        guard pendingFastingOpen, tabsAreReady else { return }
-        pendingFastingOpen = false
-        selectedTab = .times
-        guard model.isFastingAvailable else { return }
-        showingFasting = true
+    private func openWorship(_ route: WorshipRoute) {
+        pendingReligiousDaysOpen = false
+        showingReligiousDays = false
+        pendingWorshipRoute = route
+        openPendingWorship()
     }
 
-    private func openPendingHatim() {
-        guard pendingHatimOpen, tabsAreReady else { return }
-        pendingHatimOpen = false
-        selectedTab = .times
-        guard model.isHatimAvailable else { return }
-        showingHatim = true
+    /// Özellik kapalıysa İbadet kökü, sekme de yoksa Vakitler açılır (AC-7).
+    private func openPendingWorship() {
+        guard let route = pendingWorshipRoute, tabsAreReady else { return }
+        pendingWorshipRoute = nil
+        let available = model.worshipSections
+        selectedTab = available.isEmpty ? .times : .worship
+        worshipPath = available.contains(route) ? [route] : []
     }
 }

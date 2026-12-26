@@ -112,10 +112,6 @@
       "tr": "Hatim başlat",
       "group": "Hatim"
     },
-    "Hatim ekranı açıkken kayıt durur.": {
-      "tr": "Hatim ekranı açıkken kayıt durur.",
-      "group": "Hatim"
-    },
     "Hatim silinsin mi?": {
       "tr": "Hatim silinsin mi?",
       "group": "Hatim"
@@ -1172,10 +1168,6 @@
       "tr": "Oruç takibi",
       "group": "Oruç takibi"
     },
-    "Oruç takibi ekranı açıkken kayıt durur.": {
-      "tr": "Oruç takibi ekranı açıkken kayıt durur.",
-      "group": "Oruç takibi"
-    },
     "Oruç takibine göz atmak ister misiniz?": {
       "tr": "Oruç takibine göz atmak ister misiniz?",
       "group": "Oruç takibi"
@@ -1791,6 +1783,66 @@
     "Kaza sayısını gir": {
       "tr": "Kaza sayısını gir",
       "group": "Oruç takibi"
+    },
+    "İbadet": {
+      "tr": "İbadet",
+      "group": "İbadet"
+    },
+    "Namaz": {
+      "tr": "Namaz",
+      "group": "İbadet"
+    },
+    "Oruç": {
+      "tr": "Oruç",
+      "group": "İbadet"
+    },
+    "%lld kaza": {
+      "tr": "%lld kaza",
+      "group": "İbadet"
+    },
+    "%lld gün kaza": {
+      "tr": "%lld gün kaza",
+      "group": "İbadet"
+    },
+    "1 gün tuttum": {
+      "tr": "1 gün tuttum",
+      "group": "İbadet"
+    },
+    "Bugün oruç tuttunuz mu?": {
+      "tr": "Bugün oruç tuttunuz mu?",
+      "group": "İbadet"
+    },
+    "Kaza orucunuzu ekleyin": {
+      "tr": "Kaza orucunuzu ekleyin",
+      "group": "İbadet"
+    },
+    "Ekle": {
+      "tr": "Ekle",
+      "group": "İbadet"
+    },
+    "Kendi hızınızda bir hatim okuyun": {
+      "tr": "Kendi hızınızda bir hatim okuyun",
+      "group": "İbadet"
+    },
+    "Okudum": {
+      "tr": "Okudum",
+      "group": "İbadet"
+    },
+    "%lld. cüz okundu": {
+      "tr": "%lld. cüz okundu",
+      "group": "İbadet"
+    },
+    "Takipleriniz bu sekmede. Günlük işaretleri buradan yapabilir, ayrıntılar için başlığa dokunabilirsiniz.": {
+      "tr": "Takipleriniz bu sekmede. Günlük işaretleri buradan yapabilir, ayrıntılar için başlığa dokunabilirsiniz.",
+      "group": "İbadet"
+    },
+    "Sayacı açmak ve kaldığınız yerden sürdürmek için buraya dokunun.": {
+      "tr": "Sayacı açmak ve kaldığınız yerden sürdürmek için buraya dokunun.",
+      "group": "İbadet"
+    },
+    "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.": {
+      "tr": "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.",
+      "group": "İbadet"
     }
   }
 }
