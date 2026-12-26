@@ -12,9 +12,9 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 - **Gün**: Seçili konumun saat dilimindeki takvim günü.
 
 ## Kullanıcı senaryoları
-1. **Zeynep, eski borç.** 23 kaza orucu var. Sayıyı giriyor; her oruçtan sonra "1 oruç tuttum"a dokunuyor.
+1. **Zeynep, eski borç.** 23 kaza orucu var. Sayıyı giriyor; her oruçtan sonra "1 kaza orucu tuttum"a dokunuyor.
 2. **Elif, Ramazan.** 12. günü tutmadı. "Tutmadım"ı seçiyor, uygulama kaza borcuna eklemek isteyip istemediğini soruyor. Neden sorulmuyor.
-3. **Hasan, fidye.** Oruç tutamıyor ve kazası yok. Günleri işaretliyor, soruya "Ekleme" diyor; borcu değişmiyor.
+3. **Hasan, fidye.** Oruç tutamıyor ve kazası yok. Günleri işaretliyor, soruya "Şimdi değil" diyor; borcu değişmiyor.
 4. **Mert, yanlış dokunuş.** Tuttuğu güne "Tutmadım" deyip borca ekledi. İşareti "Tuttum" yapınca eklenen 1 geri düşüyor.
 5. **Selin, Ramazan yaklaşırken.** Hatırlatmayı açtı; Ramazan'a 30 gün kala bir bildirim alıyor.
 6. **Can, yalnızca oruç.** Namaz takibi kapalı, oruç takibi açık.
@@ -28,15 +28,15 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 
 ### Kaza orucu borcu
 - **KO-FR-010** Kullanıcı borcu elle girer ve düzeltir (0…9999).
-- **KO-FR-011** "1 oruç tuttum" borcu 1 azaltır, 0'ın altına inmez. Hemen ardından "Geri al" sunulur.
+- **KO-FR-011** "1 kaza orucu tuttum" borcu 1 azaltır, 0'ın altına inmez. Hemen ardından "Geri al" sunulur. Ramazan sürerken bu düğme gizlidir (bugünün "Tuttum" düğmesiyle karışır); kalan borç tek satırda görünür ve düzeltilebilir. `flags.ramadanMode` kapalıysa düğme her zaman görünür.
 - **KO-FR-012** Bu yıl (miladi) tutulan kaza orucu sayısı gösterilir. Elle düzeltme bu sayacı değiştirmez.
 - **KO-FR-013** Uygulama borcu hesaplamaz; yaş, geçmiş yıl ya da özel hal sormaz.
 
 ### Ramazan günleri
-- **KO-FR-020** Ramazan sürerken oruç ekranında ayın bütün günleri listelenir. Ramazan bittikten sonra liste, sonraki Ramazan başlayana kadar açık kalır.
+- **KO-FR-020** Ramazan sürerken oruç ekranında bugün en üstte, önceki günler onun altında yeniden eskiye listelenir. Gelecek günler gösterilmez. Ramazan bittikten sonra liste, sonraki Ramazan başlayana kadar açık kalır.
 - **KO-FR-021** Geçmiş günler ve bugün işaretlenebilir, gelecek günler işaretlenemez. Bugün "Tuttum" ancak Akşam vakti girince seçilir; "Tutmadım" gün boyu seçilebilir. İşaret kaldırılabilir.
-- **KO-FR-022** "Tutmadım" seçilince "Kaza borcuna eklensin mi?" sorulur: "Ekle" / "Ekleme". Yanıtsız kapatmak "Ekleme" sayılır. Hiçbir durumda kendiliğinden eklenmez.
-- **KO-FR-023** Aynı gün borca en fazla bir kez eklenir. "Ekleme" denen gün için ekleme eylemi satırda kalır.
+- **KO-FR-022** "Tutmadım" seçilince "Kaza borcuna eklensin mi?" sorulur: "Borca ekle" / "Şimdi değil". Yanıtsız kapatmak "Şimdi değil" sayılır. Hiçbir durumda kendiliğinden eklenmez.
+- **KO-FR-023** Aynı gün borca en fazla bir kez eklenir. "Şimdi değil" denen gün için "Borca ekle" eylemi satırda kalır.
 - **KO-FR-024** Borca bağlı günün işareti "Tuttum" olur ya da kaldırılırsa borç 1 azalır (0'ın altına inmez) ve bağ kalkar. Bu azalma "bu yıl tutulan" sayacına yazılmaz.
 - **KO-FR-025** İşaretsiz günler borç, eksik ya da uyarı olarak gösterilmez.
 - **KO-FR-026** İşaretler takvim gününe bağlıdır. Ramazan tarihi panelden düzeltilirse aralık dışında kalan işaret saklanır ama listede ve sayımda yer almaz.
@@ -56,17 +56,18 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 - **KO-NFR-005** Metinler String Catalog'da (TR, EN) ve panel metin paketindedir. Bozuk ya da eksik kayıt uygulamayı çökertmez.
 
 ## Arayüz
-> Görsel taslak uygulamadan önce hazırlanır ve kullanıcı onayına sunulur. Dil: sade satırlar; kart, rozet, gradyan yok.
+> Onaylı taslak (2026-12-26): `docs/design/kaza-orucu-mockup.html`. Dil: sade satırlar; kart, rozet, gradyan yok.
 
 - **Vakitler ekranı**: Listenin altında, "Namaz takibi"nin yanında "Oruç takibi" satırı. Satırda sayı yazmaz; işaretleme ana ekranda yapılmaz (KO-NFR-002).
-- **Oruç ekranı**: Kalan borç, "1 oruç tuttum", geri al, bu yıl tutulan, Ramazan'a kalan gün. Altında Ramazan günleri: "12 · 19 Şubat Cuma · Tuttum".
+- **Oruç ekranı, Ramazan dışında**: Kalan borç, "Düzenle", bu yıl tutulan, "1 kaza orucu tuttum", geri al; Ramazan'ın başlangıcı ve kalan gün. Son biten Ramazan'ın günleri varsa en altta.
+- **Oruç ekranı, Ramazan'da**: Bugün için "Tuttum" / "Tutmadım", kalan borç satırı, önceki günler. İşaretli satıra dokununca işaret değişir ya da kaldırılır.
 - **Ayarlar › Oruç takibi**: Aç/kapa, Ramazan'dan önce hatırlat, oruç verisini sil.
 
 ## Kabul kriterleri
 - **AC-1** Namaz takibi kapalı, oruç takibi açıkken oruç satırı görünür. Kapatıp açınca borç aynıdır (KO-FR-001).
-- **AC-2** Borç 0 iken "1 oruç tuttum" etkisizdir. 5 iken borç 4, yıl sayacı +1 olur; geri al ikisini de eski hâline getirir (KO-FR-011, 012).
+- **AC-2** Borç 0 iken "1 kaza orucu tuttum" etkisizdir. 5 iken borç 4, yıl sayacı +1 olur; geri al ikisini de eski hâline getirir (KO-FR-011, 012).
 - **AC-3** Akşam'dan önce bugün "Tuttum" seçilemez, "Tutmadım" seçilir. Yarın işaretlenemez (KO-FR-021).
-- **AC-4** "Tutmadım" → "Ekleme" borcu değiştirmez; "Ekle" 1 artırır. Aynı gün ikinci kez eklenemez (KO-FR-022, 023).
+- **AC-4** "Tutmadım" → "Şimdi değil" borcu değiştirmez; "Borca ekle" 1 artırır. Aynı gün ikinci kez eklenemez (KO-FR-022, 023).
 - **AC-5** Borca bağlı gün "Tuttum" yapılınca borç 1 azalır, yıl sayacı değişmez. Borç 0 ise 0 kalır (KO-FR-024).
 - **AC-6** Saat dilimi İstanbul'dan Berlin'e değişince işaretler aynı günlerde kalır. Ramazan başlangıcı 1 gün kayınca aralık dışındaki işaret sayılmaz, silinmez (KO-FR-026).
 - **AC-7** Başlangıç 2027-02-08 ise hatırlatma 2027-01-09 10.00'a kurulur. Borç 0 ise, anahtar kapalıysa ya da an geçmişse kurulmaz; metinde sayı yoktur (KO-FR-030…032).
@@ -87,4 +88,4 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 4. Bildirimde sayı yazmaz; aynı nedenle.
 
 ## Açık sorular
-1. **İlmi inceleme (#39):** "Tutmadım", "Kaza borcuna eklensin mi?" ve "Ekleme" ifadeleri uygun mu; kefaret gerektiren durum için kısa bir not gerekir mi? Not eklenene kadar uygulama hüküm bildirmez.
+1. **İlmi inceleme (#39):** "Tutmadım", "Kaza borcuna eklensin mi?" ve "Borca ekle" ifadeleri uygun mu; kefaret gerektiren durum için kısa bir not gerekir mi? Not eklenene kadar uygulama hüküm bildirmez.

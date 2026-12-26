@@ -3,7 +3,7 @@
 `[T]` = önce test. `[P]` = paralel yürüyebilir.
 
 ## Faz 0: Kararlar
-- [ ] KO-T01 Görsel taslak (oruç ekranı, ana ekran satırı, ayarlar) ve kullanıcı onayı
+- [x] KO-T01 Görsel taslak (oruç ekranı, ana ekran satırı, ayarlar) ve kullanıcı onayı
 - [ ] KO-T02 Açık soru 1'i #39'a ekle; yayından önce kararı spec'e işle
 
 ## Faz A: VakitKit
