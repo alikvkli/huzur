@@ -23,16 +23,17 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 ### Hatim oluşturma
 - **HT-FR-001** Kullanıcı süre seçerek hatim başlatır: **Ramazan mukabelesi**, **Haftalık** (7 gün), **Aylık** (30 gün), **Tarih seç** (bugünden en fazla 365 gün sonrası) ya da **Süresiz**. İsim isteğe bağlıdır (en fazla 40 karakter).
 - **HT-FR-002** Aynı anda en fazla bir mukabele ve bir kişisel hatim sürer. Yenisi için o türdeki bitirilir ya da silinir.
-- **HT-FR-003** Mukabele, Ramazan'a 30 gün kala ve Ramazan sürerken başlatılabilir. Ramazan başlamışsa önceki günlerin cüzlerini tek adımda okundu saymak önerilir; kendiliğinden işaretlenmez.
+- **HT-FR-003** Mukabele, Ramazan'a 30 gün kala ve Ramazan sürerken başlatılabilir. Daha erken bakıldığında seçenek pasif görünür ve başlatılabileceği günü yazar. Ramazan başlamışsa önceki günlerin cüzlerini tek adımda okundu saymak önerilir; kendiliğinden işaretlenmez.
 - **HT-FR-004** Mukabelenin tarihleri uygulamanın Ramazan takviminden okunur, kopyalanmaz. Takvim panelden düzeltilirse plan da düzelir, işaretler korunur.
 - **HT-FR-005** Süren kişisel hatmin adı ve bitiş tarihi değiştirilebilir ya da hatim süresiz yapılabilir. İşaretler korunur.
 
 ### Cüz işaretleme
 - **HT-FR-010** Cüzler 1–30 ızgarasında gösterilir. Dokunmak okundu işaretini koyar ya da kaldırır. Sıra zorunlu değildir.
-- **HT-FR-011** "Buraya kadar okudum" eylemi 1'den seçilen cüze kadar hepsini işaretler. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
+- **HT-FR-011** "Toplu işaretle" eylemi "Hangi cüze kadar okudun?" diye sorar; dokunulan cüze kadar 1'den başlayarak hepsini işaretler. Seçim yapılmadan vazgeçilebilir. 30 cüz okunmuşken eylem görünmez. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
 - **HT-FR-012** 30 cüz işaretlenince "Hatim tamamlandı" ve "Hatmi bitir" görünür. Kullanıcı bitirene kadar işaret kaldırılabilir; hatim kendiliğinden kapanmaz.
 - **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir.
 - **HT-FR-014** Yarım hatim silinebilir (onaylı); geçmişe yazılmaz. Geçmişten kayıt silinebilir.
+- **HT-FR-015** Izgaranın üstündeki ana düğme tek dokunuşla bir cüz işaretler ("12. cüzü okudum"). Mukabelede bugünün okunmamış ilk cüzünü, kişisel hatimde okunmamış en küçük cüzü seçer. Mukabelede bugünün cüzleri bitmişse ya da Ramazan sürmüyorsa düğme görünmez. 30 cüz okunmuşsa yerini "Hatmi bitir" alır.
 
 ### Günlük hedef
 - **HT-FR-020** **Mukabele**: Bugünün cüzleri `Beklenen(g−1)+1 … Beklenen(g)` aralığıdır. 30 günlük Ramazan'da her güne bir cüz, 29 günlük Ramazan'da son güne 29. ve 30. cüz düşer.
@@ -64,10 +65,10 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **HT-NFR-005** Metinler String Catalog'da (TR, EN) ve panel metin paketindedir. Bozuk ya da eksik kayıt uygulamayı çökertmez.
 
 ## Arayüz
-> Görsel taslak uygulamadan önce hazırlanır ve kullanıcı onayına sunulur. Dil: sade satırlar; kart, rozet, gradyan yok.
+> Onaylı taslak (2026-12-26): `docs/design/kisisel-hatim-mockup.html`. Dil: sade satırlar; kart, rozet, gradyan yok.
 
-- **Vakitler ekranı**: Listenin altında "Hatim" satırı. İlerleme yazmaz.
-- **Hatim ekranı**: Süren hatim yoksa tek cümle ve "Hatim başlat". Varsa her biri için ad, bugünün hedefi, önceki günlerden kalan, "12/30" ve ızgara. Altta "Biten hatimler".
+- **Vakitler ekranı**: Listenin altında "Namaz takibi" ve "Oruç takibi"nden sonra "Hatim" satırı. İlerleme yazmaz.
+- **Hatim ekranı**: Süren hatim yoksa tek cümle ve "Hatim başlat". Varsa bugünün hedefi, önceki günlerden kalan, ana düğme, "12 / 30", ızgara (standart yazı boyutunda 5 sütun) ve "Toplu işaretle". İki hatim birlikte sürüyorsa üstte aralarında geçiş yapan seçim vardır. Altta "Hatmi düzenle" ve "Biten hatimler".
 - **Hatim başlat**: Süre seçimi, isteğe bağlı ad, tarih; tarih seçilince günlük hedefin önizlemesi.
 - **Ayarlar › Hatim takibi**: Aç/kapa, okuma hatırlatması ve saati, hatim verisini sil.
 
@@ -78,12 +79,13 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **AC-4** Mukabelenin 12. gününde 1–10 ve 12 okunmuşsa bugünün hedefi tamamdır, önceki günlerden 1 cüz kalır (HT-FR-021, 023).
 - **AC-5** 7 günlük hatimde beklenen dizi 4, 8, 12, 17, 21, 25, 30'dur. 2. gün başında 3 cüz okunmuşsa bugünün hedefi 5, önceki günden kalan 1'dir (HT-FR-022).
 - **AC-6** 60 günlük hatmin 1. gününde hedef 0'dır ve "Bugünün hedefi tamam" yazar (HT-FR-022, 023).
-- **AC-7** 2 ve 5 okunmuşken 7'de "Buraya kadar okudum" 1–7'yi işaretler; geri al yalnızca 2 ve 5'i bırakır (HT-FR-011).
+- **AC-7** 2 ve 5 okunmuşken 7 seçilerek "Toplu işaretle" 1–7'yi işaretler; geri al yalnızca 2 ve 5'i bırakır (HT-FR-011).
 - **AC-8** 30. cüz işaretlenince hatim sürer durumda kalır; "Hatmi bitir" sonrası geçmişe geçer (HT-FR-012, 013).
 - **AC-9** Ramazan başlangıcı 1 gün kayınca bugünün cüzü yeniden hesaplanır, işaretler aynı kalır (HT-FR-004).
 - **AC-10** Bugünün hedefi tamamsa bugün bildirim yoktur. 30 günlük hatimde son gün bildirimi ilk günden kuruludur. Metinlerde ad ve sayı yoktur (HT-FR-031…034).
 - **AC-11** Bütçe doluyken toplam 64'ü aşmaz, korunan türler düşmez; yer darsa son gün bildirimi günlükten önce yer alır (HT-FR-035).
 - **AC-12** Hatim ekranında kayıt durur, çıkınca kullanıcı ayarına göre sürer. Kapatıp açınca veriler aynıdır (HT-NFR-002, HT-FR-040).
+- **AC-13** Mukabelenin 12. gününde 1–10 okunmuşsa ana düğme 12'yi işaretler ve ardından kaybolur. Kişisel hatimde 1–6 ve 30 okunmuşsa 7'yi işaretler (HT-FR-015).
 
 ## Kapsam dışı
 - **Hatim grubu**: davet kodu, cüz paylaşımı, ortak ilerleme. Sunucu, üye anahtarı ve Anayasa I/VI değişikliği ister; ayrı spec'tir.
@@ -95,6 +97,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 2. Aşağı yuvarlama: 29 günlük Ramazan'da günde bir cüz düzeni bozulmaz, kalan son güne düşer.
 3. Hatırlatma en fazla 3 gün ileri kurulur: her güne yer ayırmak 14 günlük vakit planını daraltırdı.
 4. Hatim modeli grup alanı taşımaz. Grup işi cüz ızgarasını ve plan hesabını yeniden kullanır, saklama biçimini kendi spec'inde belirler.
+5. Vakitler ekranında namaz, oruç ve hatim ayrı satır kalır, tek "Takip" girişinde toplanmaz (kullanıcı kararı, 2026-12-26). Her satır Ayarlar'dan kapatılabilir.
 
 ## Açık sorular
 1. **İlmi inceleme (#39):** "Mukabele" adı tek başına okuyan için de uygun mu, yoksa "Ramazan hatmi" mi denmeli? Taslakta "Ramazan mukabelesi" kullanılır.
