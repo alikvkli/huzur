@@ -88,6 +88,10 @@ struct HatimView: View {
         .navigationBarTitleDisplayMode(size.isAccessibilitySize ? .inline : .large)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(scheme, for: .navigationBar)
+        .closesOnExternalOpen {
+            starting = false
+            editing = nil
+        }
         .sheet(isPresented: $starting) {
             NavigationStack { HatimStartView(model: model) { selection = $0; justFinished = nil } }
                 .replaySuspended()

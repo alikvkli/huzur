@@ -40,8 +40,11 @@ final class OrucTakibiUITests: XCTestCase {
         addToDebt.tap()
         XCTAssertTrue(remaining.wait(for: \.label, toEqual: "1", timeout: 5))
 
-        // Seçili Tutmadım düğmesine yeniden dokununca işaret kalkar ve borç 0'a döner.
+        // Seçili düğmeye yeniden dokunmak etkisizdir; "İşareti kaldır" işareti ve borcu geri alır.
         todayMissed.tap()
+        XCTAssertTrue(todayMissed.isSelected)
+        XCTAssertEqual(remaining.label, "1")
+        app.buttons["fasting.today.clear"].tap()
         XCTAssertTrue(remaining.wait(for: \.label, toEqual: "0", timeout: 5))
         XCTAssertFalse(todayMissed.isSelected)
 

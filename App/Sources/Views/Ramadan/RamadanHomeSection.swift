@@ -38,6 +38,7 @@ struct RamadanHomeSection: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .closesOnExternalOpen { showingImsakiye = false }
         .sheet(isPresented: $showingImsakiye) {
             NavigationStack {
                 ImsakiyeView(model: model, period: snapshot.period, isModal: true)

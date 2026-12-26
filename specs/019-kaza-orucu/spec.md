@@ -34,7 +34,7 @@ Kullanıcı kaza orucu borcunu aklında ya da kâğıtta tutuyor. Vakit kaza nam
 
 ### Ramazan günleri
 - **KO-FR-020** Ramazan sürerken oruç ekranında bugün en üstte, önceki günler onun altında yeniden eskiye listelenir. Gelecek günler gösterilmez. Ramazan bittikten sonra liste, sonraki Ramazan başlayana kadar açık kalır. Bitmiş Ramazan'ın listesi yalnızca o dönemde en az bir işaret varsa görünür; hiç işaretlenmemiş bir ay boş satırlarla gösterilmez.
-- **KO-FR-021** Geçmiş günler ve bugün işaretlenebilir, gelecek günler işaretlenemez. Bugün "Tuttum" ancak Akşam vakti girince seçilir; "Tutmadım" gün boyu seçilebilir. İşaret kaldırılabilir.
+- **KO-FR-021** Geçmiş günler ve bugün işaretlenebilir, gelecek günler işaretlenemez. Bugün "Tuttum" ancak Akşam vakti girince seçilir; "Tutmadım" gün boyu seçilebilir. İşaret "İşareti kaldır" ile kaldırılır; seçili düğmeye yeniden dokunmak etkisizdir.
 - **KO-FR-022** "Tutmadım" seçilince "Kaza borcuna eklensin mi?" sorulur: "Borca ekle" / "Şimdi değil". Yanıtsız kapatmak "Şimdi değil" sayılır. Hiçbir durumda kendiliğinden eklenmez.
 - **KO-FR-023** Aynı gün borca en fazla bir kez eklenir. "Şimdi değil" denen gün için "Borca ekle" eylemi satırda kalır.
 - **KO-FR-024** Borca bağlı günün işareti "Tuttum" olur ya da kaldırılırsa borç 1 azalır (0'ın altına inmez) ve bağ kalkar. Bu azalma "bu yıl tutulan" sayacına yazılmaz.

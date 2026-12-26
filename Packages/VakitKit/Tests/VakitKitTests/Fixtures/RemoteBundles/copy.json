@@ -1843,6 +1843,26 @@
     "%@ biter · günde %lld cüz, son gün %lld": {
       "tr": "%@ biter · günde %lld cüz, son gün %lld",
       "group": "Hatim"
+    },
+    "Kaza orucu sayısı": {
+      "tr": "Kaza orucu sayısı",
+      "group": "İbadet"
+    },
+    "Kaza orucu ekle": {
+      "tr": "Kaza orucu ekle",
+      "group": "İbadet"
+    },
+    "Kaza orucunu geri al": {
+      "tr": "Kaza orucunu geri al",
+      "group": "İbadet"
+    },
+    "Zikirmatiği aç": {
+      "tr": "Zikirmatiği aç",
+      "group": "İbadet"
+    },
+    "%lld. cüzü geri al": {
+      "tr": "%lld. cüzü geri al",
+      "group": "İbadet"
     }
   }
 }

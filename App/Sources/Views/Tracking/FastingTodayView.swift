@@ -102,7 +102,8 @@ struct FastingTodayView: View {
                     isEnabled: canMarkFasted,
                     identifier: "fasting.today.fasted"
                 ) {
-                    if mark == .fasted { actions.clearMark(on: day) } else { actions.markFasted(on: day) }
+                    // Seçili düğme işareti kaldırmaz; çift dokunuş kaydı silmesin. Kaldırmak için alttaki eylem var.
+                    if mark != .fasted { actions.markFasted(on: day) }
                 }
                 capsuleButton(
                     title: PanelText.string("Tutmadım"),
@@ -110,11 +111,7 @@ struct FastingTodayView: View {
                     isEnabled: true,
                     identifier: "fasting.today.missed"
                 ) {
-                    if mark == .missed {
-                        actions.clearMark(on: day)
-                    } else if actions.markMissed(on: day) {
-                        isAskingDebt = true
-                    }
+                    if mark != .missed, actions.markMissed(on: day) { isAskingDebt = true }
                 }
             }
 

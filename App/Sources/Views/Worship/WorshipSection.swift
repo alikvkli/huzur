@@ -121,6 +121,7 @@ struct WorshipPillButton: View {
         Button(action: action) { WorshipPill(title: title, atmosphere: atmosphere) }
             .buttonStyle(.plain)
             .accessibilityLabel(label)
+            .accessibilityInputLabels([title, label])
             .accessibilityIdentifier(identifier)
     }
 }
@@ -177,11 +178,18 @@ struct WorshipPrayerMark: View {
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var scaledDiameter: CGFloat = 34
+    @State private var lastTap = Date.distantPast
 
     var body: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let name = prayer.trackingName
-        Button(action: action) {
+        Button {
+            // Hızlı ikinci dokunuş yeni işareti silmesin.
+            guard Date.now.timeIntervalSince(lastTap) > 0.5 else { return }
+            lastTap = .now
+            action()
+        } label: {
             Group {
                 if isLarge {
                     HStack {
@@ -213,18 +221,20 @@ struct WorshipPrayerMark: View {
     }
 
     private var circle: some View {
-        Circle()
+        // Yan yana beş daire standart düzende sığmalı; yalnızca satır düzeninde büyür.
+        let diameter = dynamicTypeSize.isAccessibilitySize ? min(max(scaledDiameter, 34), 56) : 34
+        return Circle()
             .fill(isMarked ? atmosphere.accent : .clear)
             .overlay {
                 if isMarked {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: diameter * 0.41, weight: .bold))
                         .foregroundStyle(atmosphere.onAccent)
                 } else {
                     Circle().strokeBorder(canMark ? atmosphere.inkSecondary : atmosphere.separator, lineWidth: 1.5)
                 }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: diameter, height: diameter)
             .replayMasked()
     }
 }

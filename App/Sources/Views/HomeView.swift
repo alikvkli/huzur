@@ -123,6 +123,11 @@ struct HomeView: View {
             }
         }
         .environment(\.colorScheme, effectiveColorScheme)
+        .closesOnExternalOpen {
+            showingFavorites = false
+            showingCityPicker = false
+            showingQibla = false
+        }
         .sheet(isPresented: Binding(
             get: { showingFavorites && model.remote.flags.favorites },
             set: { showingFavorites = $0 }

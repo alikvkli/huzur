@@ -20,5 +20,5 @@
 ## Faz C: Doğrulama
 - [x] IB-T40 `swift test`, App + Widgets `xcodebuild`
 - [x] IB-T41 [T] `IbadetUITests` ve taşınan mevcut UI testleri
-- [ ] IB-T42 Opus 5.6 arayüz denetimi; VoiceOver, AX5, koyu mod: IB-NFR-003, 004
+- [x] IB-T42 Opus 5.6 arayüz denetimi; VoiceOver, AX5, koyu mod: IB-NFR-003, 004
 - [x] IB-T43 Gizlilik taraması ve AC-8: IB-NFR-001, 002

@@ -2757,6 +2757,56 @@
           }
         }
       }
+    },
+    "Kaza orucu sayısı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make-up fasts"
+          }
+        }
+      }
+    },
+    "Kaza orucu ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add make-up fasts"
+          }
+        }
+      }
+    },
+    "Kaza orucunu geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo make-up fast"
+          }
+        }
+      }
+    },
+    "Zikirmatiği aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open dhikr counter"
+          }
+        }
+      }
+    },
+    "%lld. cüzü geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo juz %lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

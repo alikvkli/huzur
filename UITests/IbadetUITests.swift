@@ -12,7 +12,8 @@ final class IbadetUITests: XCTestCase {
         let noon = app.buttons["worship.prayer.ogle"]
         XCTAssertEqual(noon.label, "Öğle, kılınmadı")
         XCTAssertFalse(app.buttons["worship.prayer.yatsi"].isEnabled)
-        noon.tap()
+        // Hızlı ikinci dokunuş yeni işareti silmez.
+        noon.doubleTap()
         XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
         app.tabBars.buttons["Vakitler"].tap()
         let homeNoon = app.buttons["home.prayerRow.ogle.check"]
@@ -80,6 +81,31 @@ final class IbadetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["dhikr.count"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["worship.prayer"].waitForExistence(timeout: 5))
+
+        // Açık bir sayfa sayacın önünde kalmaz.
+        app.buttons["worship.hatim.start"].tap()
+        XCTAssertTrue(app.buttons["hatim.confirm"].waitForExistence(timeout: 5))
+        app.open(try XCTUnwrap(URL(string: "vakit://dhikr")))
+        XCTAssertTrue(app.buttons["dhikr.count"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+        XCTAssertFalse(app.buttons["hatim.confirm"].exists)
+
+        app.tabBars.buttons["Vakitler"].tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'İstanbul'")).firstMatch.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        app.open(try XCTUnwrap(URL(string: "vakit://dhikr")))
+        XCTAssertTrue(app.buttons["dhikr.count"].wait(for: \.isHittable, toEqual: true, timeout: 10))
+    }
+
+    /// Çift dokunuş oruç işaretini silmez; işaret alttaki eylemle kalkar.
+    func testDoubleTapKeepsFastMark() throws {
+        let app = try launch("2027-02-19T20:00:00+03:00")
+        defer { app.terminate() }
+        openTab(app)
+        let fasted = app.buttons["fasting.today.fasted"]
+        fasted.doubleTap()
+        XCTAssertTrue(fasted.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        app.buttons["fasting.today.clear"].tap()
+        XCTAssertTrue(fasted.wait(for: \.isSelected, toEqual: false, timeout: 5))
     }
 
     private func openTab(_ app: XCUIApplication) {
