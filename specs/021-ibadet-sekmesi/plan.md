@@ -4,14 +4,14 @@
 Yeni VakitKit modeli gerekmez; ekran mevcut durumları okur ve mevcut `AppModel` eylemlerini çağırır.
 
 ### Gezinme
-- `MainTab.dhikr` yerine `.worship`. Kayıtlı `"dhikr"` ham değeri `.worship`'e çevrilir.
+- `MainTab.dhikr` yerine `.worship`; ham değeri `"dhikr"` kalır, böylece kayıtlı seçim göç gerektirmez.
 - `WorshipRoute { prayer, fasting, hatim, dhikr }`; `VakitApp` tek `worshipPath: [WorshipRoute]` tutar. `showingFasting` ve hatim karşılığı kalkar, bildirim ve widget hedefleri bu yolu kurar. Hedef, sekmeler hazır olunca uygulanır (`tabsAreReady`).
 - Hedef ekranlar (`PrayerTrackingView`, `FastingView`, `HatimView`, `DhikrCounterView`) bu yığına itilir. Sayacın içeride kurduğu atmosfer, sekme çubuğu rengi ve ekran açık tutma davranışı itilmiş hâlde de korunur.
 
 ### Görünümler (`App/Sources/Views/Worship/`)
 - `WorshipView`: kök, `TimelineView` ile gün ve vakit sınırı, atmosfer zemini, `.replaySuspended()`.
 - `WorshipSection`: başlık, sağ bilgi, içerik; AX düzeni burada.
-- `PrayerSection`, `FastingSection`, `HatimSection`, `DhikrSection`. Oruç günü düğmeleri ve borca ekleme sorusu `FastingView` ile ortak bileşendir; kopyalanmaz.
+- Bölümler `WorshipView` içindedir. Oruç günü düğmeleri ve borca ekleme sorusu `FastingView` ile ortak `FastingTodayView`'dadır; kopyalanmaz.
 - `HomeView`'dan takip satırları ve oruç, hatim gezinmesi çıkarılır.
 
 ## Test
