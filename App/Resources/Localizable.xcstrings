@@ -1,6 +1,606 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "%@ biter · günde %@ cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends %1$@ · %2$@ juz per day"
+          }
+        }
+      }
+    },
+    "%@'da başlatılabilir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available from %@"
+          }
+        }
+      }
+    },
+    "%@'de başlatılabilir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available from %@"
+          }
+        }
+      }
+    },
+    "%@'ta başlatılabilir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available from %@"
+          }
+        }
+      }
+    },
+    "%lld / 30" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 30"
+          }
+        }
+      }
+    },
+    "%lld cüz işaretlendi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked %lld juz as read"
+          }
+        }
+      }
+    },
+    "%lld. cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juz %lld"
+          }
+        }
+      }
+    },
+    "%lld. cüzü okudum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read juz %lld"
+          }
+        }
+      }
+    },
+    "%lld. gün · %@ günü bitiyor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld · Ends %2$@"
+          }
+        }
+      }
+    },
+    "Ad (isteğe bağlı)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (optional)"
+          }
+        }
+      }
+    },
+    "Aylık" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        }
+      }
+    },
+    "Başlangıç: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts %@"
+          }
+        }
+      }
+    },
+    "Başlat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Bildirim ayarlarını aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open notification settings"
+          }
+        }
+      }
+    },
+    "Biten hatimler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed khatms"
+          }
+        }
+      }
+    },
+    "Bitiş tarihi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End date"
+          }
+        }
+      }
+    },
+    "Bugün %lld cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s goal is %lld juz"
+          }
+        }
+      }
+    },
+    "Bugün %lld. cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s reading is juz %lld"
+          }
+        }
+      }
+    },
+    "Bugün %lld. ve %lld. cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s reading is juz %1$lld and %2$lld"
+          }
+        }
+      }
+    },
+    "Bugünkü okumanız" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s reading"
+          }
+        }
+      }
+    },
+    "Bugünün hedefi tamam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today’s goal is complete"
+          }
+        }
+      }
+    },
+    "En fazla 1 yıl sonrası" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to one year from today"
+          }
+        }
+      }
+    },
+    "Günde en fazla bir bildirim gelir. Günün hedefi tamamsa gelmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most one notification a day. None if you’ve reached today’s goal."
+          }
+        }
+      }
+    },
+    "Günlük hedef olmaz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No daily goal"
+          }
+        }
+      }
+    },
+    "Haftalık" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        }
+      }
+    },
+    "Hangi cüze kadar okudunuz?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s the last juz you’ve read up to?"
+          }
+        }
+      }
+    },
+    "Hatim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm"
+          }
+        }
+      }
+    },
+    "Hatim başlat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a khatm"
+          }
+        }
+      }
+    },
+    "Hatim ekranı açıkken kayıt durur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording pauses while the Khatm screen is open."
+          }
+        }
+      }
+    },
+    "Hatim silinsin mi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this khatm?"
+          }
+        }
+      }
+    },
+    "Hatim takibi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm tracking"
+          }
+        }
+      }
+    },
+    "Hatim tamamlandı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm complete"
+          }
+        }
+      }
+    },
+    "Hatim verisi silinsin mi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete khatm data?"
+          }
+        }
+      }
+    },
+    "Hatim verisini sil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete khatm data"
+          }
+        }
+      }
+    },
+    "Hatmi bitir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish khatm"
+          }
+        }
+      }
+    },
+    "Hatmi düzenle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit khatm"
+          }
+        }
+      }
+    },
+    "Hatmi sil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete khatm"
+          }
+        }
+      }
+    },
+    "Hatmim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My khatm"
+          }
+        }
+      }
+    },
+    "Hatminize kaldığınız yerden devam edebilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can pick up where you left off."
+          }
+        }
+      }
+    },
+    "Hatminizin son günü" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last day of your khatm"
+          }
+        }
+      }
+    },
+    "Henüz biten hatim yok." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No completed khatms yet."
+          }
+        }
+      }
+    },
+    "Kalan cüzlerinize bakmak ister misiniz?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Would you like to review your remaining juz?"
+          }
+        }
+      }
+    },
+    "Kişisel hatim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal khatm"
+          }
+        }
+      }
+    },
+    "Mukabele" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muqabala"
+          }
+        }
+      }
+    },
+    "Okuduğunuz cüzleri burada takip edebilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep track of the juz you’ve read here."
+          }
+        }
+      }
+    },
+    "Okuma hatırlatması" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading reminder"
+          }
+        }
+      }
+    },
+    "Okunan cüzler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juz read"
+          }
+        }
+      }
+    },
+    "Ramazan mukabelesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramadan muqabala"
+          }
+        }
+      }
+    },
+    "Süre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "Süre doldu, %lld cüz kaldı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end date has passed, with %lld juz left"
+          }
+        }
+      }
+    },
+    "Süren ve biten tüm hatimler silinecek." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All active and completed khatms will be deleted."
+          }
+        }
+      }
+    },
+    "Süresiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No end date"
+          }
+        }
+      }
+    },
+    "Sıradaki: %lld. cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up is juz %lld"
+          }
+        }
+      }
+    },
+    "Tarih seç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a date"
+          }
+        }
+      }
+    },
+    "Toplu işaretle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark in bulk"
+          }
+        }
+      }
+    },
+    "Yeni bitiş tarihi seç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a new end date"
+          }
+        }
+      }
+    },
+    "okundu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "read"
+          }
+        }
+      }
+    },
+    "okunmadı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unread"
+          }
+        }
+      }
+    },
+    "Önceki günlerden %lld cüz kaldı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld juz left from previous days"
+          }
+        }
+      }
+    },
+    "İlk %lld cüzü okundu say" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark the first %lld juz as read"
+          }
+        }
+      }
+    },
     "%@ için kalan sayı 1 artar." : {
       "localizations" : {
         "en" : {

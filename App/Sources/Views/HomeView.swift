@@ -7,6 +7,7 @@ struct HomeView: View {
     let isSelected: Bool
     @Binding var showingReligiousDays: Bool
     @Binding var showingFasting: Bool
+    @Binding var showingHatim: Bool
     let openGreetings: (String) -> Void
 
     @Environment(FeatureTour.self) private var tour: FeatureTour?
@@ -29,7 +30,7 @@ struct HomeView: View {
     }
 
     private var isSkyVisible: Bool {
-        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites && !showingReligiousDays && !showingFasting
+        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites && !showingReligiousDays && !showingFasting && !showingHatim
     }
 
     private var atmosphere: Atmosphere {
@@ -124,6 +125,9 @@ struct HomeView: View {
             }
             .navigationDestination(isPresented: $showingFasting) {
                 FastingView(model: model)
+            }
+            .navigationDestination(isPresented: $showingHatim) {
+                HatimView(model: model)
             }
         }
         .environment(\.colorScheme, effectiveColorScheme)
@@ -403,6 +407,17 @@ struct HomeView: View {
                 .buttonStyle(.plain)
                 .padding(.top, showsPrayerTracking ? 0 : 4)
                 .accessibilityIdentifier("home.fasting")
+            }
+
+            if model.isHatimAvailable {
+                Button {
+                    showingHatim = true
+                } label: {
+                    PrayerTrackingLinkLabel(title: PanelText.string("Hatim"), atmosphere: atmosphere)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, showsPrayerTracking || model.isFastingAvailable ? 0 : 4)
+                .accessibilityIdentifier("home.hatim")
             }
         }
     }

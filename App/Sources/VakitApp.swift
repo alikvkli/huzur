@@ -60,6 +60,8 @@ private struct RootContentView: View {
     @State private var pendingReligiousDaysOpen = false
     @State private var showingFasting = false
     @State private var pendingFastingOpen = false
+    @State private var showingHatim = false
+    @State private var pendingHatimOpen = false
 
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
@@ -94,7 +96,8 @@ private struct RootContentView: View {
                     model: model,
                     selectedTab: $selectedTab,
                     showingReligiousDays: $showingReligiousDays,
-                    showingFasting: $showingFasting
+                    showingFasting: $showingFasting,
+                    showingHatim: $showingHatim
                 )
             } else {
                 OnboardingView(model: model)
@@ -112,17 +115,30 @@ private struct RootContentView: View {
                 showingReligiousDays = false
                 pendingFastingOpen = false
                 showingFasting = false
+                pendingHatimOpen = false
+                showingHatim = false
                 selectedTab = .times
             case .religiousDays:
                 pendingFastingOpen = false
                 showingFasting = false
+                pendingHatimOpen = false
+                showingHatim = false
                 pendingReligiousDaysOpen = true
                 openPendingReligiousDays()
             case .fasting:
+                pendingHatimOpen = false
+                showingHatim = false
                 pendingReligiousDaysOpen = false
                 showingReligiousDays = false
                 pendingFastingOpen = true
                 openPendingFasting()
+            case .hatim:
+                pendingFastingOpen = false
+                showingFasting = false
+                pendingReligiousDaysOpen = false
+                showingReligiousDays = false
+                pendingHatimOpen = true
+                openPendingHatim()
             case nil:
                 break
             }
@@ -130,12 +146,16 @@ private struct RootContentView: View {
         .onChange(of: tabsAreReady) { _, _ in
             openPendingReligiousDays()
             openPendingFasting()
+            openPendingHatim()
         }
         .onChange(of: model.remote.flags.religiousDays) { _, enabled in
             if !enabled { showingReligiousDays = false }
         }
         .onChange(of: model.isFastingAvailable) { _, available in
             if !available { showingFasting = false }
+        }
+        .onChange(of: model.isHatimAvailable) { _, available in
+            if !available { showingHatim = false }
         }
         #if DEBUG
         .overlay(alignment: .topLeading) {
@@ -160,5 +180,13 @@ private struct RootContentView: View {
         selectedTab = .times
         guard model.isFastingAvailable else { return }
         showingFasting = true
+    }
+
+    private func openPendingHatim() {
+        guard pendingHatimOpen, tabsAreReady else { return }
+        pendingHatimOpen = false
+        selectedTab = .times
+        guard model.isHatimAvailable else { return }
+        showingHatim = true
     }
 }
