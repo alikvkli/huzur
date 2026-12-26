@@ -9,7 +9,7 @@ Yeni klasör `Sources/VakitKit/Hatim/`:
 - **`HatimStore.swift`**: `HatimState { enabled = true, reminderEnabled = false, reminderTime, active, finished }`; App Group anahtarı `hatim.state.v1`. Tür başına tek süren hatim, bitirme, silme ve 100 kayıt sınırı burada uygulanır.
 - **`HatimReminders.swift`**: Durumdan sıralı kişisel hatırlatma listesi üretir (önce son gün, sonra günlük). `NotificationPlanner`, spec 019'daki girişi kullanır; sıradaki öncelik oruç > hatim son gün > hatim günlük. Yeni tür: `PlannedNotification.Kind.hatim`.
 
-Bitiş tarihi değişince `G`, `startedOn`'dan yeni tarihe kadar yeniden hesaplanır.
+Bitiş tarihi değişince `Hatim.replan` (gün, okunan sayı) yazılır; `G` ve kalan cüzler bu günden hesaplanır (HT-FR-027).
 
 ### App
 - `AppModel`: `hatim` durumu, `updateHatim`; işaret, süre ya da hatırlatma değişince bildirim planı yenilenir. Art arda dokunuşlarda yenileme geciktirilip birleştirilir. Bütün `plan(...)` çağrıları hatim hatırlatmalarını da geçirir.

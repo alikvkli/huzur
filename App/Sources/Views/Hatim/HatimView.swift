@@ -1,13 +1,23 @@
 import SwiftUI
+import UIKit
 import VakitKit
 
 struct HatimView: View {
     let model: AppModel
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: UUID?
     @State private var starting = false
-    @State private var editing: Hatim?
+    @State private var editing: Edit?
+    /// "Hatmi bitir" dokunuşu bu ekrandayken geri alınabilir.
+    @State private var justFinished: UUID?
+
+    private struct Edit: Identifiable {
+        let item: Hatim
+        var choosesNewEnd = false
+        var id: UUID { item.id }
+    }
 
     private var atmosphere: Atmosphere {
         .forPrayer(model.currentPrayer?.prayer, colorScheme: scheme)
@@ -16,41 +26,51 @@ struct HatimView: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             let today = DayKey(date: AppClock.adjust(context.date), timeZone: model.activeTimeZone)
+            // Mukabele hep başta; seçim ve sıra başlatma gününe göre değişmez.
             let active = model.hatim.active.filter { !$0.isRamadan || model.isRamadanFeatureAvailable }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if size.isAccessibilitySize {
-                        Text(PanelText.string("Hatim")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                    }
-                    if let item = active.first(where: { $0.id == selection }) ?? active.first {
-                        if active.count > 1 {
-                            switcher(active, current: item)
+                .sorted { $0.isRamadan && !$1.isRamadan }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if size.isAccessibilitySize {
+                            Text(PanelText.string("Hatim")).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                         }
-                        if let name = item.name { Text(name).font(.headline) }
-                        HatimProgress(model: model, item: item, today: today, atmosphere: atmosphere)
-                            .id(item.id)
-                        VStack(spacing: 0) {
-                            Button { editing = item } label: { row(PanelText.string("Hatmi düzenle")) }
-                            if active.count == 1 && model.isRamadanFeatureAvailable {
-                                Button { starting = true } label: { row(PanelText.string("Hatim başlat")) }
-                                    .accessibilityIdentifier("hatim.start")
+                        if let item = active.first(where: { $0.id == selection }) ?? active.first {
+                            if active.count > 1 {
+                                switcher(active, current: item)
                             }
-                            history
+                            if let name = item.name { Text(name).font(.headline) }
+                            HatimProgress(
+                                model: model, item: item, today: today, atmosphere: atmosphere,
+                                chooseEnd: { editing = Edit(item: item, choosesNewEnd: true) },
+                                finish: { finish(item, on: today) },
+                                reveal: { id in withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) } }
+                            )
+                            .id(item.id)
+                            VStack(spacing: 0) {
+                                Button { editing = Edit(item: item) } label: { row(PanelText.string("Hatmi düzenle")) }
+                                otherHatim(item, count: active.count, today: today)
+                                history
+                            }
+                        } else {
+                            if let justFinished { finishedNote(justFinished) }
+                            Text(PanelText.string("Okuduğunuz cüzleri burada takip edebilirsiniz."))
+                                .foregroundStyle(atmosphere.inkSecondary)
+                            Button { starting = true } label: {
+                                Text(PanelText.string("Hatim başlat")).hatimAction(atmosphere)
+                            }
+                            .accessibilityIdentifier("hatim.start")
+                            if !model.hatim.finished.isEmpty { history }
                         }
-                    } else {
-                        Text(PanelText.string("Okuduğunuz cüzleri burada takip edebilirsiniz."))
-                            .foregroundStyle(atmosphere.inkSecondary)
-                        Button { starting = true } label: {
-                            Text(PanelText.string("Hatim başlat")).hatimAction(atmosphere)
-                        }
-                        .accessibilityIdentifier("hatim.start")
-                        if !model.hatim.finished.isEmpty { history }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(20)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model.hatim)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
             }
         }
+        .sensoryFeedback(.selection, trigger: model.hatim)
+        .onDisappear { justFinished = nil }
         .foregroundStyle(atmosphere.ink)
         .atmosphereBackground(atmosphere)
         .tint(atmosphere.accent)
@@ -59,11 +79,11 @@ struct HatimView: View {
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(scheme, for: .navigationBar)
         .sheet(isPresented: $starting) {
-            NavigationStack { HatimStartView(model: model) { selection = $0 } }
+            NavigationStack { HatimStartView(model: model) { selection = $0; justFinished = nil } }
                 .replaySuspended()
         }
-        .sheet(item: $editing) { item in
-            NavigationStack { HatimEditView(model: model, item: item) }
+        .sheet(item: $editing) { edit in
+            NavigationStack { HatimEditView(model: model, item: edit.item, choosesNewEnd: edit.choosesNewEnd) }
                 .replaySuspended()
         }
         .replaySuspended()
@@ -81,7 +101,8 @@ struct HatimView: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: size.isAccessibilitySize ? .leading : .center)
-                        .background(selected ? Color(uiColor: .systemBackground) : .clear, in: Capsule())
+                        .foregroundStyle(selected ? atmosphere.onAccent : atmosphere.ink)
+                        .background(selected ? atmosphere.accent : .clear, in: Capsule())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -91,6 +112,53 @@ struct HatimView: View {
         }
         .padding(3)
         .background(atmosphere.ink.opacity(0.09), in: RoundedRectangle(cornerRadius: 25))
+    }
+
+    /// Öteki türü başlatma yolu; mukabele penceresi kapalıysa yalnızca açılacağı gün yazar.
+    @ViewBuilder
+    private func otherHatim(_ item: Hatim, count: Int, today: DayKey) -> some View {
+        let calendar = model.ramadanMode.calendar
+        if count == 1, item.isRamadan || (model.isRamadanFeatureAvailable && model.hatim.canStartRamadan(today: today, calendar: calendar)) {
+            Button { starting = true } label: { row(PanelText.string("Hatim başlat")) }
+                .accessibilityIdentifier("hatim.start")
+        } else if count == 1, model.isRamadanFeatureAvailable {
+            VStack(alignment: .leading, spacing: 0) {
+                Divider()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(PanelText.string("Ramazan mukabelesi"))
+                    Text(model.hatim.ramadanStartAvailableOn(today: today, calendar: calendar)
+                        .hatimAvailability(model.activeTimeZone))
+                        .font(.footnote)
+                }
+                .foregroundStyle(atmosphere.inkSecondary)
+                .padding(.vertical, 8)
+                .frame(minHeight: 52)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("hatim.ramadanAvailability")
+        }
+    }
+
+    private func finish(_ item: Hatim, on today: DayKey) {
+        model.updateHatim { $0.finish(id: item.id, on: today) }
+        justFinished = item.id
+        hatimAnnounce(PanelText.string("Hatim geçmişe eklendi."))
+    }
+
+    private func finishedNote(_ id: UUID) -> some View {
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        return layout {
+            Label(PanelText.string("Hatim geçmişe eklendi."), systemImage: "checkmark.circle")
+                .font(.headline)
+            if !size.isAccessibilitySize { Spacer() }
+            Button {
+                model.updateHatim { $0.undoFinish(id: id) }
+                selection = id
+                justFinished = nil
+            } label: { Text(PanelText.string("Geri al")).fontWeight(.medium).frame(minWidth: 44, minHeight: 44) }
+            .foregroundStyle(atmosphere.accent)
+            .accessibilityIdentifier("hatim.undoFinish")
+        }
     }
 
     private var history: some View {
@@ -113,6 +181,12 @@ struct HatimView: View {
     }
 }
 
+@MainActor
+func hatimAnnounce(_ text: String) {
+    guard UIAccessibility.isVoiceOverRunning else { return }
+    AccessibilityNotification.Announcement(text).post()
+}
+
 extension View {
     func hatimAction(_ atmosphere: Atmosphere) -> some View {
         font(.headline)
@@ -128,7 +202,12 @@ private struct HatimProgress: View {
     let item: Hatim
     let today: DayKey
     let atmosphere: Atmosphere
+    let chooseEnd: () -> Void
+    let finish: () -> Void
+    let reveal: (String) -> Void
     @State private var bulk = false
+    /// Yer değiştiren düğmelere düşen ikinci dokunuşu yutar.
+    @State private var lastChange = Date.distantPast
     @State private var added: Set<Int> = []
     @Environment(\.dynamicTypeSize) private var size
 
@@ -140,52 +219,92 @@ private struct HatimProgress: View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 12) {
             goal(status)
-            if case .ramadan(let year) = item.term, calendar.period(hijriYear: year).isEstimated {
+            if case .ramadan(let year) = item.term, !status.isExpired, calendar.period(hijriYear: year).isEstimated {
                 Text(PanelText.string("Tarihler tahminidir")).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
             }
             if item.isComplete {
-                Button {
-                    model.updateHatim { $0.finish(id: item.id, on: today) }
-                } label: { Text(PanelText.string("Hatmi bitir")).hatimAction(atmosphere) }
+                Button { guarded(finish) } label: { Text(PanelText.string("Hatmi bitir")).hatimAction(atmosphere) }
                 .accessibilityIdentifier("hatim.primary")
             } else if let next {
-                Button { change { $0.markRead(next) } } label: {
+                Button {
+                    guarded {
+                        change { $0.markRead(next) }
+                        announceRead(next)
+                    }
+                } label: {
                     Text(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)])).hatimAction(atmosphere)
                 }
                 .disabled(bulk)
                 .opacity(bulk ? 0.5 : 1)
                 .accessibilityIdentifier("hatim.primary")
+            } else if item.isRamadan, let done = status.finishedTodayJuz {
+                // Düğmenin yeri korunur; ızgara parmağın altına kaymaz.
+                Label(PanelText.string("\(done). cüz okundu", arguments: [.integer(done)]), systemImage: "checkmark")
+                    .font(.headline)
+                    .foregroundStyle(atmosphere.accent)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background { Capsule().strokeBorder(atmosphere.separator, lineWidth: 1.5) }
+            }
+            if status.isExpired, !item.isRamadan {
+                let actions = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                       : AnyLayout(HStackLayout(spacing: 24))
+                actions {
+                    textButton(PanelText.string("Yeni tarih seç"), action: chooseEnd)
+                        .accessibilityIdentifier("hatim.newEnd")
+                    textButton(PanelText.string("Süresiz yap")) { change { $0.setEnd(nil, today: today) } }
+                        .accessibilityIdentifier("hatim.makeOpen")
+                }
             }
             layout {
                 Text(bulk ? PanelText.string("Hangi cüze kadar okudunuz?") : PanelText.string("Okunan cüzler"))
-                    .font(.subheadline.weight(.medium))
+                    .font(bulk ? .headline : .subheadline.weight(.medium))
+                    .foregroundStyle(bulk ? atmosphere.accent : atmosphere.ink)
                 if !size.isAccessibilitySize { Spacer() }
                 Text(PanelText.string("\(count) / 30", arguments: [.integer(count)]))
                     .monospacedDigit().accessibilityIdentifier("hatim.count")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 4)
-            JuzGrid(completed: item.completed, highlighted: highlights(status, next), atmosphere: atmosphere) { n in
-                if bulk {
-                    change { added = $0.markThrough(n) }
-                } else {
-                    change { $0.toggle(n) }
+            .id("hatim.gridTitle")
+            JuzGrid(
+                completed: item.completed, highlighted: highlights(status, next), atmosphere: atmosphere,
+                highlightLabel: item.isRamadan ? PanelText.string("bugünün cüzü") : PanelText.string("sıradaki"),
+                hint: bulk ? PanelText.string("Bu cüze kadar hepsini işaretler") : ""
+            ) { n in
+                guarded {
+                    if bulk {
+                        change { added = $0.markThrough(n) }
+                        let marked = added.count
+                        hatimAnnounce(PanelText.string("\(marked) cüz işaretlendi", arguments: [.integer(marked)]))
+                        if size.isAccessibilitySize, marked > 0 { reveal("hatim.undoRow") }
+                    } else {
+                        change { $0.toggle(n) }
+                    }
                 }
             }
             if !added.isEmpty {
                 layout {
                     let n = added.count
                     Text(PanelText.string("\(n) cüz işaretlendi", arguments: [.integer(n)]))
+                    if !size.isAccessibilitySize { Spacer() }
                     Button {
                         let marks = added
                         change { $0.unmark(marks) }
-                    } label: { Text(PanelText.string("Geri al")).frame(minHeight: 44) }
+                        hatimAnnounce(countText)
+                    } label: { Text(PanelText.string("Geri al")).fontWeight(.medium).frame(minWidth: 44, minHeight: 44) }
                     .foregroundStyle(atmosphere.accent)
                     .accessibilityIdentifier("hatim.undo")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .id("hatim.undoRow")
             } else if !item.isComplete {
-                Button { bulk.toggle() } label: {
+                Button {
+                    bulk.toggle()
+                    guard bulk else { return }
+                    hatimAnnounce(PanelText.string("Hangi cüze kadar okudunuz?"))
+                    if size.isAccessibilitySize { reveal("hatim.gridTitle") }
+                } label: {
                     Text(bulk ? PanelText.string("Vazgeç") : PanelText.string("Toplu işaretle")).frame(minHeight: 44)
                 }
                 .foregroundStyle(atmosphere.accent)
@@ -194,9 +313,31 @@ private struct HatimProgress: View {
         }
     }
 
+    private var countText: String {
+        let count = model.hatim.active.first { $0.id == item.id }?.completed.count ?? item.completed.count
+        return PanelText.string("\(count) / 30", arguments: [.integer(count)])
+    }
+
+    private func announceRead(_ juz: Int) {
+        hatimAnnounce(PanelText.string("\(juz). cüz okundu", arguments: [.integer(juz)]) + ", " + countText)
+    }
+
+    private func guarded(_ action: () -> Void) {
+        guard Date.now.timeIntervalSince(lastChange) > 0.4 else { return }
+        action()
+    }
+
+    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.body.weight(.medium)).frame(minWidth: 44, minHeight: 44, alignment: .leading)
+        }
+        .foregroundStyle(atmosphere.accent)
+    }
+
     private func change(_ edit: (inout Hatim) -> Void) {
         bulk = false
         added = []
+        lastChange = .now
         model.updateHatim { $0.update(id: item.id, edit) }
     }
 
@@ -208,15 +349,8 @@ private struct HatimProgress: View {
     @ViewBuilder private func goal(_ status: HatimStatus) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             switch status {
-            case .complete:
-                Text(PanelText.string("Hatim tamamlandı"))
-            case .expired(let n):
-                Text(PanelText.string("Süre doldu, \(n) cüz kaldı", arguments: [.integer(n)]))
-            case .open(let n):
-                Text(PanelText.string("Sıradaki: \(n). cüz", arguments: [.integer(n)]))
-            case .notStarted(let start):
-                let date = start.hatimDate(model.activeTimeZone)
-                Text(PanelText.string("Başlangıç: \(date)", arguments: [.text(date)]))
+            case .complete, .expired, .open, .notStarted:
+                Text(status.headline(for: item, zone: model.activeTimeZone))
             case .active(let day):
                 let n = day.dayNumber
                 let end = day.endsOn.hatimDate(model.activeTimeZone)
@@ -224,16 +358,7 @@ private struct HatimProgress: View {
                      ? PanelText.string("Ramazan'ın \(n). günü", arguments: [.integer(n)])
                      : PanelText.string("\(n). gün · \(end) günü bitiyor", arguments: [.integer(n), .text(end)]))
                     .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
-                let unread = day.todayJuz.filter { !item.completed.contains($0) }
-                if day.todayRemaining == 0 {
-                    Text(PanelText.string("Bugünün hedefi tamam"))
-                } else if let first = unread.first, let last = unread.last, first != last {
-                    Text(PanelText.string("Bugün \(first). ve \(last). cüz", arguments: [.integer(first), .integer(last)]))
-                } else if let first = unread.first {
-                    Text(PanelText.string("Bugün \(first). cüz", arguments: [.integer(first)]))
-                } else {
-                    Text(PanelText.string("Bugün \(day.todayRemaining) cüz", arguments: [.integer(day.todayRemaining)]))
-                }
+                Text(status.headline(for: item, zone: model.activeTimeZone))
                 if day.carriedOver > 0 {
                     Text(PanelText.string("Önceki günlerden \(day.carriedOver) cüz kaldı", arguments: [.integer(day.carriedOver)]))
                         .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
@@ -241,5 +366,43 @@ private struct HatimProgress: View {
             }
         }
         .font(.title.bold())
+    }
+}
+
+extension HatimStatus {
+    var isExpired: Bool {
+        if case .expired = self { return true }
+        return false
+    }
+
+    /// Bugünün cüzleri okunduysa sonuncusu.
+    var finishedTodayJuz: Int? {
+        if case .active(let day) = self, day.todayRemaining == 0 { return day.todayJuz.last }
+        return nil
+    }
+
+    /// Hatim ekranının ve İbadet sekmesinin ortak durum cümlesi.
+    func headline(for item: Hatim, zone: TimeZone) -> String {
+        switch self {
+        case .complete:
+            return PanelText.string("Hatim tamamlandı")
+        case .expired(let n):
+            return PanelText.string("Süre doldu, \(n) cüz kaldı", arguments: [.integer(n)])
+        case .open(let n):
+            return PanelText.string("Sıradaki: \(n). cüz", arguments: [.integer(n)])
+        case .notStarted(let start):
+            let date = start.hatimDate(zone)
+            return PanelText.string("Başlangıç: \(date)", arguments: [.text(date)])
+        case .active(let day):
+            let unread = day.todayJuz.filter { !item.completed.contains($0) }
+            if day.todayRemaining == 0 {
+                return PanelText.string("Bugünün hedefi tamam")
+            } else if let first = unread.first, let last = unread.last, first != last {
+                return PanelText.string("Bugün \(first). ve \(last). cüz", arguments: [.integer(first), .integer(last)])
+            } else if let first = unread.first {
+                return PanelText.string("Bugün \(first). cüz", arguments: [.integer(first)])
+            }
+            return PanelText.string("Bugün \(day.todayRemaining) cüz", arguments: [.integer(day.todayRemaining)])
+        }
     }
 }

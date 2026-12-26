@@ -31,9 +31,9 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **HT-FR-010** Cüzler 1–30 ızgarasında gösterilir. Dokunmak okundu işaretini koyar ya da kaldırır. Sıra zorunlu değildir.
 - **HT-FR-011** "Toplu işaretle" eylemi "Hangi cüze kadar okudunuz?" diye sorar; dokunulan cüze kadar 1'den başlayarak hepsini işaretler. Seçim yapılmadan vazgeçilebilir. 30 cüz okunmuşken eylem görünmez. Hemen ardından geri alınabilir; geri alma yalnızca o eylemin eklediği işaretleri kaldırır.
 - **HT-FR-012** 30 cüz işaretlenince "Hatim tamamlandı" ve "Hatmi bitir" görünür. Kullanıcı bitirene kadar işaret kaldırılabilir; hatim kendiliğinden kapanmaz.
-- **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir.
+- **HT-FR-013** Bitirilen hatim adı, türü, başlangıç ve bitiş günüyle geçmişe geçer. Bitirdikten sonra yeni hatim başlatılabilir. Ekrandan ayrılana kadar "Geri al" ile bitirme geri alınabilir.
 - **HT-FR-014** Yarım hatim silinebilir (onaylı); geçmişe yazılmaz. Geçmişten kayıt silinebilir.
-- **HT-FR-015** Izgaranın üstündeki ana düğme tek dokunuşla bir cüz işaretler ("12. cüzü okudum"). Mukabelede bugünün okunmamış ilk cüzünü, kişisel hatimde okunmamış en küçük cüzü seçer. Mukabelede bugünün cüzleri bitmişse ya da Ramazan sürmüyorsa düğme görünmez. 30 cüz okunmuşsa yerini "Hatmi bitir" alır.
+- **HT-FR-015** Izgaranın üstündeki ana düğme tek dokunuşla bir cüz işaretler ("12. cüzü okudum"). Mukabelede bugünün okunmamış ilk cüzünü, kişisel hatimde okunmamış en küçük cüzü seçer. Mukabelede bugünün cüzleri bitmişse düğmenin yerinde "12. cüz okundu" bilgisi durur ve ızgara yer değiştirmez; Ramazan sürmüyorsa düğme görünmez. 30 cüz okunmuşsa yerini "Hatmi bitir" alır.
 
 ### Günlük hedef
 - **HT-FR-020** **Mukabele**: Bugünün cüzleri `Beklenen(g−1)+1 … Beklenen(g)` aralığıdır. 30 günlük Ramazan'da her güne bir cüz, 29 günlük Ramazan'da son güne 29. ve 30. cüz düşer.
@@ -42,6 +42,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **HT-FR-023** Bugün için hedef kalmadıysa "Bugünün hedefi tamam" yazar. Önceki günlerden kalan 0 ise o satır görünmez.
 - **HT-FR-024** Süresiz hatimde hedef yoktur; okunan sayı ve sıradaki ilk okunmamış cüz gösterilir.
 - **HT-FR-025** Süre bitince "Süre doldu, 4 cüz kaldı" yazar. İşaretleme sürer. Kişisel hatimde yeni tarih ya da süresiz seçeneği sunulur; mukabele olduğu gibi tamamlanabilir.
+- **HT-FR-027** Kişisel hatmin bitiş tarihi değişince kalan cüzler o günden yeni tarihe dağıtılır; önceki süreden kalan taşınmaz. Süresizden tarihliye geçişte de böyledir.
 - **HT-FR-026** Metinler yargılamaz: "geride kaldın", "kaçırdın" gibi ifadeler, seri, rozet ve yüzdelik başarı yoktur.
 
 ### Hatırlatma
@@ -85,7 +86,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 - **AC-10** Bugünün hedefi tamamsa bugün bildirim yoktur. 30 günlük hatimde son gün bildirimi ilk günden kuruludur. Metinlerde ad ve sayı yoktur (HT-FR-031…034).
 - **AC-11** Bütçe doluyken toplam 64'ü aşmaz, korunan türler düşmez; yer darsa son gün bildirimi günlükten önce yer alır (HT-FR-035).
 - **AC-12** Hatim ekranında kayıt durur, çıkınca kullanıcı ayarına göre sürer. Kapatıp açınca veriler aynıdır (HT-NFR-002, HT-FR-040).
-- **AC-13** Mukabelenin 12. gününde 1–10 okunmuşsa ana düğme 12'yi işaretler ve ardından kaybolur. Kişisel hatimde 1–6 ve 30 okunmuşsa 7'yi işaretler (HT-FR-015).
+- **AC-13** Mukabelenin 12. gününde 1–10 okunmuşsa ana düğme 12'yi işaretler ve yerini "12. cüz okundu" bilgisine bırakır. Kişisel hatimde 1–6 ve 30 okunmuşsa 7'yi işaretler (HT-FR-015).
 
 ## Kapsam dışı
 - **Hatim grubu**: davet kodu, cüz paylaşımı, ortak ilerleme. Sunucu, üye anahtarı ve Anayasa I/VI değişikliği ister; ayrı spec'tir.

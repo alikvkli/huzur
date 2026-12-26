@@ -23,8 +23,15 @@ public struct Hatim: Identifiable, Codable, Equatable, Sendable {
         didSet { name = Self.cleanName(name) }
     }
     public let startedOn: DayKey
-    public var term: HatimTerm
+    public private(set) var term: HatimTerm
+    /// Bitiş tarihi sonradan değiştiyse hedefin yeniden dağıtıldığı an (HT-FR-027).
+    public private(set) var replan: Replan?
     public private(set) var completed: Set<Int>
+
+    public struct Replan: Codable, Equatable, Sendable {
+        public let from: DayKey
+        public let readCount: Int
+    }
 
     public init(id: UUID = UUID(), name: String? = nil, startedOn: DayKey, term: HatimTerm, completed: Set<Int> = []) {
         self.id = id
@@ -50,6 +57,20 @@ public struct Hatim: Identifiable, Codable, Equatable, Sendable {
                   name: try? c.decode(String.self, forKey: .name),
                   startedOn: start, term: term,
                   completed: Set((try? c.decode([LossyElement<Int>].self, forKey: .completed))?.compactMap(\.value) ?? []))
+        if case .until = term, let saved = try? c.decode(Replan.self, forKey: .replan),
+           saved.from >= start, (0..<Self.juzCount).contains(saved.readCount) {
+            replan = saved
+        }
+    }
+
+    /// Kişisel hatmin süresini değiştirir. Yeni bitiş tarihinde kalan cüzler bugünden dağıtılır;
+    /// önceki süreden borç taşınmaz (HT-FR-027).
+    public mutating func setEnd(_ end: DayKey?, today: DayKey) {
+        guard !isRamadan else { return }
+        let updated = end.map(HatimTerm.until) ?? .open
+        guard updated != term else { return }
+        term = updated
+        replan = end != nil && today > startedOn && !isComplete ? Replan(from: today, readCount: completed.count) : nil
     }
 
     public static func weeklyEnd(from start: DayKey) -> DayKey { start.adding(days: 6) }

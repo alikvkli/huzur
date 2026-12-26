@@ -54,6 +54,11 @@ final class HatimUITests: XCTestCase {
         XCTAssertEqual(count.label, "30 / 30")
         app.swipeDown()
         tap("primary", in: app)
+        // Yanlış bitirme geri alınabilir.
+        tap("undoFinish", in: app)
+        XCTAssertTrue(count.waitForExistence(timeout: 5))
+        XCTAssertEqual(count.label, "30 / 30")
+        tap("primary", in: app)
         tap("history", in: app)
         XCTAssertTrue(app.staticTexts["Kişisel hatim"].waitForExistence(timeout: 5))
     }
@@ -63,6 +68,15 @@ final class HatimUITests: XCTestCase {
             let app = try launch(day)
             defer { app.terminate() }
             openHatim(app)
+            if day == "2027-01-08" {
+                // Kişisel hatim sürerken mukabele henüz başlatılamıyorsa çıkmaz sayfa açılmaz.
+                tap("start", in: app)
+                XCTAssertFalse(app.buttons["hatim.option.ramadan"].isEnabled)
+                tap("confirm", in: app)
+                XCTAssertTrue(app.staticTexts["hatim.count"].waitForExistence(timeout: 5))
+                XCTAssertFalse(app.buttons["hatim.start"].exists)
+                continue
+            }
             tap("start", in: app)
             let option = app.buttons["hatim.option.ramadan"]
             XCTAssertTrue(option.waitForExistence(timeout: 5))
@@ -75,8 +89,11 @@ final class HatimUITests: XCTestCase {
                     XCTAssertTrue(primary.waitForExistence(timeout: 5))
                     XCTAssertEqual(primary.label, "12. cüzü okudum")
                     XCTAssertEqual(app.staticTexts["hatim.count"].label, "0 / 30")
-                    primary.tap()
+                    // Hızlı ikinci dokunuş ızgaradaki bir cüze düşmemeli.
+                    primary.doubleTap()
+                    XCTAssertTrue(app.staticTexts["12. cüz okundu"].waitForExistence(timeout: 5))
                     XCTAssertFalse(primary.exists)
+                    XCTAssertEqual(app.staticTexts["hatim.count"].label, "1 / 30")
                     tap("start", in: app)
                     tap("confirm", in: app)
                     app.swipeDown()

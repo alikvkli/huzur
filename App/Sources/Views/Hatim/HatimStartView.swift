@@ -8,6 +8,23 @@ extension DayKey {
         formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: CivilDate(self).noon(in: zone))
     }
+
+    /// "9 Ocak'ta başlatılabilir"
+    func hatimAvailability(_ zone: TimeZone) -> String {
+        let date = hatimDate(zone, template: "dMMMM")
+        switch month {
+        case 1, 2, 3, 5, 8, 12: return PanelText.string("\(date)'ta başlatılabilir", arguments: [.text(date)])
+        case 4, 6, 7, 11: return PanelText.string("\(date)'da başlatılabilir", arguments: [.text(date)])
+        default: return PanelText.string("\(date)'de başlatılabilir", arguments: [.text(date)])
+        }
+    }
+}
+
+/// Pasif seçenekte sistemin ek soldurmasını uygulamaz; başlatma günü okunur kalır.
+private struct HatimOptionStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+    }
 }
 
 struct HatimStartView: View {
@@ -15,14 +32,14 @@ struct HatimStartView: View {
     let didStart: (UUID) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
-    @State private var choice = Choice.month
+    @State private var choice: Choice?
     @State private var name = ""
     @State private var end: DayKey?
     @State private var includePrior = false
 
     private enum Choice { case ramadan, week, month, custom, open }
     private var personalAvailable: Bool { !model.hatim.active.contains { !$0.isRamadan } }
-    private var selected: Choice { personalAvailable ? choice : .ramadan }
+    private var selected: Choice { personalAvailable ? choice ?? .month : .ramadan }
     private var atmosphere: Atmosphere { .forPrayer(model.currentPrayer?.prayer, colorScheme: scheme) }
 
     var body: some View {
@@ -36,18 +53,22 @@ struct HatimStartView: View {
             let canStart = selected != .ramadan || (available && model.isRamadanFeatureAvailable)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(PanelText.string("Süre")).font(.headline).padding(.bottom, 12)
+                    Text(PanelText.string("Süre")).font(.headline).foregroundStyle(atmosphere.ink).accessibilityAddTraits(.isHeader).padding(.bottom, 12)
                     if model.isRamadanFeatureAvailable && !model.hatim.active.contains(where: \.isRamadan) {
                         let first = model.hatim.ramadanStartAvailableOn(today: today, calendar: calendar)
                         option(.ramadan, PanelText.string("Ramazan mukabelesi"),
-                               available ? preview(DayKey(period.start), DayKey(period.end)) : availability(first))
-                            .disabled(!available).opacity(available ? 1 : 0.55)
-                        if period.isEstimated {
-                            Text(PanelText.string("Tarihler tahminidir")).font(.footnote).foregroundStyle(.secondary)
-                        }
+                               (available ? preview(DayKey(period.start), DayKey(period.end)) : first.hatimAvailability(model.activeTimeZone))
+                                + (period.isEstimated ? "\n" + PanelText.string("Tarihler tahminidir") : ""),
+                               isEnabled: available)
                         if selected == .ramadan && prior > 0 {
+                            let dayNumber = DayKey(period.start).days(to: today) + 1
+                            Text(PanelText.string("Ramazan'ın \(dayNumber). günü", arguments: [.integer(dayNumber)]) + ". "
+                                + PanelText.string("Önceki cüzleri okuduysanız işaretleyin."))
+                                .font(.footnote).foregroundStyle(atmosphere.inkSecondary)
+                                .padding(.leading, 36)
                             Toggle(PanelText.string("İlk \(prior) cüzü okundu say", arguments: [.integer(prior)]), isOn: $includePrior)
                                 .padding(.vertical, 10)
+                                .padding(.leading, 36)
                         }
                     }
                     if personalAvailable {
@@ -64,17 +85,16 @@ struct HatimStartView: View {
                     HatimNameField(name: $name).padding(.top, 16)
                     Divider()
                     Button {
-                        var item = Hatim(name: name, startedOn: today, term: .open)
-                        switch selected {
-                        case .ramadan:
-                            guard available, model.isRamadanFeatureAvailable else { return }
-                            item.term = .ramadan(hijriYear: period.hijriYear)
-                            if includePrior { item.markThrough(prior) }
-                        case .week: item.term = .until(Hatim.weeklyEnd(from: today))
-                        case .month: item.term = .until(Hatim.monthlyEnd(from: today))
-                        case .custom: item.term = .until(custom)
-                        case .open: break
+                        guard canStart else { return }
+                        let term: HatimTerm = switch selected {
+                        case .ramadan: .ramadan(hijriYear: period.hijriYear)
+                        case .week: .until(Hatim.weeklyEnd(from: today))
+                        case .month: .until(Hatim.monthlyEnd(from: today))
+                        case .custom: .until(custom)
+                        case .open: .open
                         }
+                        var item = Hatim(name: name, startedOn: today, term: term)
+                        if selected == .ramadan, includePrior { item.markThrough(prior) }
                         model.updateHatim { $0.start(item) }
                         didStart(item.id)
                         dismiss()
@@ -91,20 +111,26 @@ struct HatimStartView: View {
         .navigationTitle(PanelText.string("Hatim başlat"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(PanelText.string("İptal")) { dismiss() } } }
+        .foregroundStyle(atmosphere.ink)
         .tint(atmosphere.accent)
+        .atmosphereBackground(atmosphere)
+        .toolbarColorScheme(scheme, for: .navigationBar)
         .replaySuspended()
     }
 
-    private func option(_ value: Choice, _ title: String, _ detail: String) -> some View {
+    private func option(_ value: Choice, _ title: String, _ detail: String, isEnabled: Bool = true) -> some View {
+        let isSelected = isEnabled && selected == value
+        return
         VStack(spacing: 0) {
             Divider()
             Button { choice = value } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: selected == value ? "checkmark.circle.fill" : "circle")
-                        .font(.title2).foregroundStyle(selected == value ? atmosphere.accent : Color.secondary)
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title2).foregroundStyle(isSelected ? atmosphere.accent : atmosphere.inkSecondary)
+                        .opacity(isEnabled ? 1 : 0.4)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(title)
-                        Text(detail).font(.footnote).foregroundStyle(.secondary)
+                        Text(title).opacity(isEnabled ? 1 : 0.6)
+                        Text(detail).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
                     }
                     .multilineTextAlignment(.leading)
                 }
@@ -112,18 +138,10 @@ struct HatimStartView: View {
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(selected == value ? .isSelected : [])
+            .buttonStyle(HatimOptionStyle())
+            .disabled(!isEnabled)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier("hatim.option.\(value)")
-        }
-    }
-
-    private func availability(_ day: DayKey) -> String {
-        let date = day.hatimDate(model.activeTimeZone, template: "dMMMM")
-        switch day.month {
-        case 1, 2, 3, 5, 8, 12: return PanelText.string("\(date)'ta başlatılabilir", arguments: [.text(date)])
-        case 4, 6, 7, 11: return PanelText.string("\(date)'da başlatılabilir", arguments: [.text(date)])
-        default: return PanelText.string("\(date)'de başlatılabilir", arguments: [.text(date)])
         }
     }
 
@@ -132,6 +150,11 @@ struct HatimStartView: View {
         let days = start.days(to: end) + 1
         let low = HatimPlan.expected(day: 1, of: days)
         let high = Hatim.juzCount - HatimPlan.expected(day: days - 1, of: days)
+        // 29 günlük Ramazan gibi: yalnızca son gün fazladan cüz düşer.
+        if low != high, HatimPlan.expected(day: days - 1, of: days) == low * (days - 1) {
+            return PanelText.string("\(date) biter · günde \(low) cüz, son gün \(high)",
+                                    arguments: [.text(date), .integer(low), .integer(high)])
+        }
         let range = low == high ? String(low) : "\(low)–\(high)"
         return PanelText.string("\(date) biter · günde \(range) cüz", arguments: [.text(date), .text(range)])
     }

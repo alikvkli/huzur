@@ -98,6 +98,18 @@ public struct HatimState: Codable, Equatable, Sendable {
         return true
     }
 
+    /// Yanlış "Hatmi bitir" dokunuşunu geri alır; aynı türde yeni hatim başlamışsa etkisizdir (HT-FR-013).
+    @discardableResult
+    public mutating func undoFinish(id: UUID) -> Bool {
+        guard let index = finished.firstIndex(where: { $0.id == id }) else { return false }
+        let h = finished[index]
+        let restored = Hatim(id: h.id, name: h.name, startedOn: h.startedOn, term: h.term, completed: Set(Hatim.juzRange))
+        guard !active.contains(where: { $0.isRamadan == restored.isRamadan }) else { return false }
+        finished.remove(at: index)
+        active.append(restored)
+        return true
+    }
+
     public mutating func deleteActive(id: UUID) { active.removeAll { $0.id == id } }
     public mutating func deleteFinished(id: UUID) { finished.removeAll { $0.id == id } }
 }
