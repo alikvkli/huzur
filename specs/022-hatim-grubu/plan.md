@@ -21,5 +21,6 @@ Anayasa I ve VI değişikliği ile sözleşme §11 (`docs/platform/contract.md`)
 ## Riskler
 - **App Store 1.2 (kullanıcı içeriği)**: süzme, bildirme ve kaldırma v1'e bu yüzden girer. Yaş derecelendirme anketi yeniden doldurulur.
 - **Kurucu telefonu kaybederse** grup yönetilemez, ama cüz alma ve okuma sürer; değişiklik durunca grup 90 gün sonra silinir.
+- **Canlı bağlantı** (#250): `HatimGroupModel.watch` bağlantıyı ve yoklamayı birlikte yürütür; bağlantı açıkken yoklama iki dakikaya iner.
 - **Ramazan yoğunluğu**: 30 saniyelik yoklama `304` ile karşılanır; yük testi yayından önce yapılır.
 - **Kötüye kullanım**: bir üye bütün cüzleri alabilir. Kurucu okunmamışları boşa çıkarır ya da üyeyi çıkarır.

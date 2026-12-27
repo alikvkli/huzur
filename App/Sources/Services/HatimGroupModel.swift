@@ -20,6 +20,8 @@ final class HatimGroupModel {
     @ObservationIgnored private let credentialStore: any HatimGroupCredentialStore
     @ObservationIgnored private var credentials: [HatimGroupCredential]
     @ObservationIgnored private var sending: Set<String> = []
+    /// Canlı bağlantısı açık gruplar.
+    @ObservationIgnored private var live: Set<String> = []
     /// İstek yoldayken değişen kararın son hâli; hızlı "Geri al" kaybolmasın.
     @ObservationIgnored private var wanted: [String: [Int: Bool]] = [:]
     /// Hatırlatmalar grup değişince yeniden kurulur.
@@ -72,6 +74,41 @@ final class HatimGroupModel {
             offline.remove(id)
         } catch {
             note(error, for: id)
+        }
+    }
+
+    /// Grup ekranı açık kaldıkça güncel tutar (HG-FR-062); görev iptal edilince bağlantı kapanır.
+    func watch(_ id: String) async {
+        async let polling: Void = poll(id)
+        async let listening: Void = listen(id)
+        _ = await (polling, listening)
+    }
+
+    /// Bağlantı yokken 30 saniyede bir, varken kaçan haber olmasın diye iki dakikada bir.
+    private func poll(_ id: String) async {
+        var turn = 0
+        while !Task.isCancelled, credential(id) != nil {
+            if !live.contains(id) || turn % 4 == 0 { await refresh(id) }
+            turn += 1
+            try? await Task.sleep(for: .seconds(30))
+        }
+    }
+
+    private func listen(_ id: String) async {
+        var delay = 2.0
+        while !Task.isCancelled, let service, let credential = credential(id) {
+            for await version in service.changes(credential) {
+                live.insert(id)
+                delay = 2
+                if version > entry(id)?.group.version ?? 0 { await refresh(id) }
+            }
+            let wasLive = live.remove(id) != nil
+            if Task.isCancelled { return }
+            // Gruptan çıkarılınca sunucu bağlantıyı kapatır; ekran bunu hemen öğrenir.
+            if wasLive { await refresh(id) }
+            // Sunucu yeniden başlayınca bütün telefonlar aynı anda dönmesin.
+            try? await Task.sleep(for: .seconds(delay * .random(in: 0.7...1.3)))
+            delay = min(delay * 2, 60)
         }
     }
 

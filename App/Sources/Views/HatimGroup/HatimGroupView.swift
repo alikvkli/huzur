@@ -7,6 +7,7 @@ struct HatimGroupView: View {
     let model: AppModel
     let groupID: String
 
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var size
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -59,12 +60,9 @@ struct HatimGroupView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarColorScheme(scheme, for: .navigationBar)
-        .task(id: groupID) {
-            // Ekran açık kaldıkça güncel tutulur (HG-FR-062).
-            while !Task.isCancelled {
-                await groups.refresh(groupID)
-                try? await Task.sleep(for: .seconds(30))
-            }
+        .task(id: scenePhase == .background ? nil : groupID) {
+            // Ekran açık ve uygulama öndeyken güncel tutulur (HG-FR-062).
+            if scenePhase != .background { await groups.watch(groupID) }
         }
         .task(id: toast?.id) {
             // VoiceOver kullanıcısı düğmeye yetişsin diye süre işletilmez.

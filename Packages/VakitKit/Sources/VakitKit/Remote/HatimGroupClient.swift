@@ -6,16 +6,21 @@ import Foundation
 /// Grup adı, takma ad, davet kodu, üye anahtarı ya da adres loglanmaz.
 public struct HatimGroupClient: HatimGroupService {
     static let timeout: TimeInterval = 15
+    static let liveTimeout: TimeInterval = 86_400
 
     private let root: URL
     private let session: URLSession
+    private let liveSession: URLSession
 
-    public init(apiBaseURL: URL, session: URLSession = HatimGroupClient.makeSession()) {
+    public init(apiBaseURL: URL, session: URLSession = HatimGroupClient.makeSession(),
+                liveSession: URLSession = HatimGroupClient.makeSession(live: true)) {
         self.root = apiBaseURL.appending(path: "public/v1/hatim-groups", directoryHint: .notDirectory)
         self.session = session
+        self.liveSession = liveSession
     }
 
-    public static func makeSession() -> URLSession {
+    /// `live`: açık grup ekranının bağlantısı; sessiz kaldığı için istek zaman aşımına bağlı değildir.
+    public static func makeSession(live: Bool = false) -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
@@ -25,8 +30,8 @@ public struct HatimGroupClient: HatimGroupService {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.httpAdditionalHeaders = nil
         configuration.waitsForConnectivity = false
-        configuration.timeoutIntervalForRequest = timeout
-        configuration.timeoutIntervalForResource = timeout
+        configuration.timeoutIntervalForRequest = live ? liveTimeout : timeout
+        configuration.timeoutIntervalForResource = live ? liveTimeout : timeout
         return URLSession(configuration: configuration, delegate: HatimGroupNoRedirectDelegate(), delegateQueue: nil)
     }
 
@@ -189,6 +194,34 @@ public struct HatimGroupClient: HatimGroupService {
             body: HatimGroupReportPayload(reason: reason)
         )
         try await sendExpectingNoContent(request)
+    }
+
+    public func changes(_ credential: HatimGroupCredential) -> AsyncStream<Int> {
+        AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            guard let url = try? groupURL(credential.id, segments: ["live"]),
+                  var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            else { return continuation.finish() }
+            parts.scheme = parts.scheme == "http" ? "ws" : "wss"
+            guard let address = parts.url else { return continuation.finish() }
+            var request = makeBaseRequest(method: "GET", url: address, credential: credential)
+            request.timeoutInterval = Self.liveTimeout
+
+            let socket = liveSession.webSocketTask(with: request)
+            socket.maximumMessageSize = 1_024
+            let reader = Task {
+                // Beklenmeyen ileti de bağlantıyı bitirir; ekran aralıklı yenilemeyle sürer.
+                while let message = try? await socket.receive(), case .string(let text) = message,
+                      let change = try? JSONDecoder().decode(HatimGroupChange.self, from: Data(text.utf8)) {
+                    continuation.yield(change.version)
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in
+                reader.cancel()
+                socket.cancel(with: .goingAway, reason: nil)
+            }
+            socket.resume()
+        }
     }
 
     // MARK: - Yardımcılar
@@ -374,6 +407,10 @@ private final class HatimGroupNoRedirectDelegate: NSObject, URLSessionTaskDelega
     ) {
         completionHandler(nil)
     }
+}
+
+private struct HatimGroupChange: Decodable {
+    let version: Int
 }
 
 private struct HatimGroupProblemPayload: Decodable {

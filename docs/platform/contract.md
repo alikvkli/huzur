@@ -483,3 +483,15 @@ Sunucudaki varsayılanı `false`'tur; yayın günü panelden açılır.
 
 ### 11.9 Evrensel bağlantı
 `https://app.huzur.cloudkit.com.tr/.well-known/apple-app-site-association`, `application/json`, yönlendirmesiz; yalnızca `/hatim/` yolunu açar. Sayfa kodu tarayıcıda parça bölümünden okur, hiçbir yere göndermez. Android `assetlinks.json` kendi işinde eklenir.
+
+### 11.10 Canlı bildirim (rev. 2026-12-27, #250)
+`GET /{id}/live`, WebSocket yükseltmesi. `Authorization: Bearer <üye anahtarı>` taşır; anahtar adrese yazılmaz.
+
+- **İçerik**: Sunucu bağlantı kurulunca ve grup her değişince tek metin iletisi gönderir: `{"version": 42}`. Başka alan yoktur; istemci kendi sürümü küçükse durumu `GET /{id}` ile alır. Aynı sürüm birden çok kez gelebilir.
+- **İstemci ileti göndermez**; gönderirse bağlantı `1003` ile kapanır.
+- **Ret**: `404` üye değil ya da grup yok, `429` hız sınırı (§11.5 üye sınırı), `503` sunucu dolu, `403` tarayıcı kökeni. Gövde yoktur.
+- **Kapanma**: Üyelik bitince ya da grup silinince `1008`. İstemci her kapanmada durumu bir kez `GET` ile alır, sonra 2 saniyeden başlayıp 60 saniyeye kadar artan, rastgele dağıtılmış aralıkla yeniden dener.
+- **Sınır**: Üye başına 3 bağlantı; dördüncüsü en eskisini kapatır.
+- **Canlılık**: Sunucu 25 saniyede bir ping gönderir, 70 saniye yanıt alamazsa kapatır.
+- **Ne zaman**: Yalnızca grup ekranı açık ve uygulama öndeyken. Bağlantı yokken istemci 30 saniyede bir, varken 2 dakikada bir `GET` yapar.
+- **Loglanmaz**: Bağlantının açılması, süresi ve kimin açtığı loga ya da metriğe yazılmaz.

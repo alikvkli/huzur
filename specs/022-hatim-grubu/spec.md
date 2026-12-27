@@ -66,7 +66,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ### Çevrimdışı
 - **HG-FR-060** Bağlantı yokken grubun son görülen hali ve "Son güncelleme" zamanı gösterilir.
 - **HG-FR-061** Kendi cüzünü okundu işaretlemek çevrimdışı da çalışır, bağlantı gelince gönderilir. Cüz bu arada başkasına geçmişse işaret düşer ve kullanıcıya söylenir. Diğer eylemler bağlantı ister ve düğmeleri nedenini yazar.
-- **HG-FR-062** Grup ekranı açılınca, çekip yenileyince ve ekran açık kaldıkça 30 saniyede bir güncellenir. Grubu olmayan kullanıcının cihazı bu sunucu uçlarına hiç istek atmaz.
+- **HG-FR-062** Grup ekranı açılınca, çekip yenileyince ve ekran açık kaldıkça güncellenir (rev. 2026-12-27, #250). Ekran açık ve uygulama öndeyken sunucuya canlı bağlantı kurulur; başkasının değişikliği birkaç saniye içinde görünür. Bağlantı yalnızca "grup değişti" haberini taşır. Kurulamazsa ya da koparsa 30 saniyede bir yenileme sürer ve kullanıcıya hata gösterilmez. Grubu olmayan kullanıcının cihazı bu sunucu uçlarına hiç istek atmaz.
 
 ### Gizlilik ve güvenlik
 - **HG-NFR-001** Sunucuda yalnızca şunlar tutulur: grup adı, süre, tur sayısı, davet kodu, takma ad, üye anahtarının özeti, cüzlerin sahibi ve durumu, son değişiklik günü. Konum, şehir, cihaz modeli, IP, rehber, telefon, e-posta ve okuma saati tutulmaz.

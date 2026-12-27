@@ -122,5 +122,6 @@ actor HatimGroupFixture: HatimGroupService {
     func leave(_ credential: HatimGroupCredential) async throws(HatimGroupError) { _ = try current(); group = nil }
     func delete(_ credential: HatimGroupCredential) async throws(HatimGroupError) { _ = try current(); group = nil }
     func report(_ reason: HatimGroupReportReason, _ credential: HatimGroupCredential) async throws(HatimGroupError) { _ = try current() }
+    nonisolated func changes(_ credential: HatimGroupCredential) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 #endif
