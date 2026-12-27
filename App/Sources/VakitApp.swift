@@ -63,6 +63,13 @@ private struct RootContentView: View {
     /// Bildirim ya da widget'tan gelen, sekmeler hazır olunca açılacak ekran (IB-FR-021).
     @State private var pendingWorshipRoute: WorshipRoute?
 
+    /// Davet bağlantısından gelen kod; sekmeler hazır olunca katılma sayfası açılır (HG-FR-004).
+    @State private var pendingInvite: String?
+    @State private var invite: Invite?
+    @State private var inviteNotice: String?
+
+    private struct Invite: Identifiable { let id: String }
+
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
     }
@@ -105,7 +112,17 @@ private struct RootContentView: View {
         .preferredColorScheme(preferredColorScheme)
         .environment(\.externalOpenCount, externalOpenCount)
         .onOpenURL { url in
+            if let code = HatimGroupInvite.code(from: url) {
+                externalOpenCount += 1
+                pendingWorshipRoute = nil
+                pendingReligiousDaysOpen = false
+                showingReligiousDays = false
+                pendingInvite = code
+                openPendingInvite()
+                return
+            }
             guard let link = AppDeepLink(url: url) else { return }
+            invite = nil
             externalOpenCount += 1
             if link == .dhikr {
                 openWorship(.dhikr)
@@ -115,7 +132,10 @@ private struct RootContentView: View {
             }
         }
         .onChange(of: notificationOpen, initial: true) { _, event in
-            if event != nil { externalOpenCount += 1 }
+            if event != nil {
+                externalOpenCount += 1
+                invite = nil
+            }
             switch event {
             case .times:
                 pendingWorshipRoute = nil
@@ -137,12 +157,33 @@ private struct RootContentView: View {
         .onChange(of: tabsAreReady) { _, _ in
             openPendingReligiousDays()
             openPendingWorship()
+            openPendingInvite()
         }
         .onChange(of: model.remote.flags.religiousDays) { _, enabled in
             if !enabled { showingReligiousDays = false }
         }
-        .onChange(of: model.worshipSections) { _, available in
-            worshipPath.removeAll { !available.contains($0) }
+        .onChange(of: model.worshipSections) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
+        }
+        .onChange(of: model.hatimGroups.groups.map(\.id)) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
+        }
+        .sheet(item: $invite) { item in
+            NavigationStack {
+                HatimGroupJoinView(model: model, initialCode: item.id) { openWorship(.group($0)) }
+            }
+            .replaySuspended()
+        }
+        .alert(inviteNotice ?? "", isPresented: Binding(get: { inviteNotice != nil }, set: { if !$0 { inviteNotice = nil } })) {
+            Button(PanelText.string("Tamam"), role: .cancel) {}
+        }
+        .alert(
+            goneTitle,
+            isPresented: Binding(get: { model.hatimGroups.goneName != nil }, set: { if !$0 { model.hatimGroups.goneName = nil } })
+        ) {
+            Button(PanelText.string("Tamam"), role: .cancel) {}
+        } message: {
+            Text(PanelText.string("Grup silindi ya da gruptan çıkarıldınız. Kişisel hatminiz etkilenmez."))
         }
         #if DEBUG
         .overlay(alignment: .topLeading) {
@@ -161,6 +202,23 @@ private struct RootContentView: View {
         showingReligiousDays = true
     }
 
+    private var goneTitle: String {
+        let name = model.hatimGroups.goneName ?? ""
+        return PanelText.string("\(name) artık listenizde değil", arguments: [.text(name)])
+    }
+
+    private func openPendingInvite() {
+        guard let code = pendingInvite, tabsAreReady else { return }
+        pendingInvite = nil
+        if !model.remote.flags.tracking || !model.remote.flags.hatimGroups || !model.hatimGroups.isConfigured {
+            inviteNotice = PanelText.string("Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.")
+        } else if !model.hatim.enabled {
+            inviteNotice = PanelText.string("Gruba katılmak için Ayarlar'dan Hatim takibini açın.")
+        } else {
+            invite = Invite(id: code)
+        }
+    }
+
     private func openWorship(_ route: WorshipRoute) {
         pendingReligiousDaysOpen = false
         showingReligiousDays = false
@@ -174,6 +232,6 @@ private struct RootContentView: View {
         pendingWorshipRoute = nil
         let available = model.worshipSections
         selectedTab = available.isEmpty ? .times : .worship
-        worshipPath = available.contains(route) ? [route] : []
+        worshipPath = model.canOpen(route) ? [route] : []
     }
 }

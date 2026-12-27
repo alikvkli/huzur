@@ -37,22 +37,25 @@ extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(R
 [ -z "$extra" ] || bad "URLSession izin verilmeyen dosyada: $(echo $extra)"
 grep -rnE 'WKWebView|SFSafariViewController|URLSessionWebSocket|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
 
-# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData; Widgets: toplama yok)
+# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData, hatim grubu için OtherUserContent ve UserID; Widgets: toplama yok)
 python3 -I - <<'PY' || fail=1
 import plistlib, sys
 ok = True
 def load(p):
     with open(p, 'rb') as f: return plistlib.load(f)
-for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData"]), ("Widgets", [])):
+for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID"]), ("Widgets", [])):
     d = load(f"{name}/Resources/PrivacyInfo.xcprivacy")
     if d.get("NSPrivacyTracking") is not False: print(f"HATA: {name} NSPrivacyTracking false değil"); ok = False
     if d.get("NSPrivacyTrackingDomains"): print(f"HATA: {name} izleme alan adı var"); ok = False
     got = [c["NSPrivacyCollectedDataType"] for c in d.get("NSPrivacyCollectedDataTypes", [])]
     if got != expect: print(f"HATA: {name} toplanan veri {got} != {expect}"); ok = False
     for c in d.get("NSPrivacyCollectedDataTypes", []):
-        if c.get("NSPrivacyCollectedDataTypeLinked") is not False or c.get("NSPrivacyCollectedDataTypeTracking") is not False \
-           or c.get("NSPrivacyCollectedDataTypePurposes") != ["NSPrivacyCollectedDataTypePurposeAnalytics"]:
-            print(f"HATA: {name} veri girdisi 'Not Linked / No Tracking / Analytics' değil"); ok = False
+        # Hatim grubu (spec 022) kullanıcıya bağlıdır ve yalnızca işlev içindir.
+        group = c["NSPrivacyCollectedDataType"] in ("NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID")
+        purpose = "NSPrivacyCollectedDataTypePurposeAppFunctionality" if group else "NSPrivacyCollectedDataTypePurposeAnalytics"
+        if c.get("NSPrivacyCollectedDataTypeLinked") is not group or c.get("NSPrivacyCollectedDataTypeTracking") is not False \
+           or c.get("NSPrivacyCollectedDataTypePurposes") != [purpose]:
+            print(f"HATA: {name} veri girdisi beklenen bağ, izleme ya da amaçta değil"); ok = False
 sys.exit(0 if ok else 1)
 PY
 grep -rn 'NSUserTrackingUsageDescription\|ATTrackingManager' project.yml App Widgets && bad "ATT/izleme kalıntısı"

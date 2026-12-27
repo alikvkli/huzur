@@ -16,7 +16,9 @@ struct HatimSettingsView: View {
                     set: { value in model.updateHatim { $0.enabled = value } }
                 ))
             } footer: {
-                Text(PanelText.string("Kapatınca kayıtlarınız silinmez."))
+                Text(model.hatimGroups.groups.isEmpty
+                     ? PanelText.string("Kapatınca kayıtlarınız silinmez.")
+                     : PanelText.string("Kapatınca kayıtlarınız silinmez. Hatim gruplarınız gizlenir ama gruptan ayrılmış olmazsınız."))
             }
             Section {
                 Toggle(PanelText.string("Okuma hatırlatması"), isOn: Binding(

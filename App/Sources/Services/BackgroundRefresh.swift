@@ -86,6 +86,7 @@ public enum BackgroundRefresh {
             personalReminders: remote.personalReminders(
                 fasting: FastingStore().load(),
                 hatim: HatimStore().load(),
+                groups: HatimGroupStore().load().entries.map(\.visible),
                 settings: settings,
                 now: now,
                 timeZone: timeZone
