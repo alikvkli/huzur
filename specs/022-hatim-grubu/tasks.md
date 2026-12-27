@@ -4,9 +4,9 @@
 
 ## Faz 0: Kararlar
 - [x] HG-T00 Spec onayı (2026-12-27)
-- [ ] HG-T01 Anayasa I ve VI değişikliği
-- [ ] HG-T02 Sözleşme §11 (v1.5)
-- [ ] HG-T03 Görsel taslak (katıl, rıza, grup, dağıt, grup bilgisi, İbadet satırı) ve kullanıcı onayı
+- [x] HG-T01 Anayasa I ve VI değişikliği
+- [x] HG-T02 Sözleşme §11 (v1.5)
+- [x] HG-T03 Görsel taslak (katıl, rıza, grup, dağıt, grup bilgisi, İbadet satırı) ve kullanıcı onayı
 
 ## Faz A: API (`huzur-admin-api`)
 - [ ] HG-T10 [T] Şema, grup kurma, önizleme, katılma, kod yenileme: HG-FR-001…008, HG-NFR-003, 005, AC-6

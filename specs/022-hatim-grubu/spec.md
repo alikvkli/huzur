@@ -1,6 +1,6 @@
 # Spec 022: Hatim grubu
 
-Issue: [#230](https://github.com/alikvkli/huzur/issues/230) · Önkoşul: spec 020 (cüz ızgarası, hatırlatma), spec 021 (İbadet sekmesi) · Durum: onaylandı (2026-12-27); ekran taslağı onay bekliyor
+Issue: [#230](https://github.com/alikvkli/huzur/issues/230) · Önkoşul: spec 020 (cüz ızgarası, hatırlatma), spec 021 (İbadet sekmesi) · Durum: onaylandı (2026-12-27); ekran taslağı onaylandı (2026-12-27)
 
 ## Neden
 Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste elle güncellenir, iki kişi aynı cüzü alır, kimin okuduğu belli olmaz. Vakit bu listeyi herkesin aynı anda gördüğü tek bir ızgaraya çevirir.
@@ -10,7 +10,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - **Kurucu**: Grubu yöneten tek üye. Diğer bütün hakları üyelerle aynıdır.
 - **Tur**: Grubun 30 cüzlük bir hatmi. Grup art arda turlar yapabilir.
 - **Cüz durumu**: `boş`, `alındı` (sahibi var) ya da `okundu`.
-- **Üye anahtarı**: Katılırken sunucunun yalnızca o grup için ürettiği rastgele gizli değer. Kişiyi başka bir grupla ya da kayıtla ilişkilendirmez.
+- **Üye anahtarı**: Katılırken cihazın yalnızca o grup için ürettiği rastgele gizli değer. Kişiyi başka bir grupla ya da kayıtla ilişkilendirmez.
 
 ## Kullanıcı senaryoları
 1. **Ayşe, kurucu.** Ramazan için "Aile hatmi" açıyor ve bağlantıyı aile grubuna atıyor. Herkes cüzünü seçiyor.
@@ -55,7 +55,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ### Ayrılma ve silme
 - **HG-FR-040** Üye istediği an ayrılır. Takma adı ve anahtarı sunucudan hemen silinir, okunmamış cüzleri boşa çıkar, okudukları "Ayrılan üye" adıyla okunmuş kalır.
 - **HG-FR-041** Kurucu ayrılmadan önce kuruculuğu bir üyeye devreder ya da grubu siler. Grupta tek başınaysa ayrılmak grubu siler.
-- **HG-FR-042** Grubu silmek (onaylı) bütün veriyi sunucudan hemen siler. Üyeler sonraki açılışta "Bu grup silindi" görür.
+- **HG-FR-042** Grubu silmek (onaylı) bütün veriyi sunucudan hemen siler. Üyeler sonraki açılışta "Bu grup artık yok ya da gruptan çıkarıldınız" görür; sunucu ikisini ayırt eden kayıt tutmaz.
 - **HG-FR-043** 90 gün boyunca hiçbir değişiklik olmayan grup sunucudan kendiliğinden silinir. Süren turun bitiş günü daha ilerideyse 90 gün o günden sayılır.
 
 ### Hatırlatma
@@ -87,7 +87,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - **HG-NFR-015** Metinler yargılamaz: kimin geciktiği, sıralama ve kişi başı sayı karşılaştırması gösterilmez.
 
 ## Arayüz
-> Taslak: `docs/design/hatim-grubu-mockup.html`. Kodlamadan önce onaylanır; bitince arayüz denetimi yapılır.
+> Onaylı taslak (2026-12-27): `docs/design/hatim-grubu-mockup.html`. Bitince arayüz denetimi yapılır.
 
 - **İbadet sekmesi**: Hatim bölümünün altında "Hatim grupları"; her grup küçük halkası ve tek cümlesiyle bir satır ("Sıradaki cüzünüz 14"). "Ekle" grup kurma ve kodla katılma seçeneklerini açar.
 - **Grup ekranı**, yukarıdan aşağıya:
