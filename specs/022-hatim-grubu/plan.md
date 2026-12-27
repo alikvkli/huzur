@@ -48,7 +48,7 @@ Kök: `{API_BASE_URL}/public/v1/hatim-groups`. Kurma, önizleme ve katılma dı�
 
 ## iOS
 - **VakitKit `HatimGroup/`**: `HatimGroupState` (sunucu modeli), `HatimGroupClient` (URLSession, sahte taşıyıcıyla test), `HatimGroupCache` (App Group), `PendingReads` (çevrimdışı kuyruk), `HatimGroupReminders` (spec 020 bütçesine katılır), paylaşım metni.
-- **App**: `HatimGroupModel` ayrı `@Observable`; `AppModel` yalnızca hatırlatmaları alır. Ekranlar `Views/HatimGroup/`; `JuzGrid` sahip bilgisi gösterecek biçimde genişletilir.
+- **App**: `HatimGroupModel` ayrı `@Observable`; `AppModel` yalnızca hatırlatmaları alır. Ekranlar `Views/HatimGroup/`; Yeni ortak parçalar: 30 parçalı `JuzRing`, boş cüz seçimi, kişi satırı. `JuzGrid` kullanılmaz.
 - Üye anahtarı Anahtar Zinciri'nde `AfterFirstUnlock`, eşitleme kapalı. Şifreli yedekle taşınır. Anahtar uygulama silinince kalabildiği için yeniden kurulumda grup geri gelir; gizlilik metni bunu yazar.
 - Evrensel bağlantı: `applinks:app.huzur.cloudkit.com.tr`, `site/public/.well-known/apple-app-site-association` ve `/hatim/` sayfası. Sayfa kodu tarayıcıda `#` bölümünden okur.
 

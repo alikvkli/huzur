@@ -25,7 +25,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ### Grup kurma ve davet
 - **HG-FR-001** Kullanıcı grup adı (1–40 karakter), kendi takma adı (1–20 karakter) ve süreyle grup kurar. Süreler: **Haftalık** (7 gün), **Aylık** (30 gün), **Ramazan**, **Tarih seç** (en fazla 365 gün) ve **Süresiz**.
 - **HG-FR-002** Ramazan seçeneği HT-FR-003'teki tarihlerde açılır; başlangıç ve bitiş günü uygulamanın Ramazan takviminden okunur.
-- **HG-FR-003** Her grubun 8 karakterlik bir davet kodu ve kodu taşıyan bir bağlantısı vardır. Kodda karışan harf ve rakamlar (0/O, 1/I/L) kullanılmaz. Kod sayfa adresinin `#` bölümünde taşınır; web sunucusuna gitmez.
+- **HG-FR-003** Her grubun 8 karakterlik bir davet kodu ve kodu taşıyan bir bağlantısı vardır. Kodda karışan harf ve rakamlar (0/O, 1/I/L) kullanılmaz. Kod sayfa adresinin `#` bölümünde taşınır; web sunucusuna gitmez. Aynı bağlantı cihazda üretilen karekodla da gösterilir.
 - **HG-FR-004** Uygulama yüklüyse bağlantı katılma ekranını açar. Yüklü değilse kodu ve App Store bağlantısını gösteren sayfa açılır; kullanıcı kodu uygulamaya elle girebilir.
 - **HG-FR-005** Katılmadan önce yalnızca grup adı, süre ve üye sayısı görünür. Üye adları ve cüzler katılınca görünür.
 - **HG-FR-006** Takma ad grup içinde tektir (büyük-küçük harf ayrımı yapılmaz) ve her grupta farklı olabilir. Üye kendi adını değiştirebilir. Gerçek ad istenmez.
@@ -42,7 +42,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ### Kurucunun dağıtması
 - **HG-FR-020** Kurucu bir ya da birkaç boş cüz seçip bir üyeye verir. Onay beklenmez, cüz hemen o üyenindir.
 - **HG-FR-021** Kurucu okunmamış bir cüzü boşa çıkarabilir ya da başka üyeye aktarabilir.
-- **HG-FR-022** Kurucunun verdiği cüz, üye grubu ilk açtığında "Kurucu size 12. cüzü verdi" satırıyla bildirilir. v1'de anlık bildirim yoktur; üye seçme sayfası bunu yazar ve HG-FR-023'ü önerir.
+- **HG-FR-022** Kurucunun verdiği cüz, üye grubu ilk açtığında sıradaki cüzünün altındaki "Kurucu size verdi" yazısıyla bildirilir. v1'de anlık bildirim yoktur; üye seçme sayfası bunu yazar ve HG-FR-023'ü önerir.
 - **HG-FR-023** Her üye güncel dağılımı metin olarak paylaşabilir ("1. cüz: Ayşe, okundu"). Metin cihazda üretilir ve sistemin paylaşım ekranıyla gider.
 - **HG-FR-024** Kurucu üyeyi gruptan çıkarabilir (onaylı). Üyenin okunmamış cüzleri boşa çıkar ve davet kodu yenilenir.
 
@@ -70,7 +70,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 
 ### Gizlilik ve güvenlik
 - **HG-NFR-001** Sunucuda yalnızca şunlar tutulur: grup adı, süre, tur sayısı, davet kodu, takma ad, üye anahtarının özeti, cüzlerin sahibi ve durumu, son değişiklik günü. Konum, şehir, cihaz modeli, IP, rehber, telefon, e-posta ve okuma saati tutulmaz.
-- **HG-NFR-002** İlk grup kurma ya da katılmadan önce açık rıza ekranı neyin sunucuya gittiğini ve kimin göreceğini yazar. Rıza verilmeden istek atılmaz. Rıza, bütün gruplardan ayrılarak geri alınır.
+- **HG-NFR-002** İlk grup kurma ya da katılma sayfasında, önceden işaretlenmemiş bir açık rıza kutusu neyin sunucuya gittiğini ve kimin göreceğini yazar; yanında aydınlatma metni açılır. Rıza verilmeden istek atılmaz. Rıza, bütün gruplardan ayrılarak geri alınır.
 - **HG-NFR-003** Üye anahtarı cihazda Anahtar Zinciri'nde, sunucuda yalnızca özet olarak durur. iCloud ile eşitlenmez.
 - **HG-NFR-004** Takma ad, grup adı, davet kodu, anahtar ve IP loglara yazılmaz. Grup kullanımı anonim metriğe eklenmez.
 - **HG-NFR-005** Kod denemesi ve grup kurma, contract §7.6'daki kısa ömürlü IP özetiyle hız sınırına girer. Yanlış, eski ve silinmiş kod aynı yanıtı alır.
@@ -89,11 +89,17 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ## Arayüz
 > Taslak: `docs/design/hatim-grubu-mockup.html`. Kodlamadan önce onaylanır; bitince arayüz denetimi yapılır.
 
-- **Giriş**: İbadet sekmesindeki Hatim bölümünde grup başına bir satır: ad ve "Sizde 2 cüz var". Hatim ekranında "Grupla hatim".
-- **Grup ekranı**: Üstte kullanıcının kendi cüzleri ve "okudum" düğmesi, altında sahiplerinin adını yazan 30 cüzlük ızgara (standart yazı boyutunda 3 sütun). Boş cüzler dokunarak seçilir; alttaki çubukta "2 cüzü al", kurucuda ayrıca "Bir üyeye ver" çıkar. Dolu cüze dokununca durumu ve izin verilen eylemler açılır.
-- **Kime verilsin?** (kurucu): Üyeler ve her birinin okuyacağı cüzler. Ayrı bir dağıtma ekranı yoktur.
-- **Grup bilgisi**: Davet, üyeler, takma ad, bildir, ayrıl; kurucuda süre, kod yenileme, üye çıkarma, devretme, silme.
-- **Katıl**: Bağlantı ya da kod, grup önizlemesi, takma ad.
+- **İbadet sekmesi**: Hatim bölümünün altında "Hatim grupları"; her grup küçük halkası ve tek cümlesiyle bir satır ("Sıradaki cüzünüz 14"). "Ekle" grup kurma ve kodla katılma seçeneklerini açar.
+- **Grup ekranı**, yukarıdan aşağıya:
+  1. Sıradaki cüzünüz, 30 parçalı ilerleme halkası ve "Okudum". Cüz yoksa "Cüzünüzü seçin", hepsi okunduysa "Cüzlerinizi okudunuz".
+  2. Boş cüzler. Dokunarak seçilir; alttaki çubukta "2 cüzü al", kurucuda ayrıca "Bir üyeye ver" çıkar.
+  3. "Kim ne okuyor": kişi başına bir satır, okunan cüzler onay işaretli. "Cüz sırasıyla" 1–30 listesine geçer.
+  4. "Listeyi paylaş".
+- **Kişi sayfası**: Kişinin cüzleri. Kendi sayfasında okudum, işareti kaldır, bırak; kurucuda ayrıca cüz ver, boşa çıkar, kuruculuğu devret, gruptan çıkar.
+- **Geri al**: Okudum, alma, verme ve boşa çıkarmadan sonra altta kısa süre görünür.
+- **Grup kur** ve **Katıl**: Tek sayfa, ana düğme hep altta. Kurulunca davet kartı (ad, karekod, kod) açılır.
+- **Hatim tamamlanınca**: Halka kapanır; kurucuda "Yeni tur başlat".
+- **Grup bilgisi**: Davet, ad, süre, kendi adı, bildir, ayrıl ya da sil. Üye işlemleri kişi sayfasındadır.
 
 ## Kabul kriterleri
 - **AC-1** İki üye aynı boş cüze aynı anda istek atınca yalnızca biri alır; diğeri sahibinin adını görür (HG-FR-011).
