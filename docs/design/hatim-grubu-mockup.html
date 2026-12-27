@@ -180,20 +180,20 @@ phone('','14:20','İbadet sekmesi','Her grup küçük halkasıyla tek satırdır
 
 const cr=phone('','14:20','Grup kur','Süre seçilince bitiş günü hemen yazar. Onay yalnızca ilk grupta sorulur.');
 const D=[['Ramazan','8 Mart Pazartesi gününe kadar, 18 gün'],['Haftalık','25 Şubat Perşembe gününe kadar, 7 gün'],['Aylık','20 Mart Cumartesi gününe kadar, 30 gün'],['Tarih seç','Bitiş gününü siz seçersiniz'],['Süresiz','Bitiş günü olmaz, acele etmeden okunur']];
-const consent='<button class="ok" role="checkbox" aria-checked="CK" data-ck><span class="bx">'+ic('tick','k')+'</span><span>Adımın ve cüzlerimin sunucuda tutulmasına ve grup üyelerine gösterilmesine açık rıza veriyorum.</span></button><button class="ln" style="font-size:15px;margin-left:38px">Aydınlatma metni</button>';
+const consent='<p class="xs" style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span>Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.</span><button class="ln" style="font-size:13px;font-weight:600">Ayrıntılar</button></p>';
 let d=0,ck=false;
 function drawCr(){cr.innerHTML=`<div class="head"><button>İptal</button><span>Grup kur</span></div><div class="sc" style="top:116px"><label class="lb" style="display:block;margin-top:12px">Grubun adı<input class="big-in" value="Aile hatmi" maxlength="40" style="display:block"></label>
  <div class="lb">Süre</div><div class="chips" role="radiogroup">${D.map((x,i)=>`<button role="radio" aria-checked="${i===d}" data-d="${i}">${x[0]}</button>`).join('')}</div><p class="sm">${D[d][1]}</p>
- <label class="lb" style="display:block">Grupta görünecek adınız<input class="in" value="Ayşe" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p>${consent.replace('CK',ck)}</div><div class="foot"><button class="cta" ${ck?'':'disabled'}>Grubu kur</button></div>`}
-cr.addEventListener('click',e=>{const b=e.target.closest('[data-d]'),c=e.target.closest('[data-ck]');if(b){d=+b.dataset.d;drawCr()}if(c){ck=!ck;drawCr()}});drawCr();
+ <label class="lb" style="display:block">Grupta görünecek adınız<input class="in" value="Ayşe" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p></div><div class="foot">${consent}<button class="cta">Grubu kur</button></div>`}
+cr.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){d=+b.dataset.d;drawCr()}});drawCr();
 
 phone('','14:21','Grup kurulunca','Davet, uygulamanın kendi kartıyla gönderilir. Karekod yan yanayken işe yarar.').innerHTML=`<div class="sc" style="top:62px;padding-top:26px"><div class="mid" style="font-size:32px;line-height:38px">Grubunuz hazır</div><p class="sm" style="margin-top:6px">Okuyacak kişileri davet edin. Herkes cüzünü kendisi seçebilir.</p>
  <div class="inv"><div class="sm">Hatim grubu daveti</div><div class="mid" style="margin-top:2px">Aile hatmi</div><div class="sm">8 Mart'a kadar</div><div style="width:150px;margin:20px auto 0">${qr()}</div><div class="code">K7RM 4XPA</div></div></div><div class="foot"><button class="cta">${ic('share')}Daveti gönder</button><button class="ln c" style="margin-top:6px">Cüzümü seç</button></div>`;
 
 const jo=phone('aksam','18:10','Davetle katıl','Tek sayfa. Üye adları ve cüzler katıldıktan sonra görünür.');let jk=false;
 function drawJo(){jo.innerHTML=`<div class="head"><button>İptal</button></div><div class="sc" style="top:116px"><div class="sm" style="margin-top:34px">Bir hatme davetlisiniz</div><div style="font-size:44px;line-height:52px;font-weight:300;letter-spacing:-.6px">Aile hatmi</div><p class="sm" style="margin-top:6px">8 Mart'a kadar · 5 üye</p>
- <label class="lb" style="display:block;margin-top:52px">Grupta görünecek adınız<input class="in" value="Mehmet" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p>${consent.replace('CK',jk)}</div><div class="foot"><button class="cta" ${jk?'':'disabled'}>Gruba katıl</button></div>`}
-jo.addEventListener('click',e=>{if(e.target.closest('[data-ck]')){jk=!jk;drawJo()}});drawJo();
+ <label class="lb" style="display:block;margin-top:52px">Grupta görünecek adınız<input class="in" value="Mehmet" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p></div><div class="foot">${consent}<button class="cta">Gruba katıl</button></div>`}
+drawJo();
 
 const rw=(a,b,c='')=>`<button class="row ${c}"><span>${a}</span><span style="display:flex;align-items:center;gap:8px"><span class="v">${b||''}</span>${ic('chev','k')}</span></button>`;
 phone('','14:20','Grup bilgisi, kurucu','Üye işlemleri kişinin kendi sayfasında. Üyede kurucu satırları görünmez.').innerHTML=`<div class="nav"><button class="ci" aria-label="Geri">${ic('back')}</button></div><div class="sc"><div style="display:flex;align-items:center;gap:18px">${ring(76,6,st,'<span style="font-size:20px;font-weight:500">11</span>')}<div><div class="mid">Aile hatmi</div><div class="sm">1. tur · 6 üye</div></div></div>

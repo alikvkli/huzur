@@ -71,40 +71,32 @@ struct HatimGroupFooter<Content: View>: View {
     }
 }
 
-/// Rıza kutusu boş gelir; aydınlatma metni yanındadır (HG-NFR-002).
+/// Kurma ve katılma düğmesinin hemen üstündeki açıklama. Düğmeye basmak rızadır (HG-NFR-002),
+/// bu yüzden kaydırılan içerikte değil, düğmeyle birlikte hep görünen altlıkta durur.
 struct HatimGroupConsent: View {
-    @Binding var isAccepted: Bool
     let atmosphere: Atmosphere
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button { isAccepted.toggle() } label: {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: isAccepted ? "checkmark.square.fill" : "square")
-                        .font(.title2)
-                        .foregroundStyle(isAccepted ? atmosphere.accent : atmosphere.inkSecondary)
-                    Text(PanelText.string("Adımın ve cüzlerimin sunucuda tutulmasına ve grup üyelerine gösterilmesine açık rıza veriyorum."))
-                        .font(.subheadline)
-                        .foregroundStyle(atmosphere.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isToggle)
-            .accessibilityValue(isAccepted ? PanelText.string("İşaretli") : PanelText.string("İşaretli değil"))
-            .accessibilityIdentifier("hatimGroup.consent")
-            Button(PanelText.string("Aydınlatma metni")) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        layout {
+            Text(PanelText.string("Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz."))
+                .font(.footnote)
+                .foregroundStyle(atmosphere.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("hatimGroup.consent")
+            Button(PanelText.string("Ayrıntılar")) {
                 if let url = URL(string: "https://app.huzur.cloudkit.com.tr/gizlilik/#hatim-grubu") { openURL(url) }
             }
-            .font(.subheadline.weight(.medium))
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(atmosphere.accent)
             .frame(minHeight: 44)
-            .padding(.leading, 36)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

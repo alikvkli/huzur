@@ -14,7 +14,6 @@ struct HatimGroupJoinView: View {
     @State private var code: String?
     @State private var preview: HatimGroupPreview?
     @State private var nickname = ""
-    @State private var consents = false
     @State private var isBusy = false
     @State private var error: HatimGroupError?
     @State private var memberKey = HatimGroupInvite.makeMemberKey()
@@ -79,7 +78,6 @@ struct HatimGroupJoinView: View {
                 .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
                 .padding(.top, 4)
             HatimGroupNicknameField(nickname: $nickname, atmosphere: atmosphere).padding(.top, 44)
-            if needsConsent { HatimGroupConsent(isAccepted: $consents, atmosphere: atmosphere).padding(.top, 24) }
         }
         .padding(.top, 12)
         .replayMasked()
@@ -99,7 +97,8 @@ struct HatimGroupJoinView: View {
     @ViewBuilder
     private var footer: some View {
         if preview != nil {
-            let ready = !nickname.isBlank && (consents || !needsConsent) && !isBusy
+            let ready = !nickname.isBlank && !isBusy
+            if needsConsent { HatimGroupConsent(atmosphere: atmosphere) }
             Button(action: join) { Text(isBusy ? PanelText.string("Katılıyorsunuz") : PanelText.string("Gruba katıl")).hatimAction(atmosphere) }
                 .buttonStyle(.plain)
                 .disabled(!ready)

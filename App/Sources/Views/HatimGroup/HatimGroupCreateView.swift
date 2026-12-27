@@ -12,7 +12,6 @@ struct HatimGroupCreateView: View {
     @State private var nickname = ""
     @State private var choice: HatimGroupTermPicker.Choice?
     @State private var customEnd: DayKey?
-    @State private var consents = false
     @State private var isBusy = false
     @State private var error: HatimGroupError?
     @State private var createdID: String?
@@ -41,7 +40,7 @@ struct HatimGroupCreateView: View {
                 VStack(alignment: .leading, spacing: 26) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(PanelText.string("Grubun adı")).font(.subheadline).foregroundStyle(atmosphere.inkSecondary).accessibilityHidden(true)
-                        TextField("", text: $name, prompt: Text(PanelText.string("Aile hatmi")).foregroundStyle(atmosphere.inkSecondary), axis: .vertical)
+                        TextField("", text: $name, prompt: Text(PanelText.string("Aile hatmi")).foregroundStyle(atmosphere.inkSecondary.opacity(0.6)), axis: .vertical)
                             .font(.largeTitle.weight(.semibold))
                             .submitLabel(.done)
                             .onChange(of: name) { _, value in
@@ -55,7 +54,6 @@ struct HatimGroupCreateView: View {
                     HatimGroupTermPicker(model: model, today: today, atmosphere: atmosphere,
                                          choice: Binding(get: { selected }, set: { choice = $0 }), customEnd: $customEnd)
                     HatimGroupNicknameField(nickname: $nickname, atmosphere: atmosphere)
-                    if needsConsent { HatimGroupConsent(isAccepted: $consents, atmosphere: atmosphere) }
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,7 +61,8 @@ struct HatimGroupCreateView: View {
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 HatimGroupFooter(atmosphere: atmosphere) {
-                    let ready = !name.isBlank && !nickname.isBlank && (consents || !needsConsent) && !isBusy
+                    let ready = !name.isBlank && !nickname.isBlank && !isBusy
+                    if needsConsent { HatimGroupConsent(atmosphere: atmosphere) }
                     Button { create(today: today, choice: selected) } label: {
                         Text(isBusy ? PanelText.string("Kuruluyor") : PanelText.string("Grubu kur")).hatimAction(atmosphere)
                     }

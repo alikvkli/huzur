@@ -38,15 +38,15 @@ final class HatimGrubuUITests: XCTestCase {
         field.typeText(text)
     }
 
-    func testCreateNeedsConsentThenChoosesJuz() throws {
+    func testCreateExplainsSharingThenChoosesJuz() throws {
         let app = try launch()
         tap("worship.groups.add", in: app)
         app.buttons["Grup kur"].tap()
         type("Aile hatmi", into: "hatimGroup.name", in: app)
-        type("Ayşe\n", into: "hatimGroup.nickname", in: app)
         let create = app.buttons["hatimGroup.create"]
         XCTAssertFalse(create.isEnabled)
-        app.descendants(matching: .any)["hatimGroup.consent"].firstMatch.tap()
+        type("Ayşe\n", into: "hatimGroup.nickname", in: app)
+        XCTAssertTrue(app.staticTexts["hatimGroup.consent"].isHittable)
         XCTAssertTrue(create.isEnabled)
         create.tap()
         XCTAssertTrue(app.staticTexts["Grubunuz hazır"].waitForExistence(timeout: 5))
@@ -77,7 +77,7 @@ final class HatimGrubuUITests: XCTestCase {
         tap("hatimGroup.codeNext", in: app)
         XCTAssertTrue(app.staticTexts["Bir hatme davetlisiniz"].waitForExistence(timeout: 5))
         type("ayşe\n", into: "hatimGroup.nickname", in: app)
-        app.descendants(matching: .any)["hatimGroup.consent"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["hatimGroup.consent"].isHittable)
         tap("hatimGroup.join", in: app)
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
         app.alerts.buttons["Tamam"].tap()

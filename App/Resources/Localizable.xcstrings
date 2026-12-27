@@ -877,7 +877,14 @@
 
     },
     "Ayrıntılar" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        }
+      }
     },
     "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Şehriniz, namaz, kaza ve zikir kayıtlarınız görüntüde kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir." : {
 
@@ -3648,46 +3655,6 @@
         }
       }
     },
-    "Adımın ve cüzlerimin sunucuda tutulmasına ve grup üyelerine gösterilmesine açık rıza veriyorum." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I give my explicit consent for my name and juz to be stored on the server and shown to group members."
-          }
-        }
-      }
-    },
-    "İşaretli" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checked"
-          }
-        }
-      }
-    },
-    "İşaretli değil" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not checked"
-          }
-        }
-      }
-    },
-    "Aydınlatma metni" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy notice"
-          }
-        }
-      }
-    },
     "Grupta görünecek adınız" : {
       "localizations" : {
         "en" : {
@@ -4324,6 +4291,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Available: %@"
+          }
+        }
+      }
+    },
+    "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group members see your name and juz; we store this on our server. By continuing, you agree to this."
           }
         }
       }

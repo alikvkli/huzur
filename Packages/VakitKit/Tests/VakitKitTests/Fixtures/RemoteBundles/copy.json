@@ -2200,22 +2200,6 @@
       "tr": "Yönetici grubun adını ve üye adlarını görür, cüzleri görmez.",
       "group": "Hatim"
     },
-    "Adımın ve cüzlerimin sunucuda tutulmasına ve grup üyelerine gösterilmesine açık rıza veriyorum.": {
-      "tr": "Adımın ve cüzlerimin sunucuda tutulmasına ve grup üyelerine gösterilmesine açık rıza veriyorum.",
-      "group": "Hatim"
-    },
-    "İşaretli": {
-      "tr": "İşaretli",
-      "group": "Hatim"
-    },
-    "İşaretli değil": {
-      "tr": "İşaretli değil",
-      "group": "Hatim"
-    },
-    "Aydınlatma metni": {
-      "tr": "Aydınlatma metni",
-      "group": "Hatim"
-    },
     "Grupta görünecek adınız": {
       "tr": "Grupta görünecek adınız",
       "group": "Hatim"
@@ -2470,6 +2454,10 @@
     },
     "Boş: %@": {
       "tr": "Boş: %@",
+      "group": "Hatim"
+    },
+    "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.": {
+      "tr": "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.",
       "group": "Hatim"
     }
   }
