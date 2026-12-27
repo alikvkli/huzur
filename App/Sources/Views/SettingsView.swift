@@ -99,6 +99,19 @@ struct SettingsView: View {
                     )
                 }
                 .accessibilityIdentifier("settings.fasting")
+
+                NavigationLink {
+                    HatimSettingsView(model: model)
+                } label: {
+                    SettingsRow(
+                        title: PanelText.string("Hatim takibi"),
+                        systemImage: "book.fill",
+                        color: .green,
+                        value: model.hatim.enabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
+                    )
+                }
+                .accessibilityIdentifier("settings.hatim")
+                .replayMasked()
             }
         }
     }

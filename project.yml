@@ -89,6 +89,8 @@ targets:
         com.apple.security.application-groups:
           - group.com.cloudkit.vakit.app
         com.apple.developer.usernotifications.time-sensitive: true
+        com.apple.developer.associated-domains:
+          - applinks:app.huzur.cloudkit.com.tr
     dependencies:
       - package: VakitKit
       - package: SessionReplay

@@ -120,4 +120,41 @@ struct AtmospherePaletteTests {
             )
         }
     }
+
+    @Test("Silme metni her zeminde 4,5:1 sağlar")
+    func destructiveContrast() {
+        for appearance in AtmospherePalette.Appearance.allCases {
+            for prayer in Prayer.allCases {
+                let p = AtmospherePalette.forPrayer(prayer, appearance: appearance)
+                for background in [p.top, p.bottom] {
+                    let ratio = AtmospherePalette.contrastRatio(p.destructive, background)
+                    #expect(ratio >= 4.5, "\(prayer) \(appearance) \(ratio)")
+                }
+            }
+        }
+    }
+
+    @Test("İbadet bölüm zemininde metinler 4,5:1 sağlar")
+    func panelContrast() {
+        func mix(_ top: UInt32, _ alpha: Double, _ base: UInt32) -> UInt32 {
+            [16, 8, 0].reduce(0) { result, shift in
+                let a = Double((top >> shift) & 0xFF), b = Double((base >> shift) & 0xFF)
+                return result | UInt32((a * alpha + b * (1 - alpha)).rounded()) << shift
+            }
+        }
+        for appearance in AtmospherePalette.Appearance.allCases {
+            for prayer in Prayer.allCases {
+                let p = AtmospherePalette.forPrayer(prayer, appearance: appearance)
+                for base in [p.top, p.bottom] {
+                    let panel = mix(p.panel.hex, p.panel.opacity, base)
+                    let secondary = AtmospherePalette.blendedContrastRatio(foreground: p.ink, opacity: AtmospherePalette.inkSecondaryOpacity, over: panel)
+                    let accent = AtmospherePalette.contrastRatio(p.accent, panel)
+                    let soft = AtmospherePalette.contrastRatio(p.ink, mix(p.accent, AtmospherePalette.softFillOpacity, panel))
+                    #expect(secondary >= 4.5, "\(prayer) \(appearance) ikincil \(secondary)")
+                    #expect(accent >= 4.5, "\(prayer) \(appearance) vurgu \(accent)")
+                    #expect(soft >= 4.5, "\(prayer) \(appearance) düğme \(soft)")
+                }
+            }
+        }
+    }
 }

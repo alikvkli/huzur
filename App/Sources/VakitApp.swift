@@ -1,4 +1,5 @@
 import SwiftUI
+import VakitKit
 import UIKit
 
 @main
@@ -57,9 +58,16 @@ private struct RootContentView: View {
     let notificationOpen: NotificationOpenDelegate.Destination?
     @SceneStorage("main.selectedTab") private var selectedTab: MainTab = .times
     @State private var showingReligiousDays = false
+    @State private var externalOpenCount = 0
     @State private var pendingReligiousDaysOpen = false
-    @State private var showingFasting = false
-    @State private var pendingFastingOpen = false
+    @State private var worshipPath: [WorshipRoute] = []
+    /// Bildirim ya da widget'tan gelen, sekmeler hazır olunca açılacak ekran (IB-FR-021).
+    @State private var pendingWorshipRoute: WorshipRoute?
+
+    /// Davet bağlantısından gelen kod; sekmeler hazır olunca katılma sayfası açılır (HG-FR-004).
+    @State private var pendingInvite: String?
+    @State private var invite: HatimGroupInvitation.Code?
+    @State private var inviteNotice: String?
 
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
@@ -94,49 +102,72 @@ private struct RootContentView: View {
                     model: model,
                     selectedTab: $selectedTab,
                     showingReligiousDays: $showingReligiousDays,
-                    showingFasting: $showingFasting
+                    worshipPath: $worshipPath
                 )
             } else {
                 OnboardingView(model: model)
             }
         }
         .preferredColorScheme(preferredColorScheme)
+        .environment(\.externalOpenCount, externalOpenCount)
         .onOpenURL { url in
-            guard let link = AppDeepLink(url: url) else { return }
-            selectedTab = link == .dhikr ? .dhikr : .times
-        }
-        .onChange(of: notificationOpen, initial: true) { _, event in
-            switch event {
-            case .times:
+            if let code = inviteCode(from: url) {
+                externalOpenCount += 1
+                pendingWorshipRoute = nil
                 pendingReligiousDaysOpen = false
                 showingReligiousDays = false
-                pendingFastingOpen = false
-                showingFasting = false
+                pendingInvite = code
+                openPendingInvite()
+                return
+            }
+            guard let link = AppDeepLink(url: url) else { return }
+            invite = nil
+            externalOpenCount += 1
+            if link == .dhikr {
+                openWorship(.dhikr)
+            } else {
+                pendingWorshipRoute = nil
+                selectedTab = .times
+            }
+        }
+        .onChange(of: notificationOpen, initial: true) { _, event in
+            if event != nil {
+                externalOpenCount += 1
+                invite = nil
+            }
+            switch event {
+            case .times:
+                pendingWorshipRoute = nil
+                pendingReligiousDaysOpen = false
+                showingReligiousDays = false
                 selectedTab = .times
             case .religiousDays:
-                pendingFastingOpen = false
-                showingFasting = false
+                pendingWorshipRoute = nil
                 pendingReligiousDaysOpen = true
                 openPendingReligiousDays()
             case .fasting:
-                pendingReligiousDaysOpen = false
-                showingReligiousDays = false
-                pendingFastingOpen = true
-                openPendingFasting()
+                openWorship(.fasting)
+            case .hatim:
+                openWorship(.hatim)
             case nil:
                 break
             }
         }
         .onChange(of: tabsAreReady) { _, _ in
             openPendingReligiousDays()
-            openPendingFasting()
+            openPendingWorship()
+            openPendingInvite()
         }
         .onChange(of: model.remote.flags.religiousDays) { _, enabled in
             if !enabled { showingReligiousDays = false }
         }
-        .onChange(of: model.isFastingAvailable) { _, available in
-            if !available { showingFasting = false }
+        .onChange(of: model.worshipSections) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
         }
+        .onChange(of: model.hatimGroups.groups.map(\.id)) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
+        }
+        .modifier(HatimGroupInvitation(model: model, invite: $invite, notice: $inviteNotice) { openWorship(.group($0)) })
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if UITestSupport.isActive {
@@ -154,11 +185,38 @@ private struct RootContentView: View {
         showingReligiousDays = true
     }
 
-    private func openPendingFasting() {
-        guard pendingFastingOpen, tabsAreReady else { return }
-        pendingFastingOpen = false
-        selectedTab = .times
-        guard model.isFastingAvailable else { return }
-        showingFasting = true
+    private func inviteCode(from url: URL) -> String? {
+        #if DEBUG
+        if UITestSupport.isActive, url.scheme == "vakit", url.host == "hatim" { return HatimGroupInvite.normalize(url.fragment ?? "") }
+        #endif
+        return HatimGroupInvite.code(from: url)
+    }
+
+    private func openPendingInvite() {
+        guard let code = pendingInvite, tabsAreReady else { return }
+        pendingInvite = nil
+        if !model.remote.flags.tracking || !model.remote.flags.hatimGroups || !model.hatimGroups.isConfigured {
+            inviteNotice = PanelText.string("Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.")
+        } else if !model.hatim.enabled {
+            inviteNotice = PanelText.string("Gruba katılmak için Ayarlar'dan Hatim takibini açın.")
+        } else {
+            invite = HatimGroupInvitation.Code(id: code)
+        }
+    }
+
+    private func openWorship(_ route: WorshipRoute) {
+        pendingReligiousDaysOpen = false
+        showingReligiousDays = false
+        pendingWorshipRoute = route
+        openPendingWorship()
+    }
+
+    /// Özellik kapalıysa İbadet kökü, sekme de yoksa Vakitler açılır (AC-7).
+    private func openPendingWorship() {
+        guard let route = pendingWorshipRoute, tabsAreReady else { return }
+        pendingWorshipRoute = nil
+        let available = model.worshipSections
+        selectedTab = available.isEmpty ? .times : .worship
+        worshipPath = model.canOpen(route) ? [route] : []
     }
 }

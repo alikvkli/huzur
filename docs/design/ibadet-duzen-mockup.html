@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İbadet yeni düzen taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--foreground,#1c1c1e);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 16px;justify-items:center}
+figure{width:346px;max-width:100%}
+figcaption{font-size:13px;margin-top:12px;padding:0 10px;color:var(--muted-foreground,#6b6b70)}
+figcaption b{color:var(--foreground,#1c1c1e);font-weight:600;display:block}
+.phone{zoom:.846;width:409px;height:856px;border-radius:58px;background:#0b0b0c;padding:8px}
+.scr{--t:#EEF2F0;--b:#D9E4E2;--i:#1D2A2A;--ac:#1F6B5C;--on:#fff;--pn:#F8FBFA;--i2:color-mix(in srgb,var(--i) 68%,transparent);--sp:color-mix(in srgb,var(--i) 15%,transparent);--gl:color-mix(in srgb,#fff 55%,transparent);
+ position:relative;height:100%;border-radius:50px;overflow:hidden;background:linear-gradient(var(--t),var(--b));color:var(--i);font-size:17px;line-height:22px}
+.aksam{--t:#3A2638;--b:#7A3E3A;--i:#F7EDE6;--ac:#F0B27A;--on:#1a1a1a;--pn:#4b2f40;--gl:rgba(255,255,255,.13)}
+.yatsi{--t:#0E1424;--b:#1C2540;--i:#E9ECF4;--ac:#9FB4E8;--on:#1a1a1a;--pn:#242d49;--gl:rgba(255,255,255,.1)}
+.status{position:absolute;inset:0 0 auto;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 32px 0 44px;font-weight:600;z-index:4;font-size:16px}
+.status::before{content:"";position:absolute;left:50%;top:11px;width:118px;height:34px;margin-left:-59px;border-radius:18px;background:#000}
+.status::after{content:"";width:24px;height:12px;border-radius:3.5px;background:currentColor}
+.nav{position:absolute;inset:54px 0 auto;height:56px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:0 16px;z-index:3}
+.nav.solid{background:var(--t)}
+.ci{width:44px;height:44px;border-radius:50%;background:var(--gl);display:grid;place-items:center;box-shadow:inset 0 0 0 .5px var(--sp)}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.k{width:12px;height:12px;stroke-width:3.2}
+.ttl{text-align:center;font-weight:600;min-height:44px}.ttl small{display:block;font-size:13px;line-height:16px;color:var(--i2);font-weight:400}
+.sc{position:absolute;inset:110px 0 0;overflow-y:auto;scrollbar-width:none;padding:10px 24px 120px}.sc::-webkit-scrollbar{display:none}
+.sm{font-size:15px;line-height:20px;color:var(--i2)}.xs{font-size:13px;line-height:18px;color:var(--i2)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:150px}
+.big{font-size:54px;line-height:62px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mid{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.2px}
+.ring{position:relative;flex:none}.ring svg{display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;transition:stroke .45s,stroke-width .45s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:27px;background:var(--ac);color:var(--on);font-weight:600;text-align:center}
+.cta:disabled{opacity:.35}
+.ln{color:var(--ac);font-weight:500;min-height:44px}.ln.c{display:block;width:100%;text-align:center}
+.soft{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:600;font-size:15px;flex:none}
+.h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 2px;font-size:20px;line-height:26px;font-weight:600}.h .sm{font-weight:400}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;border-bottom:.5px solid var(--sp)}.row .v{color:var(--i2)}.row.first{border-top:.5px solid var(--sp)}
+.tabs{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;padding:4px;border-radius:32px;background:color-mix(in srgb,var(--pn) 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 4px 20px rgba(0,0,0,.12),inset 0 0 0 .5px var(--sp);z-index:3}
+.tabs span{width:88px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:12px;font-weight:600}.tabs .on{background:color-mix(in srgb,var(--i) 10%,transparent)}
+input.big-in,input.in{width:100%;background:none;border:0;border-radius:4px;color:var(--i);font:inherit;caret-color:var(--ac)}
+input.big-in{font-size:34px;line-height:42px;font-weight:600;height:50px}input.in{height:48px;font-size:20px;border-bottom:1px solid var(--sp);border-radius:0}
+.red{color:#B3261E}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.top{padding:60px 24px 12px;display:flex;align-items:baseline;justify-content:space-between}.top h2{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px}
+.wrap{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:104px}.wrap::-webkit-scrollbar{display:none}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.pa{grid-column:1/-1;border-radius:30px;background:color-mix(in srgb,var(--pn) 74%,transparent);padding:2px 18px 14px;min-width:0}
+.pa.half{grid-column:auto;display:flex;flex-direction:column;padding:4px 18px 14px}
+.pt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;font-weight:600}.pt span{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;color:var(--i2)}.pt svg.i{width:15px;height:15px;color:var(--i2)}
+.arc{position:relative;height:112px;margin:-4px -18px 0}.arc>svg{position:absolute;inset:0}
+.v{position:absolute;width:66px;margin-left:-33px;text-align:center;font-size:13px;line-height:16px}
+.v u{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 5px;border-radius:50%;text-decoration:none;background:var(--pc);box-shadow:inset 0 0 0 1.75px var(--i2)}
+.v.on u{background:var(--ac);color:var(--on);box-shadow:none}.v.no{color:var(--i2)}.v.no u{box-shadow:inset 0 0 0 1.75px var(--sp)}
+.v.cur{font-weight:600}.v.cur:not(.on) u{box-shadow:inset 0 0 0 2.5px var(--ac),0 0 0 5px color-mix(in srgb,var(--ac) 16%,transparent)}
+.act{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.act .cta,.full{width:auto;min-height:48px;padding:0 24px;border-radius:24px;flex:none}
+.act .soft,.half .soft{min-height:48px;border-radius:24px;font-size:17px}
+.half .soft{width:100%;text-align:center;margin-top:auto;padding:0 6px}
+.num{white-space:nowrap;font-size:44px;line-height:50px;font-weight:300;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.num small{font-size:15px;letter-spacing:0;font-weight:400;color:var(--i2);margin-left:4px}
+.gr{display:grid;grid-template-columns:38px 1fr 12px;gap:12px;align-items:center;width:100%;min-height:58px;border-top:.5px solid var(--sp);margin-top:12px;padding-top:8px}.gr svg.i{width:15px;height:15px;color:var(--i2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .cta,.two .soft{width:100%;min-height:50px;border-radius:25px;font-size:17px;text-align:center;padding:0 8px}
+.two .cta:disabled{opacity:.4}
+.half .pt{margin-bottom:0}
+.tabs svg.t{width:25px;height:25px;fill:currentColor;fill-rule:nonzero;stroke:none}
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px 20px;margin:0 0 44px}
+.ico{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center}.ico>svg{width:76px;height:76px;fill:var(--foreground,#1c1c1e);fill-rule:evenodd}
+.ico b{display:block;font-weight:600}.ico p{font-size:13px;color:var(--muted-foreground,#6b6b70)}
+h1{font-size:17px;font-weight:600;margin-bottom:18px}
+</style>
+</head>
+<body>
+<h1>Sekme simgesi adayları</h1>
+<div class="icons" id="icons"></div>
+<div class="stage" id="stage"></div>
+<script>
+const I={tick:'M5 12.5l5 5 9-11',chev:'M9 5l7 7-7 7'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const beads=Array.from({length:11},(_,i)=>{const a=(i+1)*Math.PI*2/12+Math.PI/2,x=12+7.6*Math.cos(a),y=9.8+7.6*Math.sin(a),r=1.75;return `M${x-r} ${y}a${r} ${r} 0 102 0`.replace('102 0',`10${2*r} 0a${r} ${r} 0 10${-2*r} 0z`)}).join('');
+const T={
+ seccade:'M6.500 1.500h11a2 2 0 012 2v15.200h-15V3.500a2 2 0 012-2zM8 16V10.200C8 7.900 10.200 7 12 4.700c1.800 2.300 4 3.200 4 5.500V16zM5 20h1.500v2.500H5zM8.150 20h1.500v2.500h-1.500zM11.250 20h1.500v2.500h-1.500zM14.350 20h1.500v2.500h-1.500zM17.500 20H19v2.500h-1.500z',
+ dua:'M 13.448 10.118 L 14.401 6.298 C 14.507 5.872 14.939 5.613 15.365 5.719 C 15.791 5.825 16.051 6.257 15.945 6.683 L 14.992 10.503 C 14.886 10.930 14.454 11.189 14.028 11.083 C 13.601 10.976 13.342 10.545 13.448 10.118 Z  M 15.428 10.612 L 16.814 5.050 C 16.921 4.624 17.352 4.364 17.779 4.471 C 18.205 4.577 18.464 5.009 18.358 5.435 L 16.971 10.997 C 16.865 11.423 16.433 11.683 16.007 11.576 C 15.581 11.470 15.321 11.038 15.428 10.612 Z  M 17.407 11.105 L 18.872 5.227 C 18.979 4.801 19.410 4.541 19.837 4.648 C 20.263 4.754 20.523 5.186 20.416 5.612 L 18.951 11.490 C 18.844 11.917 18.413 12.176 17.986 12.070 C 17.560 11.963 17.300 11.532 17.407 11.105 Z  M 19.386 11.599 L 20.615 6.671 C 20.721 6.244 21.153 5.985 21.579 6.091 C 22.005 6.197 22.265 6.629 22.159 7.055 L 20.930 11.984 C 20.824 12.410 20.392 12.670 19.965 12.563 C 19.539 12.457 19.280 12.025 19.386 11.599 Z  M 13.448 10.118 L 20.930 11.984 L 20.614 13.250 C 20.792 13.547 21.109 13.290 21.472 11.867 C 21.990 10.802 23.700 11.430 23.218 12.554 C 21.526 16.505 17.667 16.468 16.323 18.824 C 15.869 19.636 12.306 18.747 12.286 17.817 C 12.878 15.442 12.560 13.681 13.448 10.118 Z  M 10.552 10.118 C 10.658 10.545 10.399 10.976 9.972 11.083 C 9.546 11.189 9.114 10.930 9.008 10.503 L 8.055 6.683 C 7.949 6.257 8.209 5.825 8.635 5.719 C 9.061 5.613 9.493 5.872 9.599 6.298 L 10.552 10.118 Z  M 8.572 10.612 C 8.679 11.038 8.419 11.470 7.993 11.576 C 7.567 11.683 7.135 11.423 7.029 10.997 L 5.642 5.435 C 5.536 5.009 5.795 4.577 6.221 4.471 C 6.648 4.364 7.079 4.624 7.186 5.050 L 8.572 10.612 Z  M 6.593 11.105 C 6.700 11.532 6.440 11.963 6.014 12.070 C 5.587 12.176 5.156 11.917 5.049 11.490 L 3.584 5.612 C 3.477 5.186 3.737 4.754 4.163 4.648 C 4.590 4.541 5.021 4.801 5.128 5.227 L 6.593 11.105 Z  M 4.614 11.599 C 4.720 12.025 4.461 12.457 4.035 12.563 C 3.608 12.670 3.176 12.410 3.070 11.984 L 1.841 7.055 C 1.735 6.629 1.995 6.197 2.421 6.091 C 2.847 5.985 3.279 6.244 3.385 6.671 L 4.614 11.599 Z  M 10.552 10.118 C 11.440 13.681 11.122 15.442 11.714 17.817 C 11.694 18.747 8.131 19.636 7.677 18.824 C 6.333 16.468 2.474 16.505 0.782 12.554 C 0.300 11.430 2.010 10.802 2.528 11.867 C 2.891 13.290 3.208 13.547 3.386 13.250 L 3.070 11.984 L 10.552 10.118 Z ',
+ mihrap:'M3.500 21.500V11.500C3.500 6.800 8.500 5.500 12 1.500c3.500 4 8.500 5.300 8.500 10v10zM7 21.500h10V12c0-3-3-4-5-6.500C10 8 7 9 7 12zM11.350 8.500h1.300v2.700a2.600 2.600 0 11-1.300 0z',
+ tesbih:beads+'M10.600 15.600h2.800v2l1.100 5h-5l1.100-5z',
+ clock:'M12 1.800a10.200 10.200 0 100 20.400 10.200 10.200 0 000-20.400zM11.100 6h1.800v7.100H7v-1.800h4.100z',
+ gear:'M10.300 2h3.400l.6 2.700 1.700.7 2.400-1.500 2.400 2.400-1.500 2.400.7 1.700 2.700.6v3.400l-2.700.6-.7 1.700 1.500 2.400-2.400 2.400-2.400-1.500-1.700.7-.6 2.700h-3.400l-.6-2.700-1.700-.7-2.400 1.500-2.400-2.400 1.500-2.400-.7-1.700L1.300 14.400V11l2.700-.6.7-1.700-1.500-2.400 2.400-2.400L8 5.400l1.700-.7zM12 8.600a4 4 0 100 8 4 4 0 000-8z'};
+const t=(n,c='t')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${T[n]}"/></svg>`;
+const tabs=k=>`<div class="tabs" aria-hidden="true"><span>${t('clock')}Vakitler</span><span class="on">${t(k)}İbadet</span><span>${t('gear')}Ayarlar</span></div>`;
+icons.innerHTML=[['dua','Dua eden eller','Seçilen simge.'],['seccade','A. Seccade','İbadetin kendisini anlatır.'],['mihrap','B. Mihrap','İçinde kandil asılı. Daha süslü, daha çok camiyi anlatır.'],['tesbih','C. Tesbih','Tanıdık, ama yalnız zikri çağrıştırır.']].map(([k,b,p])=>`<div class="ico">${t(k,'')}<div><b>${b}</b><p>${p}</p></div></div>`).join('');
+function ring(size,w,n,own,inner){const r=(size-w)/2-1,C=2*Math.PI*r,s=C/30,g=s*.3;
+ return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">${Array.from({length:30},(_,i)=>`<circle cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${w}" stroke="${i<n?'var(--ac)':`color-mix(in srgb,var(--i) ${i<own?38:13}%,transparent)`}" stroke-dasharray="${s-g} ${C-s+g}" stroke-dashoffset="${-(i*s+g/2)}"/>`).join('')}</svg><div>${inner}</div></div>`}
+const V=['Sabah','Öğle','İkindi','Akşam','Yatsı'],X=[42,111,180.5,250,319],Y=x=>27+30*((x-180.5)/138.5)**2;
+const path=(a,b)=>{let d='';for(let x=a;x<=b;x+=3)d+=(d?'L':'M')+x+' '+Y(x).toFixed(1);return d};
+function screen(cls,time,o){const f=document.createElement('figure');f.innerHTML=`<div class="phone"><div class="scr ${cls}" style="--pc:${o.pc||'#F1F6F5'}"><div class="status">${time}</div><div class="wrap"></div>${tabs('dua')}</div></div><figcaption><b>${o.title}</b>${o.cap}</figcaption>`;stage.append(f);
+ const el=f.querySelector('.wrap'),s={p:new Set(o.p),juz:o.juz,fast:o.fast,un:{}};
+ const head=(n,x='')=>`<button class="pt">${n}<span>${x}${ic('chev')}</span></button>`;
+ function draw(){const c=o.cur,done=s.p.has(c);
+  const namaz=`<section class="pa">${head('Namaz',o.kaza?o.kaza+' kaza':'')}<div class="arc"><svg width="361" height="122" fill="none" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="${path(X[0],X[4])}" stroke="var(--sp)"/>${c?`<path d="${path(X[0],X[c])}" stroke="var(--ac)"/>`:''}</svg>${V.map((n,i)=>`<button class="v ${s.p.has(i)?'on':''} ${i===c?'cur':''} ${i>c?'no':''}" style="left:${X[i]}px;top:${Y(X[i])-19}px" ${i>c?'disabled':''} data-v="${i}" aria-pressed="${s.p.has(i)}"><u>${s.p.has(i)?ic('tick'):''}</u>${n}</button>`).join('')}</div>
+  <div class="act"><div><div class="nm" style="font-weight:600;font-size:20px;line-height:25px">${V[c]} namazı</div><div class="sm">${done?'Kılındı':o.since}</div></div>${done?'<button class="ln" data-v="'+c+'">Geri al</button>':'<button class="cta" data-v="'+c+'">Kıldım</button>'}</div></section>`;
+  const ram=`<section class="pa">${head('Oruç','3 gün kaza')}<div style="font-size:20px;line-height:25px;font-weight:600">Bugün oruç tuttunuz mu?</div><div class="sm" style="margin:2px 0 14px">${s.ans?(s.ans==='e'?'Tutuldu olarak işaretlendi':'Tutulmadı olarak işaretlendi'):'Ramazan’ın 12. günü'}</div>${s.ans?'<button class="ln" data-ans="">Geri al</button>':'<div class="two"><button class="cta" data-ans="e">Tuttum</button><button class="soft" data-ans="h">Tutmadım</button></div>'}</section>`;
+  const oruc=s.fast?`<section class="pa half">${head('Oruç')}<div class="num">${s.fast}<small>gün kaza</small></div><div style="height:10px"></div>${s.un.f?'<button class="soft" data-f="1">Geri al</button>':'<button class="soft" data-f="-1">1 gün tuttum</button>'}</section>`
+   :`<section class="pa half">${head('Oruç')}<div class="sm" style="margin:4px 0 12px">Kaza orucunuzu ekleyin</div><button class="soft">Ekle</button></section>`;
+  const zk=o.zk,zikir=o.ram?`<section class="pa">${head('Zikirmatik')}<div class="act"><div><div style="font-size:20px;line-height:25px;font-weight:600">Sübhânallah</div><div class="sm">${zk} / 33</div></div><button class="soft">Devam et</button></div></section>`
+   :`<section class="pa half">${head('Zikirmatik')}<div class="num">${zk}<small>Sübhânallah</small></div><div style="height:10px"></div><button class="soft">${zk?'Devam et':'Başla'}</button></section>`;
+  const j=s.juz,big=(n)=>`<b style="font-size:24px;line-height:25px;font-weight:600">${n}</b><span class="xs" style="line-height:14px">/ 30</span>`;
+  const grp=o.grp?`<button class="gr">${ring(38,4,o.grp,o.grp+8,`<span style="font-size:13px;font-weight:600">${o.grp}</span>`)}<span>Aile hatmi<span class="sm" style="display:block">Sıradaki cüzünüz 19</span></span>${ic('chev')}</button>`:'';
+  const hatim=`<section class="pa">${head(o.ram?'Mukabele':'Hatim')}<div style="display:grid;grid-template-columns:76px 1fr;gap:18px;align-items:center">${ring(76,7,j||0,0,j==null?'':big(j))}${j==null?`<div><div class="sm" style="color:var(--i);margin-bottom:10px">Kendi hızınızda ya da birlikte bir hatim okuyun.</div><div style="display:flex;gap:8px"><button class="soft">Başlat</button><button class="soft">Grupla oku</button></div></div>`
+   :`<div class="act"><div><div style="font-size:20px;line-height:25px;font-weight:600">${s.un.j?j:j+1}. cüz</div><div class="sm">${s.un.j?'Okundu':'Bugün'}</div></div>${s.un.j?'<button class="ln" data-j="-1">Geri al</button>':'<button class="soft" data-j="1">Okudum</button>'}</div>`}</div>${grp}</section>`;
+  el.innerHTML=`<div class="top"><h2>İbadet</h2><div class="sm">${o.date}</div></div><div class="st">${o.ram?ram+namaz+hatim+zikir:namaz+hatim+oruc+zikir}</div>`}
+ el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.v){const i=+d.v;s.p.has(i)?s.p.delete(i):s.p.add(i)}else if(d.j){s.juz+=+d.j;s.un.j=d.j==='1'}else if(d.f){s.fast+=+d.f;s.un.f=d.f==='-1'}else if('ans'in d)s.ans=d.ans;else return;draw()};draw()}
+screen('','14.20',{cur:1,p:[0],kaza:12,since:'13.09’da girdi',juz:11,grp:16,fast:18,zk:12,date:'8 Ocak Cuma',title:'Normal gün',cap:'Sıradaki iş her bölümde tek düğme. Düğmelere dokunup deneyebilirsiniz.'});
+screen('aksam','18.10',{pc:'#5a3745',cur:3,p:[0,1,2],since:'17.42’de girdi',juz:11,grp:16,fast:3,zk:20,ram:1,date:'19 Şubat Cuma, 12 Ramazan',title:'Ramazan akşamı',cap:'Oruç sorusu en üste çıkar, Zikirmatik alta geniş iner.'});
+screen('','10.05',{cur:0,p:[],since:'06.48’de girdi',juz:null,fast:0,zk:0,date:'8 Ocak Cuma',title:'İlk kullanım',cap:'Boş bölümler de aynı yerde durur, nereden başlanacağını söyler.'});
+screen('yatsi','20.30',{pc:'#212a45',cur:4,p:[0,1,2,3],since:'19.14’te girdi',juz:18,fast:18,zk:33,date:'8 Ocak Cuma',title:'Gece',cap:'Grup yoksa Hatim kısalır, boşluk kalmaz.'});
+</script>
+</body>
+</html>

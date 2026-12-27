@@ -1,6 +1,6 @@
 # Vakit Gizlilik Politikası
 
-Son güncelleme: 24 Aralık 2026
+Son güncelleme: 27 Aralık 2026
 
 Bu politika Vakit’in Android ve iOS sürümlerini kapsar. Vakit, namaz vakitlerini ve kıble yönünü cihazınızda hesaplar. Uygulama hesap açmanızı gerektirmez ve reklam içermez.
 
@@ -40,18 +40,30 @@ Bu istatistiklerle birlikte ilgili gün, uygulama sürümü, platform (Android v
 
 ## Ekran kaydı (iOS)
 iOS sürümünde ekran kaydı **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
-- Şehriniz, kıble dereceniz, namaz işaretleriniz, kaza ve zikir kayıtlarınız ile yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
-- Oruç takibi ekranı açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
+- Şehriniz, kıble dereceniz ve yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
+- Namaz, kaza ve zikir ekranları kapatılmaz: işaretleriniz, kaza sayılarınız ve zikirleriniz ekran görüntüsünde yer alır.
+- Geri bildirim gönderirseniz ya da bir ankete yanıt verirseniz yazdıklarınız sunucumuza iletilir ve ekran kaydıyla birlikte incelenir. Göndermediğiniz sürece bir şey iletilmez.
+- İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
 - Vakit saatleri ve kıble kadranı görüntüde kalır. Bunlardan ve saat diliminden bulunduğunuz bölge yaklaşık olarak anlaşılabilir.
 - Görüntülerle birlikte cihaz modeli, iOS sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
 - Kaydı istediğiniz zaman Ayarlar > Gizlilik > Ekran kaydı bölümünden kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
 - Kullanım istatistiğini kapattıysanız ve ekran kaydı için ayrıca seçim yapmadıysanız kayıt yapılmaz. Düşük Veri ve Düşük Güç modunda da kayıt yapılmaz.
 
+## Hatim grubu (iOS)
+Hatim grubu isteğe bağlıdır. Bir grup kurmaz ya da gruba katılmazsanız bu bölümdeki hiçbir bilgi sunucuya gönderilmez. Vakit, grup kurmadan ya da gruba katılmadan önce açık rızanızı ister. Davet kodunu açtığınızda grubun adını göstermek için sunucuya yalnızca kod gönderilir.
+- **Tutulan bilgiler:** grubun adı ve süresi, davet kodu, grupta yazdığınız ad, aldığınız ve okudum dediğiniz cüzler, kurucu olup olmadığınız ve grubun son değiştiği gün. Üyeliğinizi tanımak için cihazınızda üretilen rastgele anahtarın yalnızca özeti tutulur.
+- **Tutulmayan bilgiler:** konumunuz, telefon numaranız, e-posta adresiniz, rehberiniz, cihaz modeliniz ve cüzü okuduğunuz saat. Gerçek adınızı yazmanız gerekmez.
+- **Neden:** cüzlerin grup içinde paylaşılması ve kimin ne okuduğunun üyelere gösterilmesi için. Bu bilgiler reklam ya da istatistik için kullanılmaz.
+- **Kim görür:** adınızı ve cüzlerinizi gruptaki üyeler görür. Davet kodunu bilen kişi katılmadan önce yalnızca grubun adını, süresini ve üye sayısını görür. Bir üye grubu bildirirse yönetici grubun adını ve üye adlarını görür, cüzleri görmez.
+- **Ne kadar tutulur:** gruptan ayrıldığınızda adınız ve anahtarınızın özeti sunucudan hemen silinir; okuduğunuz cüzler adsız olarak grupta kalır. Kurucu grubu silerse bütün bilgiler hemen silinir. 90 gün boyunca değişmeyen grup kendiliğinden silinir; süren turun bitiş günü daha ilerideyse süre o günden başlar.
+- **Rızanızı geri almak:** gruplardan ayrılmanız yeterlidir. Bu bilgilerle ilgili haklarınız için aşağıdaki iletişim adresine yazabilirsiniz.
+- Sunucu, kötüye kullanımı önlemek için IP adresinizden tek yönlü bir özet üretir ve bunu en fazla 24 saat geçici bellekte tutar.
+
 ## Verilerin paylaşılması
-Vakit kullanım istatistiklerini ve ekran kayıtlarını üçüncü taraflarla paylaşmaz, satmaz veya reklam amacıyla kullanmaz. Bir görseli ya da videoyu paylaşmayı seçerseniz içerik, seçtiğiniz uygulamaya aktarılır. Kaydettiğiniz dosyalar siz silene kadar cihazınızda kalabilir.
+Vakit kullanım istatistiklerini ve ekran kayıtlarını üçüncü taraflarla paylaşmaz, satmaz veya reklam amacıyla kullanmaz. Hatim grubundaki bilgiler yalnızca grubun üyelerine gösterilir. Bir görseli ya da videoyu paylaşmayı seçerseniz içerik, seçtiğiniz uygulamaya aktarılır. Kaydettiğiniz dosyalar siz silene kadar cihazınızda kalabilir.
 
 ## Çocuklar
-Vakit her yaş grubuna yöneliktir. Çocuklardan ad, e-posta adresi veya yaş bilgisi istemez. Yukarıda açıklanan kullanım istatistiği ve ekran kaydı ayarları tüm yaş grupları için geçerlidir.
+Vakit her yaş grubuna yöneliktir. E-posta adresi veya yaş bilgisi istemez. Hatim grubuna katılanlar bir ad yazar; bu adın gerçek olması gerekmez. Yukarıda açıklanan kullanım istatistiği ve ekran kaydı ayarları tüm yaş grupları için geçerlidir.
 
 ## Değişiklikler
 Bu metin değişirse güncel hâli bu sayfada yayımlanır.

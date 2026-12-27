@@ -15,6 +15,7 @@ public final class AppModel {
     public private(set) var dhikr: DhikrState
     public private(set) var tracking: TrackingState
     public private(set) var fasting: FastingState
+    public private(set) var hatim: HatimState
     public private(set) var todayTimes: DayPrayerTimes?
     public private(set) var currentPrayer: (prayer: Prayer, date: Date)?
     public private(set) var nextPrayer: (prayer: Prayer, date: Date)?
@@ -64,6 +65,8 @@ public final class AppModel {
     private let trackingStore: TrackingStore
     @ObservationIgnored
     private let fastingStore: FastingStore
+    private let hatimStore: HatimStore
+    let hatimGroups: HatimGroupModel
     @ObservationIgnored
     private let dailyFavoritesStore: DailyFavoritesStore
     @ObservationIgnored
@@ -83,13 +86,15 @@ public final class AppModel {
     @ObservationIgnored
     private var bootstrapRetry: Task<Void, Never>?
 
-    public init(
+    init(
         store: SettingsStore = SettingsStore(),
         scheduler: NotificationScheduler = .shared,
         locationService: LocationService? = nil,
         dhikrStore: DhikrStore = DhikrStore(),
         trackingStore: TrackingStore = TrackingStore(),
         fastingStore: FastingStore = FastingStore(),
+        hatimStore: HatimStore = HatimStore(),
+        hatimGroups: HatimGroupModel? = nil,
         dailyFavoritesStore: DailyFavoritesStore = DailyFavoritesStore()
     ) {
         self.store = store
@@ -97,6 +102,8 @@ public final class AppModel {
         self.dhikrStore = dhikrStore
         self.trackingStore = trackingStore
         self.fastingStore = fastingStore
+        self.hatimStore = hatimStore
+        self.hatimGroups = hatimGroups ?? AppRemote.makeHatimGroups()
         self.dailyFavoritesStore = dailyFavoritesStore
         self.dailyFavorites = dailyFavoritesStore.load()
         self.scheduler = scheduler
@@ -144,6 +151,7 @@ public final class AppModel {
             fastingStore.save(initialFasting)
         }
         self.fasting = initialFasting
+        self.hatim = hatimStore.load()
 
         let locService = locationService ?? LocationService()
         locService.cities = remote.cities?.items ?? []
@@ -152,6 +160,7 @@ public final class AppModel {
         self.locationService = locService
 
         refreshDerivedState(now: now)
+        self.hatimGroups.didChange = { [weak self] in self?.scheduleCoalescedReschedule() }
 
         locService.onLocationEmitted = { [weak self] newLocation in
             guard let self else { return }
@@ -184,6 +193,10 @@ public final class AppModel {
 
     /// Oruç takibi özelliği uzaktan ve kullanıcı ayarında açıksa `true` (KO-FR-001, 003).
     public var isFastingAvailable: Bool { remote.flags.tracking && fasting.enabled }
+    public var isHatimAvailable: Bool { remote.flags.tracking && hatim.enabled }
+
+    /// HG-NFR-010, 011: Bayrak eksikse ya da hatim takibi kapalıysa gruplar görünmez ve istek atılmaz.
+    var isHatimGroupAvailable: Bool { isHatimAvailable && remote.flags.hatimGroups && hatimGroups.isConfigured }
 
     public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
@@ -283,6 +296,20 @@ public final class AppModel {
             reminderEnabled = state.reminderEnabled
             hasDebt = state.ledger.remaining > 0
         }
+    }
+
+    public func updateHatim(_ mutate: (inout HatimState) -> Void) {
+        var updated = hatim
+        mutate(&updated)
+        guard updated != hatim else { return }
+        hatimStore.save(updated)
+        hatim = updated
+        scheduleCoalescedReschedule()
+    }
+
+    public func deleteHatimData() {
+        hatim = hatimStore.deleteAll()
+        scheduleCoalescedReschedule()
     }
 
     public func updateFasting(_ mutate: (inout FastingState) -> Void) {
@@ -434,6 +461,8 @@ public final class AppModel {
             religiousDaysCopy: currentRemote.religiousDaysCopy,
             personalReminders: currentRemote.personalReminders(
                 fasting: fasting,
+                hatim: hatim,
+                groups: hatimGroups.groups,
                 settings: currentSettings,
                 now: now,
                 timeZone: timeZone
@@ -597,6 +626,7 @@ public final class AppModel {
         lastForegroundAt = now
 
         await reschedule(now: now)
+        if isHatimGroupAvailable { Task { await hatimGroups.refreshAll() } }
         await recordMetric(.appOpen)
         await refreshStateMetrics()
         let result = await AppRemote.sync.run(
@@ -680,6 +710,8 @@ extension EffectiveRemoteConfig {
     /// Ön plan ve arka plan yeniden planlamalarının paylaştığı kişisel hatırlatma üreticisi (KO-FR-003, 030).
     func personalReminders(
         fasting: FastingState,
+        hatim: HatimState,
+        groups: [HatimGroup],
         settings: UserSettings,
         now: Date,
         timeZone: TimeZone
@@ -694,6 +726,15 @@ extension EffectiveRemoteConfig {
         ) {
             reminders.append(fastingReminder)
         }
+        var visible = hatim
+        if !flags.ramadanMode {
+            for item in hatim.active where item.isRamadan {
+                visible.deleteActive(id: item.id)
+            }
+        }
+        reminders += HatimReminders.make(state: visible, now: now,
+                                         calendar: ramadanMode(settings: settings).calendar, timeZone: timeZone,
+                                         groups: flags.hatimGroups ? groups : [])
         return reminders
     }
 }

@@ -31,7 +31,8 @@ Kullanıcıların uygulamada nerede takıldığını görmek ve hataları yenide
 
 ## Yayından önce
 
-- Gizlilik politikası, App Store metni ve App Review notu hâlâ namaz, kaza ve zikir kayıtlarının örtüldüğünü yazıyor; geri bildirim ve anket yanıtlarını anlatmıyor. Bu sürüm yayınlanmadan güncellenmeli (#232).
+- Güncellenen gizlilik politikası (`site`), namaz, kaza ve zikir ekranlarını örtmeyen sürümden önce yayında olmalı (#232).
+- App Privacy etiketinde "Sensitive Info" işaretlenmeli mi, hukuk görüşüyle kararlaştırılmalı (#232).
 - App Store Review Guideline 2.5.14, ekran ve kullanıcı etkinliği kaydı için açık rıza ve görünür gösterge ister. Varsayılan açık kayıt bu maddeyle çelişir.
 - KVKK/GDPR değerlendirmesi yapılmalı; uygulama ibadet verisi işler ve çocuklara da açıktır.
 - Kayıtların saklama süresi ve IP işleme bilgisi gizlilik politikasına yazılmalı.

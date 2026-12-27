@@ -63,9 +63,7 @@ final class ZikirmatikUITests: XCTestCase {
     @MainActor
     private func openCounter() {
         // `Tab` üzerindeki accessibilityIdentifier sekme çubuğu düğmesine her açılışta geçmiyor (#205).
-        let entry = app.tabBars.buttons["Zikirmatik"]
-        XCTAssertTrue(entry.waitForExistence(timeout: 10))
-        entry.tap()
+        app.openWorship("dhikr")
     }
 
     @MainActor

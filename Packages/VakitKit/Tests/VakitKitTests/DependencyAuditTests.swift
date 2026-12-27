@@ -84,6 +84,7 @@ struct DependencyAuditTests {
         let allowedClientFiles: Set<String> = [
             "Packages/VakitKit/Sources/VakitKit/Remote/RemoteConfigClient.swift",
             "Packages/VakitKit/Sources/VakitKit/Remote/Metrics/MetricsClient.swift",
+            "Packages/VakitKit/Sources/VakitKit/Remote/HatimGroupClient.swift",
         ]
         // RC-T41 tarama notu: RemoteSync.init test enjeksiyonu için opsiyonel `URLSession?` parametrelerini
         // doğrudan iki istemciye iletir; kendi başına oturum oluşturmaz, yapılandırmaz ve istek atmaz.
@@ -229,6 +230,7 @@ struct DependencyAuditTests {
             "Darwin",
             "Foundation",
             "os",
+            "Security",
         ]
         let allowedAppleAppImports: Set<String> = allowedVakitKitImports.union([
             "ActivityKit",
@@ -238,6 +240,7 @@ struct DependencyAuditTests {
             "BackgroundTasks",
             "Charts",
             "Combine",
+            "CoreImage",
             "CoreLocation",
             "VakitKit",
             "Network",

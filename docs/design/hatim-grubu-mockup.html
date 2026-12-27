@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatim grubu taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--foreground,#1c1c1e);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 16px;justify-items:center}
+figure{width:346px;max-width:100%}
+figcaption{font-size:13px;margin-top:12px;padding:0 10px;color:var(--muted-foreground,#6b6b70)}
+figcaption b{color:var(--foreground,#1c1c1e);font-weight:600;display:block}
+.phone{zoom:.846;width:409px;height:856px;border-radius:58px;background:#0b0b0c;padding:8px}
+.scr{--t:#EEF2F0;--b:#D9E4E2;--i:#1D2A2A;--ac:#1F6B5C;--on:#fff;--pn:#F8FBFA;--i2:color-mix(in srgb,var(--i) 68%,transparent);--sp:color-mix(in srgb,var(--i) 15%,transparent);--gl:color-mix(in srgb,#fff 55%,transparent);
+ position:relative;height:100%;border-radius:50px;overflow:hidden;background:linear-gradient(var(--t),var(--b));color:var(--i);font-size:17px;line-height:22px}
+.aksam{--t:#3A2638;--b:#7A3E3A;--i:#F7EDE6;--ac:#F0B27A;--on:#1a1a1a;--pn:#4b2f40;--gl:rgba(255,255,255,.13)}
+.yatsi{--t:#0E1424;--b:#1C2540;--i:#E9ECF4;--ac:#9FB4E8;--on:#1a1a1a;--pn:#242d49;--gl:rgba(255,255,255,.1)}
+.status{position:absolute;inset:0 0 auto;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 32px 0 44px;font-weight:600;z-index:4;font-size:16px}
+.status::before{content:"";position:absolute;left:50%;top:11px;width:118px;height:34px;margin-left:-59px;border-radius:18px;background:#000}
+.status::after{content:"";width:24px;height:12px;border-radius:3.5px;background:currentColor}
+.nav{position:absolute;inset:54px 0 auto;height:56px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:0 16px;z-index:3}
+.nav.solid{background:var(--t)}
+.ci{width:44px;height:44px;border-radius:50%;background:var(--gl);display:grid;place-items:center;box-shadow:inset 0 0 0 .5px var(--sp)}
+svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.k{width:12px;height:12px;stroke-width:3.2}
+.ttl{text-align:center;font-weight:600;min-height:44px}.ttl small{display:block;font-size:13px;line-height:16px;color:var(--i2);font-weight:400}
+.sc{position:absolute;inset:110px 0 0;overflow-y:auto;scrollbar-width:none;padding:10px 24px 120px}.sc::-webkit-scrollbar{display:none}
+.sm{font-size:15px;line-height:20px;color:var(--i2)}.xs{font-size:13px;line-height:18px;color:var(--i2)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:150px}
+.big{font-size:54px;line-height:62px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mid{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.2px}
+.ring{position:relative;flex:none}.ring svg{display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;transition:stroke .45s,stroke-width .45s}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:27px;background:var(--ac);color:var(--on);font-weight:600;text-align:center}
+.cta:disabled{opacity:.35}
+.ln{color:var(--ac);font-weight:500;min-height:44px}.ln.c{display:block;width:100%;text-align:center}
+.soft{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:600;font-size:15px;flex:none}
+.h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 2px;font-size:20px;line-height:26px;font-weight:600}.h .sm{font-weight:400}
+.free{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 8px;margin-top:14px}
+.f{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ac);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 45%,transparent);transition:background .15s}
+.f:focus-visible,.ci:focus-visible{border-radius:50%}
+.f[aria-pressed=true]{background:var(--ac);color:var(--on);box-shadow:none}
+.f:disabled{color:var(--i2);box-shadow:inset 0 0 0 1.5px var(--sp)}
+.p{display:grid;grid-template-columns:42px 1fr 12px;gap:14px;align-items:center;width:100%;padding:13px 0;border-bottom:.5px solid var(--sp)}
+.p:first-of-type{border-top:.5px solid var(--sp)}
+.mo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:color-mix(in srgb,var(--i) 9%,transparent)}
+.mo.me{background:var(--ac);color:var(--on)}
+.nm{font-weight:500}.nm i{font-style:normal;font-weight:400;font-size:13px;color:var(--i2);margin-left:6px}
+.js{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:3px;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.js span{display:inline-flex;align-items:center;gap:3px}.js .r{color:var(--i2)}.js .r svg{color:var(--ac)}.js .u{font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;border-bottom:.5px solid var(--sp)}.row .v{color:var(--i2)}.row.first{border-top:.5px solid var(--sp)}
+.o30{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-top:10px}.o30 div{display:grid;grid-template-columns:26px 1fr 14px;align-items:center;min-height:38px;border-bottom:.5px solid var(--sp);font-size:15px;font-variant-numeric:tabular-nums}.o30 b{font-weight:600}.o30 svg{color:var(--ac)}.o30 .e{color:var(--ac)}
+.tabs{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;padding:4px;border-radius:32px;background:color-mix(in srgb,var(--pn) 88%,transparent);backdrop-filter:blur(14px);box-shadow:0 4px 20px rgba(0,0,0,.12),inset 0 0 0 .5px var(--sp);z-index:3}
+.tabs span{width:88px;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:12px;font-weight:600}.tabs .on{background:color-mix(in srgb,var(--i) 10%,transparent)}
+.bar{position:absolute;inset:auto 10px 10px;border-radius:40px;padding:14px 18px 18px;background:var(--pn);box-shadow:0 8px 40px rgba(0,0,0,.22);z-index:5}
+.bar .tp{display:flex;justify-content:space-between;align-items:center;padding:0 6px 4px}.bar .bt{display:flex;gap:10px}.bar .soft{min-height:54px;border-radius:27px;font-size:17px;flex:1;text-align:center;padding:0 8px}.bar .cta{flex:1.1;width:auto}
+.toast{position:absolute;left:16px;right:16px;bottom:98px;border-radius:27px;min-height:54px;padding:0 8px 0 20px;display:flex;justify-content:space-between;align-items:center;background:var(--i);color:var(--t);z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast button{min-height:44px;padding:0 14px;font-weight:600}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.34);z-index:8}
+.sheet{position:absolute;inset:auto 6px 6px;border-radius:44px;background:var(--pn);padding:12px 24px 22px;max-height:86%;overflow:auto;scrollbar-width:none}
+.sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--sp);margin:0 auto 14px}
+.shd{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.head{position:absolute;inset:62px 16px auto;display:grid;grid-template-columns:80px 1fr 80px;align-items:center;z-index:3;font-weight:600;text-align:center}.head button{justify-self:start;min-height:44px;padding:0 16px;border-radius:22px;background:var(--gl);font-weight:400}
+.foot{position:absolute;inset:auto 0 0;padding:14px 24px 30px;z-index:3}
+input.big-in,input.in{width:100%;background:none;border:0;border-radius:4px;color:var(--i);font:inherit;caret-color:var(--ac)}
+input.big-in{font-size:34px;line-height:42px;font-weight:600;height:50px}input.in{height:48px;font-size:20px;border-bottom:1px solid var(--sp);border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}.chips button{min-height:44px;padding:0 17px;border-radius:22px;font-weight:500;box-shadow:inset 0 0 0 1px var(--sp)}.chips [aria-checked=true]{background:var(--ac);color:var(--on);box-shadow:none;font-weight:600}
+.lb{font-size:15px;color:var(--i2);margin-top:26px}
+.ok{display:grid;grid-template-columns:26px 1fr;gap:12px;text-align:left;width:100%;margin-top:24px;font-size:15px;line-height:20px}
+.bx{width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--i2);display:grid;place-items:center}.ok[aria-checked=true] .bx{background:var(--ac);color:var(--on);box-shadow:none}.bx svg{visibility:hidden}.ok[aria-checked=true] svg{visibility:visible}
+.inv{border-radius:34px;background:var(--pn);padding:26px 24px 22px;text-align:center;margin-top:20px;box-shadow:0 10px 36px rgba(20,50,45,.1)}
+.code{font-size:26px;line-height:32px;font-weight:600;letter-spacing:3px;font-variant-numeric:tabular-nums;margin-top:14px}
+.sec{border-top:.5px solid var(--sp);padding:5px 0 14px}.hd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;font-size:20px;font-weight:600}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:13px}.dots u{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;margin:0 auto 5px;box-shadow:inset 0 0 0 1.5px var(--i2)}.dots .on u{background:var(--ac);color:var(--on);box-shadow:none}.dots .no{color:var(--i2)}.dots .no u{box-shadow:inset 0 0 0 1.5px var(--sp)}
+.grp{display:grid;grid-template-columns:46px 1fr 12px;gap:14px;align-items:center;width:100%;padding:10px 0;border-top:.5px solid var(--sp)}
+.red{color:#B3261E}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+const I={back:'M15 5l-7 7 7 7',tick:'M5 12.5l5 5 9-11',add:'M10 11a4 4 0 100-8 4 4 0 000 8zM2.5 21c0-4 3-6.5 7.5-6.5 1.6 0 3 .3 4.2.9M19 14v7M15.500 17.500h7',chev:'M9 5l7 7-7 7',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',clock:'M12 7v5h4M12 3a9 9 0 100 18 9 9 0 000-18z',gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100',check:'M8 12.500l3 3 5-6M12 3a9 9 0 100 18 9 9 0 000-18z'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),srt=x=>[...x].sort((a,b)=>a-b);
+const list=x=>{const a=srt(x);return a.length<2?a[0]+'.':a.slice(0,-1).join(', ')+' ve '+a.at(-1)+'.'};
+function ring(size,w,st,inner,hot){ // st: her cüz için r okundu, t alındı, f boş
+  const r=(size-w)/2-2,C=2*Math.PI*r,seg=C/30,gap=Math.max(w*.55,seg*.24);
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">${st.map((s,i)=>`<circle cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${i+1===hot?w+4:w}" stroke="${i+1===hot&&s!=='r'?'var(--i)':s==='r'?'var(--ac)':`color-mix(in srgb,var(--i) ${s==='t'?36:11}%,transparent)`}" stroke-dasharray="${seg-gap} ${C-seg+gap}" stroke-dashoffset="${-(i*seg+gap/2)}"/>`).join('')}</svg><div>${inner}</div></div>`}
+function phone(cls,time,title,cap){const f=document.createElement('figure');
+  f.innerHTML=`<div class="phone"><div class="scr ${cls}"><div class="status">${time}</div><div class="bd"></div></div></div><figcaption><b>${title}</b>${cap}</figcaption>`;stage.append(f);return f.querySelector('.bd')}
+const tabs=`<div class="tabs" aria-hidden="true"><span>${ic('clock')}Vakitler</span><span class="on">${ic('check')}İbadet</span><span>${ic('gear')}Ayarlar</span></div>`;
+const crew=['Ayşe','Mehmet','Zeynep','Ali','Fatma','Hasan dede'];
+const seed={1:'Ayşe',2:'Ayşe',3:'Ali',4:'Ali',5:'Fatma',6:'Fatma',8:'Zeynep',9:'Zeynep',10:'Hasan dede',11:'Hasan dede',12:'Mehmet',13:'Mehmet',14:'Ayşe',16:'Ali',17:'Fatma',18:'Zeynep',20:'Hasan dede',21:'Mehmet',23:'Ali',24:'Fatma',26:'Zeynep',28:'Hasan dede',29:'Ali',30:'Ayşe'};
+const readSeed=[1,2,3,4,5,8,10,11,16,20,21];
+
+function group(el,o){
+  const s={own:{...(o.own||seed)},read:new Set(o.read||readSeed),sel:new Set(o.sel||[]),sheet:o.sheet||null,toast:null,target:null,given:new Set(o.given||[]),order:false,wait:0,ends:o.ends||'17 gün kaldı'};
+  const me=o.me,fd=o.founder,off=o.offline,mo=p=>`<span class="mo ${p===me?'me':''}">${p[0]}</span>`;
+  const of=p=>R(1,30).filter(i=>s.own[i]===p),todo=p=>of(p).filter(i=>!s.read.has(i));
+  const nums=p=>of(p).length?srt(of(p)).map(i=>s.read.has(i)?`<span class="r">${ic('tick','k')}${i}</span>`:`<span class="u">${i}</span>`).join(''):'<span class="r">Henüz cüz almadı</span>';
+  const say=p=>`${p}${p===me?', siz':''}. ${of(p).map(i=>i+'. cüz '+(s.read.has(i)?'okundu':'okunmadı')).join(', ')||'Henüz cüz almadı'}`;
+  const sheet=h=>`<div class="veil" data-a="x"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+  function draw(keep){
+    const old=el.querySelector('.sc'),y=keep&&old?old.scrollTop:0,oldS=el.querySelector('.sheet');
+    const n=s.read.size,done=n===30,mine=todo(me),free=R(1,30).filter(i=>!s.own[i]),hot=mine[0];
+    const st=R(1,30).map(i=>s.read.has(i)?'r':s.own[i]?'t':'f');
+    const people=[me,...crew.filter(p=>p!==me)];
+    let hero;
+    if(done)hero=`<div style="text-align:center;padding-top:18px"><div style="display:grid;place-items:center">${ring(216,13,st,`<svg class="i" style="width:64px;height:64px;color:var(--ac);transform:none;stroke-width:1.6" viewBox="0 0 24 24"><path d="${I.tick}"/></svg>`)}</div><div class="mid" style="margin-top:26px">Hatim tamamlandı</div><p class="sm" style="margin:6px 0 24px">6 kişi, 30 cüzü birlikte okudu.</p>${fd?'<button class="cta" data-a="round">Yeni tur başlat</button>':''}<button class="ln c" data-a="share">Listeyi paylaş</button></div>`;
+    else hero=`<div class="hero"><div>${hot?`<div class="sm">Sıradaki cüzünüz</div><div class="big">${hot}. cüz</div><div class="sm">${s.given.has(hot)?'Kurucu size verdi':mine.length>1?`Sonra ${list(mine.slice(1))} cüz`:s.ends}</div>`
+      :of(me).length?`<div class="mid">Cüzlerinizi<br>okudunuz</div><div class="sm" style="margin-top:6px">${free.length?`${free.length} cüz boşta bekliyor`:s.ends}</div>`:`<div class="mid">Cüzünüzü<br>seçin</div><div class="sm" style="margin-top:6px">${free.length} cüz boş</div>`}</div>
+      <div role="img" aria-label="30 cüzün ${n} tanesi okundu">${ring(136,9,st,`<span style="font-size:34px;line-height:38px;font-weight:300">${n}</span><span class="xs">/ 30 okundu</span>`,hot)}</div></div>
+      ${hot?`<button class="cta" data-a="read" data-n="${hot}" aria-label="${hot}. cüzü okudum" style="margin-top:8px">Okudum</button>`:''}${s.wait?`<p class="xs" style="text-align:center;margin-top:10px">${s.wait} işaret bağlantı gelince gönderilecek.</p>`:''}`;
+    el.innerHTML=`<div class="nav"><button class="ci" aria-label="Geri">${ic('back')}</button><button class="ttl" data-a="info" aria-label="Aile hatmi, grup bilgisi">Aile hatmi<small>${off?'Bağlantı yok · Son güncelleme 14.05':o.sub||"Ramazan'ın 12. günü · 6 üye"}</small></button><button class="ci" data-a="invite" aria-label="Davet et">${ic('add')}</button></div>
+     <div class="sc">${hero}
+     ${free.length&&!done?`<div class="h"><span>Boş cüzler</span><span class="sm">${free.length}</span></div><p class="sm">${off?'Cüz almak için bağlantı gerekiyor.':s.target?`${s.target} için seçin.`:'Almak istediklerinize dokunun.'}</p><div class="free">${free.map(i=>`<button class="f" data-a="sel" data-n="${i}" aria-pressed="${s.sel.has(i)}" aria-label="${i}. cüz, boş" ${off?'disabled':''}>${i}</button>`).join('')}</div>`:''}
+     <div class="h" style="align-items:center"><span>${s.order?'Cüz sırasıyla':done?'Kim ne okudu':'Kim ne okuyor'}</span><button class="ln" style="font-size:15px" data-a="order">${s.order?'Kişiye göre':'Cüz sırasıyla'}</button></div>
+     ${s.order?`<div class="o30">${R(0,14).flatMap(k=>[k+1,k+16]).map(i=>`<div><b>${i}</b><span class="${s.own[i]?'':'e'}">${s.own[i]||'Boş'}</span>${s.read.has(i)?ic('tick','k'):''}</div>`).join('')}</div>`
+      :people.map(p=>`<button class="p" data-a="who" data-p="${p}" aria-label="${say(p)}">${mo(p)}<span><span class="nm">${p}<i>${p===me?'Siz':p==='Ayşe'?'Kurucu':''}</i></span><span class="js">${nums(p)}</span></span>${ic('chev','k')}</button>`).join('')}
+     ${done?'':`<button class="row" data-a="share" style="margin-top:14px;border:0;color:var(--ac);font-weight:500;justify-content:flex-start">${ic('share')}Listeyi paylaş</button>`}</div>`+
+     (s.sel.size||s.target?`<div class="bar"><div class="tp"><b style="font-weight:600">${s.sel.size?list(s.sel)+' cüz':`${s.target} için cüz seçin`}</b><button class="ln" data-a="clear">Vazgeç</button></div><div class="bt">${s.target?`<button class="cta" data-a="giveT" ${s.sel.size?'':'disabled'}>${s.target} için ayır</button>`:(fd?'<button class="soft" data-a="pick">Bir üyeye ver</button>':'')+`<button class="cta" data-a="take">${s.sel.size>1?s.sel.size+' cüzü al':'Cüzü al'}</button>`}</div></div>`:tabs)+
+     (s.toast&&!s.sel.size?`<div class="toast" role="status"><span>${s.toast.t}</span>${s.toast.u?'<button data-a="undo">Geri al</button>':''}</div>`:'')+over();
+    el.querySelector('.sc').scrollTop=y;
+  }
+  function over(){
+    const k=s.sheet;if(!k)return'';
+    if(k==='pick')return sheet(`<div class="mid" style="font-size:22px;line-height:28px">Kime verilsin?</div><p class="sm" style="margin:2px 0 14px">${list(s.sel)} cüz. Üye bunu grubu açınca görür, isterse bırakabilir.</p>${crew.filter(p=>p!==me).map(p=>{const t=todo(p);return `<button class="p" data-a="give" data-p="${p}">${mo(p)}<span><span class="nm">${p}</span><span class="js"><span class="r">${t.length?'Okuyacağı '+list(t)+' cüz':'Okuyacağı cüz yok'}</span></span></span></button>`}).join('')}`);
+    if(k==='share')return sheet(`<div class="mid" style="font-size:22px;line-height:28px;margin-bottom:12px">Listeyi paylaş</div><div style="border-radius:22px;padding:16px 18px;background:color-mix(in srgb,var(--i) 6%,transparent);font-size:15px;line-height:23px"><b>Aile hatmi, ${s.read.size} / 30 okundu</b><br><br>${crew.filter(p=>of(p).length).map(p=>`${p}: ${of(p).map(i=>i+(s.read.has(i)?' ✓':'')).join(', ')}`).join('<br>')}<br>Boş: ${R(1,30).filter(i=>!s.own[i]).join(', ')||'yok'}</div><button class="cta" style="margin-top:16px" data-a="x2">Paylaş</button>`);
+    if(k==='invite')return sheet(`<div style="text-align:center"><div class="mid" style="font-size:22px">Aile hatmi</div><div style="margin:18px auto 0;width:150px">${qr()}</div><div class="code">K7RM 4XPA</div><p class="sm" style="margin:6px 0 18px">Yanınızdakiler karekodu okutabilir.</p></div><button class="cta" data-a="x2">${ic('share')}Bağlantıyı gönder</button>`);
+    if(k==='info')return sheet(`<p class="sm" style="text-align:center">Grup bilgisi ayrı ekrandır, taslağı aşağıda.</p><button class="ln c" data-a="x2">Kapat</button>`);
+    const p=k.p,a=of(p),self=p===me;
+    return sheet(`<div class="shd">${mo(p)}<div><div class="mid" style="font-size:22px;line-height:26px">${p}</div><div class="sm">${self?'Siz':p==='Ayşe'?'Kurucu':'Üye'}</div></div></div>
+     ${a.map((i,x)=>{const r=s.read.has(i);return `<div class="row ${x?'':'first'}"><span>${i}. cüz${r?'<span class="v">, okundu</span>':''}</span><span>${self&&!r?`<button class="ln" data-a="read" data-n="${i}" style="margin-right:20px">Okudum</button>`:''}${self&&r?`<button class="ln" data-a="unread" data-n="${i}">İşareti kaldır</button>`:(self||fd)&&!r&&!off?`<button class="ln" data-a="free" data-n="${i}">${self?'Bırak':'Boşa çıkar'}</button>`:''}</span></div>`}).join('')||'<p class="sm">Henüz cüz almadı.</p>'}
+     ${fd&&!self?`<button class="cta" style="margin-top:18px" data-a="for" data-p="${p}">Cüz ver</button><div style="display:flex;justify-content:space-between;padding:6px 4px 0"><button class="ln" data-a="x2">Kuruculuğu devret</button><button class="ln red" data-a="x2">Gruptan çıkar</button></div>`:''}`);
+  }
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,p=b.dataset.p;let keep=true;
+    if(a==='x'){if(e.target!==b)return;s.sheet=null}
+    if(a!=='sel')s.toast=null;const undo=u=>({...u,u:1});
+    if(a==='x2')s.sheet=null;
+    if(a==='sel')s.sel.has(n)?s.sel.delete(n):s.sel.add(n);
+    if(a==='clear'){s.sel.clear();s.target=null}
+    if(a==='take'||a==='giveT'||a==='give'){const w=a==='take'?me:p||s.target,set=[...s.sel];set.forEach(i=>s.own[i]=w);s.toast={t:w===me?`${list(set)} cüz sizde`:`${list(set)} cüz ${w} için ayrıldı`,u:()=>set.forEach(i=>delete s.own[i])};s.sel.clear();s.target=null;s.sheet=null;keep=w!==me}
+    if(a==='pick'||a==='share'||a==='invite'||a==='info')s.sheet=a;
+    if(a==='who')s.sheet={p};
+    if(a==='for'){s.sheet=null;s.target=p;keep=false}
+    if(a==='free'){const w=s.own[n];delete s.own[n];s.sheet=null;s.toast={t:`${n}. cüz boşa çıktı`,u:()=>s.own[n]=w}}
+    if(a==='read'){s.read.add(n);s.sheet=null;if(off)s.wait++;s.toast={t:`${n}. cüz okundu`,u:()=>{s.read.delete(n);if(off)s.wait--}}}
+    if(a==='unread'){s.read.delete(n);s.sheet=null}
+    if(a==='undo'){el._u&&el._u()}
+    if(a==='order')s.order=!s.order;
+    if(a==='round'){s.own={};s.read.clear();o.sub='2. tur · 6 üye';keep=false}
+    el._u=s.toast&&s.toast.u;draw(keep)});
+  draw();
+}
+function qr(){let r=7,h='';const N=25,fi=(x,y)=>[[0,0],[N-7,0],[0,N-7]].some(([a,b])=>x>=a-1&&x<=a+7&&y>=b-1&&y<=b+7);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){r=(r*1103515245+12345)&0x7fffffff;if(!fi(x,y)&&(r>>16)&1)h+=`M${x} ${y}h1v1h-1z`}
+  const eye=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.600" fill="none" stroke="#16302b"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".8"/>`;
+  return `<svg viewBox="-2 -2 ${N+4} ${N+4}" width="150" height="150" role="img" aria-label="Örnek karekod" style="background:#fff;border-radius:20px;display:block"><g fill="#16302b"><path d="${h}"/>${eye(0,0)}${eye(N-7,0)}${eye(0,N-7)}</g></svg>`}
+
+group(phone('','14:20','Grup, kurucunun gözünden','Deneyin: "Okudum" deyin, boş cüz seçin, bir kişiye dokunup ona cüz verin.'),{me:'Ayşe',founder:1});
+group(phone('yatsi','21:05','Grup, üyenin gözünden','Sıradaki cüzü kurucu verdiyse altında yazar. Üyede dağıtma eylemleri görünmez.'),{me:'Mehmet',given:[12]});
+group(phone('','14:20','Kurucu dağıtırken','Birkaç boş cüz birlikte verilebilir. Herkesin elinde ne olduğu aynı yerde görünür.'),{me:'Ayşe',founder:1,sel:[7,15],sheet:'pick'});
+group(phone('aksam','18:10','Hatim tamamlanınca','Halka kapanır. Yeni turda aynı kişilerle baştan başlanır.'),{me:'Ayşe',founder:1,sub:'1. tur · 6 üye',read:R(1,30),own:Object.fromEntries(R(1,30).map(i=>[i,seed[i]||crew[i%6]]))});
+
+const st=R(1,30).map(i=>readSeed.includes(i)?'r':seed[i]?'t':'f'),st2=R(1,30).map(i=>i<5?'r':i<26?'t':'f');
+phone('','14:20','İbadet sekmesi','Her grup küçük halkasıyla tek satırdır; dokununca açılır.').innerHTML=`<div class="sc" style="top:62px"><div style="font-size:34px;line-height:41px;font-weight:700">İbadet</div><p class="sm" style="margin-bottom:14px">19 Şubat Cuma, Ramazan'ın 12. günü</p>
+ <div class="sec"><button class="hd">Namaz${ic('chev','k')}</button><div class="dots">${[['Sabah','on'],['Öğle',''],['İkindi','no'],['Akşam','no'],['Yatsı','no']].map(x=>`<span class="${x[1]}"><u>${x[1]==='on'?ic('tick','k'):''}</u>${x[0]}</span>`).join('')}</div></div>
+ <div class="sec"><button class="hd">Oruç${ic('chev','k')}</button><div>Bugün oruç tuttunuz mu?</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;text-align:center"><span style="line-height:46px;border-radius:23px;box-shadow:inset 0 0 0 1.5px var(--sp);color:var(--i2)">Tuttum</span><button style="min-height:46px;border-radius:23px;box-shadow:inset 0 0 0 1.5px var(--ac);color:var(--ac);font-weight:600;text-align:center">Tutmadım</button></div></div>
+ <div class="sec"><button class="hd">Mukabele<span style="display:flex;align-items:center;gap:8px"><span class="sm" style="font-weight:400">11 / 30</span>${ic('chev','k')}</span></button><div style="display:flex;justify-content:space-between;align-items:center"><span>Bugün 12. cüz</span><button class="soft">Okudum</button></div></div>
+ <div class="sec" style="padding-bottom:4px"><button class="hd">Hatim grupları<span class="ln" style="font-size:15px;line-height:44px">Ekle</span></button>
+ <button class="grp">${ring(46,4,st,'<span style="font-size:13px;font-weight:600">11</span>')}<span>Aile hatmi<span class="sm" style="display:block">Sıradaki cüzünüz 14</span></span>${ic('chev','k')}</button>
+ <button class="grp">${ring(46,4,st2,'<span style="font-size:13px;font-weight:600">4</span>')}<span>Cuma hatmi<span class="sm" style="display:block">5 cüz boş</span></span>${ic('chev','k')}</button></div>
+ <div class="sec"><button class="hd">Zikirmatik${ic('chev','k')}</button></div></div>${tabs}`;
+
+const cr=phone('','14:20','Grup kur','Süre seçilince bitiş günü hemen yazar. Onay yalnızca ilk grupta sorulur.');
+const D=[['Ramazan','8 Mart Pazartesi gününe kadar, 18 gün'],['Haftalık','25 Şubat Perşembe gününe kadar, 7 gün'],['Aylık','20 Mart Cumartesi gününe kadar, 30 gün'],['Tarih seç','Bitiş gününü siz seçersiniz'],['Süresiz','Bitiş günü olmaz, acele etmeden okunur']];
+const consent='<p class="xs" style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span>Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.</span><button class="ln" style="font-size:13px;font-weight:600">Ayrıntılar</button></p>';
+let d=0,ck=false;
+function drawCr(){cr.innerHTML=`<div class="head"><button>İptal</button><span>Grup kur</span></div><div class="sc" style="top:116px"><label class="lb" style="display:block;margin-top:12px">Grubun adı<input class="big-in" value="Aile hatmi" maxlength="40" style="display:block"></label>
+ <div class="lb">Süre</div><div class="chips" role="radiogroup">${D.map((x,i)=>`<button role="radio" aria-checked="${i===d}" data-d="${i}">${x[0]}</button>`).join('')}</div><p class="sm">${D[d][1]}</p>
+ <label class="lb" style="display:block">Grupta görünecek adınız<input class="in" value="Ayşe" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p></div><div class="foot">${consent}<button class="cta">Grubu kur</button></div>`}
+cr.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){d=+b.dataset.d;drawCr()}});drawCr();
+
+phone('','14:21','Grup kurulunca','Davet, uygulamanın kendi kartıyla gönderilir. Karekod yan yanayken işe yarar.').innerHTML=`<div class="sc" style="top:62px;padding-top:26px"><div class="mid" style="font-size:32px;line-height:38px">Grubunuz hazır</div><p class="sm" style="margin-top:6px">Okuyacak kişileri davet edin. Herkes cüzünü kendisi seçebilir.</p>
+ <div class="inv"><div class="sm">Hatim grubu daveti</div><div class="mid" style="margin-top:2px">Aile hatmi</div><div class="sm">8 Mart'a kadar</div><div style="width:150px;margin:20px auto 0">${qr()}</div><div class="code">K7RM 4XPA</div></div></div><div class="foot"><button class="cta">${ic('share')}Daveti gönder</button><button class="ln c" style="margin-top:6px">Cüzümü seç</button></div>`;
+
+const jo=phone('aksam','18:10','Davetle katıl','Tek sayfa. Üye adları ve cüzler katıldıktan sonra görünür.');let jk=false;
+function drawJo(){jo.innerHTML=`<div class="head"><button>İptal</button></div><div class="sc" style="top:116px"><div class="sm" style="margin-top:34px">Bir hatme davetlisiniz</div><div style="font-size:44px;line-height:52px;font-weight:300;letter-spacing:-.6px">Aile hatmi</div><p class="sm" style="margin-top:6px">8 Mart'a kadar · 5 üye</p>
+ <label class="lb" style="display:block;margin-top:52px">Grupta görünecek adınız<input class="in" value="Mehmet" maxlength="20" style="display:block"></label><p class="xs" style="margin-top:8px">Gerçek adınız olması gerekmez.</p></div><div class="foot">${consent}<button class="cta">Gruba katıl</button></div>`}
+drawJo();
+
+const rw=(a,b,c='')=>`<button class="row ${c}"><span>${a}</span><span style="display:flex;align-items:center;gap:8px"><span class="v">${b||''}</span>${ic('chev','k')}</span></button>`;
+phone('','14:20','Grup bilgisi, kurucu','Üye işlemleri kişinin kendi sayfasında. Üyede kurucu satırları görünmez.').innerHTML=`<div class="nav"><button class="ci" aria-label="Geri">${ic('back')}</button></div><div class="sc"><div style="display:flex;align-items:center;gap:18px">${ring(76,6,st,'<span style="font-size:20px;font-weight:500">11</span>')}<div><div class="mid">Aile hatmi</div><div class="sm">1. tur · 6 üye</div></div></div>
+ <div class="h">Davet</div>${rw('Davet kodu','K7RM 4XPA','first')}<button class="row"><span>Kodu yenile</span></button>
+ <div class="h">Hatim</div>${rw('Grubun adı','Aile hatmi','first')}${rw('Süre',"8 Mart'a kadar")}
+ <div class="h">Siz</div>${rw('Adınız','Ayşe','first')}${rw('Hatırlatma','Son gün')}<button class="row"><span>Grubu bildir</span></button><button class="row red" style="border:0"><span>Grubu sil</span></button></div>${tabs}`;
+group(phone('','14:20','Bağlantı yokken','"Okudum" çalışır ve sonra gönderilir. Boş cüzler neden kapalı olduğunu yazar.'),{me:'Mehmet',offline:1});
+</script>
+</body>
+</html>

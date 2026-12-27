@@ -85,6 +85,7 @@ final class AyarlarUITests: XCTestCase {
         settings.tap()
 
         let row = element("settings.sessionReplayRow", in: app)
+        if !row.waitForExistence(timeout: 2) || !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         XCTAssertTrue(row.label.contains("Açık"), row.label)
         row.tap()

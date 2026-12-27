@@ -118,7 +118,7 @@ function hatim(scr,o){
     sc.innerHTML=back+`<h1>Hatim</h1>`+
      (s.h.length>1?`<div class="seg">${s.h.map((x,i)=>`<button data-a="tab" data-n="${i}" aria-pressed="${i===s.tab}">${x.name}</button>`).join('')}</div>`:'')+
      `<div class="s">${sub}</div><div class="goal">${goal}</div>${left&&n<30?`<div class="s" style="font-size:15px;margin-top:4px">Önceki günlerden ${left} cüz kaldı</div>`:''}${btn}
-     <div class="count"><span class="s">${s.upto?'Hangi cüze kadar okudun?':'Okunan cüzler'}</span><b style="font-weight:600">${n} / 30</b></div>
+     <div class="count"><span class="s">${s.upto?'Hangi cüze kadar okudunuz?':'Okunan cüzler'}</span><b style="font-weight:600">${n} / 30</b></div>
      <div class="grid">${R(1,30).map(i=>`<button class="c ${now.includes(i)&&n<30?'now':''}" data-a="cell" data-n="${i}" aria-pressed="${h.read.has(i)}" aria-label="${i}. cüz, ${h.read.has(i)?'okundu':'okunmadı'}">${h.read.has(i)?tick:''}${i}</button>`).join('')}</div>`+
      (s.undo?`<div class="undo"><span>${s.undo.length} cüz işaretlendi</span><button class="a" data-a="undo">Geri al</button></div>`:(n===30?'<div style="height:16px"></div>':`<button class="a" data-a="upto">${s.upto?'Vazgeç':'Toplu işaretle'}</button>`))+
      `<button class="line" ><span>Hatmi düzenle</span>${chev}</button><button class="line last"><span>Biten hatimler</span>${chev}</button>`;
@@ -154,10 +154,10 @@ phone('','14:20','Vakitler ekranı','Üç takip de açıkken görünüm. İlerle
 
 const se=phone('settings','14:20','Ayarlar ve bildirim','Bildirimde hatim adı ve cüz sayısı geçmez.');
 const sw=(t,on)=>`<div class="line"><span>${t}</span><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
-se.querySelector('.scroll').innerHTML=back+`<h1>Hatim takibi</h1><div class="group">${sw('Hatim takibi',true)}</div><p class="s foot">Kapatınca kayıtların silinmez.</p>
+se.querySelector('.scroll').innerHTML=back+`<h1>Hatim takibi</h1><div class="group">${sw('Hatim takibi',true)}</div><p class="s foot">Kapatınca kayıtlarınız silinmez.</p>
  <div class="group">${sw('Okuma hatırlatması',true)}<div class="line"><span>Saat</span><span style="color:var(--ink2)">21.00</span></div></div><p class="s foot">Günde en fazla bir bildirim gelir. Günün hedefi tamamsa gelmez.</p>
- <div class="group"><button class="line" style="color:#c5221f">Hatim verisini sil</button></div><p class="s foot">Kayıtların yalnızca bu telefonda durur.</p>
- <div class="s" style="padding-left:16px">Bildirimler</div><div class="notif"><b>Bugünkü okuman</b>Hatmine kaldığın yerden devam edebilirsin.</div><div class="notif"><b>Hatminin son günü</b>Kalan cüzlerine bakmak ister misin?</div>`;
+ <div class="group"><button class="line" style="color:#c5221f">Hatim verisini sil</button></div><p class="s foot">Kayıtlarınız yalnızca bu telefonda durur.</p>
+ <div class="s" style="padding-left:16px">Bildirimler</div><div class="notif"><b>Bugünkü okumanız</b>Hatminize kaldığınız yerden devam edebilirsiniz.</div><div class="notif"><b>Hatminizin son günü</b>Kalan cüzlerinize bakmak ister misiniz?</div>`;
 se.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')});
 </script>
 </body>

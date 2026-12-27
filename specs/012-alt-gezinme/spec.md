@@ -14,6 +14,8 @@ Vakitler ekranının üst barını sadeleştirip ana ekranlara tek dokunuşla er
 
 ## Gereksinimler
 
+> Spec 021 (#227), Zikirmatik sekmesinin yerine İbadet sekmesini koyar; NV-FR-010 ve NV-FR-030'un Zikirmatik kısımları orada güncellenir.
+
 - **NV-FR-010** Sistem sekmeleri Vakitler, Keşfet, Zikirmatik ve Ayarlar sırasındadır. Keşfet yalnızca `greetings` açıkken görünür ve tebrik akışını açar. Zikirmatik yalnızca `dhikr` açıkken görünür ve mevcut sayacı içerir. Ayarlar kendi gezinme yığınına sahiptir (#155).
 - **NV-FR-011** Vakitler ve Ayarlar her zaman görünür. Seçim sahne başına hatırlanır. Seçili sekme kapanırsa Vakitler açılır.
 - **NV-FR-012** iOS 26 ve sonrasında sistem çubuğu hiçbir sekmede kaydırmayla küçülmez (#156). Cam düğmeler eski sürümlerde ince materyal kullanır.

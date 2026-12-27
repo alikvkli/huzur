@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.3)
+# Huzur Platform Sözleşmesi (v1.5)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -380,3 +380,106 @@ Pakete yalnızca onaylı kayıtlar girer (§8.1: kaydetmek onaylamaktır). Sıra
 | `DELETE /admin/v1/religious-days/{id}` | Kaydı siler. |
 
 `calc` ayarlarına `defaults.hijriOffset` alanı eklenir. Ayarlar sayfasında bu alan "Hicri takvim düzeltmesi" adıyla gösterilir, −2…+2 aralığındadır, varsayılanı 0'dır. `config` bayrak listesine `religiousDays` eklenir ve varsayılan değeri `true` olur. İstemci bayrak eksikse onu `false` sayar; yani bayrak ancak API yayınladığında açılır.
+
+## 11. v1.5 — Hatim grubu (2026-12-27, #230)
+
+Spec: `specs/022-hatim-grubu/spec.md`. Uygulamanın API'ye doğrudan yazdığı ikinci yer burasıdır (ilki §4). iOS ve Android aynı uçları kullanır.
+
+### 11.1 Genel
+- Kök: `{API_BASE_URL}/public/v1/hatim-groups`. Gövdeler JSON'dur, en fazla 8 KB. Yanıtlar `Cache-Control: no-store` taşır. Cookie, CSRF ve CORS kullanılmaz.
+- **Üye anahtarı**: İstemci her grup için ayrı 32 rastgele bayt üretir ve base64url (dolgusuz, 43 karakter) gönderir. Sunucu yalnızca SHA-256 özetini saklar. Anahtarı istemci ürettiği için yanıtı kaybolan kurma ve katılma isteği aynı anahtarla güvenle yinelenir.
+- Kurma, önizleme ve katılma dışındaki istekler `Authorization: Bearer <üye anahtarı>` taşır. Anahtar adresteki gruba ait değilse, grup yoksa ya da silinmişse yanıt hep aynı `404 group-gone`'dur.
+- Üye anahtarı `/admin` uçlarında, yönetici oturumu bu uçlarda geçmez.
+- **Loglanmaz**: gövde, `Authorization`, grup adı, takma ad, davet kodu, IP. Grup kullanımı metriğe eklenmez.
+- **Davet kodu**: 8 karakter, alfabe `ABCDEFGHJKMNPQRSTUVWXYZ23456789`. Girişte büyük harfe çevrilir, boşluk ve tire atılır. Bağlantı: `https://app.huzur.cloudkit.com.tr/hatim/#K7RM4XPA`. Kod adresin parça bölümündedir; hiçbir sunucuya istek yolunda gitmez.
+- **Metin**: Grup adı 1–40, takma ad 1–20 karakter. NFC'ye çevrilir, baştaki ve sondaki boşluk atılır, art arda boşluk teke iner. Harf, birleşen işaret, rakam, boşluk ve `. , ' ’ - & ( )` kabul edilir; noktadan hemen sonra harf ya da rakam gelemez (adres engeli). Uygunsuz sözcük listesi sunucudadır. Takma ad grup içinde Türkçe küçük harfe çevrilmiş hâliyle tektir.
+- **Tarihler** `YYYY-MM-DD`'dir. `startsOn`, istemcinin seçili konumundaki gündür; sunucu UTC gününe göre `[bugün−1, bugün+1]` aralığını kabul eder.
+
+### 11.2 Grup durumu
+Kurma, katılma, okuma ve her değişiklik aynı gövdeyi döner:
+
+```json
+{
+  "id": "3f0c…", "version": 42, "name": "Aile hatmi", "code": "K7RM4XPA",
+  "round": 1, "startsOn": "2027-02-08", "term": { "kind": "ramadan", "hijriYear": 1448 },
+  "completedRounds": 0,
+  "me": "a1…", "founder": "a1…",
+  "members": [ { "id": "a1…", "nickname": "Ayşe" } ],
+  "juz": [ { "n": 1, "memberId": "a1…", "read": true, "given": false } ]
+}
+```
+
+- `term.kind`: `ramadan` (`hijriYear`), `until` (`endsOn`) ya da `open`. Haftalık ve aylık istemcide `until`'e çevrilir. Ramazan günlerini istemci kendi takviminden okur. `endsOn`, `startsOn` ile `startsOn + 365` arasındadır.
+- `juz` her zaman 1–30 sıralı 30 öğedir. Boş cüz: `memberId: null, read: false`. Ayrılmış üyenin okuduğu cüz: `memberId: null, read: true`. `given`, cüzü o üyeye kurucu verdiyse `true`'dur.
+- `members` katılma sırasındadır. Katılma zamanı ve okuma zamanı tutulmaz ve dönmez.
+- `completedRounds`: tamamlanmış önceki turlar, artı şu an 30 cüz okunduysa 1.
+- `version` her değişiklikte artar. `GET` yanıtı `ETag: "<version>"` taşır; `If-None-Match` eşleşirse `304`.
+
+### 11.3 Uçlar
+
+| Uç | Yetki | Gövde → yanıt |
+|---|---|---|
+| `POST /` | yok | `{memberKey, name, nickname, startsOn, term}` → `201` durum |
+| `POST /preview` | yok | `{code}` → `200 {name, startsOn, term, memberCount}` |
+| `POST /join` | yok | `{memberKey, code, nickname}` → `200` durum |
+| `GET /{id}` | üye | `200` durum ya da `304` |
+| `POST /{id}/claims` | üye; `memberId` başkasıysa kurucu | `{round, juz: [7, 15], memberId?}` → `200` durum. Hepsi ya da hiçbiri |
+| `PUT /{id}/juz/{n}` | kurucu | `{round, memberId}` → okunmamış cüzü aktarır |
+| `DELETE /{id}/juz/{n}?round=` | sahibi ya da kurucu | Okunmamış cüzü boşa çıkarır |
+| `PUT /{id}/juz/{n}/read?round=` | yalnızca sahibi | Okundu |
+| `DELETE /{id}/juz/{n}/read?round=` | yalnızca sahibi | İşareti kaldırır |
+| `POST /{id}/rounds` | kurucu | `{fromRound, startsOn, term}` → yeni tur; cüzler boşalır |
+| `PATCH /{id}` | kurucu | `{name?, term?}` |
+| `POST /{id}/code` | kurucu | Kodu yeniler |
+| `PATCH /{id}/members/me` | üye | `{nickname}` |
+| `DELETE /{id}/members/me` | üye | `204`. Tek üyeyse grup silinir |
+| `DELETE /{id}/members/{memberId}` | kurucu | Üyeyi çıkarır, kodu yeniler |
+| `PUT /{id}/founder` | kurucu | `{memberId}` |
+| `POST /{id}/report` | üye | `{reason: "name" \| "nickname" \| "other"}` → `204`; üye başına bir kayıt |
+| `DELETE /{id}` | kurucu | `204` |
+
+- **Yineleme güvenlidir**: Zaten kendinde olan cüzü almak, okunmuşu okundu yapmak, boş cüzü boşa çıkarmak hata vermez ve `version`'ı artırmaz. Bilinen `memberKey` ile kurma ve katılma var olan durumu döner.
+- **Yeni tur**, 30 cüz okununca, süre dolunca ya da `open` turda her zaman başlatılabilir. Süresi dolmamış eksik turda `409 round-active`. Sürenin dolduğuna sunucunun UTC gününe göre değil, istekteki `startsOn` gününe göre bakılır (`startsOn > endsOn`). `ramadan` için süre denetimi istemcidedir.
+- Cüz alma tek işlemde koşullu güncellemedir; eş zamanlı isteklerden yalnızca biri kazanır.
+- Üye sınırı 100'dür. Kurucu, grupta başkası varken ayrılamaz.
+
+### 11.4 Hatalar
+§7.4'teki `problem+json` biçimi.
+
+| Durum | `type` sonu | Ek alan |
+|---|---|---|
+| `404` | `group-gone` | |
+| `404` | `invalid-code` | Yanlış, eski ve silinmiş kod aynı yanıtı alır |
+| `403` | `founder-only`, `owner-only` | |
+| `409` | `juz-taken` | `juz: [7]`, `group`: güncel durum |
+| `409` | `juz-read` (okunmuş cüz aktarılamaz ya da boşa çıkmaz), `stale-round` | `group`: güncel durum |
+| `409` | `nickname-taken`, `group-full`, `founder-must-transfer`, `round-active` | |
+| `422` | `validation`, `text-rejected` | `field` |
+| `429` | `rate-limited` | `Retry-After` |
+
+### 11.5 Hız sınırı
+§7.6'daki tuzlu ve 24 saatlik IP özetiyle, Redis'te: geçersiz kod denemesi saatte 20, grup kurma saatte 20, önizleme ve katılma saatte 300. Mobil operatörlerde çok kişi aynı IP'yi paylaştığı için geçerli koda gevşek davranılır. Üye istekleri anahtar özeti başına dakikada 120.
+
+### 11.6 Saklama ve silme
+- Ayrılan ya da çıkarılan üyenin satırı (takma ad, anahtar özeti) hemen silinir. Silinen grubun bütün satırları hemen silinir; "silindi" kaydı tutulmaz.
+- Günlük iş, 90 gündür değişmeyen grupları siler. Süre `max(son değişiklik günü, turun son günü)` ile başlar; `ramadan` turunda son gün `startsOn + 60` sayılır.
+- Sunucuda zaman damgası olarak yalnızca son değişiklik **günü** tutulur.
+
+### 11.7 `config` bayrağı
+| Bayrak | `false` ya da eksikken |
+|---|---|
+| `hatimGroups` | Hatim grubu girişleri gizlenir, uçlara istek atılmaz. Davet bağlantısı "Bu özellik şu an kapalı" der. Veri silinmez. |
+
+Sunucudaki varsayılanı `false`'tur; yayın günü panelden açılır.
+
+### 11.8 Admin uçları
+§5 ve §7.3 kurallarına tabidir. Cüz bilgisi, kod ve üye kimliği dönmez.
+
+| Uç | İş |
+|---|---|
+| `GET /admin/v1/hatim-group-reports` | Sayfalı (§7.4): `{groupId, name, nicknames: [], reasons: {name, nickname, other}, lastReportedOn}` |
+| `DELETE /admin/v1/hatim-group-reports/{groupId}` | Bildirimleri kapatır, grup kalır |
+| `DELETE /admin/v1/hatim-groups/{groupId}` | Yalnızca bildirilmiş grubu siler |
+
+### 11.9 Evrensel bağlantı
+`https://app.huzur.cloudkit.com.tr/.well-known/apple-app-site-association`, `application/json`, yönlendirmesiz; yalnızca `/hatim/` yolunu açar. Sayfa kodu tarayıcıda parça bölümünden okur, hiçbir yere göndermez. Android `assetlinks.json` kendi işinde eklenir.

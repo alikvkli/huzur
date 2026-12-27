@@ -7,6 +7,7 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
         case times(UUID)
         case religiousDays(UUID)
         case fasting(UUID)
+        case hatim(UUID)
     }
 
     @Published private(set) var notificationOpen: Destination?
@@ -56,6 +57,8 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
                 notificationOpen = .religiousDays(UUID())
             case "vakit.\(PlannedNotification.Kind.fasting.rawValue)":
                 notificationOpen = .fasting(UUID())
+            case "vakit.\(PlannedNotification.Kind.hatim.rawValue)":
+                notificationOpen = .hatim(UUID())
             default:
                 notificationOpen = .times(UUID())
             }

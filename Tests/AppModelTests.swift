@@ -7,7 +7,7 @@ import Testing
 struct AppModelTests {
     private final class BundleMarker {}
 
-    private static func fixtureRemoteConfig(trackingEnabled: Bool = true) throws -> EffectiveRemoteConfig {
+    private static func fixtureRemoteConfig(trackingEnabled: Bool = true, ramadanEnabled: Bool = true) throws -> EffectiveRemoteConfig {
         let bundle = Bundle(for: BundleMarker.self)
         var values: [BundleKind: RemoteValues.Value] = [:]
         for kind in BundleKind.allCases {
@@ -15,10 +15,11 @@ struct AppModelTests {
                 continue
             }
             var data = try Data(contentsOf: url)
-            if kind == .config, !trackingEnabled,
+            if kind == .config, !trackingEnabled || !ramadanEnabled,
                var obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                var flags = obj["flags"] as? [String: Bool] {
-                flags["tracking"] = false
+                flags["tracking"] = trackingEnabled
+                flags["ramadanMode"] = ramadanEnabled
                 obj["flags"] = flags
                 data = try JSONSerialization.data(withJSONObject: obj)
             }
@@ -141,6 +142,104 @@ struct AppModelTests {
         #expect(!model.plannedNotifications(now: beforeReminder).contains { $0.kind == .fasting })
     }
 
+    @Test func hatimRemindersFollowMarksAndFeatureFlags() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settingsStore = SettingsStore(defaults: defaults)
+        var initialSettings = settingsStore.load()
+        initialSettings.location = SavedLocation(
+            name: "İstanbul",
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            timeZoneIdentifier: "Europe/Istanbul"
+        )
+        settingsStore.save(initialSettings)
+
+        let store = HatimStore(defaults: defaults)
+        let model = AppModel(
+            store: settingsStore,
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: FastingStore(defaults: defaults),
+            hatimStore: store
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+        let now = try #require(ISO8601DateFormatter().date(from: "2027-02-19T12:00:00+03:00"))
+        let today = DayKey(date: now, timeZone: model.activeTimeZone)
+        let period = model.ramadanMode.calendar.currentOrNextPeriod(at: CivilDate(today))
+        let item = Hatim(startedOn: today, term: .ramadan(hijriYear: period.hijriYear))
+        model.updateHatim {
+            $0.start(item)
+            $0.reminderEnabled = true
+        }
+        #expect(model.plannedNotifications(now: now).contains { $0.id == "hatim-daily-2027-02-19" })
+        model.updateHatim { $0.update(id: item.id) { $0.markThrough(12) } }
+        #expect(!model.plannedNotifications(now: now).contains { $0.id == "hatim-daily-2027-02-19" })
+        #expect(model.plannedNotifications(now: now).contains { $0.kind == .hatim })
+        let saved = store.load()
+        await model.applyRemote(try Self.fixtureRemoteConfig(ramadanEnabled: false))
+        #expect(!model.plannedNotifications(now: now).contains { $0.kind == .hatim })
+        #expect(store.load() == saved)
+        #expect(model.hatim == saved)
+        model.updateHatim { $0.start(Hatim(startedOn: today, term: .open)) }
+        #expect(model.plannedNotifications(now: now).contains { $0.kind == .hatim })
+        model.updateHatim { $0.enabled = false }
+        #expect(!model.plannedNotifications(now: now).contains { $0.kind == .hatim })
+        model.deleteHatimData()
+        #expect(store.load().active.isEmpty)
+        #expect(store.load().reminderEnabled)
+    }
+
+    @Test func worshipSectionsFollowFlagsAndSettings() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let model = AppModel(
+            store: SettingsStore(defaults: defaults),
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: FastingStore(defaults: defaults),
+            hatimStore: HatimStore(defaults: defaults)
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+        #expect(model.worshipSections == [.prayer, .fasting, .hatim, .dhikr])
+
+        model.updateFasting { $0.enabled = false }
+        #expect(model.worshipSections == [.prayer, .hatim, .dhikr])
+
+        await model.applyRemote(try Self.fixtureRemoteConfig(trackingEnabled: false))
+        #expect(model.worshipSections == [.dhikr])
+
+        // Kayıtlı Zikirmatik seçimi İbadet olarak açılır (AC-9).
+        #expect(MainTab(rawValue: "dhikr") == .worship)
+    }
+
+    @Test func featuredHatimPrefersMukabeleOnlyInRamadan() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let model = AppModel(
+            store: SettingsStore(defaults: defaults),
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: FastingStore(defaults: defaults),
+            hatimStore: HatimStore(defaults: defaults)
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+        let day = DayKey(year: 2027, month: 2, day: 10)
+        let mukabele = Hatim(startedOn: day, term: .ramadan(hijriYear: 1448))
+        let personal = Hatim(startedOn: day, term: .open)
+        model.updateHatim { $0.start(mukabele) }
+        #expect(model.featuredHatim(isRamadan: false)?.id == mukabele.id)
+        model.updateHatim { $0.start(personal) }
+        #expect(model.featuredHatim(isRamadan: true)?.id == mukabele.id)
+        #expect(model.featuredHatim(isRamadan: false)?.id == personal.id)
+
+        await model.applyRemote(try Self.fixtureRemoteConfig(ramadanEnabled: false))
+        #expect(model.featuredHatim(isRamadan: true)?.id == personal.id)
+    }
+
     @Test func deletingTrackingDataPreservesFastingAndViceVersa() throws {
         let suiteName = "AppModelTests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
@@ -152,10 +251,13 @@ struct AppModelTests {
             store: SettingsStore(defaults: defaults),
             dhikrStore: DhikrStore(defaults: defaults),
             trackingStore: trackingStore,
-            fastingStore: fastingStore
+            fastingStore: fastingStore,
+            hatimStore: HatimStore(defaults: defaults)
         )
 
         let day = DayKey(year: 2027, month: 2, day: 10)
+        let item = Hatim(startedOn: day, term: .open)
+        model.updateHatim { $0.start(item) }
         model.updateTracking {
             $0.qada.set(.sabah, to: 7)
             $0.log.toggle(.ogle, on: day)
@@ -168,6 +270,7 @@ struct AppModelTests {
         #expect(model.fasting.ledger.remaining == 6)
 
         model.deleteTrackingData()
+        #expect(model.hatim.active == [item])
         #expect(model.tracking.qada.total == 0)
         #expect(!model.tracking.log.isPerformed(.ogle, on: day))
         #expect(model.fasting.ledger.remaining == 6)
@@ -177,6 +280,8 @@ struct AppModelTests {
 
         model.updateTracking { $0.qada.set(.ikindi, to: 3) }
         model.deleteFastingData()
+        #expect(model.hatim.active == [item])
+        #expect(HatimStore(defaults: defaults).load().active == [item])
         #expect(model.fasting.ledger.remaining == 0)
         #expect(model.fasting.log.marks.isEmpty)
         #expect(model.tracking.qada.count(.ikindi) == 3)

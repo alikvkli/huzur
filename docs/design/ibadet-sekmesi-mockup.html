@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İbadet sekmesi taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--foreground,#1c1c1e);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;border-radius:6px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:32px 16px;justify-items:center}
+figure{width:100%;max-width:346px}
+figcaption{font-size:13px;margin-top:10px;padding:0 8px;color:var(--muted-foreground,#6b6b70)}
+figcaption b{color:var(--foreground,#1c1c1e);font-weight:600;display:block}
+.phone{height:716px;border-radius:48px;background:#111;padding:8px}
+.screen{--top:#EEF2F0;--bottom:#D9E4E2;--ink:#1D2A2A;--ink2:rgba(29,42,42,.68);--sep:rgba(29,42,42,.16);--accent-ink:#1F6B5C;--on:#fff;--panel:#fbfdfc;
+ position:relative;height:100%;border-radius:40px;overflow:hidden;background:linear-gradient(var(--top),var(--bottom));color:var(--ink);font-size:17px;line-height:1.3}
+.night{--top:#0E1424;--bottom:#1C2540;--ink:#E9ECF4;--ink2:rgba(233,236,244,.7);--sep:rgba(233,236,244,.18);--accent-ink:#9FB4E8;--on:#1A1A1A;--panel:#2a3350}
+.settings{--top:#f2f2f7;--bottom:#f2f2f7;--ink:#1c1c1e;--ink2:#6b6b70;--sep:#dcdce0}
+.status{position:absolute;inset:0 0 auto;height:48px;display:flex;justify-content:space-between;align-items:center;padding:2px 28px 0;font-weight:600;font-size:15px;z-index:3}
+.status::after{content:"";width:22px;height:11px;border-radius:3px;border:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) 1px 50%/13px 6px no-repeat}
+.status::before{content:"";position:absolute;left:50%;top:9px;width:100px;height:29px;margin-left:-50px;border-radius:16px;background:#000}
+.scroll{position:absolute;inset:48px 0 0;overflow-y:auto;scrollbar-width:none;padding:6px 22px 36px}
+.scroll::-webkit-scrollbar{display:none}
+.back{display:flex;align-items:center;height:40px;color:var(--accent-ink);width:44px}
+.back svg,.chev{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.back svg{width:20px;height:20px}.chev{width:12px;height:12px;color:var(--ink2);flex:none}
+h1{font-size:32px;line-height:38px;font-weight:700;margin-bottom:16px}
+h2{font-size:20px;font-weight:600;margin-top:30px}
+.s{font-size:13px;color:var(--ink2)}
+.num{display:flex;align-items:baseline;justify-content:space-between}
+.num strong{font-size:52px;line-height:1.1;font-weight:300;font-variant-numeric:tabular-nums}
+.a{color:var(--accent-ink);min-height:44px;font-weight:500}
+.main{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--accent-ink);color:var(--on);font-weight:600;text-align:center;margin:14px 0 8px}
+.main:disabled{opacity:.35}
+.undo{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--ink2)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:.5px solid var(--sep);width:100%;font-variant-numeric:tabular-nums}
+.line.last{border-bottom:.5px solid var(--sep)}
+.line.past{color:var(--ink2)} .line.cur{font-weight:600}
+.today{padding:12px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.two button{min-height:46px;border-radius:23px;border:1.5px solid var(--accent-ink);color:var(--accent-ink);text-align:center;font-weight:600}
+.two button[aria-pressed=true]{background:var(--accent-ink);color:var(--on)}
+.two button:disabled{border-color:var(--sep);color:var(--ink2);font-weight:400}
+.day{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;min-height:54px;border-top:.5px solid var(--sep);font-variant-numeric:tabular-nums}
+.day>span:first-child{color:var(--ink2)}
+.day small{display:block;font-size:13px;color:var(--ink2)}
+.mark{min-height:44px;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mark.none{color:var(--accent-ink)}
+.mini{font-size:13px;color:var(--accent-ink);font-weight:500;min-height:28px;display:block}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;z-index:9;padding:26px}
+.dlg{background:var(--panel);border-radius:28px;padding:22px 18px 16px;width:100%}
+.dlg h3{font-size:18px;font-weight:600}.dlg p{font-size:15px;color:var(--ink2);margin:5px 0 16px}
+.dlg button{display:block;width:100%;min-height:48px;border-radius:24px;text-align:center;font-weight:600;color:var(--accent-ink);margin-top:8px;background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+.dlg button.p{background:var(--accent-ink);color:var(--on)}
+.dlg button.q{background:none;font-weight:400}
+.clock{font-size:64px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.group{background:#fff;border-radius:24px;padding:0 16px;margin-bottom:8px}
+.group .line:first-child{border-top:0}.group .line{padding:9px 0}
+.foot{padding:0 16px 22px}
+.sw{width:50px;height:30px;border-radius:15px;background:#d1d1d6;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff}
+.sw[aria-checked=true]{background:#12602F}.sw[aria-checked=true]::after{left:22px}
+.notif{background:#fff;border-radius:22px;padding:13px 16px;margin-top:6px;font-size:15px}
+.notif b{display:block}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:22px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-bottom:20px}
+.seg button{min-height:40px;border-radius:20px;text-align:center;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--panel);font-weight:600}
+.goal{font-size:28px;line-height:34px;font-weight:600;margin-top:2px}
+.count{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.c{height:47px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:16px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.c svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.c[aria-pressed=true]{background:var(--accent-ink);color:var(--on);font-weight:600}
+.c.now{box-shadow:inset 0 0 0 2px var(--accent-ink);font-weight:600}
+.opt{min-height:60px}.opt small{display:block;font-size:13px;color:var(--ink2);font-weight:400}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink2);flex:none}
+.opt[aria-checked=true] .radio{border:7px solid var(--accent-ink)}
+.opt:disabled{opacity:.45}
+.field{min-height:48px;display:flex;align-items:center;border-top:.5px solid var(--sep);border-bottom:.5px solid var(--sep);color:var(--ink2);margin:18px 0 4px}
+.c:focus-visible{outline-offset:2px;border-radius:15px}
+
+.scroll{padding-bottom:104px}
+.bar{position:absolute;left:14px;right:14px;bottom:14px;height:62px;border-radius:31px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 0 0 .5px var(--sep),0 6px 20px rgba(0,0,0,.10);display:grid;grid-template-columns:repeat(4,1fr);padding:4px;z-index:5}
+.bar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;border-radius:27px}
+.bar span.on{background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600}
+.bar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sec{border-top:.5px solid var(--sep);padding:2px 0 12px}
+.hd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;gap:10px}
+.hd b{font-size:20px;font-weight:600}
+.hd span{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.five{display:grid;grid-template-columns:repeat(5,1fr);margin:4px -8px 0}
+.five button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;min-height:60px;padding-top:2px}
+.o{width:34px;height:34px;border-radius:50%;border:1.6px solid var(--ink2);display:flex;align-items:center;justify-content:center}
+.o svg{width:17px;height:17px;fill:none;stroke:var(--on);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;display:none}
+[aria-pressed=true] .o{background:var(--accent-ink);border-color:var(--accent-ink)}[aria-pressed=true] .o svg{display:block}
+.five button:disabled{color:var(--ink2)}.five button:disabled .o{border-color:var(--sep)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px}
+.row p small{display:block;font-size:13px;color:var(--ink2)}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;font-weight:600;font-size:15px;color:var(--accent-ink);background:color-mix(in srgb,var(--accent-ink) 13%,transparent);flex:none}
+.track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent-ink);border-radius:2px}
+.dt{color:var(--ink2);font-size:15px;margin:-12px 0 12px}
+.v{display:grid;grid-template-columns:1fr auto 34px;align-items:center;gap:14px;min-height:46px;border-top:.5px solid var(--sep);font-variant-numeric:tabular-nums}
+.v .o{width:24px;height:24px;justify-self:end}.v.p{color:var(--ink2)}.v.c1{font-weight:600}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border-radius:20px;background:color-mix(in srgb,var(--panel) 60%,transparent);font-size:15px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+const chev='<svg class="chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3"/></svg>',tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5 9-11"/></svg>';
+const icons=[['Vakitler','<circle cx="12" cy="12" r="9"/><path d="M12 7v5H8.5"/>'],['İbadet','<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/>'],['Keşfet','<rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M6.5 6h11M8.5 3h7"/>'],['Ayarlar','<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>']];
+function phone(cls,time,on,html,title,cap){const f=document.createElement('figure');
+f.innerHTML=`<div class="phone"><div class="screen ${cls}"><div class="status"><span>${time}</span></div><div class="scroll">${html}</div><div class="bar">${icons.map((i,k)=>`<span class="${k==on?'on':''}"><svg viewBox="0 0 24 24">${i[1]}</svg>${i[0]}</span>`).join('')}</div></div></div><figcaption><b>${title}</b>${cap}</figcaption>`;stage.append(f)}
+const five=(done,open)=>`<div class="five">${['Sabah','Öğle','İkindi','Akşam','Yatsı'].map((n,i)=>`<button ${i<open?'data-t':'disabled'} aria-pressed="${i<done}"><span class="o">${tick}</span>${n}</button>`).join('')}</div>`;
+const sec=(t,r,b)=>`<section class="sec"><button class="hd"><b>${t}</b><span>${r}${chev}</span></button>${b}</section>`;
+const zikir=(n,c,b='Devam et')=>sec('Zikirmatik','',`<div class="row"><p>${n}<small>${c}</small></p><button class="pill">${b}</button></div>`);
+phone('','14.20',1,`<h1>İbadet</h1><p class="dt">26 Aralık Cumartesi</p>`
++sec('Namaz','12 kaza',five(1,2))
++sec('Oruç','',`<div class="row"><p>18 gün kaza</p><button class="pill" data-f>1 gün tuttum</button></div>`)
++sec('Hatim','11 / 30',`<div class="row"><p>Bugün 12. cüz</p><button class="pill" data-h>Okudum</button></div><div class="track"><i style="width:36.6%"></i></div>`)
++zikir('Sübhanallah','21 / 33'),'İbadet sekmesi','Dört takip tek ekranda. Günlük işaretler burada yapılır, başlığa dokununca ayrıntı açılır.');
+phone('night','20.45',1,`<h1>İbadet</h1><p class="dt">19 Şubat Cuma, Ramazan’ın 12. günü</p>`
++sec('Namaz','',five(4,5))
++sec('Oruç','18 gün kaza',`<p>Bugün oruç tuttunuz mu?</p><div class="two" data-g><button aria-pressed="true">Tuttum</button><button aria-pressed="false">Tutmadım</button></div>`)
++sec('Mukabele','11 / 30',`<div class="row"><p>Bugün 12. cüz</p><button class="pill" data-h>Okudum</button></div><div class="track"><i style="width:36.6%"></i></div>`)
++zikir('Sübhanallah','21 / 33'),'Ramazan akşamı','Oruç bölümü günün sorusuna, hatim bölümü mukabeleye döner. Sıra değişmez.');
+phone('','14.20',1,`<h1>İbadet</h1><p class="dt">26 Aralık Cumartesi</p>`
++sec('Namaz','',five(0,2))
++sec('Oruç','',`<div class="row"><p>Kaza orucunuzu ekleyin</p><button class="pill">Ekle</button></div>`)
++sec('Hatim','',`<div class="row"><p>Kendi hızınızda bir hatim okuyun</p><button class="pill">Başlat</button></div>`)
++zikir('Sübhanallah','0 / 33','Başla'),'İlk açılış','Boş bölüm tek cümle ve tek düğmedir. Ayarlardan kapatılan takip burada görünmez.');
+phone('','14.20',0,`<div class="row" style="margin-bottom:26px"><span class="chip">İstanbul</span><span class="chip">Kıble</span></div><p class="s">Sıradaki vakit</p><p style="font-size:28px;font-weight:700">İkindi</p><p class="clock">15:28</p><p style="color:var(--ink2);margin-bottom:24px">1 sa 8 dk sonra</p>`
++[['Sabah','06:48','p',1],['Güneş','08:20','p'],['Öğle','13:09','c1',0],['İkindi','15:28',''],['Akşam','17:48',''],['Yatsı','19:15','']].map((r,i)=>`<div class="v ${r[2]}"><span>${i?r[0]:'İmsak'}</span><span>${r[1]}</span>${i==1?'<i></i>':i==0||i==2?`<button data-t aria-label="${r[0]} kılındı" aria-pressed="${!!r[3]}"><span class="o">${tick}</span></button>`:'<span class="o" style="border-color:var(--sep)"></span>'}</div>`).join(''),'Vakitler','İşaret daireleri kalır. Alttaki “Namaz takibi” ve “Oruç takibi” bağlantıları kalkar.');
+stage.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+if('t' in b.dataset)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');
+else if(b.parentNode.dataset.g!==undefined)[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x==b));
+else if('f' in b.dataset){const on=b.textContent!='Geri al';b.textContent=on?'Geri al':'1 gün tuttum';b.previousSibling.innerHTML=on?'17 gün kaza':'18 gün kaza'}
+else if('h' in b.dataset){const on=b.textContent!='Geri al',s=b.closest('.sec');b.textContent=on?'Geri al':'Okudum';b.previousSibling.textContent=on?'Bugünün cüzü okundu':'Bugün 12. cüz';s.querySelector('.hd span').firstChild.data=on?'12 / 30':'11 / 30';s.querySelector('i').style.width=on?'40%':'36.6%'}}
+</script>
+</body>
+</html>

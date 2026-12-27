@@ -85,6 +85,8 @@ public enum BackgroundRefresh {
             religiousDaysCopy: remote.religiousDaysCopy,
             personalReminders: remote.personalReminders(
                 fasting: FastingStore().load(),
+                hatim: HatimStore().load(),
+                groups: HatimGroupStore().load().entries.map(\.visible),
                 settings: settings,
                 now: now,
                 timeZone: timeZone
