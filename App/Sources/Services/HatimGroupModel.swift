@@ -100,7 +100,8 @@ final class HatimGroupModel {
             for await version in service.changes(credential) {
                 live.insert(id)
                 delay = 2
-                if version > entry(id)?.group.version ?? 0 { await refresh(id) }
+                // Bağlantı döndüyse grup değişmese de "bağlantı yok" uyarısı kalkar, bekleyen işaretler gider.
+                if version > entry(id)?.group.version ?? 0 || offline.contains(id) { await refresh(id) }
             }
             let wasLive = live.remove(id) != nil
             if Task.isCancelled { return }

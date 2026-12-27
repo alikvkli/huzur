@@ -14,6 +14,7 @@ struct HatimGroupWatchTests {
             var fetches = 0
             var live: AsyncStream<Int>.Continuation?
             var isClosed = false
+            var isOffline = false
         }
         let state: Mutex<State>
 
@@ -26,7 +27,8 @@ struct HatimGroupWatchTests {
             }
         }
         func fetch(_ credential: HatimGroupCredential, version: Int?) async throws(HatimGroupError) -> HatimGroup? {
-            let group = state.withLock { $0.fetches += 1; return $0.group }
+            let (group, isOffline) = state.withLock { $0.fetches += 1; return ($0.group, $0.isOffline) }
+            if isOffline { throw .offline }
             guard let group else { throw .gone }
             return group.version == version ? nil : group
         }
@@ -72,6 +74,25 @@ struct HatimGroupWatchTests {
         service.state.withLock { $0.live }?.finish()
         try await until { model.group("g") == nil }
         #expect(model.goneName == "Aile")
+        screen.cancel()
+        await screen.value
+    }
+
+    @Test("Bağlantı geri gelince sürüm aynı olsa da çevrimdışı uyarısı hemen kalkar")
+    func reconnecting() async throws {
+        let service = Service(Self.group(version: 1))
+        service.state.withLock { $0.isOffline = true }
+        let defaults = try #require(UserDefaults(suiteName: "HatimGroupWatchTests-\(UUID().uuidString)"))
+        let store = HatimGroupStore(defaults: defaults)
+        store.save(HatimGroupState(entries: [HatimGroupEntry(group: Self.group(version: 1), fetchedAt: .now)], hasConsent: true))
+        let model = HatimGroupModel(service: service, store: store,
+                                    credentialStore: HatimGroupMemoryCredentials([HatimGroupCredential(id: "g", memberKey: "k")]))
+        let screen = Task { await model.watch("g") }
+        try await until { model.offline.contains("g") && service.state.withLock { $0.live != nil } }
+
+        service.state.withLock { $0.isOffline = false; _ = $0.live?.yield(1) }
+        try await until { !model.offline.contains("g") }
+        #expect(service.state.withLock { $0.fetches } == 2)
         screen.cancel()
         await screen.value
     }
