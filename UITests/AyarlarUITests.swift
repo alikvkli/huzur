@@ -84,7 +84,7 @@ final class AyarlarUITests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
 
-        let row = element("settings.sessionReplayRow", in: app)
+        let row = element("settings.usageStatisticsRow", in: app)
         if !row.waitForExistence(timeout: 2) || !row.isHittable { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         XCTAssertTrue(row.label.contains("Açık"), row.label)
@@ -92,13 +92,14 @@ final class AyarlarUITests: XCTestCase {
 
         let toggle = app.switches["settings.sessionReplay"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(element("settings.sessionReplay.privacy", in: app).exists)
         toggle.switches.firstMatch.tap()
         let disabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "0"), object: toggle)
         wait(for: [disabled], timeout: 5)
 
         app.navigationBars.buttons["Ayarlar"].tap()
         let updated = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == YES AND label CONTAINS %@", "Kapalı"),
+            predicate: NSPredicate(format: "exists == YES AND label CONTAINS %@", "Kısmen açık"),
             object: row
         )
         wait(for: [updated], timeout: 5)

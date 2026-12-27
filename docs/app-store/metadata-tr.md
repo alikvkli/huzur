@@ -65,7 +65,7 @@ GİZLİLİĞE SAYGI
 • Hatim grubu isteğe bağlıdır; yalnızca katılırsanız yazdığınız ad ve aldığınız cüzler, açık rızanızla sunucumuzda tutulur ve üyelere gösterilir
 • Konumunuz yalnızca vakit ve kıble hesabı için, telefonunuzda kullanılır
 • Reklam yok
-• Sorunları bulmak için ekran kaydı varsayılan olarak açıktır; Ayarlar'dan kapatabilirsiniz. Şehriniz ve yazdığınız metinler örtülür; namaz, kaza ve zikir ekranları görüntüde yer alır. İbadet, oruç ve hatim ekranlarında kayıt durur
+• Sorunları bulmak için uygulama içi ekran görüntüleri ve dokunuşlar gönderilir; bu ayar varsayılan olarak açıktır, Ayarlar'dan kapatabilirsiniz. Şehriniz ve yazdığınız metinler örtülür; namaz, kaza ve zikir ekranları görüntüde yer alır. İbadet, oruç ve hatim ekranlarında veri toplanmaz
 • Anonim kullanım istatistiği varsayılan olarak açıktır; konumunuzu ya da sizi tanıtan bir bilgiyi içermez, Ayarlar'dan kapatabilirsiniz
 
 Gizlilik politikası: https://app.huzur.cloudkit.com.tr/gizlilik/
