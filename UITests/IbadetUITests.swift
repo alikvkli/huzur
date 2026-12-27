@@ -15,6 +15,11 @@ final class IbadetUITests: XCTestCase {
         // Hızlı ikinci dokunuş yeni işareti silmez.
         noon.doubleTap()
         XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
+        // Büyük düğme aynı işareti geri alır ve koyar.
+        app.buttons["worship.prayer.undo"].tap()
+        XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılınmadı", timeout: 5))
+        app.buttons["worship.prayer.perform"].doubleTap()
+        XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
         app.tabBars.buttons["Vakitler"].tap()
         let homeNoon = app.buttons["home.prayerRow.ogle.check"]
         XCTAssertTrue(homeNoon.waitForExistence(timeout: 5))
@@ -44,12 +49,27 @@ final class IbadetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["dhikr.count"].waitForExistence(timeout: 5))
     }
 
+    /// Gece yarısından sonra dünün yatsısı işaretlenir; bugünün namazları henüz girmemiştir.
+    func testAfterMidnightMarksYesterdaysIsha() throws {
+        let app = try launch("2027-01-16T00:30:00+03:00")
+        defer { app.terminate() }
+        openTab(app)
+        XCTAssertFalse(app.buttons["worship.prayer.sabah"].isEnabled)
+        XCTAssertEqual(app.buttons["worship.prayer.yatsi"].label, "Yatsı, vakti girmedi")
+        app.buttons["worship.prayer.perform"].tap()
+        XCTAssertTrue(app.buttons["worship.prayer.undo"].waitForExistence(timeout: 5))
+        app.buttons["worship.prayer.undo"].tap()
+        XCTAssertTrue(app.buttons["worship.prayer.perform"].waitForExistence(timeout: 5))
+    }
+
     /// AC-3, AC-4.
     func testRamadanDayQuestionAndMukabele() throws {
         let app = try launch("2027-02-19T14:00:00+03:00")
         defer { app.terminate() }
         openTab(app)
         XCTAssertFalse(app.buttons["fasting.today.fasted"].isEnabled)
+        // Ramazan'da oruç sorusu namazın üstündedir.
+        XCTAssertLessThan(app.buttons["worship.fasting"].frame.minY, app.buttons["worship.prayer"].frame.minY)
         app.buttons["fasting.today.missed"].tap()
         let alert = app.alerts["Kaza borcuna eklensin mi?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))

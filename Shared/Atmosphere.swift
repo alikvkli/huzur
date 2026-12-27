@@ -7,6 +7,8 @@ public struct Atmosphere: Sendable, Equatable {
     public let bottom: Color
     public let ink: Color
     public let accent: Color
+    /// İbadet bölümlerinin zemini.
+    public let panel: Color
     /// Silme ve çıkarma eylemlerinin metni.
     public let destructive: Color
     private let onAccentColor: Color
@@ -18,6 +20,7 @@ public struct Atmosphere: Sendable, Equatable {
         self.accent = Color(hex: palette.accent)
         self.onAccentColor = Color(hex: palette.onAccent)
         self.destructive = Color(hex: palette.destructive)
+        self.panel = Color(hex: palette.panel.hex).opacity(palette.panel.opacity)
     }
 
     public init(
@@ -33,6 +36,7 @@ public struct Atmosphere: Sendable, Equatable {
         self.accent = accent
         self.onAccentColor = onAccent
         self.destructive = .red
+        self.panel = ink.opacity(0.06)
     }
 
     public var inkSecondary: Color {

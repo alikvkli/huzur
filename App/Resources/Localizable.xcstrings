@@ -655,10 +655,24 @@
 
     },
     "%@, kılındı" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, prayed"
+          }
+        }
+      }
     },
     "%@, kılınmadı" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, not marked"
+          }
+        }
+      }
     },
     "%@, plaka %lld" : {
       "localizations" : {
@@ -1699,7 +1713,14 @@
 
     },
     "Kıldım" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I prayed"
+          }
+        }
+      }
     },
     "Kısa süreli izin" : {
 
@@ -2125,7 +2146,14 @@
 
     },
     "Tamam" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "Tarih" : {
 
@@ -4055,16 +4083,6 @@
         }
       }
     },
-    "Hatim grupları" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khatm groups"
-          }
-        }
-      }
-    },
     "Kodla katıl" : {
       "localizations" : {
         "en" : {
@@ -4081,16 +4099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a khatm group"
-          }
-        }
-      }
-    },
-    "30 cüzü aileniz ya da arkadaşlarınızla paylaşın." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share the 30 juz with your family or friends."
           }
         }
       }
@@ -4305,12 +4313,142 @@
         }
       }
     },
+    "%@ namazı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ prayer"
+          }
+        }
+      }
+    },
+    "Vakit girişi %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Began at %@"
+          }
+        }
+      }
+    },
+    "Kılındı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prayed"
+          }
+        }
+      }
+    },
+    "%@ namazını kıldım" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I prayed %@"
+          }
+        }
+      }
+    },
+    "%@ işaretini geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo %@ mark"
+          }
+        }
+      }
+    },
+    "Grup ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add group"
+          }
+        }
+      }
+    },
+    "Grupla oku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read together"
+          }
+        }
+      }
+    },
+    "Kendi hızınızda ya da birlikte bir hatim okuyun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read a khatm at your own pace or together."
+          }
+        }
+      }
+    },
+    "Sıradaki" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
     "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can be in up to 10 groups. Leave one to add another."
+          }
+        }
+      }
+    },
+    "%@, vakti girmedi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, not started yet"
+          }
+        }
+      }
+    },
+    "Şu anki vakit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current prayer time"
+          }
+        }
+      }
+    },
+    "Vakit %@–%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time %1$@–%2$@"
+          }
+        }
+      }
+    },
+    "Dün, vakit girişi %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday, began at %@"
           }
         }
       }

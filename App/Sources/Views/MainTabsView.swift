@@ -81,7 +81,7 @@ struct MainTabsView: View {
             .accessibilityIdentifier("tab.times")
 
             if visibleTabs.contains(.worship) {
-                Tab(PanelText.string("İbadet"), systemImage: "checkmark.circle", value: .worship) {
+                Tab(PanelText.string("İbadet"), image: "dua", value: .worship) {
                     WorshipView(model: model, path: $worshipPath)
                 }
                 .accessibilityIdentifier("tab.worship")
