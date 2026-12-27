@@ -2523,6 +2523,26 @@
     "Kendi hızınızda ya da birlikte bir hatim okuyun.": {
       "tr": "Kendi hızınızda ya da birlikte bir hatim okuyun.",
       "group": "İbadet"
+    },
+    "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.": {
+      "tr": "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.",
+      "group": "Hatim"
+    },
+    "%@, vakti girmedi": {
+      "tr": "%@, vakti girmedi",
+      "group": "İbadet"
+    },
+    "Şu anki vakit": {
+      "tr": "Şu anki vakit",
+      "group": "İbadet"
+    },
+    "Vakit %@–%@": {
+      "tr": "Vakit %@–%@",
+      "group": "İbadet"
+    },
+    "Dün, vakit girişi %@": {
+      "tr": "Dün, vakit girişi %@",
+      "group": "İbadet"
     }
   }
 }

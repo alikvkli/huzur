@@ -147,6 +147,14 @@ private struct WorshipRootView: View {
             NavigationStack { HatimStartView(model: model) { _ in } }
                 .replaySuspended()
         }
+        .task(id: lastJuz) {
+            // Günün hedefi sürüyorsa sıradaki cüze dönülür. VoiceOver kullanıcısı yetişsin diye orada süre işletilmez.
+            guard let lastJuz, !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled, let item = model.hatim.active.first(where: { $0.id == lastJuz.hatim }), !item.isComplete else { return }
+            let today = DayKey(date: AppClock.now, timeZone: model.activeTimeZone)
+            if !HatimPlan.status(for: item, today: today, calendar: model.ramadanMode.calendar).isGoalMet { self.lastJuz = nil }
+        }
         .onDisappear {
             lastFast = nil
             lastJuz = nil
@@ -236,26 +244,58 @@ private struct WorshipRootView: View {
             atmosphere: atmosphere
         ) {
             VStack(alignment: .leading, spacing: 10) {
-                WorshipPrayerArc(marks: marks, current: current, atmosphere: atmosphere) { model.toggleTrackedPrayer($0, on: today) }
+                WorshipPrayerArc(marks: marks, current: current, isCurrentOpen: model.currentPrayer?.prayer != .gunes, atmosphere: atmosphere) { model.toggleTrackedPrayer($0, on: today) }
                     // Dairelerin dış kenarı metin hizasına otursun.
                     .padding(.horizontal, isLarge ? 0 : -10)
-                // Büyük yazıda beş satırın her biri zaten geniş bir düğmedir.
-                if !isLarge, let schedule {
-                    currentPrayer(marks[current ?? 0], today: today, entersAt: schedule.day(now)[marks[current ?? 0].prayer.timeKey])
+                // Büyük yazıda beş satırın her biri zaten geniş bir düğmedir; dünün yatsısı satırlarda yoktur.
+                if let schedule, let focus = focusedPrayer(marks, today: today, now: now, schedule: schedule), !isLarge || focus.day != today {
+                    currentPrayer(focus)
                 }
             }
         }
     }
 
-    private func currentPrayer(_ mark: WorshipPrayerArc.Mark, today: DayKey, entersAt: Date) -> some View {
+    private struct FocusedPrayer {
+        let prayer: ObligatoryPrayer
+        let day: DayKey
+        let isMarked: Bool
+        let canMark: Bool
+        let caption: String
+    }
+
+    /// Büyük düğmenin işaretlediği namaz. Gece yarısından imsaka kadar yatsı vakti sürer; dünün yatsısı gösterilir (IB-FR-010).
+    private func focusedPrayer(_ marks: [WorshipPrayerArc.Mark], today: DayKey, now: Date, schedule: PrayerSchedule) -> FocusedPrayer? {
+        func clock(_ date: Date) -> String { PrayerTimeFormat.clockString(for: date, timeZone: model.activeTimeZone) }
+        if let mark = marks.last(where: \.canMark) {
+            let times = schedule.day(now)
+            let start = clock(times[mark.prayer.timeKey])
+            let caption: String
+            if mark.prayer == .sabah, now >= times[.gunes] {
+                let end = clock(times[.gunes])
+                caption = PanelText.string("Vakit \(start)–\(end)", arguments: [.text(start), .text(end)])
+            } else {
+                caption = PanelText.string("Vakit girişi \(start)", arguments: [.text(start)])
+            }
+            return FocusedPrayer(prayer: mark.prayer, day: today, isMarked: mark.isMarked, canMark: true, caption: caption)
+        }
+        let yesterday = today.adding(days: -1)
+        let start = schedule.day(CivilDate(yesterday).noon(in: model.activeTimeZone))[.yatsi]
+        let time = clock(start)
+        return FocusedPrayer(
+            prayer: .yatsi, day: yesterday, isMarked: model.tracking.log.isPerformed(.yatsi, on: yesterday), canMark: start <= now,
+            caption: PanelText.string("Dün, vakit girişi \(time)", arguments: [.text(time)])
+        )
+    }
+
+    private func currentPrayer(_ mark: FocusedPrayer) -> some View {
         let name = mark.prayer.trackingName
-        let clock = PrayerTimeFormat.clockString(for: entersAt, timeZone: model.activeTimeZone)
-        return HStack(spacing: 12) {
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             VStack(alignment: .leading, spacing: 0) {
                 Text(PanelText.string("\(name) namazı", arguments: [.text(name)]))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(atmosphere.ink)
-                Text(mark.isMarked ? PanelText.string("Kılındı") : PanelText.string("Vakit girişi \(clock)", arguments: [.text(clock)]))
+                Text(mark.isMarked ? PanelText.string("Kılındı") : mark.caption)
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(atmosphere.inkSecondary)
             }
@@ -272,7 +312,7 @@ private struct WorshipRootView: View {
                     atmosphere: atmosphere,
                     style: mark.isMarked ? .plain : .solid
                 ) {
-                    guarded { model.toggleTrackedPrayer(mark.prayer, on: today) }
+                    guarded { model.toggleTrackedPrayer(mark.prayer, on: mark.day) }
                 }
             }
         }
@@ -296,7 +336,7 @@ private struct WorshipRootView: View {
                     FastingTodayView(model: model, today: today, now: now, atmosphere: atmosphere)
                 }
             } else if let completion = lastFast {
-                fastingRow(debt, isTile: isTile, count: ledger.remaining, button: PanelText.string("Geri al"), buttonLabel: PanelText.string("Kaza orucunu geri al"), identifier: "worship.fasting.undo") {
+                fastingRow(debt, isTile: isTile, count: ledger.remaining, button: PanelText.string("Geri al"), buttonLabel: PanelText.string("Kaza orucunu geri al"), identifier: "worship.fasting.undo", style: .plain) {
                     guarded {
                         FastingActions(model: model).undo([completion])
                         lastFast = nil
@@ -327,14 +367,14 @@ private struct WorshipRootView: View {
     @ViewBuilder
     private func fastingRow(
         _ title: String, isTile: Bool, count: Int? = nil, button: String, buttonLabel: String, identifier: String,
-        perform: @escaping () -> Void
+        style: WorshipPill.Style = .soft, perform: @escaping () -> Void
     ) -> some View {
         if isTile {
             WorshipTile(text: title, number: count.map(String.init), atmosphere: atmosphere) {
-                WorshipPillButton(title: button, label: buttonLabel, identifier: identifier, atmosphere: atmosphere, fills: true, action: perform)
+                WorshipPillButton(title: button, label: buttonLabel, identifier: identifier, atmosphere: atmosphere, style: style, fills: true, action: perform)
             }
         } else {
-            WorshipRow(title: title, button: button, buttonLabel: buttonLabel, identifier: identifier, atmosphere: atmosphere, perform: perform)
+            WorshipRow(title: title, button: button, buttonLabel: buttonLabel, identifier: identifier, atmosphere: atmosphere, style: style, perform: perform)
         }
     }
 
@@ -431,7 +471,8 @@ private struct WorshipRootView: View {
                 button: PanelText.string("Geri al"),
                 buttonLabel: PanelText.string("\(juz). cüzü geri al", arguments: [.integer(juz)]),
                 identifier: "worship.hatim.undo",
-                atmosphere: atmosphere
+                atmosphere: atmosphere,
+                style: .plain
             ) {
                 guarded {
                     model.updateHatim { $0.update(id: item.id) { $0.unmark([juz]) } }

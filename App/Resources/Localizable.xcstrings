@@ -655,10 +655,24 @@
 
     },
     "%@, kılındı" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, prayed"
+          }
+        }
+      }
     },
     "%@, kılınmadı" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, not marked"
+          }
+        }
+      }
     },
     "%@, plaka %lld" : {
       "localizations" : {
@@ -1699,7 +1713,14 @@
 
     },
     "Kıldım" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I prayed"
+          }
+        }
+      }
     },
     "Kısa süreli izin" : {
 
@@ -2125,7 +2146,14 @@
 
     },
     "Tamam" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "Tarih" : {
 
@@ -4371,6 +4399,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
+          }
+        }
+      }
+    },
+    "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can be in up to 10 groups. Leave one to add another."
+          }
+        }
+      }
+    },
+    "%@, vakti girmedi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, not started yet"
+          }
+        }
+      }
+    },
+    "Şu anki vakit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current prayer time"
+          }
+        }
+      }
+    },
+    "Vakit %@–%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time %1$@–%2$@"
+          }
+        }
+      }
+    },
+    "Dün, vakit girişi %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday, began at %@"
           }
         }
       }

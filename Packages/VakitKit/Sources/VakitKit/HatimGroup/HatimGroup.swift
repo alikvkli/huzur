@@ -112,6 +112,8 @@ public enum HatimGroupError: Error, Equatable, Sendable {
     case staleRound(HatimGroup)
     case nicknameTaken
     case groupFull
+    /// Bu cihaz en fazla grup sayısına ulaştı; istek gönderilmez.
+    case tooManyGroups
     case founderMustTransfer
     case roundActive
     /// `name` ya da `nickname` kabul edilmedi.

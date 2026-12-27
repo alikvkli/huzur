@@ -3,12 +3,12 @@ import SwiftUI
 
 extension View {
     /// Bölüm zemini; atmosferin üstünde hafif bir katmandır.
-    func worshipPanel(_ scheme: ColorScheme) -> some View {
+    func worshipPanel(_ atmosphere: Atmosphere) -> some View {
         padding(.horizontal, 18)
             .padding(.top, 2)
             .padding(.bottom, 14)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.white.opacity(scheme == .dark ? 0.08 : 0.52), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .background(atmosphere.panel, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 }
 
@@ -23,7 +23,6 @@ struct WorshipSection<Accessory: View, Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
@@ -62,7 +61,7 @@ struct WorshipSection<Accessory: View, Content: View>: View {
             }
             content
         }
-        .worshipPanel(scheme)
+        .worshipPanel(atmosphere)
     }
 }
 
@@ -160,11 +159,12 @@ extension WorshipRow where Action == WorshipPillButton {
         buttonLabel: String? = nil,
         identifier: String,
         atmosphere: Atmosphere,
+        style: WorshipPill.Style = .soft,
         perform: @escaping () -> Void
     ) {
         self.init(title: title, caption: caption, atmosphere: atmosphere) {
             WorshipPillButton(
-                title: button, label: buttonLabel ?? button, identifier: identifier, atmosphere: atmosphere, action: perform
+                title: button, label: buttonLabel ?? button, identifier: identifier, atmosphere: atmosphere, style: style, action: perform
             )
         }
     }
@@ -202,8 +202,10 @@ struct WorshipPill: View {
             .font(style == .solid ? .headline : .subheadline.weight(.semibold))
             .lineLimit(fills ? 1 : nil)
             .minimumScaleFactor(0.8)
-            .foregroundStyle(style == .solid ? atmosphere.onAccent : atmosphere.accent)
-            .padding(.horizontal, style == .solid ? 24 : style == .plain ? 6 : 18)
+            .foregroundStyle(style == .solid ? atmosphere.onAccent : style == .plain ? atmosphere.accent : atmosphere.ink)
+            .padding(.leading, style == .solid ? 24 : style == .plain ? 12 : 18)
+            // Dolgusuz metin sağ kenara oturur.
+            .padding(.trailing, style == .solid ? 24 : style == .plain ? (fills ? 12 : 0) : 18)
             .padding(.vertical, 6)
             .frame(maxWidth: fills ? .infinity : nil, minHeight: style == .solid ? 48 : 44)
             .background(background, in: Capsule())
@@ -213,7 +215,7 @@ struct WorshipPill: View {
     private var background: Color {
         switch style {
         case .solid: atmosphere.accent
-        case .soft: atmosphere.accent.opacity(0.13)
+        case .soft: atmosphere.accent.opacity(AtmospherePalette.softFillOpacity)
         case .plain: .clear
         }
     }
@@ -231,6 +233,8 @@ struct WorshipPrayerArc: View {
     let marks: [Mark]
     /// İçinde bulunulan vaktin sırası; henüz vakit girmediyse `nil`.
     let current: Int?
+    /// Güneş doğduktan sonra sabah vakti çıkmıştır; işaretlenebilir ama vurgulanmaz.
+    var isCurrentOpen = true
     let atmosphere: Atmosphere
     let toggle: (ObligatoryPrayer) -> Void
 
@@ -264,7 +268,7 @@ struct WorshipPrayerArc: View {
     private var buttons: some View {
         ForEach(Array(marks.enumerated()), id: \.element.id) { index, mark in
             WorshipPrayerMark(prayer: mark.prayer, isMarked: mark.isMarked, canMark: mark.canMark,
-                              isCurrent: index == current, atmosphere: atmosphere) { toggle(mark.prayer) }
+                              isCurrent: index == current && isCurrentOpen, atmosphere: atmosphere) { toggle(mark.prayer) }
                 .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : Self.drop(at: Double(index), count: marks.count))
         }
     }
@@ -343,9 +347,12 @@ struct WorshipPrayerMark: View {
         }
         .buttonStyle(WorshipMarkStyle())
         .disabled(!canMark)
-        .accessibilityLabel(isMarked
+        .accessibilityLabel(!canMark
+            ? PanelText.string("\(name), vakti girmedi", arguments: [.text(name)])
+            : isMarked
             ? PanelText.string("\(name), kılındı", arguments: [.text(name)])
             : PanelText.string("\(name), kılınmadı", arguments: [.text(name)]))
+        .accessibilityValue(isCurrent ? PanelText.string("Şu anki vakit") : "")
         .accessibilityIdentifier("worship.prayer.\(prayer.rawValue)")
     }
 

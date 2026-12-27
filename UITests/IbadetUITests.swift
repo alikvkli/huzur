@@ -49,6 +49,19 @@ final class IbadetUITests: XCTestCase {
         XCTAssertTrue(app.buttons["dhikr.count"].waitForExistence(timeout: 5))
     }
 
+    /// Gece yarısından sonra dünün yatsısı işaretlenir; bugünün namazları henüz girmemiştir.
+    func testAfterMidnightMarksYesterdaysIsha() throws {
+        let app = try launch("2027-01-16T00:30:00+03:00")
+        defer { app.terminate() }
+        openTab(app)
+        XCTAssertFalse(app.buttons["worship.prayer.sabah"].isEnabled)
+        XCTAssertEqual(app.buttons["worship.prayer.yatsi"].label, "Yatsı, vakti girmedi")
+        app.buttons["worship.prayer.perform"].tap()
+        XCTAssertTrue(app.buttons["worship.prayer.undo"].waitForExistence(timeout: 5))
+        app.buttons["worship.prayer.undo"].tap()
+        XCTAssertTrue(app.buttons["worship.prayer.perform"].waitForExistence(timeout: 5))
+    }
+
     /// AC-3, AC-4.
     func testRamadanDayQuestionAndMukabele() throws {
         let app = try launch("2027-02-19T14:00:00+03:00")

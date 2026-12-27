@@ -31,6 +31,21 @@ public struct AtmospherePalette: Sendable, Hashable {
         return darkContrast >= lightContrast ? Self.darkOnAccentHex : Self.lightOnAccentHex
     }
 
+    /// İbadet bölümlerinin yarı saydam zemini: beyaz ya da siyah ve opaklığı.
+    /// Akşam gibi orta koyulukta zeminde beyaz katman metin kontrastını düşürür; orada koyulaştırılır.
+    public var panel: (hex: UInt32, opacity: Double) {
+        if Self.relativeLuminance(of: ink) < 0.5 { return (0xFFFFFF, 0.8) }
+        return Self.relativeLuminance(of: bottom) > 0.04 ? (0x000000, 0.18) : (0xFFFFFF, 0.06)
+    }
+
+    /// Yumuşak düğmenin vurgu dolgusu; üstündeki metin mürekkep rengidir.
+    public static let softFillOpacity = 0.16
+
+    /// Silme ve çıkarma eylemlerinin metni; sistem kırmızısı sıcak zeminlerde okunmaz.
+    public var destructive: UInt32 {
+        Self.relativeLuminance(of: ink) > 0.5 ? 0xFFB4AB : 0xA3211B
+    }
+
     /// Kıble "buldunuz" yeşili. Vaktin vurgu renginden bağımsızdır: hizalanma her vakitte aynı okunur. (K-FR-021)
     public static func alignedHex(appearance: Appearance) -> UInt32 {
         appearance == .light ? 0x12602F : 0x6BE39A

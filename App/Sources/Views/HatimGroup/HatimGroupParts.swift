@@ -72,7 +72,7 @@ struct HatimGroupFooter<Content: View>: View {
 }
 
 /// Kurma ve katılma düğmesinin hemen üstündeki açıklama. Düğmeye basmak rızadır (HG-NFR-002),
-/// bu yüzden kaydırılan içerikte değil, düğmeyle birlikte hep görünen altlıkta durur.
+/// bu yüzden her yazı boyunda düğmeyle birlikte durur.
 struct HatimGroupConsent: View {
     let atmosphere: Atmosphere
     @Environment(\.openURL) private var openURL
@@ -96,7 +96,6 @@ struct HatimGroupConsent: View {
             .foregroundStyle(atmosphere.accent)
             .frame(minHeight: 44)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
