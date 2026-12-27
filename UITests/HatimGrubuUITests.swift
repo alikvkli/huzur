@@ -120,6 +120,10 @@ final class HatimGrubuUITests: XCTestCase {
         XCTAssertTrue(app.buttons["worship.groups.add"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["worship.group.Aile hatmi"].exists)
         XCTAssertFalse(app.alerts.firstMatch.exists)
+        // Son gruptan ayrılmak rızayı geri alır; açıklama yeniden görünür.
+        tap("worship.groups.add", in: app)
+        app.buttons["Grup kur"].tap()
+        XCTAssertTrue(app.staticTexts["hatimGroup.consent"].waitForExistence(timeout: 5))
     }
 
     func testOfflineKeepsReadingAndBlocksTaking() throws {

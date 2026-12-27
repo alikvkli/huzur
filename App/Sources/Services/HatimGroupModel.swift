@@ -205,6 +205,8 @@ final class HatimGroupModel {
         credentials.removeAll { $0.id == id }
         credentialStore.save(credentials)
         state.entries.removeAll { $0.id == id }
+        // Son gruptan ayrılmak rızayı geri alır; sonraki grupta açıklama yeniden görünür (HG-NFR-002).
+        if credentials.isEmpty { state.hasConsent = false }
         offline.remove(id)
         wanted[id] = nil
         save()
