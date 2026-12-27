@@ -71,43 +71,44 @@ extension WorshipSection where Accessory == EmptyView {
     }
 }
 
-/// Yarım genişlikteki bölümün içeriği: büyük sayı ya da cümle, alta yaslı tek eylem.
-struct WorshipTile<Action: View>: View {
-    /// `number` metnin içinde geçiyorsa büyük yazılır; ekran okuyucu metni bütün okur.
-    let text: String
-    var number: String?
-    var caption: String?
+/// Üst çubuktaki yuvarlak bağlantı; rozet yalnızca kaza orucu borcunu sayar.
+struct WorshipShortcut: View {
+    let route: WorshipRoute
+    let title: String
+    let icon: Image
+    var badge = 0
+    var badgeLabel = ""
     let atmosphere: Atmosphere
-    @ViewBuilder let action: Action
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(styled)
-                    .foregroundStyle(atmosphere.ink)
-                    .lineLimit(number == nil ? 3 : 1)
-                    .minimumScaleFactor(0.6)
-                if let caption {
-                    Text(caption)
-                        .font(.subheadline)
-                        .foregroundStyle(atmosphere.inkSecondary)
-                        .lineLimit(1)
+        NavigationLink(value: route) {
+            icon
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(atmosphere.ink)
+                .frame(width: 46, height: 46)
+                .background(atmosphere.panel, in: Circle())
+                .overlay(alignment: .topTrailing) {
+                    if badge > 0 {
+                        Text(verbatim: badge > 99 ? "99+" : "\(badge)")
+                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(atmosphere.onAccent)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 19, minHeight: 19)
+                            .background(atmosphere.accent, in: Capsule())
+                            .offset(x: 5, y: -4)
+                            .replayMasked()
+                    }
                 }
-            }
-            .replayMasked()
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 10)
-            action
+                .contentShape(Circle())
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private var styled: AttributedString {
-        var value = AttributedString(text)
-        value.font = number == nil ? VakitFont.rowName : .subheadline
-        guard let number, let range = value.range(of: number) else { return value }
-        value[range].font = .system(.largeTitle, weight: .light).monospacedDigit()
-        return value
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(badgeLabel)
+        .accessibilityShowsLargeContentViewer {
+            icon
+            Text(title)
+        }
+        .accessibilityIdentifier("worship.\(route.name)")
     }
 }
 
@@ -176,11 +177,10 @@ struct WorshipPillButton: View {
     let identifier: String
     let atmosphere: Atmosphere
     var style = WorshipPill.Style.soft
-    var fills = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { WorshipPill(title: title, atmosphere: atmosphere, style: style, fills: fills) }
+        Button(action: action) { WorshipPill(title: title, atmosphere: atmosphere, style: style) }
             .buttonStyle(.plain)
             .accessibilityLabel(label)
             .accessibilityInputLabels([title, label])
@@ -189,32 +189,29 @@ struct WorshipPillButton: View {
 }
 
 struct WorshipPill: View {
-    /// `solid` ekrandaki tek birincil eylem içindir; `plain` geri alma gibi ikincil eylemler içindir.
-    enum Style { case solid, soft, plain }
+    /// `plain` geri alma gibi ikincil eylemler içindir.
+    enum Style { case soft, plain }
 
     let title: String
     let atmosphere: Atmosphere
     var style = Style.soft
-    var fills = false
 
     var body: some View {
         Text(title)
-            .font(style == .solid ? .headline : .subheadline.weight(.semibold))
-            .lineLimit(fills ? 1 : nil)
+            .font(.subheadline.weight(.semibold))
             .minimumScaleFactor(0.8)
-            .foregroundStyle(style == .solid ? atmosphere.onAccent : style == .plain ? atmosphere.accent : atmosphere.ink)
-            .padding(.leading, style == .solid ? 24 : style == .plain ? 12 : 18)
+            .foregroundStyle(style == .plain ? atmosphere.accent : atmosphere.ink)
+            .padding(.leading, style == .plain ? 12 : 18)
             // Dolgusuz metin sağ kenara oturur.
-            .padding(.trailing, style == .solid ? 24 : style == .plain ? (fills ? 12 : 0) : 18)
+            .padding(.trailing, style == .plain ? 0 : 18)
             .padding(.vertical, 6)
-            .frame(maxWidth: fills ? .infinity : nil, minHeight: style == .solid ? 48 : 44)
+            .frame(minHeight: 44)
             .background(background, in: Capsule())
             .contentShape(Capsule())
     }
 
     private var background: Color {
         switch style {
-        case .solid: atmosphere.accent
         case .soft: atmosphere.accent.opacity(AtmospherePalette.softFillOpacity)
         case .plain: .clear
         }
@@ -228,8 +225,8 @@ private struct WorshipMarkStyle: ButtonStyle {
     }
 }
 
-/// Beş vakti günün akışındaki bir yay üzerinde gösterir; büyük yazıda satır listesi olur.
-struct WorshipPrayerArc: View {
+/// Beş vakit yan yana: ad, işaret dairesi ve saat; büyük yazıda satır listesi olur.
+struct WorshipPrayerColumns: View {
     let marks: [Mark]
     /// İçinde bulunulan vaktin sırası; henüz vakit girmediyse `nil`.
     let current: Int?
@@ -240,72 +237,27 @@ struct WorshipPrayerArc: View {
 
     struct Mark: Identifiable {
         let prayer: ObligatoryPrayer
+        let time: String
         let isMarked: Bool
         let canMark: Bool
         var id: String { prayer.rawValue }
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    nonisolated static let diameter: CGFloat = 38
-    nonisolated static let rise: CGFloat = 28
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: 0) { buttons }
-        } else {
-            HStack(alignment: .top, spacing: 0) { buttons }
-                .background {
-                    ForEach(1..<max(marks.count, 1), id: \.self) { index in
-                        ArcSegment(index: index, count: marks.count)
-                            .stroke(index <= (current ?? -1) ? atmosphere.accent : atmosphere.separator,
-                                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    }
-                    .accessibilityHidden(true)
-                }
-        }
-    }
-
-    private var buttons: some View {
-        ForEach(Array(marks.enumerated()), id: \.element.id) { index, mark in
-            WorshipPrayerMark(prayer: mark.prayer, isMarked: mark.isMarked, canMark: mark.canMark,
-                              isCurrent: index == current && isCurrentOpen, atmosphere: atmosphere) { toggle(mark.prayer) }
-                .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : Self.drop(at: Double(index), count: marks.count))
-        }
-    }
-
-    /// Ortadaki vakit en yukarıdadır; uçlara doğru daire bu kadar iner.
-    nonisolated static func drop(at position: Double, count: Int) -> CGFloat {
-        let half = Double(max(count - 1, 1)) / 2
-        return rise * pow((position - half) / half, 2)
-    }
-
-    /// İki daire arasındaki çizgi; dairelere değmeden biter.
-    private struct ArcSegment: Shape {
-        let index: Int
-        let count: Int
-
-        func path(in rect: CGRect) -> Path {
-            let step = rect.width / CGFloat(count)
-            let gap = Double((WorshipPrayerArc.diameter / 2 + 5) / step)
-            var path = Path()
-            let start = Double(index - 1) + gap, end = Double(index) - gap
-            guard start < end else { return path }
-            for part in 0...8 {
-                let position = start + (end - start) * Double(part) / 8
-                let point = CGPoint(x: rect.minX + step * (position + 0.5),
-                                    y: rect.minY + WorshipPrayerArc.drop(at: position, count: count) + WorshipPrayerArc.diameter / 2)
-                if part == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 2))
+        layout {
+            ForEach(Array(marks.enumerated()), id: \.element.id) { index, mark in
+                WorshipPrayerMark(mark: mark, isCurrent: index == current && isCurrentOpen, atmosphere: atmosphere) { toggle(mark.prayer) }
             }
-            return path
         }
     }
 }
 
-/// Vakit adı altında işaret dairesi; büyük yazıda satır olur.
+/// Tek vaktin sütunu; büyük yazıda satır olur.
 struct WorshipPrayerMark: View {
-    let prayer: ObligatoryPrayer
-    let isMarked: Bool
-    let canMark: Bool
+    let mark: WorshipPrayerColumns.Mark
     var isCurrent = false
     let atmosphere: Atmosphere
     let action: () -> Void
@@ -316,7 +268,7 @@ struct WorshipPrayerMark: View {
 
     var body: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
-        let name = prayer.trackingName
+        let name = mark.prayer.trackingName, canMark = mark.canMark, isMarked = mark.isMarked
         Button {
             // Hızlı ikinci dokunuş yeni işareti silmesin.
             guard Date.now.timeIntervalSince(lastTap) > 0.5 else { return }
@@ -326,18 +278,28 @@ struct WorshipPrayerMark: View {
             Group {
                 if isLarge {
                     HStack {
-                        Text(name)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(name).font(VakitFont.rowName)
+                            time
+                        }
                         Spacer()
                         circle
                     }
-                    .font(VakitFont.rowName)
                 } else {
-                    VStack(spacing: 6) {
-                        circle
+                    VStack(spacing: 7) {
                         Text(name)
                             .font(.footnote.weight(isCurrent ? .semibold : .regular))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                        circle
+                        time
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        if isCurrent {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(atmosphere.accent.opacity(0.1))
+                        }
                     }
                 }
             }
@@ -352,13 +314,20 @@ struct WorshipPrayerMark: View {
             : isMarked
             ? PanelText.string("\(name), kılındı", arguments: [.text(name)])
             : PanelText.string("\(name), kılınmadı", arguments: [.text(name)]))
-        .accessibilityValue(isCurrent ? PanelText.string("Şu anki vakit") : "")
-        .accessibilityIdentifier("worship.prayer.\(prayer.rawValue)")
+        .accessibilityValue(isCurrent ? "\(mark.time), " + PanelText.string("Şu anki vakit") : mark.time)
+        .accessibilityIdentifier("worship.prayer.\(mark.prayer.rawValue)")
+    }
+
+    private var time: some View {
+        Text(verbatim: mark.time)
+            .font(.footnote.monospacedDigit())
+            .foregroundStyle(isCurrent ? atmosphere.ink : atmosphere.inkSecondary)
     }
 
     private var circle: some View {
+        let isMarked = mark.isMarked
         // Yan yana beş daire standart düzende sığmalı; yalnızca satır düzeninde büyür.
-        let diameter = dynamicTypeSize.isAccessibilitySize ? min(max(scaledDiameter, 34), 56) : WorshipPrayerArc.diameter
+        let diameter = dynamicTypeSize.isAccessibilitySize ? min(max(scaledDiameter, 34), 56) : 36
         return Circle()
             .fill(isMarked ? atmosphere.accent : .clear)
             .overlay {
@@ -367,12 +336,9 @@ struct WorshipPrayerMark: View {
                         .font(.system(size: diameter * 0.41, weight: .bold))
                         .foregroundStyle(atmosphere.onAccent)
                 } else {
-                    Circle().strokeBorder(isCurrent ? atmosphere.accent : canMark ? atmosphere.inkSecondary : atmosphere.separator,
+                    Circle().strokeBorder(isCurrent ? atmosphere.accent : mark.canMark ? atmosphere.inkSecondary : atmosphere.separator,
                                           lineWidth: isCurrent ? 2.5 : 1.5)
                 }
-            }
-            .background {
-                if isCurrent, !isMarked { Circle().stroke(atmosphere.accent.opacity(0.18), lineWidth: 10) }
             }
             .frame(width: diameter, height: diameter)
             .replayMasked()

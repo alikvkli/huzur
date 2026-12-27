@@ -2634,6 +2634,16 @@
         }
       }
     },
+    "Kişisel hatim başlat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a personal khatm"
+          }
+        }
+      }
+    },
     "Okudum" : {
       "localizations" : {
         "en" : {
@@ -4280,16 +4290,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ prayer"
-          }
-        }
-      }
-    },
-    "Vakit girişi %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Began at %@"
           }
         }
       }
