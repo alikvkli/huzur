@@ -25,4 +25,4 @@
 
 ## Faz D: Yeni düzen (#233)
 - [x] IB-T50 Bölüm zeminleri, vakit yayı, yan yana bölümler, gruplar Hatim içinde, dua simgesi: IB-FR-004, 010, 013, 014
-- [ ] IB-T51 UI testleri ve Opus 5.6 arayüz denetimi (AX boyları, VoiceOver, koyu temalar)
+- [x] IB-T51 UI testleri ve Opus 5.6 arayüz denetimi (AX boyları, VoiceOver, koyu temalar)
