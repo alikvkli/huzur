@@ -31,6 +31,11 @@ public struct AtmospherePalette: Sendable, Hashable {
         return darkContrast >= lightContrast ? Self.darkOnAccentHex : Self.lightOnAccentHex
     }
 
+    /// Silme ve çıkarma eylemlerinin metni; sistem kırmızısı sıcak zeminlerde okunmaz.
+    public var destructive: UInt32 {
+        Self.relativeLuminance(of: ink) > 0.5 ? 0xFFB4AB : 0xA3211B
+    }
+
     /// Kıble "buldunuz" yeşili. Vaktin vurgu renginden bağımsızdır: hizalanma her vakitte aynı okunur. (K-FR-021)
     public static func alignedHex(appearance: Appearance) -> UInt32 {
         appearance == .light ? 0x12602F : 0x6BE39A

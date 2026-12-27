@@ -2499,6 +2499,10 @@
     "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.": {
       "tr": "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.",
       "group": "Hatim"
+    },
+    "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.": {
+      "tr": "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.",
+      "group": "Hatim"
     }
   }
 }

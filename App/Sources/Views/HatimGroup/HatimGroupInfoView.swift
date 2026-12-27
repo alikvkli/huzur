@@ -65,7 +65,7 @@ struct HatimGroupInfoView: View {
                     button(PanelText.string("Adınız"), nickname) { edit(.nickname, nickname) }
                     button(reported ? PanelText.string("Bildiriminiz alındı") : PanelText.string("Grubu bildir")) { reports = true }.disabled(reported)
                     Button(deletes ? PanelText.string("Grubu sil") : PanelText.string("Gruptan ayrıl"), role: .destructive) { confirmsExit = true }
-                        .foregroundStyle(.red)
+                        .foregroundStyle(atmosphere.destructive)
                         .frame(minHeight: 52)
                         .accessibilityIdentifier("hatimGroup.exit")
                 }

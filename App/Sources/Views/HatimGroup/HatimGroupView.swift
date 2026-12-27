@@ -24,13 +24,14 @@ struct HatimGroupView: View {
     @State private var lastTap = Date.distantPast
 
     private enum Sheet: Identifiable {
-        case pickMember, member(String), invite, info, newRound
+        case pickMember, member(String), invite, info, term, newRound
         var id: String {
             switch self {
             case .pickMember: "pick"
             case .member(let id): "member-" + id
             case .invite: "invite"
             case .info: "info"
+            case .term: "term"
             case .newRound: "round"
             }
         }
@@ -134,11 +135,17 @@ struct HatimGroupView: View {
             ToolbarItem(placement: .principal) {
                 Button { sheet = .info } label: {
                     VStack(spacing: 0) {
-                        Text(group.name).font(.headline).lineLimit(1)
+                        HStack(spacing: 4) {
+                            Text(group.name).font(.headline).lineLimit(1)
+                            Image(systemName: "chevron.forward")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(atmosphere.inkSecondary)
+                        }
                         Text(subtitle(group, today: today))
                             .font(.caption)
                             .foregroundStyle(atmosphere.inkSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .frame(minHeight: 44)
                 }
@@ -158,7 +165,11 @@ struct HatimGroupView: View {
 
     private func subtitle(_ group: HatimGroup, today: DayKey) -> String {
         if isOffline, let date = groups.entry(groupID)?.fetchedAt {
-            let time = PrayerTimeFormat.clockString(for: date, timeZone: model.activeTimeZone)
+            // Bugün değilse saat yanıltır; gün yazılır.
+            let day = DayKey(date: date, timeZone: model.activeTimeZone)
+            let time = day == today
+                ? PrayerTimeFormat.clockString(for: date, timeZone: model.activeTimeZone)
+                : day.hatimDate(model.activeTimeZone, template: "dMMMM")
             return PanelText.string("Bağlantı yok · Son güncelleme \(time)", arguments: [.text(time)])
         }
         let count = group.members.count
@@ -265,7 +276,7 @@ struct HatimGroupView: View {
     private var expiredActions: some View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 24))
         return layout {
-            Button(PanelText.string("Süreyi değiştir")) { sheet = .info }.frame(minHeight: 44)
+            Button(PanelText.string("Süreyi değiştir")) { sheet = .term }.frame(minHeight: 44)
             Button(PanelText.string("Yeni tur başlat")) { sheet = .newRound }.frame(minHeight: 44)
         }
         .font(.body.weight(.medium))
@@ -614,6 +625,8 @@ struct HatimGroupView: View {
                 }
             case .info:
                 NavigationStack { HatimGroupInfoView(model: model, groupID: groupID) }
+            case .term:
+                NavigationStack { HatimGroupTermEditView(model: model, group: group) }
             case .newRound:
                 NavigationStack { HatimGroupRoundView(model: model, group: group) }
             }

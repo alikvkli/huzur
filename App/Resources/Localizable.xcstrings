@@ -4304,6 +4304,16 @@
           }
         }
       }
+    },
+    "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can be in up to 10 groups. Leave one to add another."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

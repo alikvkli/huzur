@@ -8,6 +8,7 @@ struct HatimGroupCreateView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var name = ""
     @State private var nickname = ""
     @State private var choice: HatimGroupTermPicker.Choice?
@@ -57,30 +58,40 @@ struct HatimGroupCreateView: View {
                     HatimGroupTermPicker(model: model, today: today, atmosphere: atmosphere,
                                          choice: Binding(get: { selected }, set: { choice = $0 }), customEnd: $customEnd)
                     HatimGroupNicknameField(nickname: $nickname, isFocused: $nicknameIsFocused, atmosphere: atmosphere)
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 8) { footer(today: today, choice: selected) }
+                    }
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollDismissesKeyboard(.interactively)
+            // Büyük yazıda altlık klavyeyle birlikte alanı kapatmasın diye içeriğin sonuna iner.
             .safeAreaInset(edge: .bottom) {
-                HatimGroupFooter(atmosphere: atmosphere) {
-                    let ready = !name.isBlank && !nickname.isBlank && !isBusy
-                    if needsConsent { HatimGroupConsent(atmosphere: atmosphere) }
-                    Button { create(today: today, choice: selected) } label: {
-                        Text(isBusy ? PanelText.string("Kuruluyor") : PanelText.string("Grubu kur")).hatimAction(atmosphere)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!ready)
-                    .opacity(ready ? 1 : 0.4)
-                    .accessibilityIdentifier("hatimGroup.create")
+                if !typeSize.isAccessibilitySize {
+                    HatimGroupFooter(atmosphere: atmosphere) { footer(today: today, choice: selected) }
                 }
             }
         }
+        .onAppear { if !model.hatimGroups.canAdd { error = .tooManyGroups } }
         .navigationTitle(PanelText.string("Grup kur"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(PanelText.string("İptal")) { dismiss() } } }
         .hatimGroupPage(atmosphere, scheme: scheme, error: $error)
         .interactiveDismissDisabled(isBusy)
+    }
+
+    @ViewBuilder
+    private func footer(today: DayKey, choice: HatimGroupTermPicker.Choice) -> some View {
+        let ready = !name.isBlank && !nickname.isBlank && !isBusy
+        if needsConsent { HatimGroupConsent(atmosphere: atmosphere) }
+        Button { create(today: today, choice: choice) } label: {
+            Text(isBusy ? PanelText.string("Kuruluyor") : PanelText.string("Grubu kur")).hatimAction(atmosphere)
+        }
+        .buttonStyle(.plain)
+        .disabled(!ready)
+        .opacity(ready ? 1 : 0.4)
+        .accessibilityIdentifier("hatimGroup.create")
     }
 
     private func create(today: DayKey, choice: HatimGroupTermPicker.Choice) {

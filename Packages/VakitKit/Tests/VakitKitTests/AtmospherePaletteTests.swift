@@ -120,4 +120,17 @@ struct AtmospherePaletteTests {
             )
         }
     }
+
+    @Test("Silme metni her zeminde 4,5:1 sağlar")
+    func destructiveContrast() {
+        for appearance in AtmospherePalette.Appearance.allCases {
+            for prayer in Prayer.allCases {
+                let p = AtmospherePalette.forPrayer(prayer, appearance: appearance)
+                for background in [p.top, p.bottom] {
+                    let ratio = AtmospherePalette.contrastRatio(p.destructive, background)
+                    #expect(ratio >= 4.5, "\(prayer) \(appearance) \(ratio)")
+                }
+            }
+        }
+    }
 }

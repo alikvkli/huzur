@@ -79,6 +79,7 @@ final class HatimGroupModel {
 
     func create(memberKey: String, name: String, nickname: String, startsOn: DayKey, term: HatimGroupTerm) async throws(HatimGroupError) -> String {
         guard let service else { throw .server }
+        guard canAdd else { throw .tooManyGroups }
         state.hasConsent = true
         return add(try await service.create(memberKey: memberKey, name: name, nickname: nickname, startsOn: startsOn, term: term), memberKey)
     }
@@ -90,6 +91,7 @@ final class HatimGroupModel {
 
     func join(memberKey: String, code: String, nickname: String) async throws(HatimGroupError) -> String {
         guard let service else { throw .server }
+        guard canAdd else { throw .tooManyGroups }
         state.hasConsent = true
         return add(try await service.join(memberKey: memberKey, code: code, nickname: nickname), memberKey)
     }
@@ -244,6 +246,7 @@ extension HatimGroupError {
         case .staleRound: return PanelText.string("Yeni tur başladı. Liste güncellendi.")
         case .nicknameTaken: return PanelText.string("Bu ad grupta kullanılıyor. Başka bir ad yazın.")
         case .groupFull: return PanelText.string("Grup dolu. En fazla 100 kişi katılabilir.")
+        case .tooManyGroups: return PanelText.string("En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.")
         case .founderMustTransfer: return PanelText.string("Ayrılmadan önce kuruculuğu devredin.")
         case .roundActive: return PanelText.string("Bu tur henüz bitmedi.")
         case .textRejected: return PanelText.string("Bu ad kullanılamıyor. Yalnızca harf, rakam ve boşluk deneyin.")

@@ -10,6 +10,7 @@ struct HatimGroupJoinView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var input = ""
     @State private var code: String?
     @State private var preview: HatimGroupPreview?
@@ -26,12 +27,16 @@ struct HatimGroupJoinView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let preview { joinForm(preview) } else if initialCode != nil, isBusy { loading } else { codeForm }
+                if typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: 8) { footer }.padding(.top, 24) }
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) { HatimGroupFooter(atmosphere: atmosphere) { footer } }
+        // Büyük yazıda altlık klavyeyle birlikte alanı kapatmasın diye içeriğin sonuna iner.
+        .safeAreaInset(edge: .bottom) {
+            if !typeSize.isAccessibilitySize { HatimGroupFooter(atmosphere: atmosphere) { footer } }
+        }
         .navigationTitle(preview == nil ? PanelText.string("Gruba katıl") : "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(PanelText.string("İptal")) { dismiss() } } }
@@ -123,7 +128,7 @@ struct HatimGroupJoinView: View {
     private func load(_ code: String) async {
         // Zaten üyeyse ikinci kez katılmak yerine grubu açar.
         if let existing = model.hatimGroups.group(code: code) { return finish(existing.id) }
-        guard model.hatimGroups.canAdd else { return }
+        guard model.hatimGroups.canAdd else { return error = .tooManyGroups }
         isBusy = true
         do {
             preview = try await model.hatimGroups.preview(code: code)
