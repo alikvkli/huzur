@@ -65,6 +65,7 @@ struct HatimGroupInfoView: View {
                     button(PanelText.string("Adınız"), nickname) { edit(.nickname, nickname) }
                     button(reported ? PanelText.string("Bildiriminiz alındı") : PanelText.string("Grubu bildir")) { reports = true }.disabled(reported)
                     Button(deletes ? PanelText.string("Grubu sil") : PanelText.string("Gruptan ayrıl"), role: .destructive) { confirmsExit = true }
+                        .foregroundStyle(.red)
                         .frame(minHeight: 52)
                         .accessibilityIdentifier("hatimGroup.exit")
                 }
@@ -128,7 +129,7 @@ struct HatimGroupInfoView: View {
                         LabeledContent(title) { Text(value).foregroundStyle(atmosphere.inkSecondary) }
                         Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(atmosphere.inkSecondary)
                     } else {
-                        Text(title)
+                        Text(title).foregroundStyle(atmosphere.accent)
                         Spacer()
                     }
                 }

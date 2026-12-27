@@ -177,6 +177,7 @@ struct HatimGroupMemberSheet: View {
                 }
             if !size.isAccessibilitySize { Spacer() }
             Button(PanelText.string("Gruptan çıkar"), role: .destructive) { confirmsRemoval = true }
+                .foregroundStyle(.red)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("hatimGroup.remove")
                 .confirmationDialog(PanelText.string("\(name) gruptan çıkarılsın mı?", arguments: [.text(name)]),
