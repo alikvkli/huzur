@@ -55,6 +55,7 @@ final class HatimGrubuUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Grubunuz hazır"].waitForExistence(timeout: 5))
         tap("hatimGroup.chooseJuz", in: app)
 
+        tap("hatimGroup.choose", in: app)
         tap("hatimGroup.free.7", in: app)
         tap("hatimGroup.free.8", in: app)
         XCTAssertEqual(app.buttons["hatimGroup.take"].label, "2 cüzü al")
@@ -92,6 +93,7 @@ final class HatimGrubuUITests: XCTestCase {
     func testFounderGivesReleasesAndRemoves() throws {
         let app = try launch(["-uiTestHatimGroup", "founder"])
         openGroup(app)
+        tap("hatimGroup.choose", in: app)
         tap("hatimGroup.free.26", in: app)
         tap("hatimGroup.pick", in: app)
         tap("hatimGroup.pick.Ömer", in: app)
@@ -109,6 +111,8 @@ final class HatimGrubuUITests: XCTestCase {
     func testMemberCannotManageAndLeaves() throws {
         let app = try launch(["-uiTestHatimGroup", "member"])
         openGroup(app)
+        XCTAssertFalse(app.buttons["hatimGroup.free.27"].exists, "Boş cüzler ana ekranda durmamalı")
+        tap("hatimGroup.choose", in: app)
         tap("hatimGroup.free.27", in: app)
         XCTAssertTrue(app.buttons["hatimGroup.take"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["hatimGroup.pick"].exists)
@@ -131,7 +135,7 @@ final class HatimGrubuUITests: XCTestCase {
         openGroup(app)
         tap("hatimGroup.read", in: app)
         XCTAssertTrue(app.staticTexts["1 işaret bağlantı gelince gönderilecek."].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["hatimGroup.free.26"].isEnabled)
+        XCTAssertFalse(app.buttons["hatimGroup.choose"].isEnabled)
     }
 
     func testNewRoundAfterCompletion() throws {

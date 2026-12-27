@@ -59,6 +59,8 @@ struct HatimGroupSectionTitle: View {
 /// Sayfanın altında duran ana düğme; içerik altından kayar.
 struct HatimGroupFooter<Content: View>: View {
     let atmosphere: Atmosphere
+    /// Düz zeminli sayfalarda şerit gibi görünmesin diye sayfanın rengi verilir.
+    var fill: Color?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -67,7 +69,7 @@ struct HatimGroupFooter<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
-            .background(atmosphere.bottom.opacity(0.94))
+            .background(fill ?? atmosphere.bottom)
     }
 }
 

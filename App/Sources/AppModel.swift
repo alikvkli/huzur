@@ -638,6 +638,16 @@ public final class AppModel {
         if case .ran(let outcome) = result, outcome.adhanChanged { await reschedule() }
     }
 
+    /// Davet geldiğinde önbellekteki ayar özelliği kapalı gösteriyorsa ayarı süre beklemeden yeniler (HG-FR-004).
+    func refreshRemoteForInvite() async {
+        for _ in 0..<20 where !remote.flags.hatimGroups {
+            let result = await AppRemote.sync.refreshIfDue(trigger: .background)
+            // Yeni ayar `remote`a gözlem akışıyla ulaşır; süren başka tur varsa o beklenir.
+            try? await Task.sleep(for: .milliseconds(500))
+            if result != .alreadyRunning { return }
+        }
+    }
+
     // MARK: - Ana ekran satırları (RC-FR-031, RC-FR-035)
 
     /// Uygulama eskiyse kapatılabilir güncelleme notu. Uygulama hiçbir koşulda kilitlenmez.

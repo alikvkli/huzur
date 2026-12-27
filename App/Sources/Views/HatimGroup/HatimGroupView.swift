@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import VakitKit
 
-/// Grup ekranı: sıradaki cüz, boş cüzler ve kim ne okuyor (spec 022, onaylı taslak).
+/// Grup ekranı: sıradaki cüz ve kim ne okuyor (spec 022, onaylı taslak).
 struct HatimGroupView: View {
     let model: AppModel
     let groupID: String
@@ -11,11 +11,7 @@ struct HatimGroupView: View {
     @Environment(\.dynamicTypeSize) private var size
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 52
-    @ScaledMetric(relativeTo: .body) private var circleSize: CGFloat = 46
 
-    @State private var selection: Set<Int> = []
-    /// Kişi sayfasından "Cüz ver" denince seçim o kişiye ayrılır.
-    @State private var recipient: HatimGroup.Member?
     @State private var sheet: Sheet?
     @State private var toast: Toast?
     @State private var byJuz = false
@@ -24,10 +20,10 @@ struct HatimGroupView: View {
     @State private var lastTap = Date.distantPast
 
     private enum Sheet: Identifiable {
-        case pickMember, member(String), invite, info, term, newRound
+        case choose(HatimGroup.Member?), member(String), invite, info, term, newRound
         var id: String {
             switch self {
-            case .pickMember: "pick"
+            case .choose(let member): "choose-" + (member?.id ?? "")
             case .member(let id): "member-" + id
             case .invite: "invite"
             case .info: "info"
@@ -62,7 +58,6 @@ struct HatimGroupView: View {
         .tint(atmosphere.accent)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbar(isSelecting ? .hidden : .automatic, for: .tabBar)
         .toolbarColorScheme(scheme, for: .navigationBar)
         .task(id: groupID) {
             // Ekran açık kaldıkça güncel tutulur (HG-FR-062).
@@ -78,7 +73,6 @@ struct HatimGroupView: View {
             if !Task.isCancelled { toast = nil }
         }
         .onDisappear { toast = nil }
-        .onChange(of: groups.group(groupID)?.freeJuz) { _, free in selection.formIntersection(free ?? []) }
         .onChange(of: groups.lostJuz[groupID], initial: true) { _, lost in
             guard let lost, !lost.isEmpty else { return }
             let list = lost.hatimList
@@ -95,39 +89,28 @@ struct HatimGroupView: View {
         .replaySuspended()
     }
 
-    private var isSelecting: Bool { !selection.isEmpty || recipient != nil }
-
     // MARK: - İçerik
 
     private func content(_ group: HatimGroup, today: DayKey) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if group.isComplete { completed(group) } else { hero(group, today: today) }
-                    if group.isFounder, !group.isComplete, group.isExpired(on: today, calendar: model.ramadanMode.calendar) {
-                        expiredActions
-                    }
-                    if !group.freeJuz.isEmpty { freeSection(group).id("free") }
-                    people(group)
-                    if !group.isComplete { share(group).padding(.top, 12) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if group.isComplete { completed(group) } else { hero(group, today: today) }
+                if group.isFounder, !group.isComplete, group.isExpired(on: today, calendar: model.ramadanMode.calendar) {
+                    expiredActions
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: group)
+                people(group)
+                if !group.isComplete { share(group).padding(.top, 12) }
             }
-            .refreshable { await groups.refresh(groupID) }
-            .onChange(of: recipient?.id) { _, id in
-                if id != nil { withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo("free", anchor: .top) } }
-            }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: group)
         }
+        .refreshable { await groups.refresh(groupID) }
         .sensoryFeedback(.success, trigger: group.readCount) { old, new in new > old }
-        .sensoryFeedback(.selection, trigger: selection)
         .safeAreaInset(edge: .bottom) {
-            if isSelecting {
-                selectionBar(group)
-            } else if let toast {
+            if let toast {
                 toastView(toast)
             }
         }
@@ -214,6 +197,7 @@ struct HatimGroupView: View {
                     .accessibilityInputLabels([PanelText.string("Okudum")])
                     .accessibilityIdentifier("hatimGroup.read")
             }
+            if !group.freeJuz.isEmpty { chooseButton(group, hasNext: next != nil) }
             let waiting = groups.entry(groupID)?.pending.count ?? 0
             if waiting > 0, isOffline {
                 Text(PanelText.string("\(waiting) işaret bağlantı gelince gönderilecek.", arguments: [.integer(waiting)]))
@@ -284,48 +268,37 @@ struct HatimGroupView: View {
         .padding(.top, 8)
     }
 
-    private func freeSection(_ group: HatimGroup) -> some View {
-        let free = group.freeJuz
-        let diameter = min(max(circleSize, 46), 84)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                HatimGroupSectionTitle(title: PanelText.string("Boş cüzler"), atmosphere: atmosphere)
-                Spacer()
-                Text(verbatim: "\(free.count)").font(.subheadline.monospacedDigit()).foregroundStyle(atmosphere.inkSecondary)
-            }
-            Text(isOffline
-                 ? PanelText.string("Cüz almak için bağlantı gerekiyor.")
-                 : recipient.map { PanelText.string("\($0.nickname) için seçin.", arguments: [.text($0.nickname)]) }
-                    ?? PanelText.string("Almak istediklerinize dokunun."))
-                .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: diameter), spacing: 8)], alignment: .leading, spacing: 10) {
-                ForEach(free, id: \.self) { n in
-                    let isSelected = selection.contains(n)
-                    Button { if isSelected { selection.remove(n) } else { selection.insert(n); toast = nil } } label: {
-                        Text(verbatim: "\(n)")
-                            .font(.body.weight(.medium).monospacedDigit())
-                            .minimumScaleFactor(0.6)
-                            .foregroundStyle(isSelected ? atmosphere.onAccent : (isOffline ? atmosphere.inkSecondary : atmosphere.accent))
-                            .frame(width: diameter, height: diameter)
-                            .background {
-                                if isSelected {
-                                    Circle().fill(atmosphere.accent)
-                                } else {
-                                    Circle().strokeBorder(isOffline ? atmosphere.separator : atmosphere.accent.opacity(0.45), lineWidth: 1.5)
-                                }
-                            }
-                            .contentShape(Circle())
+    /// Boş cüzler ana işin önüne geçmez: okunacak cüz varken tek satır, yoksa düğmedir.
+    private func chooseButton(_ group: HatimGroup, hasNext: Bool) -> some View {
+        let free = group.freeJuz.count
+        let isFirst = group.juz(of: group.me).isEmpty
+        return VStack(spacing: 6) {
+            Button { sheet = .choose(nil) } label: {
+                if hasNext {
+                    HStack(spacing: 8) {
+                        Text(PanelText.string("\(free) cüz boş", arguments: [.integer(free)])).foregroundStyle(atmosphere.inkSecondary)
+                        Spacer(minLength: 8)
+                        Text(PanelText.string("Cüz seç")).fontWeight(.medium).foregroundStyle(atmosphere.accent)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(isOffline || isBusy)
-                    .accessibilityLabel(PanelText.string("\(n). cüz, boş", arguments: [.integer(n)]))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier("hatimGroup.free.\(n)")
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                } else if isFirst {
+                    Text(PanelText.string("Cüz seç")).hatimAction(atmosphere)
+                } else {
+                    Text(PanelText.string("Bir cüz daha al")).hatimSecondaryAction(atmosphere)
                 }
             }
-            .padding(.top, 10)
+            .buttonStyle(.plain)
+            .disabled(isOffline)
+            .opacity(isOffline ? 0.4 : 1)
+            .accessibilityIdentifier("hatimGroup.choose")
+            if isOffline {
+                Text(PanelText.string("Cüz almak için bağlantı gerekiyor."))
+                    .font(.footnote).foregroundStyle(atmosphere.inkSecondary)
+                    .frame(maxWidth: .infinity)
+            }
         }
-        .padding(.top, 32)
     }
 
     private func people(_ group: HatimGroup) -> some View {
@@ -446,64 +419,7 @@ struct HatimGroupView: View {
         .accessibilityIdentifier("hatimGroup.share")
     }
 
-    // MARK: - Seçim çubuğu ve geri al
-
-    private func selectionBar(_ group: HatimGroup) -> some View {
-        let list = selection.hatimList
-        let isLarge = size.isAccessibilitySize
-        let buttons = isLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(spacing: 6) {
-            HStack {
-                Text(selection.isEmpty
-                     ? recipient.map { PanelText.string("\($0.nickname) için seçin.", arguments: [.text($0.nickname)]) } ?? ""
-                     : PanelText.string("\(list). cüz", arguments: [.text(list)]))
-                    .fontWeight(.semibold)
-                    .lineLimit(isLarge ? nil : 2)
-                Spacer()
-                Button(PanelText.string("Vazgeç")) { clearSelection() }
-                    .fontWeight(.medium)
-                    .foregroundStyle(atmosphere.accent)
-                    .frame(minHeight: 44)
-            }
-            buttons {
-                if let recipient {
-                    Button { claim(for: recipient) } label: {
-                        Text(PanelText.string("\(recipient.nickname) için ayır", arguments: [.text(recipient.nickname)])).hatimAction(atmosphere)
-                    }
-                    .disabled(selection.isEmpty)
-                    .opacity(selection.isEmpty ? 0.4 : 1)
-                    .accessibilityIdentifier("hatimGroup.give")
-                } else {
-                    if group.isFounder, group.members.count > 1 {
-                        Button { sheet = .pickMember } label: {
-                            Text(PanelText.string("Bir üyeye ver"))
-                                .font(.headline)
-                                .foregroundStyle(atmosphere.accent)
-                                .padding(12)
-                                .frame(maxWidth: .infinity, minHeight: 50)
-                                .background(atmosphere.accent.opacity(0.14), in: Capsule())
-                        }
-                        .accessibilityIdentifier("hatimGroup.pick")
-                    }
-                    let count = selection.count
-                    Button { claim(for: nil) } label: {
-                        Text(count > 1 ? PanelText.string("\(count) cüzü al", arguments: [.integer(count)]) : PanelText.string("Cüzü al"))
-                            .hatimAction(atmosphere)
-                    }
-                    .accessibilityIdentifier("hatimGroup.take")
-                }
-            }
-            .buttonStyle(.plain)
-            .disabled(isBusy)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .background(atmosphere.top, in: RoundedRectangle(cornerRadius: 34))
-        .overlay { RoundedRectangle(cornerRadius: 34).strokeBorder(atmosphere.separator, lineWidth: 0.5) }
-        .shadow(color: .black.opacity(0.16), radius: 18, y: 6)
-        .padding(.horizontal, 10)
-        .transition(.move(edge: .bottom).combined(with: .opacity))
-    }
+    // MARK: - Geri al
 
     private func toastView(_ toast: Toast) -> some View {
         HStack {
@@ -547,26 +463,22 @@ struct HatimGroupView: View {
         }
     }
 
-    private func clearSelection() {
-        selection = []
-        recipient = nil
-    }
-
-    private func claim(for member: HatimGroup.Member?) {
-        guard let group = groups.group(groupID), !selection.isEmpty else { return }
-        let juz = selection.sorted(), list = juz.hatimList, round = group.round
-        run(.claim(juz: juz, member: member?.id, round: round)) {
-            clearSelection()
-            show(member.map { PanelText.string("\(list). cüz \($0.nickname) için ayrıldı", arguments: [.text(list), .text($0.nickname)]) }
-                 ?? PanelText.string("\(list). cüz sizde", arguments: [.text(list)])) {
-                for n in juz {
-                    if let failure = await groups.perform(.release(juz: n, round: round), in: groupID) {
-                        error = failure
-                        break
-                    }
+    private func claim(_ selection: Set<Int>, for member: HatimGroup.Member?) async -> HatimGroupError? {
+        guard let round = groups.group(groupID)?.round else { return .gone }
+        let juz = selection.sorted(), list = juz.hatimList
+        toast = nil
+        if let failure = await groups.perform(.claim(juz: juz, member: member?.id, round: round), in: groupID) { return failure }
+        sheet = nil
+        show(member.map { PanelText.string("\(list). cüz \($0.nickname) için ayrıldı", arguments: [.text(list), .text($0.nickname)]) }
+             ?? PanelText.string("\(list). cüz sizde", arguments: [.text(list)])) {
+            for n in juz {
+                if let failure = await groups.perform(.release(juz: n, round: round), in: groupID) {
+                    error = failure
+                    break
                 }
             }
         }
+        return nil
     }
 
     private func release(_ n: Int, from owner: String) {
@@ -596,10 +508,9 @@ struct HatimGroupView: View {
     private func sheetContent(_ item: Sheet) -> some View {
         if let group = groups.group(groupID) {
             switch item {
-            case .pickMember:
-                HatimGroupMemberPicker(group: group, juz: selection.sorted(), atmosphere: atmosphere) { member in
-                    sheet = nil
-                    claim(for: member)
+            case .choose(let recipient):
+                HatimGroupJuzPicker(model: model, groupID: groupID, recipient: recipient, atmosphere: atmosphere) {
+                    await claim($0, for: $1)
                 }
             case .member(let id):
                 HatimGroupMemberSheet(
@@ -613,11 +524,7 @@ struct HatimGroupView: View {
                         sheet = nil
                         release(n, from: id)
                     },
-                    give: { member in
-                        sheet = nil
-                        selection = []
-                        recipient = member
-                    }
+                    give: { sheet = .choose($0) }
                 )
             case .invite:
                 NavigationStack {
