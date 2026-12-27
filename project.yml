@@ -24,7 +24,7 @@ packages:
     path: Packages/VakitKit
   # Spec 018: doğrulanmış yerel arşiv (SHA-256 specs/018-oturum-kaydi/plan.md).
   SessionReplay:
-    path: Vendor/SessionReplay-0.6.0/session-replay.sessionreplay
+    path: Vendor/SessionReplay-0.10.0/session-replay.sessionreplay
 targets:
   Vakit:
     type: application

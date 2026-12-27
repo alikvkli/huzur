@@ -5,7 +5,7 @@ import UIKit
 /// Hakkında: uygulama kimliği, kaynak ve atıflar, gizlilik ve destek bağlantıları.
 struct AboutView: View {
     private static let privacyURL = URL(string: "https://app.huzur.cloudkit.com.tr/gizlilik/")!
-    private static let supportURL = URL(string: "https://app.huzur.cloudkit.com.tr/destek/")!
+    static let supportURL = URL(string: "https://app.huzur.cloudkit.com.tr/destek/")!
 
     var body: some View {
         Form {
@@ -56,7 +56,7 @@ struct AboutView: View {
             Text(versionText)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("about.version")
-            Text(PanelText.string("Konumunuz ve ibadet kayıtlarınız bu cihazda kalır."))
+            Text(PanelText.string("Konumunuz bu cihazda kalır."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

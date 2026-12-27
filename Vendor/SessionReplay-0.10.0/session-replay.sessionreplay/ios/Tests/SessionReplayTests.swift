@@ -4,6 +4,28 @@ import XCTest
 @testable import SessionReplay
 
 final class SessionReplayTests: XCTestCase {
+  @MainActor func testAC212_12TheAppsOwnVersionAndBuildNumber() throws {
+    let app = SessionReplay.version(of: [
+      "CFBundleShortVersionString": "2.4.1", "CFBundleVersion": "318",
+    ])
+    XCTAssertEqual(app.release, "2.4.1")
+    XCTAssertEqual(app.build, "318")
+    XCTAssertNil(SessionReplay.version(of: nil).build)
+    let recorder = Recorder(
+      key: "pk_test", base: URL(string: "https://c.test")!, window: UIWindow(), release: "2.4.1",
+      build: "318")
+    defer { recorder.stop() }
+    recorder.rotateSession()
+    XCTAssertEqual(recorder.wire.build, "318", "Also after the user signs out")
+    recorder.wire.viewportWidth = 1
+    recorder.wire.viewportHeight = 1
+    recorder.wire.build = "3 18"
+    recorder.wire.lifecycle("foreground", at: 1)
+    let batch = try XCTUnwrap(recorder.wire.batch(at: 1))
+    let sent = try JSONSerialization.jsonObject(with: batch) as? Wire.Object
+    XCTAssertNil((sent?["sdk"] as? Wire.Object)?["build"], "An odd one is left out")
+  }
+
   @MainActor func testAC212_07IncompleteMaskScan() {
     let reader = LayoutReader()
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
@@ -102,6 +124,7 @@ final class SessionReplayTests: XCTestCase {
 
     var wire = Wire()
     wire.release = "2.0.0"
+    wire.build = "318"
     wire.language = "tr-TR"
     wire.timezone = "Europe/Istanbul"
     wire.userId = "usr_99"
@@ -120,8 +143,9 @@ final class SessionReplayTests: XCTestCase {
 
     let data = try XCTUnwrap(wire.batch(at: 2000))
     let obj = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? Wire.Object)
-    XCTAssertEqual((obj["sdk"] as? Wire.Object)?["version"] as? String, "0.6.0")
+    XCTAssertEqual((obj["sdk"] as? Wire.Object)?["version"] as? String, "0.10.0")
     XCTAssertEqual((obj["sdk"] as? Wire.Object)?["release"] as? String, "2.0.0")
+    XCTAssertEqual((obj["sdk"] as? Wire.Object)?["build"] as? String, "318")
     XCTAssertEqual((obj["user"] as? Wire.Object)?["id"] as? String, "usr_99")
     let records = try XCTUnwrap(obj["records"] as? [Wire.Object])
     let names = records.compactMap { $0["name"] as? String }
@@ -137,7 +161,7 @@ final class SessionReplayTests: XCTestCase {
     XCTAssertEqual(Wire.appleModelName("iPhone17,1"), "iPhone 16 Pro")
     XCTAssertEqual(
       Wire.userAgent(isPad: false, model: "iPhone 16 Pro", osVersion: "18.2"),
-      "SessionReplay-iPhone/0.6.0 (Apple; iPhone 16 Pro; iOS 18.2)")
+      "SessionReplay-iPhone/0.10.0 (Apple; iPhone 16 Pro; iOS 18.2)")
   }
 }
 

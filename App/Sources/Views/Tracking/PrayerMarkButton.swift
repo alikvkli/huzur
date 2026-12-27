@@ -27,7 +27,6 @@ struct PrayerMarkButton: View {
                     }
                 }
                 .frame(width: 22, height: 22)
-                .replayMasked()
                 .frame(width: Self.hitSize, height: Self.hitSize)
                 .contentShape(Rectangle())
         }

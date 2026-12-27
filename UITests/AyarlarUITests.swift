@@ -34,6 +34,39 @@ final class AyarlarUITests: XCTestCase {
         wait(for: [selected], timeout: 5)
     }
 
+    /// Kayıt testte çalışmadığı için form açılmaz; kısa mesaj ve Destek seçeneği görünür (spec 018, FR-008).
+    @MainActor
+    func testFeedbackRowExplainsWhenUnavailable() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        try app.useRemoteFixture()
+        defer { app.terminate() }
+        app.launchArguments = [
+            "-uiTestReset", "-uiTestCity", "İstanbul",
+            "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
+            "-ApplePersistenceIgnoreState", "YES",
+        ]
+        app.launch()
+
+        let settings = app.tabBars.buttons["Ayarlar"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        settings.tap()
+
+        let row = app.buttons["settings_feedback"]
+        for _ in 0..<5 where !(row.exists && row.isHittable) { app.swipeUp() }
+        XCTAssertTrue(row.isHittable)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        row.tap()
+
+        let alert = app.alerts["Geri bildirim şu an açılamıyor"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.buttons["Destek"].exists)
+        alert.buttons["Tamam"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+    }
+
     @MainActor
     func testSessionReplayCanBeTurnedOff() throws {
         continueAfterFailure = false

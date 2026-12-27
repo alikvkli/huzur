@@ -26,6 +26,8 @@ unknown=$(grep -rhoE '^\s*(@[A-Za-z_]+ )?import +[A-Za-z0-9_]+' $SRC --include=*
 unknown=$(echo "$unknown" | grep -vx 'SessionReplay')
 sr=$(grep -rlE '^\s*(@[A-Za-z_]+ )?import +SessionReplay' $SRC --include=*.swift | grep -vx 'App/Sources/Services/SessionRecording.swift')
 [ -z "$sr" ] || bad "SessionReplay izin verilmeyen dosyada: $(echo $sr)"
+# Spec 018 FR-005: kimlik üreten SDK çağrıları kullanılmaz.
+grep -rnE 'SessionReplay\.(identify|value|variant)\(' $SRC --include=*.swift && bad "SessionReplay kimlik üreten çağrı"
 [ -z "$unknown" ] || bad "izin listesinde olmayan import: $(echo $unknown)"
 grep -rniE 'import +(firebase|sentry|crashlytics|amplitude|mixpanel|appsflyer|adjust|googlemobileads|facebook|segment|posthog|datadog|bugsnag)' $SRC --include=*.swift -l && bad "reklam/analitik SDK adı bulundu"
 

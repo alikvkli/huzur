@@ -19,7 +19,7 @@ struct Layout: Equatable {
 
 struct Wire {
   typealias Object = [String: Any]
-  static let sdkVersion = "0.6.0"
+  static let sdkVersion = "0.10.0"
   private static let screenNodeId = 6
 
   var id = UUID().uuidString.lowercased()
@@ -33,6 +33,7 @@ struct Wire {
   var screenWidth = 0
   var screenHeight = 0
   var release: String?
+  var build: String?
   var language: String?
   var timezone: String?
   var deviceModel: String?
@@ -50,6 +51,8 @@ struct Wire {
   private var lastScreenHash: UInt32 = 0
   private var recentTaps: [(ts: Int64, x: Int, y: Int)] = []
   private var lastRageAt: Int64 = 0
+  /// How often somebody tapped in anger.
+  private(set) var rages = 0
   private let urlBase = "https://ios.invalid"
 
   var currentUrl: String { urlBase + currentPath }
@@ -258,6 +261,7 @@ struct Wire {
     }.count
     if cluster >= 3 && time - lastRageAt >= 1000 {
       lastRageAt = time
+      rages += 1
       var rageProps = props
       rageProps["count"] = cluster
       append(["type": "event", "ts": time, "name": "$rage_click", "props": rageProps])
@@ -278,6 +282,15 @@ struct Wire {
       }
     }
     append(["type": "event", "ts": time, "name": name, "props": props])
+  }
+
+  /// The SDK's own event, which may carry lists; `properties` win over the open screen.
+  mutating func event(_ name: String, _ properties: Object, at time: Int64) {
+    let props: Object = ["path": currentPath, "pv": max(1, pageviews)]
+    append([
+      "type": "event", "ts": time, "name": name,
+      "props": props.merging(properties) { $1 },
+    ])
   }
 
   mutating func error(message: String, stack: String?, source: String, at time: Int64) {
@@ -347,6 +360,7 @@ struct Wire {
     guard viewportWidth > 0, viewportHeight > 0, !records.isEmpty else { return nil }
     var sdk: Object = ["name": "sr-ios", "version": Self.sdkVersion]
     if let rel = Self.validRelease(release) { sdk["release"] = rel }
+    if let number = Self.validRelease(build) { sdk["build"] = number }
     var device: Object = ["viewportWidth": viewportWidth, "viewportHeight": viewportHeight]
     if screenWidth > 0 && screenHeight > 0 {
       device["screenWidth"] = screenWidth

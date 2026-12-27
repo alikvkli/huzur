@@ -21,3 +21,4 @@ Packages/VakitKit/.swiftpm/
 
 # Uzak taban adresler (yerel/CI; repoya girmez)
 Config/Remote.local.xcconfig
+.swiftpm/

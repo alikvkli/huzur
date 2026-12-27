@@ -158,12 +158,14 @@ struct OnboardingView: View {
                 }
                 .disabled(!isReady || model.locationService.isRequestingLocation)
                 .accessibilityHint(PanelText.string("Cihazınızın konumunu kullanarak vakitleri hesaplar"))
+                .accessibilityIdentifier("onboarding_use_location")
 
                 secondaryButton(title: PanelText.string("Şehri listeden seç")) {
                     showingCityPicker = true
                 }
                 .disabled(!isReady)
                 .accessibilityHint(PanelText.string("Türkiye'nin 81 ilinden birini listeden seçmenizi sağlar"))
+                .accessibilityIdentifier("onboarding_pick_city")
             }
         }
     }
@@ -320,6 +322,7 @@ struct OnboardingView: View {
                 requestNotifications()
             }
             .disabled(isRequestingNotifications)
+            .accessibilityIdentifier("onboarding_allow_notifications")
 
             secondaryButton(title: PanelText.string("Şimdi değil")) { model.completeOnboarding() }
                 .disabled(isRequestingNotifications)

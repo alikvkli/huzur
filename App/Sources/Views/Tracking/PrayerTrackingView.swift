@@ -177,7 +177,6 @@ struct PrayerTrackingView: View {
             Text(title)
             Spacer()
             value.monospacedDigit()
-                .replayMasked()
         }
         .font(.footnote)
         .foregroundStyle(atmosphere.ink)

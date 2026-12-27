@@ -70,6 +70,7 @@ struct PrayerReadyView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             OnboardingPrimaryButton(title: PanelText.string("Devam et"), action: next)
+                .accessibilityIdentifier("onboarding_continue")
                 .padding(.horizontal, 24)
                 .padding(.vertical, 8)
                 .frame(maxWidth: 480)
