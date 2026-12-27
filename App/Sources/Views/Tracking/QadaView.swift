@@ -89,6 +89,7 @@ struct QadaView: View {
         .navigationTitle(dynamicTypeSize.isAccessibilitySize ? "" : PanelText.string("Kaza namazları"))
         .navigationBarTitleDisplayMode(dynamicTypeSize.isAccessibilitySize ? .inline : .large)
         .toolbarColorScheme(colorScheme, for: .navigationBar)
+        .closesOnExternalOpen { editingPrayer = nil }
         .sheet(item: $editingPrayer) { prayer in
             NavigationStack {
                 ScrollView {

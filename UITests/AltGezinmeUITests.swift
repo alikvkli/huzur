@@ -9,7 +9,8 @@ final class AltGezinmeUITests: XCTestCase {
         let greetings = tabs.buttons["Keşfet"]
         XCTAssertTrue(times.waitForExistence(timeout: 10))
         XCTAssertTrue(times.isSelected)
-        XCTAssertTrue(tabs.buttons["Zikirmatik"].exists)
+        XCTAssertTrue(tabs.buttons["İbadet"].exists)
+        XCTAssertFalse(tabs.buttons["Zikirmatik"].exists)
         XCTAssertTrue(tabs.buttons["Ayarlar"].waitForExistence(timeout: 5), tabs.debugDescription)
 
         greetings.tap()
@@ -25,7 +26,7 @@ final class AltGezinmeUITests: XCTestCase {
 
     @MainActor
     func testSettingsIsAlwaysAvailableAsATab() throws {
-        let app = try launch(flags: ["greetings": false, "dhikr": false])
+        let app = try launch(flags: ["greetings": false, "dhikr": false, "tracking": false])
         let tabs = app.tabBars.firstMatch
         let times = tabs.buttons["Vakitler"]
         let settings = tabs.buttons["Ayarlar"]

@@ -2,22 +2,24 @@ import VakitKit
 import SwiftUI
 
 enum MainTab: String {
-    case times, greetings, dhikr, settings
+    case times
+    /// Ham değer, Zikirmatik sekmesinde kalmış kayıtlı seçimi İbadet'e taşır (IB-FR-003).
+    case worship = "dhikr"
+    case greetings, settings
 }
 
 struct MainTabsView: View {
     let model: AppModel
     @Binding var selectedTab: MainTab
     @Binding var showingReligiousDays: Bool
-    @Binding var showingFasting: Bool
-    @Binding var showingHatim: Bool
+    @Binding var worshipPath: [WorshipRoute]
 
     @State private var tour = FeatureTour()
 
     private var visibleTabs: [MainTab] {
         var tabs: [MainTab] = [.times]
+        if !model.worshipSections.isEmpty { tabs.append(.worship) }
         if model.remote.flags.greetings { tabs.append(.greetings) }
-        if model.remote.flags.dhikr { tabs.append(.dhikr) }
         tabs.append(.settings)
         return tabs
     }
@@ -48,19 +50,13 @@ struct MainTabsView: View {
         .onAppear {
             guard model.showFeatureTour else { return }
             model.showFeatureTour = false
-            guard selectedTab == .times, !showingReligiousDays, !showingFasting, !showingHatim else { return }
+            guard selectedTab == .times, !showingReligiousDays, worshipPath.isEmpty else { return }
             tour.start(model: model)
         }
         .onChange(of: selectedTab) { _, tab in
             if let step = tour.current, tab != step.tab { tour.advance(skip: true) }
         }
         .onChange(of: showingReligiousDays) { _, showing in
-            if showing { tour.advance(skip: true) }
-        }
-        .onChange(of: showingFasting) { _, showing in
-            if showing { tour.advance(skip: true) }
-        }
-        .onChange(of: showingHatim) { _, showing in
             if showing { tour.advance(skip: true) }
         }
         .onChange(of: selectedTab != visibleSelection, initial: true) { _, selectionIsHidden in
@@ -76,9 +72,7 @@ struct MainTabsView: View {
                 HomeView(
                     model: model,
                     isSelected: visibleSelection == .times,
-                    showingReligiousDays: $showingReligiousDays,
-                    showingFasting: $showingFasting,
-                    showingHatim: $showingHatim
+                    showingReligiousDays: $showingReligiousDays
                 ) { category in
                     model.pendingGreetingCategory = category
                     selectedTab = .greetings
@@ -86,20 +80,18 @@ struct MainTabsView: View {
             }
             .accessibilityIdentifier("tab.times")
 
+            if visibleTabs.contains(.worship) {
+                Tab(PanelText.string("İbadet"), systemImage: "checkmark.circle", value: .worship) {
+                    WorshipView(model: model, path: $worshipPath)
+                }
+                .accessibilityIdentifier("tab.worship")
+            }
+
             if visibleTabs.contains(.greetings) {
                 Tab(PanelText.string("Keşfet"), systemImage: "rectangle.stack", value: .greetings) {
                     GreetingsView(model: model)
                 }
                 .accessibilityIdentifier("tab.greetings")
-            }
-
-            if visibleTabs.contains(.dhikr) {
-                Tab(PanelText.string("Zikirmatik"), image: "tesbih", value: .dhikr) {
-                    NavigationStack {
-                        DhikrCounterView(model: model)
-                    }
-                }
-                .accessibilityIdentifier("tab.dhikr")
             }
 
             Tab(PanelText.string("Ayarlar"), systemImage: "gearshape", value: .settings) {

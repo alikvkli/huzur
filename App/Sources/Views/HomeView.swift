@@ -6,8 +6,6 @@ struct HomeView: View {
     /// Vakitler sekmesi seçili mi; değilse gökyüzü animasyonu durur.
     let isSelected: Bool
     @Binding var showingReligiousDays: Bool
-    @Binding var showingFasting: Bool
-    @Binding var showingHatim: Bool
     let openGreetings: (String) -> Void
 
     @Environment(FeatureTour.self) private var tour: FeatureTour?
@@ -30,7 +28,7 @@ struct HomeView: View {
     }
 
     private var isSkyVisible: Bool {
-        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites && !showingReligiousDays && !showingFasting && !showingHatim
+        isSelected && isOnScreen && !showingCityPicker && !showingQibla && !showingFavorites && !showingReligiousDays
     }
 
     private var atmosphere: Atmosphere {
@@ -123,14 +121,13 @@ struct HomeView: View {
             .navigationDestination(isPresented: $showingReligiousDays) {
                 ReligiousDaysView(model: model, atmosphere: atmosphere, openGreetings: openGreetings)
             }
-            .navigationDestination(isPresented: $showingFasting) {
-                FastingView(model: model)
-            }
-            .navigationDestination(isPresented: $showingHatim) {
-                HatimView(model: model)
-            }
         }
         .environment(\.colorScheme, effectiveColorScheme)
+        .closesOnExternalOpen {
+            showingFavorites = false
+            showingCityPicker = false
+            showingQibla = false
+        }
         .sheet(isPresented: Binding(
             get: { showingFavorites && model.remote.flags.favorites },
             set: { showingFavorites = $0 }
@@ -385,39 +382,6 @@ struct HomeView: View {
                     .fill(atmosphere.separator)
                     .frame(height: 0.5)
                     .accessibilityHidden(true)
-            }
-
-            let showsPrayerTracking = model.remote.flags.tracking && model.tracking.enabled
-            if showsPrayerTracking {
-                NavigationLink {
-                    PrayerTrackingView(model: model)
-                } label: {
-                    PrayerTrackingLinkLabel(title: PanelText.string("Namaz takibi"), atmosphere: atmosphere)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
-            }
-
-            if model.isFastingAvailable {
-                Button {
-                    showingFasting = true
-                } label: {
-                    PrayerTrackingLinkLabel(title: PanelText.string("Oruç takibi"), atmosphere: atmosphere)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, showsPrayerTracking ? 0 : 4)
-                .accessibilityIdentifier("home.fasting")
-            }
-
-            if model.isHatimAvailable {
-                Button {
-                    showingHatim = true
-                } label: {
-                    PrayerTrackingLinkLabel(title: PanelText.string("Hatim"), atmosphere: atmosphere)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, showsPrayerTracking || model.isFastingAvailable ? 0 : 4)
-                .accessibilityIdentifier("home.hatim")
             }
         }
     }

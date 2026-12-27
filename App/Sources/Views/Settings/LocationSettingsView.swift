@@ -51,6 +51,7 @@ struct LocationSettingsView: View {
         }
         .navigationTitle(PanelText.string("Konum"))
         .navigationBarTitleDisplayMode(.inline)
+        .closesOnExternalOpen { showingCityPicker = false }
         .sheet(isPresented: $showingCityPicker) {
             CityPickerView(cities: model.cityItems, selectedLocationName: model.settings.location?.name) { city in
                 model.selectCity(city)

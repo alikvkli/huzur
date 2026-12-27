@@ -281,16 +281,6 @@
         }
       }
     },
-    "Hatim ekranı açıkken kayıt durur." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recording pauses while the Khatm screen is open."
-          }
-        }
-      }
-    },
     "Hatim silinsin mi?" : {
       "localizations" : {
         "en" : {
@@ -904,11 +894,15 @@
     "Başka bir şehrin vakitlerini görmek için şehir adına dokunun." : {
 
     },
-    "Başka bir zikre geçmek veya kendi zikrinizi eklemek için zikir adına dokunun." : {
-
-    },
     "Başla" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
     },
     "Başlangıç" : {
       "localizations" : {
@@ -1203,7 +1197,14 @@
 
     },
     "Devam et" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
     },
     "Dini günler" : {
       "extractionState" : "manual"
@@ -1502,9 +1503,6 @@
     "Her vakit için bildirimi, hatırlatmayı ve sesi ayrı ayarlayabilirsiniz." : {
 
     },
-    "Her zikirde bu alana dokunun. Sayaç her dokunuşta bir artar." : {
-
-    },
     "İçerik" : {
 
     },
@@ -1792,16 +1790,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fasting tracker"
-          }
-        }
-      }
-    },
-    "Oruç takibi ekranı açıkken kayıt durur." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recording pauses while the fasting tracker screen is open."
           }
         }
       }
@@ -2332,7 +2320,14 @@
 
     },
     "Yeni zikir ekle" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add new dhikr"
+          }
+        }
+      }
     },
     "Yeniden deneniyor…" : {
 
@@ -2361,9 +2356,6 @@
 
     },
     "Zikir adı" : {
-
-    },
-    "Zikir seçimi" : {
 
     },
     "Zikir geçmişi silinsin mi?" : {
@@ -2395,7 +2387,14 @@
 
     },
     "Zikirmatik" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dhikr counter"
+          }
+        }
+      }
     },
     "Zikri değiştir" : {
 
@@ -2509,12 +2508,152 @@
         }
       }
     },
+    "İbadet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worship"
+          }
+        }
+      }
+    },
+    "Namaz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prayer"
+          }
+        }
+      }
+    },
+    "Oruç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasting"
+          }
+        }
+      }
+    },
+    "%lld kaza" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld missed"
+          }
+        }
+      }
+    },
+    "%lld gün kaza" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days to make up"
+          }
+        }
+      }
+    },
+    "1 gün tuttum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I fasted 1 day"
+          }
+        }
+      }
+    },
+    "Bugün oruç tuttunuz mu?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you fast today?"
+          }
+        }
+      }
+    },
+    "Kaza orucunuzu ekleyin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your make-up fasts"
+          }
+        }
+      }
+    },
+    "Ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "Kendi hızınızda bir hatim okuyun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the Quran at your own pace"
+          }
+        }
+      }
+    },
+    "Okudum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "%lld. cüz okundu" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juz %lld read"
+          }
+        }
+      }
+    },
+    "Takipleriniz bu sekmede. Günlük işaretleri buradan yapabilir, ayrıntılar için başlığa dokunabilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tracking lives in this tab. Mark your day here, or tap a heading for details."
+          }
+        }
+      }
+    },
+    "Sayacı açmak ve kaldığınız yerden sürdürmek için buraya dokunun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap here to open the counter and continue where you left off."
+          }
+        }
+      }
+    },
+    "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording stops while the Worship tab and the fasting and khatm screens are open."
           }
         }
       }
@@ -2615,6 +2754,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ends %@ · %lld juz a day, %lld on the last day"
+          }
+        }
+      }
+    },
+    "Kaza orucu sayısı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make-up fasts"
+          }
+        }
+      }
+    },
+    "Kaza orucu ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add make-up fasts"
+          }
+        }
+      }
+    },
+    "Kaza orucunu geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo make-up fast"
+          }
+        }
+      }
+    },
+    "Zikirmatiği aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open dhikr counter"
+          }
+        }
+      }
+    },
+    "%lld. cüzü geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo juz %lld"
           }
         }
       }

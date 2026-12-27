@@ -68,7 +68,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 ## Arayüz
 > Onaylı taslak (2026-12-26): `docs/design/kisisel-hatim-mockup.html`. Dil: sade satırlar; kart, rozet, gradyan yok.
 
-- **Vakitler ekranı**: Listenin altında "Namaz takibi" ve "Oruç takibi"nden sonra "Hatim" satırı. İlerleme yazmaz.
+- **Giriş**: İbadet sekmesindeki Hatim bölümü (spec 021). O iş bitene kadar Vakitler listesinin altında geçici "Hatim" satırı vardır; ilerleme yazmaz.
 - **Hatim ekranı**: Süren hatim yoksa tek cümle ve "Hatim başlat". Varsa bugünün hedefi, önceki günlerden kalan, ana düğme, "12 / 30", ızgara (standart yazı boyutunda 5 sütun) ve "Toplu işaretle". İki hatim birlikte sürüyorsa üstte aralarında geçiş yapan seçim vardır. Altta "Hatmi düzenle" ve "Biten hatimler".
 - **Hatim başlat**: Süre seçimi, isteğe bağlı ad, tarih; tarih seçilince günlük hedefin önizlemesi.
 - **Ayarlar › Hatim takibi**: Aç/kapa, okuma hatırlatması ve saati, hatim verisini sil.
@@ -98,7 +98,7 @@ Hatim haftalara yayılır; kullanıcı hangi cüzde kaldığını ve bitiş gün
 2. Aşağı yuvarlama: 29 günlük Ramazan'da günde bir cüz düzeni bozulmaz, kalan son güne düşer.
 3. Hatırlatma en fazla 3 gün ileri kurulur: her güne yer ayırmak 14 günlük vakit planını daraltırdı.
 4. Hatim modeli grup alanı taşımaz. Grup işi cüz ızgarasını ve plan hesabını yeniden kullanır, saklama biçimini kendi spec'inde belirler.
-5. Vakitler ekranında namaz, oruç ve hatim ayrı satır kalır, tek "Takip" girişinde toplanmaz (kullanıcı kararı, 2026-12-26). Her satır Ayarlar'dan kapatılabilir.
+5. ~~Vakitler ekranında namaz, oruç ve hatim ayrı satır kalır.~~ Yeni karar (2026-12-26): İbadet sekmesinde toplanır (spec 021).
 
 ## Açık sorular
 1. **İlmi inceleme (#39):** "Mukabele" adı tek başına okuyan için de uygun mu, yoksa "Ramazan hatmi" mi denmeli? Taslakta "Ramazan mukabelesi" kullanılır.

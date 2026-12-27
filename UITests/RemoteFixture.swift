@@ -22,3 +22,16 @@ extension XCUIApplication {
         launchEnvironment["VAKIT_UI_TEST_REMOTE_FIXTURE"] = String(decoding: fixture, as: UTF8.self)
     }
 }
+
+extension XCUIApplication {
+    /// İbadet sekmesindeki bölümün başlığından kendi ekranını açar.
+    @MainActor
+    func openWorship(_ section: String) {
+        let tab = tabBars.buttons["İbadet"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        tab.tap()
+        let header = buttons["worship.\(section)"]
+        XCTAssertTrue(header.waitForExistence(timeout: 10))
+        header.tap()
+    }
+}

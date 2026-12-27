@@ -41,7 +41,7 @@ Bu istatistiklerle birlikte ilgili gün, uygulama sürümü, platform (Android v
 ## Ekran kaydı (iOS)
 iOS sürümünde ekran kaydı **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
 - Şehriniz, kıble dereceniz, namaz işaretleriniz, kaza ve zikir kayıtlarınız ile yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
-- Oruç takibi ve hatim ekranları açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
+- İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
 - Vakit saatleri ve kıble kadranı görüntüde kalır. Bunlardan ve saat diliminden bulunduğunuz bölge yaklaşık olarak anlaşılabilir.
 - Görüntülerle birlikte cihaz modeli, iOS sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
 - Kaydı istediğiniz zaman Ayarlar > Gizlilik > Ekran kaydı bölümünden kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
