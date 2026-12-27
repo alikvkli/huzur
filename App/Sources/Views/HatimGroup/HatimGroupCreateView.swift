@@ -86,7 +86,7 @@ struct HatimGroupCreateView: View {
         guard let cleanNickname = HatimGroupText.clean(nickname, limit: HatimGroupText.nicknameLimit) else { return error = .textRejected(field: "nickname") }
         isBusy = true
         Task {
-            do {
+            do throws(HatimGroupError) {
                 createdID = try await model.hatimGroups.create(
                     memberKey: memberKey, name: cleanName, nickname: cleanNickname, startsOn: today,
                     term: HatimGroupTermPicker.term(choice, customEnd: customEnd, today: today, model: model))

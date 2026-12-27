@@ -29,12 +29,19 @@ final class HatimGroupModel {
         self.service = service
         self.store = store
         self.credentialStore = credentialStore
-        state = store.load()
-        credentials = credentialStore.load()
+        (state, credentials) = Self.load(store, credentialStore)
+    }
+
+    private static func load(
+        _ store: HatimGroupStore, _ credentialStore: any HatimGroupCredentialStore
+    ) -> (HatimGroupState, [HatimGroupCredential]) {
+        var state = store.load()
+        let credentials = credentialStore.load()
         let known = Set(credentials.map(\.id))
         state.entries.removeAll { !known.contains($0.id) }
         // Yeniden kurulumda anahtar kalabilir; rıza o anahtar alınırken verilmiştir.
         if !credentials.isEmpty { state.hasConsent = true }
+        return (state, credentials)
     }
 
     var isConfigured: Bool { service != nil }
@@ -48,6 +55,8 @@ final class HatimGroupModel {
     // MARK: - Yenileme
 
     func refreshAll() async {
+        // Telefon ilk kez açılmadan arka planda başlatıldıysa anahtarlar o an okunamamıştır.
+        if credentials.isEmpty { (state, credentials) = Self.load(store, credentialStore) }
         for credential in credentials { await refresh(credential.id) }
     }
 

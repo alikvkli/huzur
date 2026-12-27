@@ -1,4 +1,5 @@
 import SwiftUI
+import VakitKit
 import UIKit
 
 @main
@@ -65,10 +66,8 @@ private struct RootContentView: View {
 
     /// Davet bağlantısından gelen kod; sekmeler hazır olunca katılma sayfası açılır (HG-FR-004).
     @State private var pendingInvite: String?
-    @State private var invite: Invite?
+    @State private var invite: HatimGroupInvitation.Code?
     @State private var inviteNotice: String?
-
-    private struct Invite: Identifiable { let id: String }
 
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
@@ -168,23 +167,7 @@ private struct RootContentView: View {
         .onChange(of: model.hatimGroups.groups.map(\.id)) { _, _ in
             worshipPath.removeAll { !model.canOpen($0) }
         }
-        .sheet(item: $invite) { item in
-            NavigationStack {
-                HatimGroupJoinView(model: model, initialCode: item.id) { openWorship(.group($0)) }
-            }
-            .replaySuspended()
-        }
-        .alert(inviteNotice ?? "", isPresented: Binding(get: { inviteNotice != nil }, set: { if !$0 { inviteNotice = nil } })) {
-            Button(PanelText.string("Tamam"), role: .cancel) {}
-        }
-        .alert(
-            goneTitle,
-            isPresented: Binding(get: { model.hatimGroups.goneName != nil }, set: { if !$0 { model.hatimGroups.goneName = nil } })
-        ) {
-            Button(PanelText.string("Tamam"), role: .cancel) {}
-        } message: {
-            Text(PanelText.string("Grup silindi ya da gruptan çıkarıldınız. Kişisel hatminiz etkilenmez."))
-        }
+        .modifier(HatimGroupInvitation(model: model, invite: $invite, notice: $inviteNotice) { openWorship(.group($0)) })
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if UITestSupport.isActive {
@@ -202,11 +185,6 @@ private struct RootContentView: View {
         showingReligiousDays = true
     }
 
-    private var goneTitle: String {
-        let name = model.hatimGroups.goneName ?? ""
-        return PanelText.string("\(name) artık listenizde değil", arguments: [.text(name)])
-    }
-
     private func openPendingInvite() {
         guard let code = pendingInvite, tabsAreReady else { return }
         pendingInvite = nil
@@ -215,7 +193,7 @@ private struct RootContentView: View {
         } else if !model.hatim.enabled {
             inviteNotice = PanelText.string("Gruba katılmak için Ayarlar'dan Hatim takibini açın.")
         } else {
-            invite = Invite(id: code)
+            invite = HatimGroupInvitation.Code(id: code)
         }
     }
 

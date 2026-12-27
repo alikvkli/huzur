@@ -2499,6 +2499,18 @@
     "Bir sorun oluştu. Yeniden deneyin.": {
       "tr": "Bir sorun oluştu. Yeniden deneyin.",
       "group": "Hatim"
+    },
+    "%@, %lld / 30 okundu": {
+      "tr": "%@, %lld / 30 okundu",
+      "group": "Hatim"
+    },
+    "Ayrılan üye: %@": {
+      "tr": "Ayrılan üye: %@",
+      "group": "Hatim"
+    },
+    "Boş: %@": {
+      "tr": "Boş: %@",
+      "group": "Hatim"
     }
   }
 }

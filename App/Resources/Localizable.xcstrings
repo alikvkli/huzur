@@ -4297,6 +4297,36 @@
           }
         }
       }
+    },
+    "%@, %lld / 30 okundu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld / 30 read"
+          }
+        }
+      }
+    },
+    "Ayrılan üye: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Former member: %@"
+          }
+        }
+      }
+    },
+    "Boş: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

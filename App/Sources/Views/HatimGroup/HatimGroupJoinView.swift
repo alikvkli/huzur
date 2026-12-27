@@ -139,7 +139,7 @@ struct HatimGroupJoinView: View {
         guard let clean = HatimGroupText.clean(nickname, limit: HatimGroupText.nicknameLimit) else { return error = .textRejected(field: "nickname") }
         isBusy = true
         Task {
-            do {
+            do throws(HatimGroupError) {
                 finish(try await model.hatimGroups.join(memberKey: memberKey, code: code, nickname: clean))
             } catch {
                 self.error = error

@@ -86,7 +86,7 @@ public final class AppModel {
     @ObservationIgnored
     private var bootstrapRetry: Task<Void, Never>?
 
-    public init(
+    init(
         store: SettingsStore = SettingsStore(),
         scheduler: NotificationScheduler = .shared,
         locationService: LocationService? = nil,
