@@ -3,7 +3,7 @@ import Foundation
 /// Platformdan bağımsız planlanmış bildirim. App katmanı bunu `UNNotificationRequest`'e çevirir.
 public struct PlannedNotification: Sendable, Hashable, Identifiable {
     public enum Kind: String, Sendable, Hashable {
-        case prayer, sahur, reminder, kerahat, ayet, hadis, religiousDay, fasting, fallback
+        case prayer, sahur, reminder, kerahat, ayet, hadis, religiousDay, fasting, hatim, fallback
 
         /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033, KO-FR-033)
         /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > kerahat > ayet/hadis/dini gün/kişisel > yedek.
@@ -13,7 +13,7 @@ public struct PlannedNotification: Sendable, Hashable, Identifiable {
             case .sahur: 1
             case .reminder: 2
             case .kerahat: 3
-            case .ayet, .hadis, .religiousDay, .fasting: 4
+            case .ayet, .hadis, .religiousDay, .fasting, .hatim: 4
             case .fallback: 5
             }
         }

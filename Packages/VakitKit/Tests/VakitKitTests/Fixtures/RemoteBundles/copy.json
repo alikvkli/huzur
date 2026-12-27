@@ -1,5 +1,245 @@
 {
   "strings": {
+    "%@ biter · günde %@ cüz": {
+      "tr": "%1$@ biter · günde %2$@ cüz",
+      "group": "Hatim"
+    },
+    "%@'da başlatılabilir": {
+      "tr": "%@'da başlatılabilir",
+      "group": "Hatim"
+    },
+    "%@'de başlatılabilir": {
+      "tr": "%@'de başlatılabilir",
+      "group": "Hatim"
+    },
+    "%@'ta başlatılabilir": {
+      "tr": "%@'ta başlatılabilir",
+      "group": "Hatim"
+    },
+    "%lld / 30": {
+      "tr": "%lld / 30",
+      "group": "Hatim"
+    },
+    "%lld cüz işaretlendi": {
+      "tr": "%lld cüz işaretlendi",
+      "group": "Hatim"
+    },
+    "%lld. cüz": {
+      "tr": "%lld. cüz",
+      "group": "Hatim"
+    },
+    "%lld. cüzü okudum": {
+      "tr": "%lld. cüzü okudum",
+      "group": "Hatim"
+    },
+    "%lld. gün · %@ günü bitiyor": {
+      "tr": "%1$lld. gün · %2$@ günü bitiyor",
+      "group": "Hatim"
+    },
+    "Ad (isteğe bağlı)": {
+      "tr": "Ad (isteğe bağlı)",
+      "group": "Hatim"
+    },
+    "Aylık": {
+      "tr": "Aylık",
+      "group": "Hatim"
+    },
+    "Başlangıç: %@": {
+      "tr": "Başlangıç: %@",
+      "group": "Hatim"
+    },
+    "Başlat": {
+      "tr": "Başlat",
+      "group": "Hatim"
+    },
+    "Bildirim ayarlarını aç": {
+      "tr": "Bildirim ayarlarını aç",
+      "group": "Hatim"
+    },
+    "Biten hatimler": {
+      "tr": "Biten hatimler",
+      "group": "Hatim"
+    },
+    "Bitiş tarihi": {
+      "tr": "Bitiş tarihi",
+      "group": "Hatim"
+    },
+    "Bugün %lld cüz": {
+      "tr": "Bugün %lld cüz",
+      "group": "Hatim"
+    },
+    "Bugün %lld. cüz": {
+      "tr": "Bugün %lld. cüz",
+      "group": "Hatim"
+    },
+    "Bugün %lld. ve %lld. cüz": {
+      "tr": "Bugün %1$lld. ve %2$lld. cüz",
+      "group": "Hatim"
+    },
+    "Bugünkü okumanız": {
+      "tr": "Bugünkü okumanız",
+      "group": "Hatim"
+    },
+    "Bugünün hedefi tamam": {
+      "tr": "Bugünün hedefi tamam",
+      "group": "Hatim"
+    },
+    "En fazla 1 yıl sonrası": {
+      "tr": "En fazla 1 yıl sonrası",
+      "group": "Hatim"
+    },
+    "Günde en fazla bir bildirim gelir. Günün hedefi tamamsa gelmez.": {
+      "tr": "Günde en fazla bir bildirim gelir. Günün hedefi tamamsa gelmez.",
+      "group": "Hatim"
+    },
+    "Günlük hedef olmaz": {
+      "tr": "Günlük hedef olmaz",
+      "group": "Hatim"
+    },
+    "Haftalık": {
+      "tr": "Haftalık",
+      "group": "Hatim"
+    },
+    "Hangi cüze kadar okudunuz?": {
+      "tr": "Hangi cüze kadar okudunuz?",
+      "group": "Hatim"
+    },
+    "Hatim": {
+      "tr": "Hatim",
+      "group": "Hatim"
+    },
+    "Hatim başlat": {
+      "tr": "Hatim başlat",
+      "group": "Hatim"
+    },
+    "Hatim ekranı açıkken kayıt durur.": {
+      "tr": "Hatim ekranı açıkken kayıt durur.",
+      "group": "Hatim"
+    },
+    "Hatim silinsin mi?": {
+      "tr": "Hatim silinsin mi?",
+      "group": "Hatim"
+    },
+    "Hatim takibi": {
+      "tr": "Hatim takibi",
+      "group": "Hatim"
+    },
+    "Hatim tamamlandı": {
+      "tr": "Hatim tamamlandı",
+      "group": "Hatim"
+    },
+    "Hatim verisi silinsin mi?": {
+      "tr": "Hatim verisi silinsin mi?",
+      "group": "Hatim"
+    },
+    "Hatim verisini sil": {
+      "tr": "Hatim verisini sil",
+      "group": "Hatim"
+    },
+    "Hatmi bitir": {
+      "tr": "Hatmi bitir",
+      "group": "Hatim"
+    },
+    "Hatmi düzenle": {
+      "tr": "Hatmi düzenle",
+      "group": "Hatim"
+    },
+    "Hatmi sil": {
+      "tr": "Hatmi sil",
+      "group": "Hatim"
+    },
+    "Hatmim": {
+      "tr": "Hatmim",
+      "group": "Hatim"
+    },
+    "Hatminize kaldığınız yerden devam edebilirsiniz.": {
+      "tr": "Hatminize kaldığınız yerden devam edebilirsiniz.",
+      "group": "Hatim"
+    },
+    "Hatminizin son günü": {
+      "tr": "Hatminizin son günü",
+      "group": "Hatim"
+    },
+    "Henüz biten hatim yok.": {
+      "tr": "Henüz biten hatim yok.",
+      "group": "Hatim"
+    },
+    "Kalan cüzlerinize bakmak ister misiniz?": {
+      "tr": "Kalan cüzlerinize bakmak ister misiniz?",
+      "group": "Hatim"
+    },
+    "Kişisel hatim": {
+      "tr": "Kişisel hatim",
+      "group": "Hatim"
+    },
+    "Mukabele": {
+      "tr": "Mukabele",
+      "group": "Hatim"
+    },
+    "Okuduğunuz cüzleri burada takip edebilirsiniz.": {
+      "tr": "Okuduğunuz cüzleri burada takip edebilirsiniz.",
+      "group": "Hatim"
+    },
+    "Okuma hatırlatması": {
+      "tr": "Okuma hatırlatması",
+      "group": "Hatim"
+    },
+    "Okunan cüzler": {
+      "tr": "Okunan cüzler",
+      "group": "Hatim"
+    },
+    "Ramazan mukabelesi": {
+      "tr": "Ramazan mukabelesi",
+      "group": "Hatim"
+    },
+    "Süre": {
+      "tr": "Süre",
+      "group": "Hatim"
+    },
+    "Süre doldu, %lld cüz kaldı": {
+      "tr": "Süre doldu, %lld cüz kaldı",
+      "group": "Hatim"
+    },
+    "Süren ve biten tüm hatimler silinecek.": {
+      "tr": "Süren ve biten tüm hatimler silinecek.",
+      "group": "Hatim"
+    },
+    "Süresiz": {
+      "tr": "Süresiz",
+      "group": "Hatim"
+    },
+    "Sıradaki: %lld. cüz": {
+      "tr": "Sıradaki: %lld. cüz",
+      "group": "Hatim"
+    },
+    "Tarih seç": {
+      "tr": "Tarih seç",
+      "group": "Hatim"
+    },
+    "Toplu işaretle": {
+      "tr": "Toplu işaretle",
+      "group": "Hatim"
+    },
+    "Yeni bitiş tarihi seç": {
+      "tr": "Yeni bitiş tarihi seç",
+      "group": "Hatim"
+    },
+    "okundu": {
+      "tr": "okundu",
+      "group": "Hatim"
+    },
+    "okunmadı": {
+      "tr": "okunmadı",
+      "group": "Hatim"
+    },
+    "Önceki günlerden %lld cüz kaldı": {
+      "tr": "Önceki günlerden %lld cüz kaldı",
+      "group": "Hatim"
+    },
+    "İlk %lld cüzü okundu say": {
+      "tr": "İlk %lld cüzü okundu say",
+      "group": "Hatim"
+    },
     "%@ %@": {
       "tr": "%@ %@",
       "group": "Genel"
@@ -1511,6 +1751,50 @@
     "Kaza sayısını gir": {
       "tr": "Kaza sayısını gir",
       "group": "Oruç takibi"
+    },
+    "%lld. cüz okundu": {
+      "tr": "%lld. cüz okundu",
+      "group": "Hatim"
+    },
+    "Hatim geçmişe eklendi.": {
+      "tr": "Hatim geçmişe eklendi.",
+      "group": "Hatim"
+    },
+    "bugünün cüzü": {
+      "tr": "bugünün cüzü",
+      "group": "Hatim"
+    },
+    "sıradaki": {
+      "tr": "sıradaki",
+      "group": "Hatim"
+    },
+    "Bu cüze kadar hepsini işaretler": {
+      "tr": "Bu cüze kadar hepsini işaretler",
+      "group": "Hatim"
+    },
+    "Yeni tarih seç": {
+      "tr": "Yeni tarih seç",
+      "group": "Hatim"
+    },
+    "Süresiz yap": {
+      "tr": "Süresiz yap",
+      "group": "Hatim"
+    },
+    "Önceki cüzleri okuduysanız işaretleyin.": {
+      "tr": "Önceki cüzleri okuduysanız işaretleyin.",
+      "group": "Hatim"
+    },
+    "Kalan cüzler bugünden bu tarihe yeniden dağıtılır.": {
+      "tr": "Kalan cüzler bugünden bu tarihe yeniden dağıtılır.",
+      "group": "Hatim"
+    },
+    "İşaretleriniz silinir, geçmişe eklenmez.": {
+      "tr": "İşaretleriniz silinir, geçmişe eklenmez.",
+      "group": "Hatim"
+    },
+    "%@ biter · günde %lld cüz, son gün %lld": {
+      "tr": "%@ biter · günde %lld cüz, son gün %lld",
+      "group": "Hatim"
     }
   }
 }
