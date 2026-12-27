@@ -10,7 +10,7 @@ Bu politika Vakit’in Android ve iOS sürümlerini kapsar. Vakit, namaz vakitle
 - Konum izni vermek istemezseniz şehrinizi listeden seçebilirsiniz.
 
 ## Cihazınızdaki kayıtlar
-Android’de namaz takibi kayıtlarınız, zikir sayılarınız ve tercihleriniz cihazınızda tutulur. Vakit bu kayıtları kullanım istatistiklerine eklemez. Android ayarlarından uygulama verilerini temizleyerek bu kayıtları silebilirsiniz.
+Android’de namaz, oruç ve hatim takibi kayıtlarınız, zikir sayılarınız ve tercihleriniz cihazınızda tutulur. Vakit bu kayıtları kullanım istatistiklerine eklemez. Ekranda görünen kayıtların ekran görüntülerinde yer alıp almadığı "Uygulama iyileştirme verileri" bölümünde, hatim grubunda paylaşılanlar "Hatim grubu" bölümünde anlatılır. Android ayarlarından uygulama verilerini temizleyerek bu kayıtları silebilirsiniz.
 
 ## Bildirimler
 Ezan ve hatırlatma bildirimleri cihazınızda planlanır. Android’de izin verirseniz Vakit, belirlediğiniz vakitte alarm çalabilir ve kilit ekranında tam ekran uyarı gösterebilir. Bildirimleri cihaz ayarlarından yönetebilirsiniz. İsteğe bağlı kullanım istatistikleri, bildirim izninin açık olup olmadığını içerir.
@@ -19,7 +19,7 @@ Ezan ve hatırlatma bildirimleri cihazınızda planlanır. Android’de izin ver
 Vakit, günün ayetini ve hadisini, dini gün takvimini, duyuruları, bazı ayarları, görselleri ve videoları kendi sunucumuzdan indirir.
 - Vakit, içerik isteklerine konumunuzu veya cihaz kimliğinizi eklemez. İnternet bağlantısı sırasında sunucu IP adresinizi görür.
 - Vakit, imzalı içerik listelerini kullanmadan önce dijital imzayı doğrular.
-- İnternet yoksa ya da Düşük Veri modu açıksa uygulama cihazdaki son içerikle çalışmaya devam eder.
+- İnternet yoksa ya da Düşük Veri modu (Android’de Veri Tasarrufu) açıksa uygulama cihazdaki son içerikle çalışmaya devam eder.
 
 ## Anonim kullanım istatistiği
 "Anonim kullanım istatistiği" **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, özelliklerin ne sıklıkla kullanıldığını anlamak için tamamlanmış günlere ait aşağıdaki sayaçları ve durum bilgilerini HTTPS üzerinden sunucumuza göndermeyi günde en fazla bir kez dener:
@@ -38,18 +38,18 @@ Bu istatistiklerle birlikte ilgili gün, uygulama sürümü, platform (Android v
 - Sunucu, kötüye kullanımı önlemek için IP adresinizden tek yönlü bir özet üretir. Bu özeti en fazla 24 saat geçici bellekte tutar. İstatistik kayıtlarında IP adresinizi saklamaz.
 - Seçeneği istediğiniz zaman Ayarlar'dan kapatabilirsiniz; kapalıyken kullanım istatistikleri gönderilmez.
 
-## Uygulama iyileştirme verileri (iOS)
-iOS sürümünde bu ayar **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
+## Uygulama iyileştirme verileri
+Android ve iOS sürümlerinde bu ayar **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
 - Şehriniz, kıble dereceniz ve yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
 - Namaz, kaza ve zikir ekranları kapatılmaz: işaretleriniz, kaza sayılarınız ve zikirleriniz ekran görüntüsünde yer alır.
 - Geri bildirim gönderirseniz ya da bir ankete yanıt verirseniz yazdıklarınız sunucumuza iletilir ve bu verilerle birlikte incelenir. Göndermediğiniz sürece bir şey iletilmez.
 - İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
 - Vakit saatleri ve kıble kadranı görüntüde kalır. Bunlardan ve saat diliminden bulunduğunuz bölge yaklaşık olarak anlaşılabilir.
-- Görüntülerle birlikte cihaz modeli, iOS sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
+- Görüntülerle birlikte cihaz modeli, işletim sistemi sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
 - Kaydı istediğiniz zaman Ayarlar > Gizlilik > Kullanım istatistiği sayfasındaki "Uygulama iyileştirme verileri" anahtarıyla kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
-- Kullanım istatistiğini kapattıysanız ve uygulama iyileştirme verileri için ayrıca seçim yapmadıysanız kayıt yapılmaz. Düşük Veri ve Düşük Güç modunda da kayıt yapılmaz.
+- Kullanım istatistiğini kapattıysanız ve uygulama iyileştirme verileri için ayrıca seçim yapmadıysanız kayıt yapılmaz. iOS’ta Düşük Veri ve Düşük Güç modunda, Android’de Veri Tasarrufu ve Pil Tasarrufu açıkken de kayıt yapılmaz.
 
-## Hatim grubu (iOS)
+## Hatim grubu
 Hatim grubu isteğe bağlıdır. Bir grup kurmaz ya da gruba katılmazsanız bu bölümdeki hiçbir bilgi sunucuya gönderilmez. Vakit, grup kurmadan ya da gruba katılmadan önce açık rızanızı ister. Davet kodunu açtığınızda grubun adını göstermek için sunucuya yalnızca kod gönderilir.
 - **Tutulan bilgiler:** grubun adı ve süresi, davet kodu, grupta yazdığınız ad, aldığınız ve okudum dediğiniz cüzler, kurucu olup olmadığınız ve grubun son değiştiği gün. Üyeliğinizi tanımak için cihazınızda üretilen rastgele anahtarın yalnızca özeti tutulur.
 - **Tutulmayan bilgiler:** konumunuz, telefon numaranız, e-posta adresiniz, rehberiniz, cihaz modeliniz ve cüzü okuduğunuz saat. Gerçek adınızı yazmanız gerekmez.

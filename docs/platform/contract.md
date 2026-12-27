@@ -74,9 +74,11 @@ Content-Type: application/json
 - Sayaç anahtarları sabit bir izin listesinden gelir (sunucu bilinmeyen anahtarı atar). Değerler 0–1000 aralığına kırpılır.
 - Sunucu isteği yalnızca `(day, appVersion, osMajor, platform, counter)` toplamına ekler; ham istek, IP, User-Agent saklanmaz ve loglanmaz. Kötüye kullanım için Redis tabanlı hız sınırı uygulanır; IP yalnızca bellekte, kısa ömürlü ve tuzlu hash olarak tutulur, kalıcı yazılmaz.
 
-### 4.1 Oturum kaydı (iOS, spec 018)
+### 4.1 Oturum kaydı (iOS ve Android, spec 018)
 
-iOS uygulaması, Session Replay SDK'sı ile `https://replay-collector.cloudkit.com.tr` adresine ekran kaydı gönderir. Kayıt varsayılan açıktır ve Ayarlar'dan kapatılır. Admin API bu veriyi almaz ve `config.flags.metrics` onu etkilemez. Kapsam ve maskeleme: `specs/018-oturum-kaydi/spec.md`.
+iOS ve Android uygulamaları, Session Replay SDK'sı ile `https://replay-collector.cloudkit.com.tr` adresine ekran kaydı gönderir. Kayıt varsayılan açıktır ve Ayarlar'dan kapatılır. Admin API bu veriyi almaz ve `config.flags.metrics` onu etkilemez. Kapsam ve maskeleme: `specs/018-oturum-kaydi/spec.md`.
+
+Android 2026-12-27'de eklendi (proje sahibi kararı, huzur-android#56). İki uygulama aynı proje anahtarını ve ekran adlarını kullanır; panel platformu ayırır. Android'de kayıt Pil Tasarrufu ve Veri Tasarrufu açıkken durur, alt sayfalar ile iletişim kutuları kaydedilmez. Compose alanları SDK'da izlenmediği için form analizi yalnızca iOS'ta çalışır.
 
 ## 5. Admin API (özet)
 
