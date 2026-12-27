@@ -1,6 +1,6 @@
 # Spec 022: Hatim grubu
 
-Issue: [#230](https://github.com/alikvkli/huzur/issues/230) · Önkoşul: spec 020 (cüz ızgarası, hatırlatma), spec 021 (İbadet sekmesi) · Durum: **onay bekliyor**
+Issue: [#230](https://github.com/alikvkli/huzur/issues/230) · Önkoşul: spec 020 (cüz ızgarası, hatırlatma), spec 021 (İbadet sekmesi) · Durum: onaylandı (2026-12-27); ekran taslağı onay bekliyor
 
 ## Neden
 Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste elle güncellenir, iki kişi aynı cüzü alır, kimin okuduğu belli olmaz. Vakit bu listeyi herkesin aynı anda gördüğü tek bir ızgaraya çevirir.
@@ -42,7 +42,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 ### Kurucunun dağıtması
 - **HG-FR-020** Kurucu bir ya da birkaç boş cüz seçip bir üyeye verir. Onay beklenmez, cüz hemen o üyenindir.
 - **HG-FR-021** Kurucu okunmamış bir cüzü boşa çıkarabilir ya da başka üyeye aktarabilir.
-- **HG-FR-022** Kurucunun verdiği cüz, üye grubu ilk açtığında "Kurucu size 12. cüzü verdi" satırıyla bildirilir. v1'de anlık bildirim yoktur; dağıtma ekranı bunu yazar ve HG-FR-023'ü önerir.
+- **HG-FR-022** Kurucunun verdiği cüz, üye grubu ilk açtığında "Kurucu size 12. cüzü verdi" satırıyla bildirilir. v1'de anlık bildirim yoktur; üye seçme sayfası bunu yazar ve HG-FR-023'ü önerir.
 - **HG-FR-023** Her üye güncel dağılımı metin olarak paylaşabilir ("1. cüz: Ayşe, okundu"). Metin cihazda üretilir ve sistemin paylaşım ekranıyla gider.
 - **HG-FR-024** Kurucu üyeyi gruptan çıkarabilir (onaylı). Üyenin okunmamış cüzleri boşa çıkar ve davet kodu yenilenir.
 
@@ -87,11 +87,11 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - **HG-NFR-015** Metinler yargılamaz: kimin geciktiği, sıralama ve kişi başı sayı karşılaştırması gösterilmez.
 
 ## Arayüz
-> Taslak, spec onayından sonra çizilir. Kodlamadan önce ayrıca onaylanır; bitince arayüz denetimi yapılır.
+> Taslak: `docs/design/hatim-grubu-mockup.html`. Kodlamadan önce onaylanır; bitince arayüz denetimi yapılır.
 
 - **Giriş**: İbadet sekmesindeki Hatim bölümünde grup başına bir satır: ad ve "Sizde 2 cüz var". Hatim ekranında "Grupla hatim".
-- **Grup ekranı**: Üstte kullanıcının kendi cüzleri ve "okudum" düğmesi, altında 30 cüzlük ızgara ve sahipleri. Boş cüze dokununca "Bu cüzü al"; kurucuda ayrıca "Bir üyeye ver".
-- **Dağıt** (kurucu): Boş cüzleri seç, sonra üyeyi seç.
+- **Grup ekranı**: Üstte kullanıcının kendi cüzleri ve "okudum" düğmesi, altında sahiplerinin adını yazan 30 cüzlük ızgara (standart yazı boyutunda 3 sütun). Boş cüzler dokunarak seçilir; alttaki çubukta "2 cüzü al", kurucuda ayrıca "Bir üyeye ver" çıkar. Dolu cüze dokununca durumu ve izin verilen eylemler açılır.
+- **Kime verilsin?** (kurucu): Üyeler ve her birinin okuyacağı cüzler. Ayrı bir dağıtma ekranı yoktur.
 - **Grup bilgisi**: Davet, üyeler, takma ad, bildir, ayrıl; kurucuda süre, kod yenileme, üye çıkarma, devretme, silme.
 - **Katıl**: Bağlantı ya da kod, grup önizlemesi, takma ad.
 
@@ -113,6 +113,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - Sohbet, tepki, sıralama, herkese açık grup, grup arama.
 - Anlık bildirim (push). Sunucuda cihaz belirteci tutmayı gerektirir.
 - Hesap ve kaybolan üyeliğin kurtarılması. Yeni telefona şifreli yedekle geçilirse üyelik sürer, yoksa yeniden katılınır.
+- Uygulaması olmayan kişiyi adıyla ekleyip onun yerine işaretleme (v1'de yok; spec bu haliyle onaylandı).
 - Cüzleri kendiliğinden eşit dağıtma, sayfa ya da sure paylaşımı, web'den katılma, widget.
 
 ## Kararlar
@@ -123,5 +124,4 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 5. Anlık bildirim yerine metin paylaşımı: gruplar zaten bir mesajlaşma uygulamasında konuşur.
 
 ## Açık sorular
-1. **Uygulaması olmayan kişi:** Kurucu, telefonu ya da uygulaması olmayan birini (ör. büyükanne) adıyla ekleyip onun yerine işaretleyebilsin mi? Spec şu an buna izin vermez. Öneri: v1'de yok; istenirse HG-FR-013'e yalnızca bu kişiler için istisna yazılır.
-2. **Hukuk:** Hatme katılım dini inanç bilgisi sayılabilir ve KVKK'da özel nitelikli veridir. Rıza metni, aydınlatma metni ve saklama süreleri yayından önce bir hukukçuya gösterilmelidir.
+1. **Hukuk:** Hatme katılım dini inanç bilgisi sayılabilir ve KVKK'da özel nitelikli veridir. Rıza metni, aydınlatma metni ve saklama süreleri yayından önce bir hukukçuya gösterilmelidir.

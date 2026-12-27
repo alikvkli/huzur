@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatim grubu taslağı</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--foreground,#1c1c1e);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;border-radius:6px}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:32px 16px;justify-items:center}
+figure{width:100%;max-width:346px}
+figcaption{font-size:13px;margin-top:10px;padding:0 8px;color:var(--muted-foreground,#6b6b70)}
+figcaption b{color:var(--foreground,#1c1c1e);font-weight:600;display:block}
+.phone{height:716px;border-radius:48px;background:#111;padding:8px}
+.screen{--top:#EEF2F0;--bottom:#D9E4E2;--ink:#1D2A2A;--ink2:rgba(29,42,42,.68);--sep:rgba(29,42,42,.16);--accent-ink:#1F6B5C;--on:#fff;--panel:#fbfdfc;
+ position:relative;height:100%;border-radius:40px;overflow:hidden;background:linear-gradient(var(--top),var(--bottom));color:var(--ink);font-size:17px;line-height:1.3}
+.night{--top:#0E1424;--bottom:#1C2540;--ink:#E9ECF4;--ink2:rgba(233,236,244,.7);--sep:rgba(233,236,244,.18);--accent-ink:#9FB4E8;--on:#1A1A1A;--panel:#2a3350}
+.settings{--top:#f2f2f7;--bottom:#f2f2f7;--ink:#1c1c1e;--ink2:#6b6b70;--sep:#dcdce0}
+.status{position:absolute;inset:0 0 auto;height:48px;display:flex;justify-content:space-between;align-items:center;padding:2px 28px 0;font-weight:600;font-size:15px;z-index:3}
+.status::after{content:"";width:22px;height:11px;border-radius:3px;border:1.5px solid currentColor;background:linear-gradient(currentColor,currentColor) 1px 50%/13px 6px no-repeat}
+.status::before{content:"";position:absolute;left:50%;top:9px;width:100px;height:29px;margin-left:-50px;border-radius:16px;background:#000}
+.scroll{position:absolute;inset:48px 0 0;overflow-y:auto;scrollbar-width:none;padding:6px 22px 36px}
+.scroll::-webkit-scrollbar{display:none}
+.back{display:flex;align-items:center;height:40px;color:var(--accent-ink);width:44px}
+.back svg,.chev{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.back svg{width:20px;height:20px}.chev{width:12px;height:12px;color:var(--ink2);flex:none}
+h1{font-size:32px;line-height:38px;font-weight:700;margin-bottom:16px}
+h2{font-size:20px;font-weight:600;margin-top:30px}
+.s{font-size:13px;color:var(--ink2)}
+.num{display:flex;align-items:baseline;justify-content:space-between}
+.num strong{font-size:52px;line-height:1.1;font-weight:300;font-variant-numeric:tabular-nums}
+.a{color:var(--accent-ink);min-height:44px;font-weight:500}
+.main{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--accent-ink);color:var(--on);font-weight:600;text-align:center;margin:14px 0 8px}
+.main:disabled{opacity:.35}
+.undo{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;color:var(--ink2)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:.5px solid var(--sep);width:100%;font-variant-numeric:tabular-nums}
+.line.last{border-bottom:.5px solid var(--sep)}
+.line.past{color:var(--ink2)} .line.cur{font-weight:600}
+.today{padding:12px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.two button{min-height:46px;border-radius:23px;border:1.5px solid var(--accent-ink);color:var(--accent-ink);text-align:center;font-weight:600}
+.two button[aria-pressed=true]{background:var(--accent-ink);color:var(--on)}
+.two button:disabled{border-color:var(--sep);color:var(--ink2);font-weight:400}
+.day{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;min-height:54px;border-top:.5px solid var(--sep);font-variant-numeric:tabular-nums}
+.day>span:first-child{color:var(--ink2)}
+.day small{display:block;font-size:13px;color:var(--ink2)}
+.mark{min-height:44px;display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mark.none{color:var(--accent-ink)}
+.mini{font-size:13px;color:var(--accent-ink);font-weight:500;min-height:28px;display:block}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;z-index:9;padding:26px}
+.dlg{background:var(--panel);border-radius:28px;padding:22px 18px 16px;width:100%}
+.dlg h3{font-size:18px;font-weight:600}.dlg p{font-size:15px;color:var(--ink2);margin:5px 0 16px}
+.dlg button{display:block;width:100%;min-height:48px;border-radius:24px;text-align:center;font-weight:600;color:var(--accent-ink);margin-top:8px;background:color-mix(in srgb,var(--accent-ink) 13%,transparent)}
+.dlg button.p{background:var(--accent-ink);color:var(--on)}
+.dlg button.q{background:none;font-weight:400}
+.clock{font-size:64px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.group{background:#fff;border-radius:24px;padding:0 16px;margin-bottom:8px}
+.group .line:first-child{border-top:0}.group .line{padding:9px 0}
+.foot{padding:0 16px 22px}
+.sw{width:50px;height:30px;border-radius:15px;background:#d1d1d6;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff}
+.sw[aria-checked=true]{background:#12602F}.sw[aria-checked=true]::after{left:22px}
+.notif{background:#fff;border-radius:22px;padding:13px 16px;margin-top:6px;font-size:15px}
+.notif b{display:block}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:22px;background:color-mix(in srgb,var(--ink) 9%,transparent);margin-bottom:20px}
+.seg button{min-height:40px;border-radius:20px;text-align:center;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--panel);font-weight:600}
+.goal{font-size:28px;line-height:34px;font-weight:600;margin-top:2px}
+.count{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.c{height:47px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:16px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.c svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.c[aria-pressed=true]{background:var(--accent-ink);color:var(--on);font-weight:600}
+.c.now{box-shadow:inset 0 0 0 2px var(--accent-ink);font-weight:600}
+.opt{min-height:60px}.opt small{display:block;font-size:13px;color:var(--ink2);font-weight:400}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink2);flex:none}
+.opt[aria-checked=true] .radio{border:7px solid var(--accent-ink)}
+.opt:disabled{opacity:.45}
+.field{min-height:48px;display:flex;align-items:center;border-top:.5px solid var(--sep);border-bottom:.5px solid var(--sep);color:var(--ink2);margin:18px 0 4px}
+.c:focus-visible{outline-offset:2px;border-radius:15px}
+
+.scroll.bar{padding-bottom:150px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.j{height:58px;border-radius:15px;padding:0 10px;display:flex;flex-direction:column;justify-content:center;min-width:0;background:color-mix(in srgb,var(--ink) 7%,transparent);font-variant-numeric:tabular-nums}
+.j b{font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between;line-height:20px}
+.j span{font-size:12.5px;line-height:16px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j svg,.pick svg{width:14px;height:14px;fill:none;stroke:var(--accent-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.j.free{background:none;box-shadow:inset 0 0 0 1.5px var(--sep)}.j.free span{color:var(--accent-ink);font-weight:500}
+.j.mine{box-shadow:inset 0 0 0 2px var(--accent-ink)}.j.mine span{color:var(--ink);font-weight:600}
+.j.sel{background:var(--accent-ink);color:var(--on);box-shadow:none}.j.sel span{color:var(--on)}.j.sel svg{stroke:var(--on)}
+.j:focus-visible{border-radius:15px}
+.own{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-top:.5px solid var(--sep)}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--accent-ink) 13%,transparent);color:var(--accent-ink);font-size:15px;font-weight:600;flex:none}
+.prog{height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--accent-ink)}
+.actbar{position:absolute;inset:auto 0 0;padding:12px 22px 26px;background:var(--panel);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);z-index:5}
+.actbar .top{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600}
+.actbar .main{margin:4px 0 0}.actbar .wide{width:100%;text-align:center;margin-top:2px}
+.sheet{position:absolute;inset:auto 0 0;background:var(--panel);border-radius:30px 30px 0 0;padding:22px 22px 28px;max-height:82%;overflow:auto}
+.sheet h3{font-size:22px;font-weight:600}.sheet>p{color:var(--ink2);font-size:15px;margin:3px 0 12px}
+.sheet .main{margin:8px 0 0}.sheet .wide{width:100%;text-align:center}
+.pick small{display:block;font-size:13px;color:var(--ink2)}
+.pre{white-space:pre-line;font-size:15px;line-height:1.45;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);max-height:230px;overflow:auto;margin:10px 0}
+.note{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:.5px solid var(--sep);font-size:15px}
+.val{color:var(--ink2)}.danger{color:#b3261e!important}
+.lab{font-size:13px;color:var(--ink2);margin-top:20px}
+.input{min-height:48px;display:flex;align-items:center;border-bottom:.5px solid var(--sep)}
+.pts{list-style:none;margin:14px 0 6px}.pts li{padding:12px 0;border-top:.5px solid var(--sep)}.pts b{display:block;font-weight:600}.pts span{font-size:15px;color:var(--ink2)}
+.sec{border-top:.5px solid var(--sep);padding:6px 0 12px}.sec .hd{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:20px;font-weight:600;width:100%}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:13px}.dots i{display:block;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink2);margin:0 auto 6px}.dots .on i{background:var(--accent-ink);border-color:transparent}.dots .off{color:var(--ink2)}.dots .off i{border-color:var(--sep)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+const back='<button class="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>';
+const chev='<svg class="chev" viewBox="0 0 10 10"><path d="M3.5 2l3 3-3 3"/></svg>';
+const tick='<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5 9-11"/></svg>';
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const list=a=>a.length<2?`${a[0]}.`:a.slice(0,-1).map(x=>x+'.').join(', ')+` ve ${a.at(-1)}.`;
+function phone(cls,time,title,cap){
+  const f=document.createElement('figure');
+  f.innerHTML=`<div class="phone"><div class="screen ${cls}"><div class="status"><span>${time}</span></div><div class="scroll"></div><div class="over"></div></div></div><figcaption><b>${title}</b>${cap}</figcaption>`;
+  stage.append(f);return f.querySelector('.screen');
+}
+const people=['Ayşe','Mehmet','Zeynep','Ali','Fatma','Hasan dede'];
+const seed={1:'Ayşe',2:'Ayşe',3:'Ali',4:'Ali',5:'Fatma',6:'Fatma',8:'Zeynep',9:'Zeynep',10:'Hasan dede',11:'Hasan dede',12:'Mehmet',13:'Mehmet',14:'Ayşe',16:'Ali',17:'Fatma',18:'Zeynep',20:'Hasan dede',21:'Mehmet',23:'Ali',24:'Fatma',26:'Zeynep',28:'Hasan dede',29:'Ali',30:'Ayşe'};
+function group(scr,o){
+  const s={own:{...(o.own||seed)},read:new Set(o.read||[1,2,3,4,5,8,10,11,16,21]),sel:new Set(o.sel||[]),sheet:o.sheet||null,msg:o.msg||'',last:null,round:o.round||0,sub:o.sub};
+  const sc=scr.querySelector('.scroll'),ov=scr.querySelector('.over'),me=o.me,off=o.offline;
+  const held=p=>R(1,30).filter(i=>s.own[i]===p&&!s.read.has(i));
+  const sheet=h=>`<div class="veil" data-a="close"><div class="sheet" role="dialog">${h}</div></div>`;
+  const pickRows=()=>people.map(p=>{const u=held(p);return `<button class="line pick" data-a="give" data-p="${p}"><span>${p}${p===me?' (siz)':''}<small>${u.length?`Okuyacağı: ${list(u)} cüz`:'Okuyacağı cüz yok'}</small></span></button>`}).join('');
+  function draw(){
+    const n=s.read.size,mine=held(me),done=n===30,free=R(1,30).filter(i=>!s.own[i]);
+    sc.className='scroll'+(s.sel.size?' bar':'');
+    sc.innerHTML=`<div style="display:flex;justify-content:space-between">${back}<button class="a" data-a="info">Grup bilgisi</button></div><h1 style="margin-bottom:2px">Aile hatmi</h1>
+     <div class="s" style="font-size:15px">${s.sub}</div>
+     ${off?`<div class="note" style="margin-top:12px"><span>Bağlantı yok. Son güncelleme 14.05</span></div>`:''}
+     ${s.msg?`<div class="note" style="margin-top:12px"><span>${s.msg}</span><button class="a" data-a="ok">Tamam</button></div>`:''}
+     ${done?`<div class="goal" style="margin-top:20px">Hatim tamamlandı</div>${o.founder?'<button class="main" data-a="round">Yeni tur başlat</button>':'<p class="s" style="font-size:15px;margin-top:8px">Yeni turu kurucu başlatır.</p>'}`
+     :`<h2 style="margin:20px 0 6px">Sizin cüzleriniz</h2>${mine.map(i=>`<div class="own"><span>${i}. cüz</span><button class="pill" data-a="read" data-n="${i}" aria-label="${i}. cüzü okudum">Okudum</button></div>`).join('')}
+      ${s.last?`<div class="own"><span class="val">${s.last}. cüz okundu</span><button class="a" data-a="unread">Geri al</button></div>`:''}
+      ${!mine.length&&!s.last?`<p class="val" style="padding:8px 0">${free.length?'Okuyacağınız cüz yok. Aşağıdan boş bir cüz seçebilirsiniz.':'Okuyacağınız cüz yok.'}</p>`:''}`}
+     <div class="count"><h2 style="margin:0">Bütün cüzler</h2><span>${n} / 30 okundu</span></div><div class="prog"><i style="width:${n/.3}%"></i></div>
+     ${free.length&&!done&&!off?`<p class="s" style="margin:-8px 0 10px">${free.length} cüz boş. Almak için dokunun.</p>`:''}
+     <div class="g3">${R(1,30).map(i=>{const w=s.own[i],r=s.read.has(i),x=s.sel.has(i);return `<button class="j ${x?'sel':!w?'free':w===me?'mine':''}" data-a="cell" data-n="${i}" aria-label="${i}. cüz, ${!w?'boş':w+(r?' okudu':' aldı, okunmadı')}"><b>${i}${r||x?tick:''}</b><span>${x?'Seçildi':!w?'Boş':w===me?'Siz':w}</span></button>`}).join('')}</div>
+     <button class="line last" data-a="share" style="margin-top:18px"><span>Listeyi paylaş</span>${chev}</button>`;
+    let h='';
+    if(s.sel.size&&!s.sheet){const a=[...s.sel].sort((x,y)=>x-y);h=`<div class="actbar"><div class="top"><span>${list(a)} cüz</span><button class="a" data-a="clear">Vazgeç</button></div><button class="main" data-a="take">${a.length>1?a.length+' cüzü al':'Bu cüzü al'}</button>${o.founder?'<button class="a wide" data-a="pick">Bir üyeye ver</button>':''}</div>`}
+    if(s.sheet==='pick')h=sheet(`<h3>Kime verilsin?</h3><p>${list([...s.sel].sort((x,y)=>x-y))} cüz. Üye bunu grubu açınca görür; isterse bırakabilir.</p>${pickRows()}`);
+    if(s.sheet==='share')h=sheet(`<h3>Listeyi paylaş</h3><p>Metni istediğiniz uygulamayla gönderebilirsiniz.</p><div class="pre">${'Aile hatmi, '+n+' / 30 okundu\n\n'+R(1,30).map(i=>`${i}. cüz: ${s.own[i]||'boş'}${s.read.has(i)?', okundu':''}`).join('\n')}</div><button class="main" data-a="close2">Paylaş</button><button class="a wide" data-a="close2">Vazgeç</button>`);
+    if(s.sheet==='info')h=sheet(`<h3>Grup bilgisi</h3><p>Ayrı ekranda açılır; yandaki taslağa bakın.</p><button class="a wide" data-a="close2">Kapat</button>`);
+    if(typeof s.sheet==='number'){const i=s.sheet,w=s.own[i],r=s.read.has(i);
+      h=sheet(`<h3>${i}. cüz</h3><p>${w===me?(r?'Siz okudunuz':'Sizde, okunmadı'):w+(r?' okudu':' aldı, okunmadı')}</p>`+
+       (w===me?(r?`<button class="main" data-a="unread" data-n="${i}">Okundu işaretini kaldır</button>`:`<button class="main" data-a="read" data-n="${i}">Okudum</button><button class="a wide" data-a="free" data-n="${i}">Cüzü bırak</button>`)
+        :o.founder&&!r?`<button class="main" data-a="move">Başka üyeye ver</button><button class="a wide" data-a="free" data-n="${i}">Boşa çıkar</button>`:'')+`<button class="a wide" data-a="close2">Kapat</button>`)}
+    ov.innerHTML=h;
+  }
+  scr.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.n,y=sc.scrollTop;
+    if(a==='close'&&e.target!==b)return;
+    if(a!=='unread'&&a!=='cell')s.last=null;
+    if(a==='cell'){if(!s.own[n]){if(!off)s.sel.has(n)?s.sel.delete(n):s.sel.add(n)}else if(!s.sel.size)s.sheet=n}
+    if(a==='take'){s.sel.forEach(i=>s.own[i]=me);s.msg=list([...s.sel].sort((x,y)=>x-y))+' cüz sizde.';s.sel.clear()}
+    if(a==='pick')s.sheet='pick';
+    if(a==='move'){s.sel=new Set([s.sheet]);s.sheet='pick'}
+    if(a==='give'){s.sel.forEach(i=>s.own[i]=b.dataset.p);s.msg=`${list([...s.sel].sort((x,y)=>x-y))} cüz ${b.dataset.p===me?'sizde':b.dataset.p+' adına ayrıldı'}.`;s.sel.clear();s.sheet=null}
+    if(a==='free'){delete s.own[n];s.msg=n+'. cüz boşa çıktı.';s.sheet=null}
+    if(a==='read'){s.read.add(n);s.last=n;s.sheet=null}
+    if(a==='unread'){s.read.delete(n||s.last);s.last=null;s.sheet=null}
+    if(a==='clear')s.sel.clear(); if(a==='ok')s.msg='';
+    if(a==='share'||a==='info')s.sheet=a;
+    if(a==='close'||a==='close2'){if(s.sheet==='pick')s.sel.clear();s.sheet=null}
+    if(a==='round'){s.own={};s.read.clear();s.sub='2. tur · 7 günlük'}
+    draw();sc.scrollTop=y});
+  draw();
+}
+const ram="Ramazan'ın 12. günü";
+group(phone('','14:20','Grup, kurucunun gözünden','Deneyebilirsiniz: boş cüzlere dokunup kendiniz alın ya da bir üyeye verin. Dolu bir cüze dokununca ayrıntısı açılır.'),{me:'Ayşe',founder:1,sub:ram});
+group(phone('','14:20','Kurucu cüz dağıtırken','Birkaç boş cüz birlikte verilebilir. Üyelerin elindeki cüzler adlarının altında yazar.'),{me:'Ayşe',founder:1,sub:ram,sel:[7,15],sheet:'pick'});
+group(phone('night','21:05','Grup, üyenin gözünden','Kurucunun verdiği cüz ilk açılışta en üstte yazar. Üyede "Bir üyeye ver" görünmez.'),{me:'Mehmet',sub:ram,msg:'Kurucu size 13. cüzü verdi.'});
+
+const ib=phone('','14:20','İbadet sekmesi','Gruplar kişisel hatmin altında birer satırdır. Grup yoksa yalnızca "Grupla hatim" görünür.');
+ib.querySelector('.scroll').innerHTML=`<h1 style="margin:12px 0 0">İbadet</h1><div class="s" style="font-size:15px;margin-bottom:12px">19 Şubat Cuma, Ramazan'ın 12. günü</div>
+ <div class="sec"><button class="hd">Namaz ${chev}</button><div class="dots">${[['Sabah','on'],['Öğle',''],['İkindi','off'],['Akşam','off'],['Yatsı','off']].map(x=>`<span class="${x[1]}"><i></i>${x[0]}</span>`).join('')}</div></div>
+ <div class="sec"><button class="hd">Oruç ${chev}</button><div>Bugün oruç tuttunuz mu?</div><div class="two"><button disabled>Tuttum</button><button>Tutmadım</button></div></div>
+ <div class="sec"><button class="hd"><span style="flex:1">Mukabele</span><span class="s" style="font-weight:400;margin-right:8px">11 / 30</span>${chev}</button><div class="own" style="border:0;min-height:44px"><span>Bugün 12. cüz</span><button class="pill">Okudum</button></div>
+ <button class="line" style="margin-top:10px"><span>Aile hatmi<small class="s" style="display:block">Sizde 2 cüz var</small></span>${chev}</button><button class="line"><span>Cuma hatmi<small class="s" style="display:block">5 cüz boş</small></span>${chev}</button></div>
+ <div class="sec"><button class="hd">Zikirmatik ${chev}</button></div>`;
+
+const st=phone('','14:20','Grup kur','"Grupla hatim" önce iki seçenek sunar: grup kur ya da davet kodu gir.');
+const opts=[['Ramazan','9 Mart Salı biter'],['Haftalık','25 Şubat Perşembe biter'],['Aylık','20 Mart Cumartesi biter'],['Tarih seç','En fazla 1 yıl sonrası'],['Süresiz','Bitiş günü olmaz']];let sel=0;
+function drawStart(){st.querySelector('.scroll').innerHTML=back+`<h1 style="margin-bottom:0">Grup kur</h1><div class="lab">Grubun adı</div><div class="input">Aile hatmi</div><div class="lab">Grupta görünecek adınız</div><div class="input">Ayşe</div><div class="s" style="margin-top:5px">Gerçek adınız olması gerekmez.</div><div class="lab" style="margin-bottom:6px">Süre</div><div role="radiogroup">${opts.map((x,i)=>`<button class="line opt ${i===4?'last':''}" role="radio" aria-checked="${i===sel}" data-i="${i}"><span>${x[0]}<small>${x[1]}</small></span><span class="radio"></span></button>`).join('')}</div><button class="main" style="margin-top:20px">Grubu kur</button>`}
+st.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){const y=st.querySelector('.scroll').scrollTop;sel=+b.dataset.i;drawStart();st.querySelector('.scroll').scrollTop=y}});drawStart();
+
+phone('','14:20','Açık rıza','İlk grup kurulmadan ya da katılmadan önce bir kez sorulur. Metin hukukçu onayı bekler.').querySelector('.scroll').innerHTML=back+`<h1 style="margin-bottom:6px">Grupta neler paylaşılır?</h1><p class="val">Diğer kayıtlarınız telefonunuzda kalır. Hatim grubu ise sunucumuz üzerinden çalışır.</p>
+ <ul class="pts"><li><b>Sunucuda tutulanlar</b><span>Grubun adı ve süresi, grupta kullandığınız ad, aldığınız ve okuduğunuz cüzler</span></li><li><b>Görebilenler</b><span>Yalnızca grup üyeleri. Grup bildirilirse grup adını ve üye adlarını yönetici de görür.</span></li><li><b>Sizden istenmeyenler</b><span>Telefon, e-posta, rehber ve konum</span></li><li><b>Silme</b><span>Gruptan ayrılınca adınız hemen silinir.</span></li></ul>
+ <button class="a">Aydınlatma metni</button><button class="main">Kabul ediyorum</button><button class="a" style="width:100%;text-align:center">Vazgeç</button>`;
+
+phone('','14:20','Davetle katıl','Bağlantıya dokununca açılır. Katılmadan önce üye adları görünmez.').querySelector('.scroll').innerHTML=back+`<div class="s" style="font-size:15px;margin-top:8px">Hatim grubu daveti</div><h1 style="margin-bottom:2px">Aile hatmi</h1><p class="val">Ramazan boyunca · 5 üye</p>
+ <div class="lab" style="margin-top:32px">Grupta görünecek adınız</div><div class="input">Mehmet</div><div class="s" style="margin-top:5px">Gerçek adınız olması gerekmez. Sonradan değiştirebilirsiniz.</div><button class="main" style="margin-top:28px">Gruba katıl</button><button class="a" style="width:100%;text-align:center">Vazgeç</button>`;
+
+const row=(a,b='',c='')=>`<button class="line ${c}"><span>${a}</span>${b?`<span class="val">${b}</span>`:chev}</button>`;
+phone('','14:20','Grup bilgisi, kurucu','Üyede yalnızca davet, üye listesi, kendi adı, bildir ve ayrıl bulunur.').querySelector('.scroll').innerHTML=back+`<h1 style="margin-bottom:6px">Grup bilgisi</h1>
+ <div class="lab" style="margin-top:4px">Davet kodu</div><div style="font-size:28px;font-weight:600;letter-spacing:2px;margin-top:2px">K7RM 4XPA</div><button class="main" style="margin-top:10px">Davet et</button><button class="a">Kodu yenile</button>
+ <div class="lab" style="margin:12px 0 4px">6 üye</div>${people.map((p,i)=>row(p+(i?'':' (siz)'),i?'':'Kurucu')).join('')}
+ <div class="lab" style="margin:22px 0 4px">Ayarlar</div>${row('Grubun adı','Aile hatmi')}${row('Süre','Ramazan')}${row('Adınız','Ayşe')}${row('Kuruculuğu devret')}${row('Grubu bildir','','last')}
+ <button class="a danger" style="margin-top:14px">Grubu sil</button>`;
+
+group(phone('','14:20','Hatim tamamlanınca','Kurucu yeni turu başlatınca üyeler kalır, cüzler boşalır.'),{me:'Ayşe',founder:1,sub:'1. tur · 7 günlük',read:R(1,30),own:Object.fromEntries(R(1,30).map(i=>[i,seed[i]||people[i%6]]))});
+group(phone('','14:20','Bağlantı yokken','"Okudum" çalışır, bağlantı gelince gönderilir. Cüz almak ve vermek bağlantı ister.'),{me:'Mehmet',sub:ram,offline:1});
+</script>
+</body>
+</html>

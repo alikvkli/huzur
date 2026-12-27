@@ -3,7 +3,7 @@
 `[T]` = önce test. `[P]` = paralel yürüyebilir. Faz 0 bitmeden kod yazılmaz.
 
 ## Faz 0: Kararlar
-- [ ] HG-T00 Spec onayı ve açık soru 1'in kararı
+- [x] HG-T00 Spec onayı (2026-12-27)
 - [ ] HG-T01 Anayasa I ve VI değişikliği
 - [ ] HG-T02 Sözleşme §11 (v1.5)
 - [ ] HG-T03 Görsel taslak (katıl, rıza, grup, dağıt, grup bilgisi, İbadet satırı) ve kullanıcı onayı
@@ -32,7 +32,7 @@
 - [ ] HG-T41 [T] İki cihazla uçtan uca: katılma, eşzamanlı alma, dağıtma, çevrimdışı, sunucu kapalıyken uygulama: HG-NFR-014, AC-1, AC-2, AC-7
 - [ ] HG-T42 Erişilebilirlik ve arayüz denetimi: HG-NFR-012
 - [ ] HG-T43 Gizlilik taraması: ağ, log, metrik, oturum kaydı: HG-NFR-001, 004, 007, HG-FR-062
-- [ ] HG-T44 Hukuk görüşü (açık soru 2) ve yük testi
+- [ ] HG-T44 Hukuk görüşü (açık soru 1) ve yük testi
 
 ## Faz E: Android (`huzur-android`)
 - [ ] HG-T50 Aynı sözleşmeyle Android: HG-NFR-013. Ayrı issue açılır.
