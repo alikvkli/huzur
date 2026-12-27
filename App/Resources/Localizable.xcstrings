@@ -1083,9 +1083,6 @@
     "Canlı Etkinlik" : {
 
     },
-    "Ekran kaydı" : {
-
-    },
     "Geçen Ramazan" : {
       "localizations" : {
         "en" : {
@@ -2673,16 +2670,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap here to open the counter and continue where you left off."
-          }
-        }
-      }
-    },
-    "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recording stops while the Worship tab and the fasting and khatm screens are open."
           }
         }
       }
@@ -4447,16 +4434,6 @@
         }
       }
     },
-    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When on, screen images and your taps in the app are sent to our server to help us find problems. Prayer, missed-prayer and dhikr screens appear in the images. Your city and the text you type are covered. Prayer times and the Qibla dial are visible; your approximate region can be inferred from them."
-          }
-        }
-      }
-    },
     "Destek sayfamızdan bize ulaşabilirsiniz." : {
       "localizations" : {
         "en" : {
@@ -4487,22 +4464,42 @@
         }
       }
     },
-    "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your feedback and survey answers are sent only when you submit them, and are reviewed together with the screen recording."
-          }
-        }
-      }
-    },
     "Konumunuz bu cihazda kalır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your location stays on this device."
+          }
+        }
+      }
+    },
+    "Uygulama iyileştirme verileri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App improvement data"
+          }
+        }
+      }
+    },
+    "Kısmen açık" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly on"
+          }
+        }
+      }
+    },
+    "Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helps us find problems and improve the app. You can read what data is collected in the privacy policy."
           }
         }
       }

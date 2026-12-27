@@ -1800,10 +1800,6 @@
       "tr": "Sayacı açmak ve kaldığınız yerden sürdürmek için buraya dokunun.",
       "group": "İbadet"
     },
-    "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.": {
-      "tr": "İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt durur.",
-      "group": "İbadet"
-    },
     "Hatim geçmişe eklendi.": {
       "tr": "Hatim geçmişe eklendi.",
       "group": "Hatim"
@@ -2504,10 +2500,6 @@
       "tr": "Dün, vakit girişi %@",
       "group": "İbadet"
     },
-    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir.": {
-      "tr": "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir.",
-      "group": "Ayarlar"
-    },
     "Destek sayfamızdan bize ulaşabilirsiniz.": {
       "tr": "Destek sayfamızdan bize ulaşabilirsiniz.",
       "group": "Ayarlar"
@@ -2520,12 +2512,20 @@
       "tr": "Geri bildirim şu an açılamıyor",
       "group": "Ayarlar"
     },
-    "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir.": {
-      "tr": "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir.",
-      "group": "Ayarlar"
-    },
     "Konumunuz bu cihazda kalır.": {
       "tr": "Konumunuz bu cihazda kalır.",
+      "group": "Ayarlar"
+    },
+    "Uygulama iyileştirme verileri": {
+      "tr": "Uygulama iyileştirme verileri",
+      "group": "Ayarlar"
+    },
+    "Kısmen açık": {
+      "tr": "Kısmen açık",
+      "group": "Ayarlar"
+    },
+    "Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz.": {
+      "tr": "Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz.",
       "group": "Ayarlar"
     }
   }

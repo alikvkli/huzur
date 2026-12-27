@@ -165,22 +165,19 @@ struct SettingsView: View {
                     title: PanelText.string("Kullanım istatistiği"),
                     systemImage: "chart.bar.fill",
                     color: .gray,
-                    value: model.metricsEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
+                    value: usageDataStatus
                 )
             }
             .accessibilityIdentifier("settings.usageStatisticsRow")
+        }
+    }
 
-            NavigationLink {
-                SessionReplaySettingsView(model: model)
-            } label: {
-                SettingsRow(
-                    title: PanelText.string("Ekran kaydı"),
-                    systemImage: "record.circle",
-                    color: .gray,
-                    value: model.sessionReplayEnabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
-                )
-            }
-            .accessibilityIdentifier("settings.sessionReplayRow")
+    /// Sayfadaki iki anahtarın ortak durumu; biri açıkken satır "Kapalı" demez.
+    private var usageDataStatus: String {
+        switch (model.metricsEnabled, model.sessionReplayEnabled) {
+        case (true, true): PanelText.string("Açık")
+        case (false, false): PanelText.string("Kapalı")
+        default: PanelText.string("Kısmen açık")
         }
     }
 

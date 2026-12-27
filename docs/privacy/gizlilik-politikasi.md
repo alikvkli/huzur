@@ -38,16 +38,16 @@ Bu istatistiklerle birlikte ilgili gün, uygulama sürümü, platform (Android v
 - Sunucu, kötüye kullanımı önlemek için IP adresinizden tek yönlü bir özet üretir. Bu özeti en fazla 24 saat geçici bellekte tutar. İstatistik kayıtlarında IP adresinizi saklamaz.
 - Seçeneği istediğiniz zaman Ayarlar'dan kapatabilirsiniz; kapalıyken kullanım istatistikleri gönderilmez.
 
-## Ekran kaydı (iOS)
-iOS sürümünde ekran kaydı **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
+## Uygulama iyileştirme verileri (iOS)
+iOS sürümünde bu ayar **varsayılan olarak açıktır** ve Ayarlar'dan kapatılabilir. Bu ayar açıkken Vakit, sorunları bulmak ve uygulamayı geliştirmek için uygulama içindeki ekran görüntülerini ve dokunduğunuz yerleri sunucumuza gönderir. Diğer uygulamalar ve ana ekranınız kaydedilmez.
 - Şehriniz, kıble dereceniz ve yazdığınız metinler görüntü cihazınızdan çıkmadan kapatılır.
 - Namaz, kaza ve zikir ekranları kapatılmaz: işaretleriniz, kaza sayılarınız ve zikirleriniz ekran görüntüsünde yer alır.
-- Geri bildirim gönderirseniz ya da bir ankete yanıt verirseniz yazdıklarınız sunucumuza iletilir ve ekran kaydıyla birlikte incelenir. Göndermediğiniz sürece bir şey iletilmez.
+- Geri bildirim gönderirseniz ya da bir ankete yanıt verirseniz yazdıklarınız sunucumuza iletilir ve bu verilerle birlikte incelenir. Göndermediğiniz sürece bir şey iletilmez.
 - İbadet sekmesi ile oruç ve hatim ekranları açıkken kayıt tamamen durur; görüntü ve dokunma bilgisi gönderilmez.
 - Vakit saatleri ve kıble kadranı görüntüde kalır. Bunlardan ve saat diliminden bulunduğunuz bölge yaklaşık olarak anlaşılabilir.
 - Görüntülerle birlikte cihaz modeli, iOS sürümü, uygulama sürümü, dil, saat dilimi, ekran boyutu, kare hızı ve her kayıt için rastgele üretilen bir numara gönderilir. Adınız, hesabınız veya reklam kimliğiniz gönderilmez. Sunucu bağlantı sırasında IP adresinizi görür.
-- Kaydı istediğiniz zaman Ayarlar > Gizlilik > Ekran kaydı bölümünden kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
-- Kullanım istatistiğini kapattıysanız ve ekran kaydı için ayrıca seçim yapmadıysanız kayıt yapılmaz. Düşük Veri ve Düşük Güç modunda da kayıt yapılmaz.
+- Kaydı istediğiniz zaman Ayarlar > Gizlilik > Kullanım istatistiği sayfasındaki "Uygulama iyileştirme verileri" anahtarıyla kapatabilirsiniz. Kapattığınızda kayıt hemen durur ve henüz gönderilmemiş bölüm silinir.
+- Kullanım istatistiğini kapattıysanız ve uygulama iyileştirme verileri için ayrıca seçim yapmadıysanız kayıt yapılmaz. Düşük Veri ve Düşük Güç modunda da kayıt yapılmaz.
 
 ## Hatim grubu (iOS)
 Hatim grubu isteğe bağlıdır. Bir grup kurmaz ya da gruba katılmazsanız bu bölümdeki hiçbir bilgi sunucuya gönderilmez. Vakit, grup kurmadan ya da gruba katılmadan önce açık rızanızı ister. Davet kodunu açtığınızda grubun adını göstermek için sunucuya yalnızca kod gönderilir.
@@ -63,7 +63,7 @@ Hatim grubu isteğe bağlıdır. Bir grup kurmaz ya da gruba katılmazsanız bu 
 Vakit kullanım istatistiklerini ve ekran kayıtlarını üçüncü taraflarla paylaşmaz, satmaz veya reklam amacıyla kullanmaz. Hatim grubundaki bilgiler yalnızca grubun üyelerine gösterilir. Bir görseli ya da videoyu paylaşmayı seçerseniz içerik, seçtiğiniz uygulamaya aktarılır. Kaydettiğiniz dosyalar siz silene kadar cihazınızda kalabilir.
 
 ## Çocuklar
-Vakit her yaş grubuna yöneliktir. E-posta adresi veya yaş bilgisi istemez. Hatim grubuna katılanlar bir ad yazar; bu adın gerçek olması gerekmez. Yukarıda açıklanan kullanım istatistiği ve ekran kaydı ayarları tüm yaş grupları için geçerlidir.
+Vakit her yaş grubuna yöneliktir. E-posta adresi veya yaş bilgisi istemez. Hatim grubuna katılanlar bir ad yazar; bu adın gerçek olması gerekmez. Yukarıda açıklanan kullanım istatistiği ve uygulama iyileştirme verileri ayarları tüm yaş grupları için geçerlidir.
 
 ## Değişiklikler
 Bu metin değişirse güncel hâli bu sayfada yayımlanır.

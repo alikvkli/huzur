@@ -48,7 +48,7 @@ public final class AppModel {
     public private(set) var remote: EffectiveRemoteConfig
     /// Ayarlar'daki "Anonim kullanım istatistiği" anahtarı (RC-FR-054).
     public private(set) var metricsEnabled: Bool
-    /// "Ekran kaydı" anahtarı (spec 018).
+    /// "Uygulama iyileştirme verileri" anahtarı (spec 018).
     private(set) var sessionReplayEnabled: Bool
     /// Kapatılan duyuru kimlikleri (RC-FR-035).
     public private(set) var dismissedAnnouncementIDs: Set<String>

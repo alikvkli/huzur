@@ -4,7 +4,7 @@ import UIKit
 
 /// Hakkında: uygulama kimliği, kaynak ve atıflar, gizlilik ve destek bağlantıları.
 struct AboutView: View {
-    private static let privacyURL = URL(string: "https://app.huzur.cloudkit.com.tr/gizlilik/")!
+    static let privacyURL = URL(string: "https://app.huzur.cloudkit.com.tr/gizlilik/")!
     static let supportURL = URL(string: "https://app.huzur.cloudkit.com.tr/destek/")!
 
     var body: some View {

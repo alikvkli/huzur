@@ -11,7 +11,7 @@ Kullanıcıların uygulamada nerede takıldığını görmek ve hataları yenide
 ## Gereksinimler ve kabul kriterleri
 
 - FR-001 — Kayıt varsayılan açıktır. Kullanıcı ayrı seçim yapmadıysa "Anonim kullanım istatistiği" ayarını izler; istatistiği kapatmış kişi kaydedilmez.
-- FR-002 — Ayarlar → Gizlilik → Ekran kaydı ekranı neyin gönderildiğini açıklar ve kaydı kapatır. Kapatınca kayıt hemen durur, gönderilmemiş veri silinir ve seçim yeni açılışta korunur.
+- FR-002 — Ayarlar → Gizlilik → Kullanım istatistiği sayfasındaki "Uygulama iyileştirme verileri" bölümü kaydı kapatır ve gizlilik politikasına bağlanır. Ekran görüntüsü dahil neyin gönderildiği politikada yazar (proje sahibi kararı, 2026-12-27, #240). Kapatınca kayıt hemen durur, gönderilmemiş veri silinir ve seçim yeni açılışta korunur.
 - FR-003 — Şehir adı ve kıble derecesi görüntü cihazdan çıkmadan örtülür (`replayMasked()`). Metin girişleri SDK tarafından örtülür. Namaz, kaza ve zikir ekranları örtülmez (proje sahibi kararı, 2026-12-27, #232). Oruç takibi ekranı görünürken kayıt tamamen durur (`replaySuspended()`, spec 019 KO-NFR-002).
 - FR-004 — Menü, başlık, düğme ve açıklama yazıları okunur kalır. `maskAllText` ve `wireframeOnly` kullanılmaz.
 - FR-005 — Kullanıcı kimliği, konum veya şehir gönderilmez; `identify` çağrılmaz (hesap yok).
