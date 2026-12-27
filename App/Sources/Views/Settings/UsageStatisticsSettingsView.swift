@@ -34,6 +34,7 @@ struct UsageStatisticsSettingsView: View {
                     Text(PanelText.string("Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz."))
                     Link(PanelText.string("Gizlilik politikası"), destination: AboutView.privacyURL)
                         .font(.footnote)
+                        .underline()
                         .accessibilityIdentifier("settings.sessionReplay.privacy")
                 }
             }
