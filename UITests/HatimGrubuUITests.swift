@@ -46,7 +46,7 @@ final class HatimGrubuUITests: XCTestCase {
         type("Ayşe\n", into: "hatimGroup.nickname", in: app)
         let create = app.buttons["hatimGroup.create"]
         XCTAssertFalse(create.isEnabled)
-        tap("hatimGroup.consent", in: app)
+        app.descendants(matching: .any)["hatimGroup.consent"].firstMatch.tap()
         XCTAssertTrue(create.isEnabled)
         create.tap()
         XCTAssertTrue(app.staticTexts["Grubunuz hazır"].waitForExistence(timeout: 5))
@@ -73,11 +73,11 @@ final class HatimGrubuUITests: XCTestCase {
         app.alerts.buttons["Tamam"].tap()
         let field = app.textFields["hatimGroup.codeField"]
         field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "elf7-k2m9")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "ekf7-k2m9")
         tap("hatimGroup.codeNext", in: app)
         XCTAssertTrue(app.staticTexts["Bir hatme davetlisiniz"].waitForExistence(timeout: 5))
         type("ayşe\n", into: "hatimGroup.nickname", in: app)
-        tap("hatimGroup.consent", in: app)
+        app.descendants(matching: .any)["hatimGroup.consent"].firstMatch.tap()
         tap("hatimGroup.join", in: app)
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5))
         app.alerts.buttons["Tamam"].tap()
@@ -141,7 +141,10 @@ final class HatimGrubuUITests: XCTestCase {
         tap("worship.groups.add", in: app)
         app.buttons["Grup kur"].tap()
         XCTAssertTrue(app.buttons["hatimGroup.create"].waitForExistence(timeout: 5))
-        app.open(try XCTUnwrap(URL(string: "https://app.huzur.cloudkit.com.tr/hatim/#ELF7K2M9")))
+        // Evrensel bağlantı imzalı derleme ister; `system.open` uygulamayı yeniden başlatmadan aynı yolu açar.
+        XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "vakit://hatim/#EKF7K2M9")))
+        let confirm = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Aç"]
+        if confirm.waitForExistence(timeout: 2) { confirm.tap() }
         XCTAssertTrue(app.staticTexts["Bir hatme davetlisiniz"].waitForExistence(timeout: 10))
     }
 

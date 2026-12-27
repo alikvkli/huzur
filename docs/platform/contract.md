@@ -439,7 +439,7 @@ Kurma, katılma, okuma ve her değişiklik aynı gövdeyi döner:
 | `DELETE /{id}` | kurucu | `204` |
 
 - **Yineleme güvenlidir**: Zaten kendinde olan cüzü almak, okunmuşu okundu yapmak, boş cüzü boşa çıkarmak hata vermez ve `version`'ı artırmaz. Bilinen `memberKey` ile kurma ve katılma var olan durumu döner.
-- **Yeni tur**, 30 cüz okununca, süre dolunca ya da `open` turda her zaman başlatılabilir. Süresi dolmamış eksik turda `409 round-active`. `ramadan` için süre denetimi istemcidedir.
+- **Yeni tur**, 30 cüz okununca, süre dolunca ya da `open` turda her zaman başlatılabilir. Süresi dolmamış eksik turda `409 round-active`. Sürenin dolduğuna sunucunun UTC gününe göre değil, istekteki `startsOn` gününe göre bakılır (`startsOn > endsOn`). `ramadan` için süre denetimi istemcidedir.
 - Cüz alma tek işlemde koşullu güncellemedir; eş zamanlı isteklerden yalnızca biri kazanır.
 - Üye sınırı 100'dür. Kurucu, grupta başkası varken ayrılamaz.
 

@@ -111,7 +111,7 @@ private struct RootContentView: View {
         .preferredColorScheme(preferredColorScheme)
         .environment(\.externalOpenCount, externalOpenCount)
         .onOpenURL { url in
-            if let code = HatimGroupInvite.code(from: url) {
+            if let code = inviteCode(from: url) {
                 externalOpenCount += 1
                 pendingWorshipRoute = nil
                 pendingReligiousDaysOpen = false
@@ -183,6 +183,13 @@ private struct RootContentView: View {
         guard model.remote.flags.religiousDays else { return }
         selectedTab = .times
         showingReligiousDays = true
+    }
+
+    private func inviteCode(from url: URL) -> String? {
+        #if DEBUG
+        if UITestSupport.isActive, url.scheme == "vakit", url.host == "hatim" { return HatimGroupInvite.normalize(url.fragment ?? "") }
+        #endif
+        return HatimGroupInvite.code(from: url)
     }
 
     private func openPendingInvite() {

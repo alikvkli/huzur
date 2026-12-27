@@ -6,7 +6,7 @@ import VakitKit
 /// `-uiTestHatimGroup founder|member|complete|expired` hazır grup verir, `-uiTestHatimGroupOffline` bağlantıyı keser.
 actor HatimGroupFixture: HatimGroupService {
     static let service = HatimGroupFixture()
-    static let inviteCode = "ELF7K2M9"
+    static let inviteCode = "EKF7K2M9"
     static let sample = HatimGroupCredential(id: "00000000-0000-0000-0000-000000000022", memberKey: String(repeating: "A", count: 43))
 
     private static func argument(_ name: String) -> String? {
@@ -90,12 +90,13 @@ actor HatimGroupFixture: HatimGroupService {
 
     func perform(_ action: HatimGroupAction, _ credential: HatimGroupCredential) async throws(HatimGroupError) -> HatimGroup {
         var value = try current()
+        let me = value.me
         func edit(_ n: Int, _ change: (inout HatimGroup.Juz) -> Void) { change(&value.juz[n - 1]) }
         switch action {
         case .claim(let juz, let member, _):
             let taken = juz.filter { !value.juz[$0 - 1].isFree }
             if !taken.isEmpty { throw .juzTaken(taken, value) }
-            for n in juz { edit(n) { $0.memberId = member ?? value.me; $0.given = member != nil } }
+            for n in juz { edit(n) { $0.memberId = member ?? me; $0.given = member != nil } }
         case .transfer(let n, let member, _): edit(n) { $0.memberId = member; $0.given = true }
         case .release(let n, _): edit(n) { $0.memberId = nil; $0.given = false }
         case .setRead(let read, let n, _): edit(n) { $0.read = read }
