@@ -22,3 +22,7 @@
 - [x] IB-T41 [T] `IbadetUITests` ve taşınan mevcut UI testleri
 - [x] IB-T42 Opus 5.6 arayüz denetimi; VoiceOver, AX5, koyu mod: IB-NFR-003, 004
 - [x] IB-T43 Gizlilik taraması ve AC-8: IB-NFR-001, 002
+
+## Faz D: Yeni düzen (#233)
+- [x] IB-T50 Bölüm zeminleri, vakit yayı, yan yana bölümler, gruplar Hatim içinde, dua simgesi: IB-FR-004, 010, 013, 014
+- [ ] IB-T51 UI testleri ve Opus 5.6 arayüz denetimi (AX boyları, VoiceOver, koyu temalar)

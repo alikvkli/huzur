@@ -17,7 +17,7 @@ Namaz ve oruç takibi Vakitler listesinin altında iki küçük bağlantı olara
 - **IB-FR-001** Sekme sırası Vakitler, İbadet, Keşfet, Ayarlar'dır. Zikirmatik sekmesi kalkar.
 - **IB-FR-002** Sekme, dört bölümden en az biri kullanılabiliyorsa görünür. Hiçbiri yoksa gizlenir; seçiliyken gizlenirse Vakitler açılır (NV-FR-011).
 - **IB-FR-003** Güncellemeden önce seçili kalmış Zikirmatik sekmesi İbadet olarak açılır.
-- **IB-FR-004** Her bölümün kendi zemini vardır. Sıra: Namaz, Hatim, ardından yan yana Oruç ve Zikirmatik. Ramazan'da Oruç en üste geçer, Zikirmatik altta tek başına genişler. Kapatılan ya da bayrağı kapalı bölüm hiç görünmez, yeri boş kalmaz; yan yana bölümlerden biri kapalıysa öteki genişler. Standarttan büyük yazıda hepsi alt alta durur. Onaylı taslak: `docs/design/ibadet-duzen-mockup.html`. Sekme simgesi özel `seccade` sembolüdür.
+- **IB-FR-004** Her bölümün kendi zemini vardır. Sıra: Namaz, Hatim, ardından yan yana Oruç ve Zikirmatik. Ramazan'da Oruç en üste geçer, Zikirmatik altta tek başına genişler. Kapatılan ya da bayrağı kapalı bölüm hiç görünmez, yeri boş kalmaz; yan yana bölümlerden biri kapalıysa öteki genişler. Standarttan büyük yazıda hepsi alt alta durur. Onaylı taslak: `docs/design/ibadet-duzen-mockup.html`. Sekme simgesi dua eden iki açık eldir (özel `dua` sembolü).
 - **IB-FR-005** Bölüm başlığı o özelliğin mevcut ekranını açar. Sekme değişip dönülünce açık ekran korunur; seçili sekmeye yeniden dokunmak köke döner.
 - **IB-FR-006** Üstte bugünün tarihi, Ramazan'da ayrıca kaçıncı gün olduğu yazar. Gün, seçili konumun saat dilimine göredir ve ekran açıkken gece yarısı yenilenir.
 
