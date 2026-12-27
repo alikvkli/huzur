@@ -37,7 +37,10 @@ grep -rnE '\bRemote[A-Za-z]*\b|import .*Remote' "$KIT/PrayerTimes" "$KIT/Notific
 # 4. RC-AC-13: URLSession yalnızca Remote/ altındaki istemcilerde
 extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(RemoteSync|RemoteConfigClient|HatimGroupClient|Metrics/MetricsClient)\.swift$")
 [ -z "$extra" ] || bad "URLSession izin verilmeyen dosyada: $(echo $extra)"
-grep -rnE 'WKWebView|SFSafariViewController|URLSessionWebSocket|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
+grep -rnE 'WKWebView|SFSafariViewController|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
+# Sözleşme §11.10: WebSocket yalnızca hatim grubu istemcisinde.
+ws=$(grep -rlE 'webSocketTask|URLSessionWebSocket' $SRC --include=*.swift | grep -vx "$KIT/Remote/HatimGroupClient.swift")
+[ -z "$ws" ] || bad "WebSocket izin verilmeyen dosyada: $(echo $ws)"
 
 # 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData, geri bildirim için CustomerSupport, hatim grubu için OtherUserContent ve UserID; Widgets: toplama yok)
 python3 -I - <<'PY' || fail=1

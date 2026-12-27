@@ -139,6 +139,8 @@ public protocol HatimGroupService: Sendable {
     func leave(_ credential: HatimGroupCredential) async throws(HatimGroupError)
     func delete(_ credential: HatimGroupCredential) async throws(HatimGroupError)
     func report(_ reason: HatimGroupReportReason, _ credential: HatimGroupCredential) async throws(HatimGroupError)
+    /// Grup her değiştiğinde yeni sürüm (sözleşme §11.10). Bağlantı kurulamaz ya da koparsa akış biter.
+    func changes(_ credential: HatimGroupCredential) -> AsyncStream<Int>
 }
 
 public enum HatimGroupAction: Equatable, Sendable {
