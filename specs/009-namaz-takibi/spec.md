@@ -69,6 +69,7 @@ Kullanıcı günün namazlarını kılıp kılmadığını ve geçmişten kalan 
 - **AC-7** Kod taramasında yeni ağ çağrısı, izin, SDK, metrik sayacı yoktur (NT-NFR-001).
 
 ## Kapsam dışı
+- Kaza orucu ve Ramazan oruç günleri (spec 019).
 - Sünnet/nafile namazlar, cuma/bayram/teravih takibi.
 - Otomatik kaza hesaplama, buluğ yaşı/hayız gibi fıkhi hesaplar (Açık soru 1).
 - Hatırlatma/"namazını işaretle" bildirimleri.

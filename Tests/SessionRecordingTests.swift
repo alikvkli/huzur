@@ -87,4 +87,166 @@ struct SessionRecordingTests {
         SessionRecording.refresh()
         #expect(SessionReplay.sessionId == nil)
     }
+
+    @Test func shouldRecordDecisionTable() {
+        for enabled in [false, true] {
+            for testing in [false, true] {
+                for constrained in [false, true] {
+                    for suspended in [false, true] {
+                        let expected = enabled && !testing && !constrained && !suspended
+                        #expect(
+                            SessionRecording.shouldRecord(
+                                isEnabled: enabled,
+                                isTesting: testing,
+                                isConstrained: constrained,
+                                isSuspended: suspended
+                            ) == expected
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func nestedSuspensionHoldsUntilLastEnds() throws {
+        let defaults = AppRemote.groupDefaults
+        let enabledKey = "vakit.sessionReplay.userEnabled.v1"
+        let savedEnabled = defaults.object(forKey: enabledKey)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let mainWindow = scene.windows.first
+        let tempWindow = UIWindow(windowScene: scene)
+        defer {
+            while SessionRecording.suspensionCount > 0 {
+                SessionRecording.endSuspension()
+            }
+            defaults.set(savedEnabled, forKey: enabledKey)
+            if let mainWindow { SessionRecording.attach(to: mainWindow) }
+            tempWindow.isHidden = true
+        }
+
+        #expect(SessionRecording.suspensionCount == 0)
+        #expect(!SessionRecording.isSuspended)
+
+        SessionRecording.beginSuspension()
+        #expect(SessionRecording.suspensionCount == 1)
+        #expect(SessionRecording.isSuspended)
+
+        SessionRecording.beginSuspension()
+        #expect(SessionRecording.suspensionCount == 2)
+        #expect(SessionRecording.isSuspended)
+
+        // Askı sürerken refresh, attach ve isEnabled kaydı başlatmaz.
+        SessionRecording.isEnabled = true
+        SessionRecording.attach(to: tempWindow)
+        SessionRecording.refresh()
+        #expect(SessionRecording.isSuspended)
+        #expect(SessionRecording.suspensionCount == 2)
+        #expect(SessionReplay.sessionId == nil)
+
+        SessionRecording.endSuspension()
+        #expect(SessionRecording.suspensionCount == 1)
+        #expect(SessionRecording.isSuspended)
+
+        SessionRecording.endSuspension()
+        #expect(SessionRecording.suspensionCount == 0)
+        #expect(!SessionRecording.isSuspended)
+    }
+
+    @Test func unmatchedEndSuspensionDoesNotGoNegative() {
+        defer {
+            while SessionRecording.suspensionCount > 0 {
+                SessionRecording.endSuspension()
+            }
+        }
+
+        #expect(SessionRecording.suspensionCount == 0)
+        SessionRecording.endSuspension()
+        SessionRecording.endSuspension()
+        #expect(SessionRecording.suspensionCount == 0)
+        #expect(!SessionRecording.isSuspended)
+
+        // Sayaç negatife düşmediği için tek begin hemen askıya alır.
+        SessionRecording.beginSuspension()
+        #expect(SessionRecording.suspensionCount == 1)
+        #expect(SessionRecording.isSuspended)
+
+        SessionRecording.endSuspension()
+        SessionRecording.endSuspension()
+        #expect(SessionRecording.suspensionCount == 0)
+        #expect(!SessionRecording.isSuspended)
+    }
+
+    @Test func replaySuspendedViewInWindowUpdatesCount() async throws {
+        struct HostView: View {
+            var showNested = false
+            var body: some View {
+                VStack {
+                    Color.clear.frame(width: 40, height: 40)
+                    if showNested {
+                        Color.clear.frame(width: 20, height: 20).replaySuspended()
+                    }
+                }
+                .replaySuspended()
+            }
+        }
+
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let hosting = UIHostingController(rootView: HostView())
+        defer {
+            window.rootViewController = nil
+            window.isHidden = true
+            while SessionRecording.suspensionCount > 0 {
+                SessionRecording.endSuspension()
+            }
+        }
+
+        #expect(SessionRecording.suspensionCount == 0)
+        window.rootViewController = hosting
+        window.isHidden = false
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+
+        #expect(SessionRecording.suspensionCount == 1)
+        #expect(SessionRecording.isSuspended)
+
+        hosting.rootView = HostView(showNested: true)
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(SessionRecording.suspensionCount == 2)
+
+        hosting.rootView = HostView(showNested: false)
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(SessionRecording.suspensionCount == 1)
+
+        window.rootViewController = nil
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(SessionRecording.suspensionCount == 0)
+        #expect(!SessionRecording.isSuspended)
+    }
+
+    @Test func screenNameNotStoredDuringSuspension() {
+        let previousScreen = SessionRecording.lastScreen
+        defer {
+            while SessionRecording.suspensionCount > 0 {
+                SessionRecording.endSuspension()
+            }
+            if let previousScreen {
+                SessionRecording.screen(previousScreen)
+            }
+        }
+
+        SessionRecording.screen("/home")
+        #expect(SessionRecording.lastScreen == "/home")
+
+        SessionRecording.beginSuspension()
+        SessionRecording.screen("/fasting")
+        SessionRecording.screen("/fasting/debt")
+        #expect(SessionRecording.lastScreen == "/home")
+        #expect(SessionReplay.sessionId == nil)
+
+        SessionRecording.endSuspension()
+        #expect(SessionRecording.lastScreen == "/home")
+    }
 }

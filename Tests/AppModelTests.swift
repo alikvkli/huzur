@@ -5,6 +5,28 @@ import Testing
 
 @MainActor
 struct AppModelTests {
+    private final class BundleMarker {}
+
+    private static func fixtureRemoteConfig(trackingEnabled: Bool = true) throws -> EffectiveRemoteConfig {
+        let bundle = Bundle(for: BundleMarker.self)
+        var values: [BundleKind: RemoteValues.Value] = [:]
+        for kind in BundleKind.allCases {
+            guard let url = bundle.url(forResource: kind.rawValue, withExtension: "json", subdirectory: "RemoteBundles") else {
+                continue
+            }
+            var data = try Data(contentsOf: url)
+            if kind == .config, !trackingEnabled,
+               var obj = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+               var flags = obj["flags"] as? [String: Bool] {
+                flags["tracking"] = false
+                obj["flags"] = flags
+                data = try JSONSerialization.data(withJSONObject: obj)
+            }
+            values[kind] = RemoteValues.Value(data: data, source: .fixture)
+        }
+        return EffectiveRemoteConfig(values: RemoteValues(values: values))
+    }
+
     @Test func dhikrUpdatesUseLatestStoredCountAndPersistSelection() throws {
         let suiteName = "AppModelTests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
@@ -61,5 +83,141 @@ struct AppModelTests {
         model.updateTracking { $0.qada.set(.sabah, to: 4) }
         #expect(store.load(today: today).qada.count(.sabah) == 4)
         #expect(model.tracking.qada.count(.sabah) == 4)
+    }
+
+    @Test func fastingReminderPlansThroughAppModelAndClearsWhenDebtBecomesZero() async throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settingsStore = SettingsStore(defaults: defaults)
+        var initialSettings = settingsStore.load()
+        initialSettings.location = SavedLocation(
+            name: "İstanbul",
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            timeZoneIdentifier: "Europe/Istanbul"
+        )
+        settingsStore.save(initialSettings)
+
+        let fastingStore = FastingStore(defaults: defaults)
+        fastingStore.save(FastingState(
+            enabled: true,
+            reminderEnabled: true,
+            ledger: FastingLedger(remaining: 3)
+        ))
+
+        let model = AppModel(
+            store: settingsStore,
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: fastingStore
+        )
+        await model.applyRemote(try Self.fixtureRemoteConfig())
+
+        let beforeReminder = try #require(ISO8601DateFormatter().date(from: "2026-12-26T12:00:00+03:00"))
+        let withReminder = model.plannedNotifications(now: beforeReminder)
+        #expect(withReminder.contains { $0.kind == .fasting && $0.id == "fasting-2027-02-08" })
+        await model.reschedule(now: beforeReminder)
+        #expect(model.plannedNotificationsCount == withReminder.count)
+
+        // Borç 0 olunca hatırlatma kalkar ve yeniden planlama tetiklenir.
+        model.updateFasting { $0.ledger.set(to: 0) }
+        #expect(model.activeOrPendingRescheduleCount > 0)
+        let withoutReminder = model.plannedNotifications(now: beforeReminder)
+        #expect(!withoutReminder.contains { $0.kind == .fasting })
+        await model.reschedule(now: beforeReminder)
+        #expect(model.plannedNotificationsCount == withoutReminder.count)
+
+        // Yeniden borç girilip oruç verisi silinince de hatırlatma kalkar.
+        model.updateFasting { $0.ledger.set(to: 4) }
+        #expect(model.plannedNotifications(now: beforeReminder).contains { $0.kind == .fasting })
+        model.deleteFastingData()
+        #expect(model.fasting.ledger.remaining == 0)
+        #expect(!model.plannedNotifications(now: beforeReminder).contains { $0.kind == .fasting })
+
+        // flags.tracking kapalıysa borç ve anahtar açık olsa bile hatırlatma kurulmaz (KO-FR-003).
+        model.updateFasting { $0.ledger.set(to: 4) }
+        await model.applyRemote(try Self.fixtureRemoteConfig(trackingEnabled: false))
+        #expect(!model.plannedNotifications(now: beforeReminder).contains { $0.kind == .fasting })
+    }
+
+    @Test func deletingTrackingDataPreservesFastingAndViceVersa() throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let trackingStore = TrackingStore(defaults: defaults)
+        let fastingStore = FastingStore(defaults: defaults)
+        let model = AppModel(
+            store: SettingsStore(defaults: defaults),
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: trackingStore,
+            fastingStore: fastingStore
+        )
+
+        let day = DayKey(year: 2027, month: 2, day: 10)
+        model.updateTracking {
+            $0.qada.set(.sabah, to: 7)
+            $0.log.toggle(.ogle, on: day)
+        }
+        model.updateFasting {
+            $0.ledger.set(to: 5)
+            $0.mark(.missed, on: day)
+            _ = $0.addToDebt(day)
+        }
+        #expect(model.fasting.ledger.remaining == 6)
+
+        model.deleteTrackingData()
+        #expect(model.tracking.qada.total == 0)
+        #expect(!model.tracking.log.isPerformed(.ogle, on: day))
+        #expect(model.fasting.ledger.remaining == 6)
+        #expect(model.fasting.log.marks[day] == .missed)
+        #expect(model.fasting.log.linkedDays.contains(day))
+        #expect(fastingStore.load() == model.fasting)
+
+        model.updateTracking { $0.qada.set(.ikindi, to: 3) }
+        model.deleteFastingData()
+        #expect(model.fasting.ledger.remaining == 0)
+        #expect(model.fasting.log.marks.isEmpty)
+        #expect(model.tracking.qada.count(.ikindi) == 3)
+    }
+
+    @Test func fastingLaunchPrunesAndMarkRespectsMaghribGate() throws {
+        let suiteName = "AppModelTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let settingsStore = SettingsStore(defaults: defaults)
+        var initialSettings = settingsStore.load()
+        initialSettings.location = SavedLocation(
+            name: "İstanbul",
+            coordinates: Coordinates(latitude: 41.0082, longitude: 28.9784),
+            timeZoneIdentifier: "Europe/Istanbul"
+        )
+        settingsStore.save(initialSettings)
+
+        let ancientDay = DayKey(year: 2020, month: 5, day: 1)
+        let fastingStore = FastingStore(defaults: defaults)
+        var stored = FastingState(ledger: FastingLedger(remaining: 2))
+        stored.mark(.fasted, on: ancientDay)
+        fastingStore.save(stored)
+
+        let model = AppModel(
+            store: settingsStore,
+            dhikrStore: DhikrStore(defaults: defaults),
+            trackingStore: TrackingStore(defaults: defaults),
+            fastingStore: fastingStore
+        )
+        #expect(model.fasting.log.marks[ancientDay] == nil)
+        #expect(model.fasting.ledger.remaining == 2)
+        #expect(fastingStore.load().log.marks[ancientDay] == nil)
+
+        let day = DayKey(year: 2027, month: 2, day: 19)
+        let beforeIftar = try #require(ISO8601DateFormatter().date(from: "2027-02-19T14:00:00+03:00"))
+        let afterIftar = try #require(ISO8601DateFormatter().date(from: "2027-02-19T20:30:00+03:00"))
+        #expect(!model.markFast(.fasted, on: day, now: beforeIftar))
+        #expect(model.markFast(.missed, on: day, now: beforeIftar))
+        #expect(model.markFast(.fasted, on: day, now: afterIftar))
+        #expect(model.fasting.log.marks[day] == .fasted)
     }
 }

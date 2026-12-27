@@ -6,6 +6,7 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
     enum Destination: Equatable {
         case times(UUID)
         case religiousDays(UUID)
+        case fasting(UUID)
     }
 
     @Published private(set) var notificationOpen: Destination?
@@ -50,8 +51,14 @@ final class NotificationOpenDelegate: NSObject, UIApplicationDelegate, UNUserNot
             defer { completionHandler() }
             guard action == UNNotificationDefaultActionIdentifier,
                   thread.hasPrefix("vakit.") else { return }
-            let isReligiousDay = thread == "vakit.\(PlannedNotification.Kind.religiousDay.rawValue)"
-            notificationOpen = isReligiousDay ? .religiousDays(UUID()) : .times(UUID())
+            switch thread {
+            case "vakit.\(PlannedNotification.Kind.religiousDay.rawValue)":
+                notificationOpen = .religiousDays(UUID())
+            case "vakit.\(PlannedNotification.Kind.fasting.rawValue)":
+                notificationOpen = .fasting(UUID())
+            default:
+                notificationOpen = .times(UUID())
+            }
         }
     }
 }

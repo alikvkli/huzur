@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Ayarlar kök ekranı: gruplanmış gezinme satırları ve mevcut değerin özeti. (UX-FR-022)
 struct SettingsView: View {
+    private static let topRow = "settings.top"
+
     let model: AppModel
     @Environment(FeatureTour.self) private var tour: FeatureTour?
 
@@ -21,9 +23,12 @@ struct SettingsView: View {
                 privacySection
                 aboutSection
             }
-            .onChange(of: tour?.current, initial: true) { _, step in
+            .onChange(of: tour?.current, initial: true) { previous, step in
                 if let step, step.tab == .settings {
                     withAnimation { proxy.scrollTo(step, anchor: .center) }
+                } else if step == nil, previous?.tab == .settings {
+                    // Tur bitince liste ortada kalmasın.
+                    proxy.scrollTo(Self.topRow, anchor: .bottom)
                 }
             }
         }
@@ -58,6 +63,7 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(title: PanelText.string("Konum"), systemImage: "location.fill", color: .blue, value: locationSummary, masksValue: true)
             }
+            .id(Self.topRow)
 
             NavigationLink {
                 NotificationSettingsView(model: model)
@@ -79,6 +85,18 @@ struct SettingsView: View {
                     )
                 }
                 .accessibilityIdentifier("settings.prayerTracking")
+
+                NavigationLink {
+                    FastingSettingsView(model: model)
+                } label: {
+                    SettingsRow(
+                        title: PanelText.string("Oruç takibi"),
+                        systemImage: "moon.fill",
+                        color: .orange,
+                        value: model.fasting.enabled ? PanelText.string("Açık") : PanelText.string("Kapalı")
+                    )
+                }
+                .accessibilityIdentifier("settings.fasting")
             }
         }
     }

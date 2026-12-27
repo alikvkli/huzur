@@ -16,6 +16,10 @@
       "tr": "%@ için 0 ile 99999 arasında bir sayı girin.",
       "group": "Genel"
     },
+    "%@ için kalan sayı 1 artar.": {
+      "tr": "%@ için kalan sayı 1 artar.",
+      "group": "Oruç takibi"
+    },
     "%@ kaza sayısı": {
       "tr": "%@ kaza sayısı",
       "group": "Genel"
@@ -39,6 +43,10 @@
     "%@ · Kerahat vakti başladı.": {
       "tr": "%@ · Kerahat vakti başladı.",
       "group": "Genel"
+    },
+    "%@ · borca eklendi": {
+      "tr": "%@ · borca eklendi",
+      "group": "Oruç takibi"
     },
     "%@, %@": {
       "tr": "%@, %@",
@@ -132,6 +140,10 @@
       "tr": "%lld dk önce",
       "group": "Genel"
     },
+    "%lld gün": {
+      "tr": "%lld gün",
+      "group": "Oruç takibi"
+    },
     "%lld sa %lld dk sonra": {
       "tr": "%lld sa %lld dk sonra",
       "group": "Genel"
@@ -156,6 +168,10 @@
       "tr": "%lld vakit açık",
       "group": "Genel"
     },
+    "%lld. gün, %@, %@": {
+      "tr": "%1$lld. gün, %2$@, %3$@",
+      "group": "Oruç takibi"
+    },
     "+%lld dk": {
       "tr": "+%lld dk",
       "group": "Genel"
@@ -176,9 +192,17 @@
       "tr": "0 dakika",
       "group": "Ayarlar"
     },
+    "0 ile 9999 arasında bir sayı girin.": {
+      "tr": "0 ile 9999 arasında bir sayı girin.",
+      "group": "Oruç takibi"
+    },
     "1 dakikadan az": {
       "tr": "1 dakikadan az",
       "group": "Vakitler"
+    },
+    "1 kaza orucu tuttum": {
+      "tr": "1 kaza orucu tuttum",
+      "group": "Oruç takibi"
     },
     "30 gün": {
       "tr": "30 gün",
@@ -352,6 +376,10 @@
       "tr": "Bitti",
       "group": "Zikirmatik"
     },
+    "Borca ekle": {
+      "tr": "Borca ekle",
+      "group": "Oruç takibi"
+    },
     "Bu akşam Kadir Gecesi": {
       "tr": "Bu akşam Kadir Gecesi",
       "group": "Ramazan"
@@ -367,6 +395,10 @@
     "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz.": {
       "tr": "Bu cihazda pusula yok. Kuzeyi bularak açıyı kendiniz uygulayabilirsiniz.",
       "group": "Kıble"
+    },
+    "Bu yıl %lld kaza orucu tuttunuz": {
+      "tr": "Bu yıl %lld kaza orucu tuttunuz",
+      "group": "Oruç takibi"
     },
     "Bugün, %@": {
       "tr": "Bugün, %@",
@@ -483,6 +515,10 @@
     "Geri al": {
       "tr": "Geri al",
       "group": "Namaz takibi"
+    },
+    "Geçen Ramazan": {
+      "tr": "Geçen Ramazan",
+      "group": "Oruç takibi"
     },
     "Geçici izin": {
       "tr": "Geçici izin",
@@ -668,6 +704,14 @@
       "tr": "K",
       "group": "Genel"
     },
+    "Kalan": {
+      "tr": "Kalan",
+      "group": "Oruç takibi"
+    },
+    "Kalan kaza orucu": {
+      "tr": "Kalan kaza orucu",
+      "group": "Oruç takibi"
+    },
     "Kalan kaza sayısı": {
       "tr": "Kalan kaza sayısı",
       "group": "Namaz takibi"
@@ -684,9 +728,29 @@
       "tr": "Kapat",
       "group": "Genel"
     },
+    "Kapatınca kayıtlarınız silinmez.": {
+      "tr": "Kapatınca kayıtlarınız silinmez.",
+      "group": "Oruç takibi"
+    },
     "Kaydet": {
       "tr": "Kaydet",
       "group": "Zikirmatik"
+    },
+    "Kayıtlarınız yalnızca bu telefonda durur.": {
+      "tr": "Kayıtlarınız yalnızca bu telefonda durur.",
+      "group": "Oruç takibi"
+    },
+    "Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir.": {
+      "tr": "Kaza borcunuz varsa Ramazan'a 30 gün kala tek bildirim gelir.",
+      "group": "Oruç takibi"
+    },
+    "Kaza borcuna eklendi": {
+      "tr": "Kaza borcuna eklendi",
+      "group": "Oruç takibi"
+    },
+    "Kaza borcuna eklensin mi?": {
+      "tr": "Kaza borcuna eklensin mi?",
+      "group": "Oruç takibi"
     },
     "Kaza namazları": {
       "tr": "Kaza namazları",
@@ -836,6 +900,26 @@
       "tr": "Okumak için dokunun",
       "group": "Widget"
     },
+    "Oruç takibi": {
+      "tr": "Oruç takibi",
+      "group": "Oruç takibi"
+    },
+    "Oruç takibi ekranı açıkken kayıt durur.": {
+      "tr": "Oruç takibi ekranı açıkken kayıt durur.",
+      "group": "Oruç takibi"
+    },
+    "Oruç takibine göz atmak ister misiniz?": {
+      "tr": "Oruç takibine göz atmak ister misiniz?",
+      "group": "Oruç takibi"
+    },
+    "Oruç verisi silinsin mi?": {
+      "tr": "Oruç verisi silinsin mi?",
+      "group": "Oruç takibi"
+    },
+    "Oruç verisini sil": {
+      "tr": "Oruç verisini sil",
+      "group": "Oruç takibi"
+    },
     "Paylaş": {
       "tr": "Paylaş",
       "group": "Ramazan"
@@ -888,9 +972,21 @@
       "tr": "Ramazan modunun açık olup olmadığı",
       "group": "Ayarlar"
     },
+    "Ramazan'a 30 gün kaldı": {
+      "tr": "Ramazan'a 30 gün kaldı",
+      "group": "Oruç takibi"
+    },
     "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır.": {
       "tr": "Ramazan'da ana ekran ve widget'lar iftar ve imsak saatini öne çıkarır. Kapatırsanız bu yılın Ramazan'ı boyunca normal görünüm kullanılır; sonraki Ramazan'da mod yeniden açılır.",
       "group": "Ramazan"
+    },
+    "Ramazan'da tuttuğunuz günleri burada işaretleyebilirsiniz.": {
+      "tr": "Ramazan'da tuttuğunuz günleri burada işaretleyebilirsiniz.",
+      "group": "Oruç takibi"
+    },
+    "Ramazan'dan önce hatırlat": {
+      "tr": "Ramazan'dan önce hatırlat",
+      "group": "Oruç takibi"
     },
     "Ramazan'ın %lld. günü": {
       "tr": "Ramazan'ın %lld. günü",
@@ -1052,6 +1148,14 @@
       "tr": "Toplam",
       "group": "Namaz takibi"
     },
+    "Tutmadım": {
+      "tr": "Tutmadım",
+      "group": "Oruç takibi"
+    },
+    "Tuttum": {
+      "tr": "Tuttum",
+      "group": "Oruç takibi"
+    },
     "Tüm bildirimler uygulama ayarlarından kapatılmış.": {
       "tr": "Tüm bildirimler uygulama ayarlarından kapatılmış.",
       "group": "Ana ekran"
@@ -1188,6 +1292,22 @@
       "tr": "iOS tek seferde en fazla 64 bildirim planlamaya izin verir; Huzur siz uygulamayı açtıkça listeyi ileriye doğru yeniler.",
       "group": "Ana ekran"
     },
+    "işaretlenmedi": {
+      "tr": "işaretlenmedi",
+      "group": "Oruç takibi"
+    },
+    "tutmadım": {
+      "tr": "tutmadım",
+      "group": "Oruç takibi"
+    },
+    "tutmadım, borca eklendi": {
+      "tr": "tutmadım, borca eklendi",
+      "group": "Oruç takibi"
+    },
+    "tuttum": {
+      "tr": "tuttum",
+      "group": "Oruç takibi"
+    },
     "Çoğu kullanıcının bunları değiştirmesi gerekmez.": {
       "tr": "Çoğu kullanıcının bunları değiştirmesi gerekmez.",
       "group": "Ayarlar"
@@ -1195,6 +1315,10 @@
     "Önceki gün": {
       "tr": "Önceki gün",
       "group": "Namaz takibi"
+    },
+    "Önceki günler": {
+      "tr": "Önceki günler",
+      "group": "Oruç takibi"
     },
     "Örnek bildirim: %@ vakti, %@": {
       "tr": "Örnek bildirim: %1$@ vakti, %2$@",
@@ -1288,6 +1412,14 @@
       "tr": "İzin ver",
       "group": "Ana ekran"
     },
+    "İşareti kaldır": {
+      "tr": "İşareti kaldır",
+      "group": "Oruç takibi"
+    },
+    "İşaretle": {
+      "tr": "İşaretle",
+      "group": "Oruç takibi"
+    },
     "Şehir": {
       "tr": "Şehir",
       "group": "Bildirimler"
@@ -1336,9 +1468,49 @@
       "tr": "şimdi",
       "group": "Bildirimler"
     },
+    "“Tuttum” iftar vaktinde açılır, %@.": {
+      "tr": "“Tuttum” iftar vaktinde açılır, %@.",
+      "group": "Oruç takibi"
+    },
     "−%lld dk": {
       "tr": "−%lld dk",
       "group": "Kıble"
+    },
+    "%lld azaldı": {
+      "tr": "%lld azaldı",
+      "group": "Oruç takibi"
+    },
+    "%lld azaldı, kalan %lld": {
+      "tr": "%lld azaldı, kalan %lld",
+      "group": "Oruç takibi"
+    },
+    "Bildirim izni kapalı. Hatırlatma için izin verin.": {
+      "tr": "Bildirim izni kapalı. Hatırlatma için izin verin.",
+      "group": "Oruç takibi"
+    },
+    "Borca eklendi, kalan %lld": {
+      "tr": "Borca eklendi, kalan %lld",
+      "group": "Oruç takibi"
+    },
+    "Kalan kaza orucu: %lld": {
+      "tr": "Kalan kaza orucu: %lld",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek.": {
+      "tr": "Kaza orucu borcu, yıllık sayı ve Ramazan işaretleri silinecek.",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucu borcunuz yok.": {
+      "tr": "Kaza orucu borcunuz yok.",
+      "group": "Oruç takibi"
+    },
+    "Kaza orucunuz varsa sayısını girin.": {
+      "tr": "Kaza orucunuz varsa sayısını girin.",
+      "group": "Oruç takibi"
+    },
+    "Kaza sayısını gir": {
+      "tr": "Kaza sayısını gir",
+      "group": "Oruç takibi"
     }
   }
 }

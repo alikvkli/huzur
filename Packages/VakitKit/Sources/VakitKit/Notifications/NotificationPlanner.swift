@@ -3,17 +3,17 @@ import Foundation
 /// Platformdan bağımsız planlanmış bildirim. App katmanı bunu `UNNotificationRequest`'e çevirir.
 public struct PlannedNotification: Sendable, Hashable, Identifiable {
     public enum Kind: String, Sendable, Hashable {
-        case prayer, sahur, reminder, kerahat, ayet, hadis, religiousDay, fallback
+        case prayer, sahur, reminder, kerahat, ayet, hadis, religiousDay, fasting, fallback
 
-        /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033)
-        /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > kerahat > ayet/hadis > yedek.
+        /// Aynı anda düşen bildirimlerde öncelik (küçük = önemli). (FR-023, RM-FR-033, KO-FR-033)
+        /// vakit (İmsak/İftar dahil) > sahur hatırlatması > ön hatırlatma > kerahat > ayet/hadis/dini gün/kişisel > yedek.
         public var priority: Int {
             switch self {
             case .prayer: 0
             case .sahur: 1
             case .reminder: 2
             case .kerahat: 3
-            case .ayet, .hadis, .religiousDay: 4
+            case .ayet, .hadis, .religiousDay, .fasting: 4
             case .fallback: 5
             }
         }
@@ -28,6 +28,23 @@ public struct PlannedNotification: Sendable, Hashable, Identifiable {
     /// FR-025: vakit bildirimleri Odak modunu delebilsin.
     public let isTimeSensitive: Bool
     public let prayer: Prayer?
+}
+
+/// Planlayıcıya öncelik sırasıyla geçirilen kişisel hatırlatma girişi. (KO-FR-033)
+public struct PersonalReminder: Sendable, Hashable {
+    public let id: String
+    public let kind: PlannedNotification.Kind
+    public let fireDate: Date
+    public let title: String
+    public let body: String
+
+    public init(id: String, kind: PlannedNotification.Kind, fireDate: Date, title: String, body: String) {
+        self.id = id
+        self.kind = kind
+        self.fireDate = fireDate
+        self.title = title
+        self.body = body
+    }
 }
 
 /// iOS'un 64 bekleyen bildirim sınırını yöneten planlayıcı. (FR-020…FR-023)
@@ -58,7 +75,8 @@ public struct NotificationPlanner: Sendable {
         copy: RamadanCopy = .shipped,
         kerahat: KerahatCalculator? = nil,
         religiousDays: ReligiousDaysCalendar? = nil,
-        religiousDaysCopy: ReligiousDaysCopy = .shipped
+        religiousDaysCopy: ReligiousDaysCopy = .shipped,
+        personalReminders: [PersonalReminder] = []
     ) -> [PlannedNotification] {
         let schedule = settings.schedule()
         let tz = schedule?.calculator.timeZone ?? ReligiousDaysCalendar.timeZone
@@ -76,7 +94,8 @@ public struct NotificationPlanner: Sendable {
             copy: copy,
             kerahat: kerahat,
             religiousDays: religiousDays,
-            religiousDaysCopy: religiousDaysCopy
+            religiousDaysCopy: religiousDaysCopy,
+            personalReminders: personalReminders
         )
     }
 
@@ -91,7 +110,8 @@ public struct NotificationPlanner: Sendable {
         copy: RamadanCopy = .shipped,
         kerahat: KerahatCalculator? = nil,
         religiousDays: ReligiousDaysCalendar? = nil,
-        religiousDaysCopy: ReligiousDaysCopy = .shipped
+        religiousDaysCopy: ReligiousDaysCopy = .shipped,
+        personalReminders: [PersonalReminder] = []
     ) -> [PlannedNotification] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -209,20 +229,27 @@ public struct NotificationPlanner: Sendable {
             .prefix(budget - 1))
 
         let last = selected.last
+        let hasFallback = last != nil
         if settings.religiousDaysNotificationsEnabled, let religiousDays {
-            // Vakit, sahur, hatırlatma, kerahat ve yedek için ayrılmış yer korunur.
-            let protectedCount = selected.count { $0.kind != .ayet && $0.kind != .hadis }
-            let available = budget - protectedCount - (last == nil ? 0 : 1)
-            let reminders = Self.religiousDayReminders(religiousDays, after: now, limit: min(available, 3), copy: religiousDaysCopy)
-            var extra = max(0, selected.count + reminders.count + (last == nil ? 0 : 1) - budget)
-            for index in selected.indices.reversed() where extra > 0 {
-                if selected[index].kind == .ayet || selected[index].kind == .hadis {
-                    selected.remove(at: index)
-                    extra -= 1
+            let reminders = Self.religiousDayReminders(religiousDays, after: now, limit: 3, copy: religiousDaysCopy)
+            insertOutOfHorizon(reminders, into: &selected, reservingFallback: hasFallback)
+        }
+        if !personalReminders.isEmpty {
+            let reminders = personalReminders
+                .filter { $0.fireDate > now }
+                .map { item in
+                    PlannedNotification(
+                        id: item.id,
+                        kind: item.kind,
+                        fireDate: item.fireDate,
+                        title: item.title,
+                        body: item.body,
+                        sound: .system,
+                        isTimeSensitive: false,
+                        prayer: nil
+                    )
                 }
-            }
-            selected.append(contentsOf: reminders)
-            selected.sort { ($0.fireDate, $0.kind.priority) < ($1.fireDate, $1.kind.priority) }
+            insertOutOfHorizon(reminders, into: &selected, reservingFallback: hasFallback)
         }
 
         guard let last else { return selected }
@@ -240,6 +267,29 @@ public struct NotificationPlanner: Sendable {
         let fallbackIndex = selected.firstIndex { $0.fireDate > fallback.fireDate } ?? selected.endIndex
         selected.insert(fallback, at: fallbackIndex)
         return selected
+    }
+
+    /// Korunan bildirimlere dokunmadan, boş bütçe ya da en geç tarihli ayet/hadis pahasına hatırlatma ekler. (KO-FR-033)
+    private func insertOutOfHorizon(
+        _ reminders: [PlannedNotification],
+        into selected: inout [PlannedNotification],
+        reservingFallback: Bool
+    ) {
+        guard !reminders.isEmpty else { return }
+        let fallbackSlots = reservingFallback ? 1 : 0
+        let protectedCount = selected.count { $0.kind != .ayet && $0.kind != .hadis }
+        let available = max(0, budget - protectedCount - fallbackSlots)
+        let accepted = Array(reminders.prefix(available))
+        guard !accepted.isEmpty else { return }
+        var extra = max(0, selected.count + accepted.count + fallbackSlots - budget)
+        for index in selected.indices.reversed() where extra > 0 {
+            if selected[index].kind == .ayet || selected[index].kind == .hadis {
+                selected.remove(at: index)
+                extra -= 1
+            }
+        }
+        selected.append(contentsOf: accepted)
+        selected.sort { ($0.fireDate, $0.kind.priority) < ($1.fireDate, $1.kind.priority) }
     }
 
     private static func religiousDayReminders(
