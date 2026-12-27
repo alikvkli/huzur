@@ -91,6 +91,7 @@ enum UITestSupport {
             groupDefaults.removeObject(forKey: TrackingStore.key)
             groupDefaults.removeObject(forKey: FastingStore.key)
             groupDefaults.removeObject(forKey: HatimStore.key)
+            groupDefaults.removeObject(forKey: HatimGroupStore.key)
             groupDefaults.synchronize()
         }
         UserDefaults.standard.removeObject(forKey: settingsKey)

@@ -28,7 +28,7 @@ struct WorshipView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            WorshipRootView(model: model, atmosphere: atmosphere)
+            WorshipRootView(model: model, atmosphere: atmosphere) { path = [.group($0)] }
                 .toolbarColorScheme(effectiveColorScheme, for: .navigationBar, .tabBar)
                 .navigationDestination(for: WorshipRoute.self) { route in
                     destination(route)
@@ -45,6 +45,7 @@ struct WorshipView: View {
         case .fasting: FastingView(model: model)
         case .hatim: HatimView(model: model)
         case .dhikr: DhikrCounterView(model: model)
+        case .group(let id): HatimGroupView(model: model, groupID: id)
         }
     }
 }
@@ -57,6 +58,7 @@ private struct WorshipRootView: View {
 
     let model: AppModel
     let atmosphere: Atmosphere
+    let openGroup: (String) -> Void
 
     @Environment(FeatureTour.self) private var tour: FeatureTour?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -98,6 +100,9 @@ private struct WorshipRootView: View {
                             section(route, now: now, today: today, ramadanDay: ramadanDay)
                                 .tourTarget(tourStep(route, in: sections))
                                 .id(route)
+                            if route == .hatim, model.isHatimGroupAvailable {
+                                WorshipGroupsSection(model: model, today: DayKey(today), atmosphere: atmosphere, open: openGroup)
+                            }
                         }
                     }
                     .padding(.horizontal, 24)
@@ -172,6 +177,7 @@ private struct WorshipRootView: View {
         case .fasting: fastingSection(now: now, today: today, isRamadan: ramadanDay != nil)
         case .hatim: hatimSection(today: DayKey(today), isRamadan: ramadanDay != nil)
         case .dhikr: dhikrSection
+        case .group: EmptyView()
         }
     }
 

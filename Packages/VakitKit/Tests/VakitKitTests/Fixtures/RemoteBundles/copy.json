@@ -1863,6 +1863,606 @@
     "%lld. cüzü geri al": {
       "tr": "%lld. cüzü geri al",
       "group": "İbadet"
+    },
+    "Grup silindi ya da gruptan çıkarıldınız. Kişisel hatminiz etkilenmez.": {
+      "tr": "Grup silindi ya da gruptan çıkarıldınız. Kişisel hatminiz etkilenmez.",
+      "group": "Hatim"
+    },
+    "%@ artık listenizde değil": {
+      "tr": "%@ artık listenizde değil",
+      "group": "Hatim"
+    },
+    "Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.": {
+      "tr": "Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.",
+      "group": "Hatim"
+    },
+    "Gruba katılmak için Ayarlar'dan Hatim takibini açın.": {
+      "tr": "Gruba katılmak için Ayarlar'dan Hatim takibini açın.",
+      "group": "Hatim"
+    },
+    "Kapatınca kayıtlarınız silinmez. Hatim gruplarınız gizlenir ama gruptan ayrılmış olmazsınız.": {
+      "tr": "Kapatınca kayıtlarınız silinmez. Hatim gruplarınız gizlenir ama gruptan ayrılmış olmazsınız.",
+      "group": "Hatim"
+    },
+    "Gruba katıl": {
+      "tr": "Gruba katıl",
+      "group": "Hatim"
+    },
+    "Davet açılıyor": {
+      "tr": "Davet açılıyor",
+      "group": "Hatim"
+    },
+    "Davet kodunu girin": {
+      "tr": "Davet kodunu girin",
+      "group": "Hatim"
+    },
+    "Kod, size gönderilen davet bağlantısında yazar.": {
+      "tr": "Kod, size gönderilen davet bağlantısında yazar.",
+      "group": "Hatim"
+    },
+    "Davet kodu": {
+      "tr": "Davet kodu",
+      "group": "Hatim"
+    },
+    "Bir hatme davetlisiniz": {
+      "tr": "Bir hatme davetlisiniz",
+      "group": "Hatim"
+    },
+    "%lld üye": {
+      "tr": "%lld üye",
+      "group": "Hatim"
+    },
+    "Son gün %@": {
+      "tr": "Son gün %@",
+      "group": "Hatim"
+    },
+    "Katılıyorsunuz": {
+      "tr": "Katılıyorsunuz",
+      "group": "Hatim"
+    },
+    "30 cüzün %lld tanesi okundu": {
+      "tr": "30 cüzün %lld tanesi okundu",
+      "group": "Hatim"
+    },
+    "%@. cüz artık sizde değil": {
+      "tr": "%@. cüz artık sizde değil",
+      "group": "Hatim"
+    },
+    "Grup bilgisini açar": {
+      "tr": "Grup bilgisini açar",
+      "group": "Hatim"
+    },
+    "Davet et": {
+      "tr": "Davet et",
+      "group": "Hatim"
+    },
+    "Bağlantı yok · Son güncelleme %@": {
+      "tr": "Bağlantı yok · Son güncelleme %@",
+      "group": "Hatim"
+    },
+    "Sıradaki cüzünüz": {
+      "tr": "Sıradaki cüzünüz",
+      "group": "Hatim"
+    },
+    "Cüzünüzü seçin": {
+      "tr": "Cüzünüzü seçin",
+      "group": "Hatim"
+    },
+    "Cüzlerinizi okudunuz": {
+      "tr": "Cüzlerinizi okudunuz",
+      "group": "Hatim"
+    },
+    "%lld cüz boş": {
+      "tr": "%lld cüz boş",
+      "group": "Hatim"
+    },
+    "Bütün cüzler alındı": {
+      "tr": "Bütün cüzler alındı",
+      "group": "Hatim"
+    },
+    "%lld işaret bağlantı gelince gönderilecek.": {
+      "tr": "%lld işaret bağlantı gelince gönderilecek.",
+      "group": "Hatim"
+    },
+    "/ 30 okundu": {
+      "tr": "/ 30 okundu",
+      "group": "Hatim"
+    },
+    "Kurucu size verdi": {
+      "tr": "Kurucu size verdi",
+      "group": "Hatim"
+    },
+    "Sonra %@. cüz": {
+      "tr": "Sonra %@. cüz",
+      "group": "Hatim"
+    },
+    "Grubunuzun tamamladığı %lld. hatim.": {
+      "tr": "Grubunuzun tamamladığı %lld. hatim.",
+      "group": "Hatim"
+    },
+    "30 cüz birlikte okundu.": {
+      "tr": "30 cüz birlikte okundu.",
+      "group": "Hatim"
+    },
+    "Yeni tur başlat": {
+      "tr": "Yeni tur başlat",
+      "group": "Hatim"
+    },
+    "Yeni turu kurucu başlatır.": {
+      "tr": "Yeni turu kurucu başlatır.",
+      "group": "Hatim"
+    },
+    "Süreyi değiştir": {
+      "tr": "Süreyi değiştir",
+      "group": "Hatim"
+    },
+    "Boş cüzler": {
+      "tr": "Boş cüzler",
+      "group": "Hatim"
+    },
+    "Cüz almak için bağlantı gerekiyor.": {
+      "tr": "Cüz almak için bağlantı gerekiyor.",
+      "group": "Hatim"
+    },
+    "%@ için seçin.": {
+      "tr": "%@ için seçin.",
+      "group": "Hatim"
+    },
+    "Almak istediklerinize dokunun.": {
+      "tr": "Almak istediklerinize dokunun.",
+      "group": "Hatim"
+    },
+    "%lld. cüz, boş": {
+      "tr": "%lld. cüz, boş",
+      "group": "Hatim"
+    },
+    "Cüz sırasıyla": {
+      "tr": "Cüz sırasıyla",
+      "group": "Hatim"
+    },
+    "Kim ne okudu": {
+      "tr": "Kim ne okudu",
+      "group": "Hatim"
+    },
+    "Kim ne okuyor": {
+      "tr": "Kim ne okuyor",
+      "group": "Hatim"
+    },
+    "Kişiye göre": {
+      "tr": "Kişiye göre",
+      "group": "Hatim"
+    },
+    "Ayrılan üye": {
+      "tr": "Ayrılan üye",
+      "group": "Hatim"
+    },
+    "Siz": {
+      "tr": "Siz",
+      "group": "Hatim"
+    },
+    "Kurucu": {
+      "tr": "Kurucu",
+      "group": "Hatim"
+    },
+    "Henüz cüz almadı": {
+      "tr": "Henüz cüz almadı",
+      "group": "Hatim"
+    },
+    "Okuyacağı %@. cüz": {
+      "tr": "Okuyacağı %@. cüz",
+      "group": "Hatim"
+    },
+    "Okuduğu %@. cüz": {
+      "tr": "Okuduğu %@. cüz",
+      "group": "Hatim"
+    },
+    "Boş": {
+      "tr": "Boş",
+      "group": "Hatim"
+    },
+    "%lld. cüz, %@, okundu": {
+      "tr": "%lld. cüz, %@, okundu",
+      "group": "Hatim"
+    },
+    "%lld. cüz, %@ aldı, okunmadı": {
+      "tr": "%lld. cüz, %@ aldı, okunmadı",
+      "group": "Hatim"
+    },
+    "Listeyi paylaş": {
+      "tr": "Listeyi paylaş",
+      "group": "Hatim"
+    },
+    "%@. cüz": {
+      "tr": "%@. cüz",
+      "group": "Hatim"
+    },
+    "%@ için ayır": {
+      "tr": "%@ için ayır",
+      "group": "Hatim"
+    },
+    "Bir üyeye ver": {
+      "tr": "Bir üyeye ver",
+      "group": "Hatim"
+    },
+    "%lld cüzü al": {
+      "tr": "%lld cüzü al",
+      "group": "Hatim"
+    },
+    "Cüzü al": {
+      "tr": "Cüzü al",
+      "group": "Hatim"
+    },
+    "%@. cüz %@ için ayrıldı": {
+      "tr": "%@. cüz %@ için ayrıldı",
+      "group": "Hatim"
+    },
+    "%@. cüz sizde": {
+      "tr": "%@. cüz sizde",
+      "group": "Hatim"
+    },
+    "%lld. cüz boşa çıktı": {
+      "tr": "%lld. cüz boşa çıktı",
+      "group": "Hatim"
+    },
+    "Grup bilgisi": {
+      "tr": "Grup bilgisi",
+      "group": "Hatim"
+    },
+    "%lld. tur": {
+      "tr": "%lld. tur",
+      "group": "Hatim"
+    },
+    "Davet": {
+      "tr": "Davet",
+      "group": "Hatim"
+    },
+    "Kodu yenile": {
+      "tr": "Kodu yenile",
+      "group": "Hatim"
+    },
+    "Grubun adı": {
+      "tr": "Grubun adı",
+      "group": "Hatim"
+    },
+    "Adınız": {
+      "tr": "Adınız",
+      "group": "Hatim"
+    },
+    "Bildiriminiz alındı": {
+      "tr": "Bildiriminiz alındı",
+      "group": "Hatim"
+    },
+    "Grubu bildir": {
+      "tr": "Grubu bildir",
+      "group": "Hatim"
+    },
+    "Grubu sil": {
+      "tr": "Grubu sil",
+      "group": "Hatim"
+    },
+    "Gruptan ayrıl": {
+      "tr": "Gruptan ayrıl",
+      "group": "Hatim"
+    },
+    "Grubu silmeden ayrılmak için önce bir üyenin sayfasından kuruculuğu devredin.": {
+      "tr": "Grubu silmeden ayrılmak için önce bir üyenin sayfasından kuruculuğu devredin.",
+      "group": "Hatim"
+    },
+    "Davet kodu yenilensin mi?": {
+      "tr": "Davet kodu yenilensin mi?",
+      "group": "Hatim"
+    },
+    "Yenile": {
+      "tr": "Yenile",
+      "group": "Hatim"
+    },
+    "Eski kod ve gönderdiğiniz bağlantılar artık çalışmaz. Üyeler etkilenmez.": {
+      "tr": "Eski kod ve gönderdiğiniz bağlantılar artık çalışmaz. Üyeler etkilenmez.",
+      "group": "Hatim"
+    },
+    "Grup silinsin mi?": {
+      "tr": "Grup silinsin mi?",
+      "group": "Hatim"
+    },
+    "Gruptan ayrılınsın mı?": {
+      "tr": "Gruptan ayrılınsın mı?",
+      "group": "Hatim"
+    },
+    "Ayrıl": {
+      "tr": "Ayrıl",
+      "group": "Hatim"
+    },
+    "Grup herkes için hemen silinir ve geri alınamaz.": {
+      "tr": "Grup herkes için hemen silinir ve geri alınamaz.",
+      "group": "Hatim"
+    },
+    "Adınız sunucudan silinir, okumadığınız cüzler boşa çıkar.": {
+      "tr": "Adınız sunucudan silinir, okumadığınız cüzler boşa çıkar.",
+      "group": "Hatim"
+    },
+    "Neyi bildirmek istiyorsunuz?": {
+      "tr": "Neyi bildirmek istiyorsunuz?",
+      "group": "Hatim"
+    },
+    "Grubun adı uygunsuz": {
+      "tr": "Grubun adı uygunsuz",
+      "group": "Hatim"
+    },
+    "Bir üyenin adı uygunsuz": {
+      "tr": "Bir üyenin adı uygunsuz",
+      "group": "Hatim"
+    },
+    "Başka bir sorun": {
+      "tr": "Başka bir sorun",
+      "group": "Hatim"
+    },
+    "Yönetici grubun adını ve üye adlarını görür, cüzleri görmez.": {
+      "tr": "Yönetici grubun adını ve üye adlarını görür, cüzleri görmez.",
+      "group": "Hatim"
+    },
+    "Grupta görünecek adınız": {
+      "tr": "Grupta görünecek adınız",
+      "group": "Hatim"
+    },
+    "Gerçek adınız olması gerekmez.": {
+      "tr": "Gerçek adınız olması gerekmez.",
+      "group": "Hatim"
+    },
+    "Hatim grubu daveti": {
+      "tr": "Hatim grubu daveti",
+      "group": "Hatim"
+    },
+    "Davet karekodu": {
+      "tr": "Davet karekodu",
+      "group": "Hatim"
+    },
+    "Süre doldu": {
+      "tr": "Süre doldu",
+      "group": "Hatim"
+    },
+    "Bitiş günü olmaz.": {
+      "tr": "Bitiş günü olmaz.",
+      "group": "Hatim"
+    },
+    "Son gün %@, %lld gün": {
+      "tr": "Son gün %@, %lld gün",
+      "group": "Hatim"
+    },
+    "Aile hatmi": {
+      "tr": "Aile hatmi",
+      "group": "Hatim"
+    },
+    "Kuruluyor": {
+      "tr": "Kuruluyor",
+      "group": "Hatim"
+    },
+    "Grubu kur": {
+      "tr": "Grubu kur",
+      "group": "Hatim"
+    },
+    "Grup kur": {
+      "tr": "Grup kur",
+      "group": "Hatim"
+    },
+    "Grubunuz hazır": {
+      "tr": "Grubunuz hazır",
+      "group": "Hatim"
+    },
+    "Okuyacak kişileri davet edin. Herkes cüzünü kendisi seçebilir.": {
+      "tr": "Okuyacak kişileri davet edin. Herkes cüzünü kendisi seçebilir.",
+      "group": "Hatim"
+    },
+    "%@ hatmine katılın. Davet kodu: %@": {
+      "tr": "%@ hatmine katılın. Davet kodu: %@",
+      "group": "Hatim"
+    },
+    "Daveti gönder": {
+      "tr": "Daveti gönder",
+      "group": "Hatim"
+    },
+    "Cüzümü seç": {
+      "tr": "Cüzümü seç",
+      "group": "Hatim"
+    },
+    "Üyeler kalır, 30 cüz yeniden boşalır.": {
+      "tr": "Üyeler kalır, 30 cüz yeniden boşalır.",
+      "group": "Hatim"
+    },
+    "Yeni turu başlat": {
+      "tr": "Yeni turu başlat",
+      "group": "Hatim"
+    },
+    "%lld cüz okunmadı": {
+      "tr": "%lld cüz okunmadı",
+      "group": "Hatim"
+    },
+    "Bu tur tamamlanmış sayılmaz ve dağılımı silinir.": {
+      "tr": "Bu tur tamamlanmış sayılmaz ve dağılımı silinir.",
+      "group": "Hatim"
+    },
+    "Yeni tur": {
+      "tr": "Yeni tur",
+      "group": "Hatim"
+    },
+    "Kime verilsin?": {
+      "tr": "Kime verilsin?",
+      "group": "Hatim"
+    },
+    "%@. cüz. Üye bunu grubu açınca görür, isterse bırakabilir.": {
+      "tr": "%@. cüz. Üye bunu grubu açınca görür, isterse bırakabilir.",
+      "group": "Hatim"
+    },
+    "Okuyacağı cüz yok": {
+      "tr": "Okuyacağı cüz yok",
+      "group": "Hatim"
+    },
+    "Üye": {
+      "tr": "Üye",
+      "group": "Hatim"
+    },
+    "Cüz ver": {
+      "tr": "Cüz ver",
+      "group": "Hatim"
+    },
+    "Cüz bırakmak ve vermek için bağlantı gerekiyor.": {
+      "tr": "Cüz bırakmak ve vermek için bağlantı gerekiyor.",
+      "group": "Hatim"
+    },
+    "%lld. cüzün işaretini kaldır": {
+      "tr": "%lld. cüzün işaretini kaldır",
+      "group": "Hatim"
+    },
+    "Bırak": {
+      "tr": "Bırak",
+      "group": "Hatim"
+    },
+    "%lld. cüzü bırak": {
+      "tr": "%lld. cüzü bırak",
+      "group": "Hatim"
+    },
+    "Boşa çıkar": {
+      "tr": "Boşa çıkar",
+      "group": "Hatim"
+    },
+    "%lld. cüzü boşa çıkar": {
+      "tr": "%lld. cüzü boşa çıkar",
+      "group": "Hatim"
+    },
+    "Kuruculuğu devret": {
+      "tr": "Kuruculuğu devret",
+      "group": "Hatim"
+    },
+    "Kuruculuk %@ adlı üyeye geçsin mi?": {
+      "tr": "Kuruculuk %@ adlı üyeye geçsin mi?",
+      "group": "Hatim"
+    },
+    "Devret": {
+      "tr": "Devret",
+      "group": "Hatim"
+    },
+    "Bundan sonra cüzleri o dağıtır, yeni turu o başlatır.": {
+      "tr": "Bundan sonra cüzleri o dağıtır, yeni turu o başlatır.",
+      "group": "Hatim"
+    },
+    "Gruptan çıkar": {
+      "tr": "Gruptan çıkar",
+      "group": "Hatim"
+    },
+    "%@ gruptan çıkarılsın mı?": {
+      "tr": "%@ gruptan çıkarılsın mı?",
+      "group": "Hatim"
+    },
+    "Çıkar": {
+      "tr": "Çıkar",
+      "group": "Hatim"
+    },
+    "Okumadığı cüzler boşa çıkar ve davet kodu yenilenir.": {
+      "tr": "Okumadığı cüzler boşa çıkar ve davet kodu yenilenir.",
+      "group": "Hatim"
+    },
+    "Hatim grupları": {
+      "tr": "Hatim grupları",
+      "group": "Hatim"
+    },
+    "Kodla katıl": {
+      "tr": "Kodla katıl",
+      "group": "Hatim"
+    },
+    "Hatim grubu ekle": {
+      "tr": "Hatim grubu ekle",
+      "group": "Hatim"
+    },
+    "30 cüzü aileniz ya da arkadaşlarınızla paylaşın.": {
+      "tr": "30 cüzü aileniz ya da arkadaşlarınızla paylaşın.",
+      "group": "Hatim"
+    },
+    "Sıradaki cüzünüz %lld": {
+      "tr": "Sıradaki cüzünüz %lld",
+      "group": "Hatim"
+    },
+    "Bu grup artık yok ya da gruptan çıkarıldınız.": {
+      "tr": "Bu grup artık yok ya da gruptan çıkarıldınız.",
+      "group": "Hatim"
+    },
+    "Bu davet kodu geçerli değil. Yeni bir davet isteyin.": {
+      "tr": "Bu davet kodu geçerli değil. Yeni bir davet isteyin.",
+      "group": "Hatim"
+    },
+    "Bunu yalnızca kurucu yapabilir.": {
+      "tr": "Bunu yalnızca kurucu yapabilir.",
+      "group": "Hatim"
+    },
+    "Bu cüz artık sizde değil.": {
+      "tr": "Bu cüz artık sizde değil.",
+      "group": "Hatim"
+    },
+    "%lld. cüzü az önce %@ aldı.": {
+      "tr": "%lld. cüzü az önce %@ aldı.",
+      "group": "Hatim"
+    },
+    "%@. cüz az önce alındı.": {
+      "tr": "%@. cüz az önce alındı.",
+      "group": "Hatim"
+    },
+    "Bu cüz az önce okundu.": {
+      "tr": "Bu cüz az önce okundu.",
+      "group": "Hatim"
+    },
+    "Yeni tur başladı. Liste güncellendi.": {
+      "tr": "Yeni tur başladı. Liste güncellendi.",
+      "group": "Hatim"
+    },
+    "Bu ad grupta kullanılıyor. Başka bir ad yazın.": {
+      "tr": "Bu ad grupta kullanılıyor. Başka bir ad yazın.",
+      "group": "Hatim"
+    },
+    "Grup dolu. En fazla 100 kişi katılabilir.": {
+      "tr": "Grup dolu. En fazla 100 kişi katılabilir.",
+      "group": "Hatim"
+    },
+    "Ayrılmadan önce kuruculuğu devredin.": {
+      "tr": "Ayrılmadan önce kuruculuğu devredin.",
+      "group": "Hatim"
+    },
+    "Bu tur henüz bitmedi.": {
+      "tr": "Bu tur henüz bitmedi.",
+      "group": "Hatim"
+    },
+    "Bu ad kullanılamıyor. Yalnızca harf, rakam ve boşluk deneyin.": {
+      "tr": "Bu ad kullanılamıyor. Yalnızca harf, rakam ve boşluk deneyin.",
+      "group": "Hatim"
+    },
+    "Çok fazla deneme yapıldı. Biraz sonra yeniden deneyin.": {
+      "tr": "Çok fazla deneme yapıldı. Biraz sonra yeniden deneyin.",
+      "group": "Hatim"
+    },
+    "Bağlantı yok. İnternete bağlanıp yeniden deneyin.": {
+      "tr": "Bağlantı yok. İnternete bağlanıp yeniden deneyin.",
+      "group": "Hatim"
+    },
+    "Bir sorun oluştu. Yeniden deneyin.": {
+      "tr": "Bir sorun oluştu. Yeniden deneyin.",
+      "group": "Hatim"
+    },
+    "%@, %lld / 30 okundu": {
+      "tr": "%@, %lld / 30 okundu",
+      "group": "Hatim"
+    },
+    "Ayrılan üye: %@": {
+      "tr": "Ayrılan üye: %@",
+      "group": "Hatim"
+    },
+    "Boş: %@": {
+      "tr": "Boş: %@",
+      "group": "Hatim"
+    },
+    "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.": {
+      "tr": "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.",
+      "group": "Hatim"
+    },
+    "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.": {
+      "tr": "En fazla 10 grupta olabilirsiniz. Yeni bir grup için önce birinden ayrılın.",
+      "group": "Hatim"
     }
   }
 }

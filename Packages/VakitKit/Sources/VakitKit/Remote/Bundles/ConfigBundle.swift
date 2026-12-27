@@ -17,8 +17,9 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
     public var greetings: Bool
     public var greetingSuggestions: Bool
     public var religiousDays: Bool
+    public var hatimGroups: Bool
 
-    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool, dhikr: Bool = true, tracking: Bool = true, kerahat: Bool = false, dailyContent: Bool = true, favorites: Bool = true, widgets: Bool = true, announcements: Bool = true, greetings: Bool = false, greetingSuggestions: Bool = false, religiousDays: Bool = false) {
+    public init(ramadanMode: Bool, liveActivity: Bool, qibla: Bool, metrics: Bool, dhikr: Bool = true, tracking: Bool = true, kerahat: Bool = false, dailyContent: Bool = true, favorites: Bool = true, widgets: Bool = true, announcements: Bool = true, greetings: Bool = false, greetingSuggestions: Bool = false, religiousDays: Bool = false, hatimGroups: Bool = false) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
@@ -33,9 +34,10 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
         self.greetings = greetings
         self.greetingSuggestions = greetingSuggestions
         self.religiousDays = religiousDays
+        self.hatimGroups = hatimGroups
     }
 
-    private enum CodingKeys: String, CodingKey { case ramadanMode, liveActivity, qibla, metrics, dhikr, tracking, kerahat, dailyContent, favorites, widgets, announcements, greetings, greetingSuggestions, religiousDays }
+    private enum CodingKeys: String, CodingKey { case ramadanMode, liveActivity, qibla, metrics, dhikr, tracking, kerahat, dailyContent, favorites, widgets, announcements, greetings, greetingSuggestions, religiousDays, hatimGroups }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -54,6 +56,7 @@ public struct FeatureFlags: Sendable, Hashable, Codable {
         greetings = try c.decodeIfPresent(Bool.self, forKey: .greetings) ?? false
         greetingSuggestions = try c.decodeIfPresent(Bool.self, forKey: .greetingSuggestions) ?? false
         religiousDays = try c.decodeIfPresent(Bool.self, forKey: .religiousDays) ?? false
+        hatimGroups = try c.decodeIfPresent(Bool.self, forKey: .hatimGroups) ?? false
     }
 }
 
@@ -73,8 +76,9 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
     public let greetings: Bool?
     public let greetingSuggestions: Bool?
     public let religiousDays: Bool?
+    public let hatimGroups: Bool?
 
-    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil, dhikr: Bool? = nil, tracking: Bool? = nil, kerahat: Bool? = nil, dailyContent: Bool? = nil, favorites: Bool? = nil, widgets: Bool? = nil, announcements: Bool? = nil, greetings: Bool? = nil, greetingSuggestions: Bool? = nil, religiousDays: Bool? = nil) {
+    public init(ramadanMode: Bool? = nil, liveActivity: Bool? = nil, qibla: Bool? = nil, metrics: Bool? = nil, dhikr: Bool? = nil, tracking: Bool? = nil, kerahat: Bool? = nil, dailyContent: Bool? = nil, favorites: Bool? = nil, widgets: Bool? = nil, announcements: Bool? = nil, greetings: Bool? = nil, greetingSuggestions: Bool? = nil, religiousDays: Bool? = nil, hatimGroups: Bool? = nil) {
         self.ramadanMode = ramadanMode
         self.liveActivity = liveActivity
         self.qibla = qibla
@@ -89,6 +93,7 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
         self.greetings = greetings
         self.greetingSuggestions = greetingSuggestions
         self.religiousDays = religiousDays
+        self.hatimGroups = hatimGroups
     }
 
     /// Paketteki bayrakları yerel davranışın üzerine uygular.
@@ -107,7 +112,8 @@ public struct FlagOverrides: Sendable, Hashable, Decodable {
             announcements: announcements ?? defaults.announcements,
             greetings: greetings ?? defaults.greetings,
             greetingSuggestions: greetingSuggestions ?? defaults.greetingSuggestions,
-            religiousDays: religiousDays ?? defaults.religiousDays
+            religiousDays: religiousDays ?? defaults.religiousDays,
+            hatimGroups: hatimGroups ?? defaults.hatimGroups
         )
     }
 }

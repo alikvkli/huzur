@@ -19,6 +19,21 @@ enum AppRemote {
 
     static let appVersion = AppVersion.current
 
+    @MainActor
+    static func makeHatimGroups() -> HatimGroupModel {
+        #if DEBUG
+        if UITestSupport.stubsRemoteConfig {
+            let store = HatimGroupStore()
+            HatimGroupFixture.seed(store)
+            return HatimGroupModel(service: HatimGroupFixture.service, store: store,
+                                   credentialStore: HatimGroupFixture.credentials)
+        }
+        #endif
+        // Sunucu, metrikle aynı API köküdür (sözleşme §11.1).
+        return HatimGroupModel(service: endpoints.metricsBaseURL.map { HatimGroupClient(apiBaseURL: $0) },
+                               store: HatimGroupStore(), credentialStore: HatimGroupKeychain())
+    }
+
     static let cache = RemoteCache.appGroup()
 
     /// Etkin ezan sesi adının tek kaynağı (§8.5): planlayıcılar adı buradan alır.

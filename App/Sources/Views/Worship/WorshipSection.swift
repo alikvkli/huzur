@@ -44,7 +44,7 @@ struct WorshipSection<Content: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("worship.\(route.rawValue)")
+            .accessibilityIdentifier("worship.\(route.name)")
 
             content
         }

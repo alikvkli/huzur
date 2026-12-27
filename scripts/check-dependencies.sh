@@ -20,7 +20,7 @@ pk=$(awk '/^packages:/{f=1;next} /^[a-zA-Z]/{f=0} f && /^  [A-Za-z0-9_-]+:/{prin
 grep -nE '^\s+url:|github\.com' project.yml && bad "project.yml uzak paket adresi içeriyor"
 
 # 2. Yalnızca Apple çerçeveleri import edilir
-allowed='Foundation|SwiftUI|VakitKit|CoreLocation|WidgetKit|UIKit|os|Observation|CryptoKit|AlarmKit|UserNotifications|ActivityKit|Network|AppIntents|Combine|CoreMotion|CoreHaptics|AVFoundation|StoreKit|Testing|XCTest|BackgroundTasks|MapKit|Security|SwiftData|CoreGraphics|LocalAuthentication|AudioToolbox|SafariServices|WatchKit|Charts|MessageUI|ImageIO|Photos|PhotosUI|AVKit|UniformTypeIdentifiers'
+allowed='Foundation|SwiftUI|VakitKit|CoreLocation|CoreImage|WidgetKit|UIKit|os|Observation|CryptoKit|AlarmKit|UserNotifications|ActivityKit|Network|AppIntents|Combine|CoreMotion|CoreHaptics|AVFoundation|StoreKit|Testing|XCTest|BackgroundTasks|MapKit|Security|SwiftData|CoreGraphics|LocalAuthentication|AudioToolbox|SafariServices|WatchKit|Charts|MessageUI|ImageIO|Photos|PhotosUI|AVKit|UniformTypeIdentifiers'
 unknown=$(grep -rhoE '^\s*(@[A-Za-z_]+ )?import +[A-Za-z0-9_]+' $SRC --include=*.swift | awk '{print $NF}' | sort -u | grep -vE "^($allowed)$")
 # Spec 018 NFR-001: SessionReplay yalnızca tek dosyadan import edilir.
 unknown=$(echo "$unknown" | grep -vx 'SessionReplay')
@@ -33,26 +33,29 @@ grep -rniE 'import +(firebase|sentry|crashlytics|amplitude|mixpanel|appsflyer|ad
 grep -rnE '\bRemote[A-Za-z]*\b|import .*Remote' "$KIT/PrayerTimes" "$KIT/Notifications" && bad "PrayerTimes/Notifications → Remote bağımlılığı"
 
 # 4. RC-AC-13: URLSession yalnızca Remote/ altındaki istemcilerde
-extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(RemoteSync|RemoteConfigClient|Metrics/MetricsClient)\.swift$")
+extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(RemoteSync|RemoteConfigClient|HatimGroupClient|Metrics/MetricsClient)\.swift$")
 [ -z "$extra" ] || bad "URLSession izin verilmeyen dosyada: $(echo $extra)"
 grep -rnE 'WKWebView|SFSafariViewController|URLSessionWebSocket|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
 
-# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData; Widgets: toplama yok)
+# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData, hatim grubu için OtherUserContent ve UserID; Widgets: toplama yok)
 python3 -I - <<'PY' || fail=1
 import plistlib, sys
 ok = True
 def load(p):
     with open(p, 'rb') as f: return plistlib.load(f)
-for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData"]), ("Widgets", [])):
+for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID"]), ("Widgets", [])):
     d = load(f"{name}/Resources/PrivacyInfo.xcprivacy")
     if d.get("NSPrivacyTracking") is not False: print(f"HATA: {name} NSPrivacyTracking false değil"); ok = False
     if d.get("NSPrivacyTrackingDomains"): print(f"HATA: {name} izleme alan adı var"); ok = False
     got = [c["NSPrivacyCollectedDataType"] for c in d.get("NSPrivacyCollectedDataTypes", [])]
     if got != expect: print(f"HATA: {name} toplanan veri {got} != {expect}"); ok = False
     for c in d.get("NSPrivacyCollectedDataTypes", []):
-        if c.get("NSPrivacyCollectedDataTypeLinked") is not False or c.get("NSPrivacyCollectedDataTypeTracking") is not False \
-           or c.get("NSPrivacyCollectedDataTypePurposes") != ["NSPrivacyCollectedDataTypePurposeAnalytics"]:
-            print(f"HATA: {name} veri girdisi 'Not Linked / No Tracking / Analytics' değil"); ok = False
+        # Hatim grubu (spec 022) kullanıcıya bağlıdır ve yalnızca işlev içindir.
+        group = c["NSPrivacyCollectedDataType"] in ("NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID")
+        purpose = "NSPrivacyCollectedDataTypePurposeAppFunctionality" if group else "NSPrivacyCollectedDataTypePurposeAnalytics"
+        if c.get("NSPrivacyCollectedDataTypeLinked") is not group or c.get("NSPrivacyCollectedDataTypeTracking") is not False \
+           or c.get("NSPrivacyCollectedDataTypePurposes") != [purpose]:
+            print(f"HATA: {name} veri girdisi beklenen bağ, izleme ya da amaçta değil"); ok = False
 sys.exit(0 if ok else 1)
 PY
 grep -rn 'NSUserTrackingUsageDescription\|ATTrackingManager' project.yml App Widgets && bad "ATT/izleme kalıntısı"

@@ -1,4 +1,5 @@
 import SwiftUI
+import VakitKit
 import UIKit
 
 @main
@@ -63,6 +64,11 @@ private struct RootContentView: View {
     /// Bildirim ya da widget'tan gelen, sekmeler hazır olunca açılacak ekran (IB-FR-021).
     @State private var pendingWorshipRoute: WorshipRoute?
 
+    /// Davet bağlantısından gelen kod; sekmeler hazır olunca katılma sayfası açılır (HG-FR-004).
+    @State private var pendingInvite: String?
+    @State private var invite: HatimGroupInvitation.Code?
+    @State private var inviteNotice: String?
+
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
     }
@@ -105,7 +111,17 @@ private struct RootContentView: View {
         .preferredColorScheme(preferredColorScheme)
         .environment(\.externalOpenCount, externalOpenCount)
         .onOpenURL { url in
+            if let code = inviteCode(from: url) {
+                externalOpenCount += 1
+                pendingWorshipRoute = nil
+                pendingReligiousDaysOpen = false
+                showingReligiousDays = false
+                pendingInvite = code
+                openPendingInvite()
+                return
+            }
             guard let link = AppDeepLink(url: url) else { return }
+            invite = nil
             externalOpenCount += 1
             if link == .dhikr {
                 openWorship(.dhikr)
@@ -115,7 +131,10 @@ private struct RootContentView: View {
             }
         }
         .onChange(of: notificationOpen, initial: true) { _, event in
-            if event != nil { externalOpenCount += 1 }
+            if event != nil {
+                externalOpenCount += 1
+                invite = nil
+            }
             switch event {
             case .times:
                 pendingWorshipRoute = nil
@@ -137,13 +156,18 @@ private struct RootContentView: View {
         .onChange(of: tabsAreReady) { _, _ in
             openPendingReligiousDays()
             openPendingWorship()
+            openPendingInvite()
         }
         .onChange(of: model.remote.flags.religiousDays) { _, enabled in
             if !enabled { showingReligiousDays = false }
         }
-        .onChange(of: model.worshipSections) { _, available in
-            worshipPath.removeAll { !available.contains($0) }
+        .onChange(of: model.worshipSections) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
         }
+        .onChange(of: model.hatimGroups.groups.map(\.id)) { _, _ in
+            worshipPath.removeAll { !model.canOpen($0) }
+        }
+        .modifier(HatimGroupInvitation(model: model, invite: $invite, notice: $inviteNotice) { openWorship(.group($0)) })
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if UITestSupport.isActive {
@@ -161,6 +185,25 @@ private struct RootContentView: View {
         showingReligiousDays = true
     }
 
+    private func inviteCode(from url: URL) -> String? {
+        #if DEBUG
+        if UITestSupport.isActive, url.scheme == "vakit", url.host == "hatim" { return HatimGroupInvite.normalize(url.fragment ?? "") }
+        #endif
+        return HatimGroupInvite.code(from: url)
+    }
+
+    private func openPendingInvite() {
+        guard let code = pendingInvite, tabsAreReady else { return }
+        pendingInvite = nil
+        if !model.remote.flags.tracking || !model.remote.flags.hatimGroups || !model.hatimGroups.isConfigured {
+            inviteNotice = PanelText.string("Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.")
+        } else if !model.hatim.enabled {
+            inviteNotice = PanelText.string("Gruba katılmak için Ayarlar'dan Hatim takibini açın.")
+        } else {
+            invite = HatimGroupInvitation.Code(id: code)
+        }
+    }
+
     private func openWorship(_ route: WorshipRoute) {
         pendingReligiousDaysOpen = false
         showingReligiousDays = false
@@ -174,6 +217,6 @@ private struct RootContentView: View {
         pendingWorshipRoute = nil
         let available = model.worshipSections
         selectedTab = available.isEmpty ? .times : .worship
-        worshipPath = available.contains(route) ? [route] : []
+        worshipPath = model.canOpen(route) ? [route] : []
     }
 }

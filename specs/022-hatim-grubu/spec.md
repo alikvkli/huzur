@@ -70,7 +70,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 
 ### Gizlilik ve güvenlik
 - **HG-NFR-001** Sunucuda yalnızca şunlar tutulur: grup adı, süre, tur sayısı, davet kodu, takma ad, üye anahtarının özeti, cüzlerin sahibi ve durumu, son değişiklik günü. Konum, şehir, cihaz modeli, IP, rehber, telefon, e-posta ve okuma saati tutulmaz.
-- **HG-NFR-002** İlk grup kurma ya da katılma sayfasında, önceden işaretlenmemiş bir açık rıza kutusu neyin sunucuya gittiğini ve kimin göreceğini yazar; yanında aydınlatma metni açılır. Rıza verilmeden istek atılmaz. Rıza, bütün gruplardan ayrılarak geri alınır.
+- **HG-NFR-002** İlk grup kurma ya da katılma sayfasında, düğmenin hemen üstünde neyin sunucuda saklandığı, kimin gördüğü ve devam etmenin kabul anlamına geldiği tek cümleyle yazar; "Ayrıntılar" aydınlatma metnini açar. Ayrı kutu yoktur, "Grubu kur" ya da "Gruba katıl" düğmesine basmak rızadır. Düğmeye basılmadan kullanıcıya ait hiçbir bilgi gönderilmez; tek istisna, kullanıcının açtığı davetin adını göstermek için yalnızca davet kodunu taşıyan önizleme isteğidir. Rıza, bütün gruplardan ayrılarak geri alınır.
 - **HG-NFR-003** Üye anahtarı cihazda Anahtar Zinciri'nde, sunucuda yalnızca özet olarak durur. iCloud ile eşitlenmez.
 - **HG-NFR-004** Takma ad, grup adı, davet kodu, anahtar ve IP loglara yazılmaz. Grup kullanımı anonim metriğe eklenmez.
 - **HG-NFR-005** Kod denemesi ve grup kurma, contract §7.6'daki kısa ömürlü IP özetiyle hız sınırına girer. Yanlış, eski ve silinmiş kod aynı yanıtı alır.
@@ -111,7 +111,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - **AC-7** Uçak modunda okundu işareti konur, bağlantı gelince bir kez işlenir (HG-FR-061).
 - **AC-8** 30 cüz okununca tamamlanan sayısı 1 artar; işaret kaldırılırsa geri düşer. Yeni turda 30 cüz boştur ve üyeler aynıdır (HG-FR-030, 031, 033).
 - **AC-9** Son günü bugün olan turda okunmamış cüzü olan üyeye tek bildirim gelir, metninde ad ve sayı yoktur (HG-FR-050…052).
-- **AC-10** Rıza verilmeden ve grup yokken ağ kaydında grup uçlarına istek görülmez (HG-NFR-002, HG-FR-062).
+- **AC-10** Rıza verilmeden ve grup yokken ağ kaydında, kullanıcının açtığı davetin önizlemesi dışında grup uçlarına istek görülmez (HG-NFR-002, HG-FR-062).
 - **AC-11** Bayrak eksikken hiçbir giriş görünmez; davet bağlantısı "Bu özellik şu an kapalı" der (HG-NFR-010).
 - **AC-12** Süresi 90 günden eski, değişmemiş grup günlük temizlikte silinir (HG-FR-043).
 
@@ -130,4 +130,4 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 5. Anlık bildirim yerine metin paylaşımı: gruplar zaten bir mesajlaşma uygulamasında konuşur.
 
 ## Açık sorular
-1. **Hukuk:** Hatme katılım dini inanç bilgisi sayılabilir ve KVKK'da özel nitelikli veridir. Rıza metni, aydınlatma metni ve saklama süreleri yayından önce bir hukukçuya gösterilmelidir.
+1. **Hukuk:** Hatme katılım dini inanç bilgisi sayılabilir ve KVKK'da özel nitelikli veridir. Rıza metni, rızanın ayrı kutu yerine düğmeyle alınması (HG-NFR-002), aydınlatma metni ve saklama süreleri yayından önce bir hukukçuya gösterilmelidir.

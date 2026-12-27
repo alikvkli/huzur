@@ -66,6 +66,7 @@ public final class AppModel {
     @ObservationIgnored
     private let fastingStore: FastingStore
     private let hatimStore: HatimStore
+    let hatimGroups: HatimGroupModel
     @ObservationIgnored
     private let dailyFavoritesStore: DailyFavoritesStore
     @ObservationIgnored
@@ -85,7 +86,7 @@ public final class AppModel {
     @ObservationIgnored
     private var bootstrapRetry: Task<Void, Never>?
 
-    public init(
+    init(
         store: SettingsStore = SettingsStore(),
         scheduler: NotificationScheduler = .shared,
         locationService: LocationService? = nil,
@@ -93,6 +94,7 @@ public final class AppModel {
         trackingStore: TrackingStore = TrackingStore(),
         fastingStore: FastingStore = FastingStore(),
         hatimStore: HatimStore = HatimStore(),
+        hatimGroups: HatimGroupModel? = nil,
         dailyFavoritesStore: DailyFavoritesStore = DailyFavoritesStore()
     ) {
         self.store = store
@@ -101,6 +103,7 @@ public final class AppModel {
         self.trackingStore = trackingStore
         self.fastingStore = fastingStore
         self.hatimStore = hatimStore
+        self.hatimGroups = hatimGroups ?? AppRemote.makeHatimGroups()
         self.dailyFavoritesStore = dailyFavoritesStore
         self.dailyFavorites = dailyFavoritesStore.load()
         self.scheduler = scheduler
@@ -157,6 +160,7 @@ public final class AppModel {
         self.locationService = locService
 
         refreshDerivedState(now: now)
+        self.hatimGroups.didChange = { [weak self] in self?.scheduleCoalescedReschedule() }
 
         locService.onLocationEmitted = { [weak self] newLocation in
             guard let self else { return }
@@ -190,6 +194,9 @@ public final class AppModel {
     /// Oruç takibi özelliği uzaktan ve kullanıcı ayarında açıksa `true` (KO-FR-001, 003).
     public var isFastingAvailable: Bool { remote.flags.tracking && fasting.enabled }
     public var isHatimAvailable: Bool { remote.flags.tracking && hatim.enabled }
+
+    /// HG-NFR-010, 011: Bayrak eksikse ya da hatim takibi kapalıysa gruplar görünmez ve istek atılmaz.
+    var isHatimGroupAvailable: Bool { isHatimAvailable && remote.flags.hatimGroups && hatimGroups.isConfigured }
 
     public func refreshDerivedState(now: Date = AppClock.now) {
         let timeZone = activeTimeZone
@@ -454,6 +461,7 @@ public final class AppModel {
             personalReminders: currentRemote.personalReminders(
                 fasting: fasting,
                 hatim: hatim,
+                groups: hatimGroups.groups,
                 settings: currentSettings,
                 now: now,
                 timeZone: timeZone
@@ -617,6 +625,7 @@ public final class AppModel {
         lastForegroundAt = now
 
         await reschedule(now: now)
+        if isHatimGroupAvailable { Task { await hatimGroups.refreshAll() } }
         await recordMetric(.appOpen)
         await refreshStateMetrics()
         let result = await AppRemote.sync.run(
@@ -701,6 +710,7 @@ extension EffectiveRemoteConfig {
     func personalReminders(
         fasting: FastingState,
         hatim: HatimState,
+        groups: [HatimGroup],
         settings: UserSettings,
         now: Date,
         timeZone: TimeZone
@@ -722,7 +732,8 @@ extension EffectiveRemoteConfig {
             }
         }
         reminders += HatimReminders.make(state: visible, now: now,
-                                         calendar: ramadanMode(settings: settings).calendar, timeZone: timeZone)
+                                         calendar: ramadanMode(settings: settings).calendar, timeZone: timeZone,
+                                         groups: flags.hatimGroups ? groups : [])
         return reminders
     }
 }
