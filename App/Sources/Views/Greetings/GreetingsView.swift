@@ -360,7 +360,7 @@ struct GreetingsView: View {
                 Text("Henüz favori tebriğiniz yok.")
                 Button("Keşfet'e göz at") { select(.all) }
             } else if filter != .all {
-                Text("Bu kategoride henüz tebrik yok.")
+                Text("Bu kategoride henüz bir içerik yok.")
                 Button("Tüm tebrikleri göster") { select(.all) }
             } else if didRefreshFail {
                 Text("Keşfet yüklenemedi. Biraz sonra tekrar deneyin.")

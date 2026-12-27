@@ -81,6 +81,7 @@ struct DhikrEditView: View {
                 }
             }
         }
+        SessionRecording.formSent()
         dismiss()
     }
 }

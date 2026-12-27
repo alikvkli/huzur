@@ -900,9 +900,6 @@
         }
       }
     },
-    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Şehriniz, namaz, kaza ve zikir kayıtlarınız görüntüde kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir." : {
-
-    },
     "B" : {
 
     },
@@ -1016,7 +1013,7 @@
         }
       }
     },
-    "Bu kategoride henüz tebrik yok." : {
+    "Bu kategoride henüz bir içerik yok." : {
 
     },
     "Bu yıl %lld kaza orucu tuttunuz" : {
@@ -1198,9 +1195,6 @@
           }
         }
       }
-    },
-    "Konumunuz ve ibadet kayıtlarınız bu cihazda kalır." : {
-
     },
     "Çevrimdışı. İndirilen tebrikler gösteriliyor." : {
 
@@ -4449,6 +4443,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yesterday, began at %@"
+          }
+        }
+      }
+    },
+    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, screen images and your taps in the app are sent to our server to help us find problems. Prayer, missed-prayer and dhikr screens appear in the images. Your city and the text you type are covered. Prayer times and the Qibla dial are visible; your approximate region can be inferred from them."
+          }
+        }
+      }
+    },
+    "Destek sayfamızdan bize ulaşabilirsiniz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can reach us through our support page."
+          }
+        }
+      }
+    },
+    "Geri bildirim gönder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send feedback"
+          }
+        }
+      }
+    },
+    "Geri bildirim şu an açılamıyor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback is unavailable right now"
+          }
+        }
+      }
+    },
+    "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your feedback and survey answers are sent only when you submit them, and are reviewed together with the screen recording."
+          }
+        }
+      }
+    },
+    "Konumunuz bu cihazda kalır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location stays on this device."
           }
         }
       }

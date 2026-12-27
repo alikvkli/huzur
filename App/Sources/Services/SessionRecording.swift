@@ -59,6 +59,8 @@ enum SessionRecording {
 
     /// Ayarı, ağ koşulunu ve askı durumunu uygular. Düşük Veri ve Düşük Güç modunda kayıt yapılmaz.
     static func refresh() {
+        // Kayıt o an çalışmasa da (ör. Düşük Güç) SDK'nın cihazda tuttuğu cevap anahtarları silinir.
+        if !isEnabled { SessionReplay.stop() }
         guard shouldRecord(
             isEnabled: isEnabled,
             isTesting: isTesting,
@@ -79,6 +81,21 @@ enum SessionRecording {
         guard !isSuspended else { return }
         lastScreen = name
         SessionReplay.screen(name)
+    }
+
+    /// Ürün olayı. Olay adı şehir ya da kullanıcının yazdığı metni içermez.
+    static func track(_ event: String) {
+        SessionReplay.track(event)
+    }
+
+    /// Açık ekrandaki form kaydedildi; çağrılmazsa form analizi onu yarım kalmış sayar.
+    static func formSent() {
+        SessionReplay.formSent()
+    }
+
+    /// Geri bildirim formunu açar. Kayıt çalışmıyorsa ya da panelde kapalıysa `false` döner.
+    static func openFeedback() -> Bool {
+        SessionReplay.openFeedback()
     }
 
     /// Kaydı durdurur ve henüz gönderilmemiş veriyi siler.
@@ -144,7 +161,7 @@ private struct ReplaySuspension: ViewModifier {
 
 extension View {
     /// Bu öğenin alanını oturum kaydında örter. Ekrandaki görünümü ve dokunmayı değiştirmez.
-    /// SDK SwiftUI metinlerini okuyamaz; şehir ve ibadet verisi yazan her küçük öğe bununla işaretlenir.
+    /// Yalnızca kişisel veri (ad, adres, şehir) yazan en küçük öğeye konur; SDK SwiftUI metinlerini okuyamaz.
     func replayMasked() -> some View {
         overlay { ReplayMask().accessibilityHidden(true) }
     }

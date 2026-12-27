@@ -251,6 +251,22 @@ struct NetworkContent: Decodable, Sendable {
     }
   }
 
+  /// Written text with everything `personal` finds behind stars, one for each character.
+  static func covered(_ raw: String) -> String {
+    guard personal(raw) else { return raw }
+    var text = raw.replacingOccurrences(
+      of: "[\\t \u{00A0}\u{2000}-\u{200A}\u{202F}]", with: " ", options: .regularExpression
+    ).replacingOccurrences(of: "[\u{2010}-\u{2013}]", with: "-", options: .regularExpression)
+    let stars = { (hit: [String]) in String(repeating: "*", count: hit[0].count) }
+    text = replace(email, in: text) {
+      $0[0].range(of: #"\.[A-Za-z][\w-]*$"#, options: .regularExpression) != nil ? stars($0) : $0[0]
+    }
+    for pattern in [iban, phone, screenPhone] { text = replace(pattern, in: text, with: stars) }
+    return replace(digits, in: text) {
+      tckn($0[0]) || luhn($0[0].filter(\.isNumber)) ? stars($0) : $0[0]
+    }
+  }
+
   private static func tckn(_ value: String) -> Bool {
     let d = value.compactMap(\.wholeNumberValue)
     guard d.count == 11, value.count == 11, d[0] != 0 else { return false }

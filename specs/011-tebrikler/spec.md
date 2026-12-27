@@ -61,7 +61,7 @@ Kullanıcı cuma, kandil, bayram ve Ramazan günlerinde yakınlarına görsel ya
 ### Durumlar
 - **TB-FR-050** Çevrimdışı ve önbellek varken indirilmiş görseller ve tamamı inmiş videolar gösterilir; inmemiş videoda yalnızca poster görünür. Üstte "Çevrimdışı. İndirilen tebrikler gösteriliyor." notu çıkar.
 - **TB-FR-051** Çevrimdışı ve indirilmiş içerik yokken: "Keşfet yüklenemedi. İnternet bağlantınızı kontrol edin." + "Tekrar dene".
-- **TB-FR-052** Boş kategori: "Bu kategoride henüz tebrik yok." + "Tüm tebrikleri göster". Boş favoriler: "Henüz favori tebriğiniz yok." + "Keşfet'e göz at".
+- **TB-FR-052** Boş kategori: "Bu kategoride henüz bir içerik yok." + "Tüm tebrikleri göster". Boş favoriler: "Henüz favori tebriğiniz yok." + "Keşfet'e göz at".
 
 ### Ana sayfa önerisi
 - **TB-FR-060** Cuma günü ya da bugünün tarihiyle işaretli tebrik varken ana sayfada sade bir satır görünür (kategori adıyla, ör. "Cuma tebrikleri ›", "Kandil tebrikleri ›"). Dokununca Keşfet ilgili kategoriyle açılır (sözleşme §9.3).

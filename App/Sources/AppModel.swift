@@ -366,6 +366,7 @@ public final class AppModel {
 
     public func completeOnboarding() {
         showFeatureTour = !settings.onboardingCompleted
+        if showFeatureTour { SessionRecording.track("onboarding_completed") }
         updateSettings { settings in
             settings.onboardingCompleted = true
         }

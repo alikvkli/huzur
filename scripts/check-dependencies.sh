@@ -26,6 +26,8 @@ unknown=$(grep -rhoE '^\s*(@[A-Za-z_]+ )?import +[A-Za-z0-9_]+' $SRC --include=*
 unknown=$(echo "$unknown" | grep -vx 'SessionReplay')
 sr=$(grep -rlE '^\s*(@[A-Za-z_]+ )?import +SessionReplay' $SRC --include=*.swift | grep -vx 'App/Sources/Services/SessionRecording.swift')
 [ -z "$sr" ] || bad "SessionReplay izin verilmeyen dosyada: $(echo $sr)"
+# Spec 018 FR-005: kimlik üreten SDK çağrıları kullanılmaz.
+grep -rnE 'SessionReplay\.(identify|value|variant)\(' $SRC --include=*.swift && bad "SessionReplay kimlik üreten çağrı"
 [ -z "$unknown" ] || bad "izin listesinde olmayan import: $(echo $unknown)"
 grep -rniE 'import +(firebase|sentry|crashlytics|amplitude|mixpanel|appsflyer|adjust|googlemobileads|facebook|segment|posthog|datadog|bugsnag)' $SRC --include=*.swift -l && bad "reklam/analitik SDK adı bulundu"
 
@@ -37,13 +39,13 @@ extra=$(grep -rl 'URLSession' $SRC --include=*.swift | grep -vE "^$KIT/Remote/(R
 [ -z "$extra" ] || bad "URLSession izin verilmeyen dosyada: $(echo $extra)"
 grep -rnE 'WKWebView|SFSafariViewController|URLSessionWebSocket|CFNetwork' $SRC --include=*.swift && bad "beklenmeyen ağ yüzeyi"
 
-# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData, hatim grubu için OtherUserContent ve UserID; Widgets: toplama yok)
+# 5. Privacy Manifest tutarlılığı (App: ProductInteraction, OtherUsageData, PerformanceData, geri bildirim için CustomerSupport, hatim grubu için OtherUserContent ve UserID; Widgets: toplama yok)
 python3 -I - <<'PY' || fail=1
 import plistlib, sys
 ok = True
 def load(p):
     with open(p, 'rb') as f: return plistlib.load(f)
-for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID"]), ("Widgets", [])):
+for name, expect in (("App", ["NSPrivacyCollectedDataTypeProductInteraction", "NSPrivacyCollectedDataTypeOtherUsageData", "NSPrivacyCollectedDataTypePerformanceData", "NSPrivacyCollectedDataTypeCustomerSupport", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeUserID"]), ("Widgets", [])):
     d = load(f"{name}/Resources/PrivacyInfo.xcprivacy")
     if d.get("NSPrivacyTracking") is not False: print(f"HATA: {name} NSPrivacyTracking false değil"); ok = False
     if d.get("NSPrivacyTrackingDomains"): print(f"HATA: {name} izleme alan adı var"); ok = False

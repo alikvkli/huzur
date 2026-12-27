@@ -2503,6 +2503,30 @@
     "Dün, vakit girişi %@": {
       "tr": "Dün, vakit girişi %@",
       "group": "İbadet"
+    },
+    "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir.": {
+      "tr": "Açıkken uygulamadaki ekran görüntüleri ve dokunuşlarınız, sorunları bulmamız için sunucumuza gönderilir. Namaz, kaza ve zikir ekranları görüntüde yer alır. Şehriniz ve yazdığınız metinler kapatılır. Vakit saatleri ve kıble kadranı görünür; bunlardan bölgeniz yaklaşık olarak anlaşılabilir.",
+      "group": "Ayarlar"
+    },
+    "Destek sayfamızdan bize ulaşabilirsiniz.": {
+      "tr": "Destek sayfamızdan bize ulaşabilirsiniz.",
+      "group": "Ayarlar"
+    },
+    "Geri bildirim gönder": {
+      "tr": "Geri bildirim gönder",
+      "group": "Ayarlar"
+    },
+    "Geri bildirim şu an açılamıyor": {
+      "tr": "Geri bildirim şu an açılamıyor",
+      "group": "Ayarlar"
+    },
+    "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir.": {
+      "tr": "Geri bildirimleriniz ve anket yanıtlarınız yalnızca siz gönderirseniz iletilir ve ekran kaydıyla birlikte incelenir.",
+      "group": "Ayarlar"
+    },
+    "Konumunuz bu cihazda kalır.": {
+      "tr": "Konumunuz bu cihazda kalır.",
+      "group": "Ayarlar"
     }
   }
 }

@@ -7,3 +7,4 @@
 - [x] T-05 Denetim, birim ve UI testleri
 - [ ] T-06 Yayın öncesi 2.5.14 ve KVKK kararı; saklama süresini politikaya yaz
 - [ ] T-07 Gerçek kayıtta maskeleri ve kaydırma akıcılığını cihazda kontrol et
+- [x] T-08 SDK 0.10.0, geri bildirim satırı, `onboarding_completed` ve kalıcı düğme kimlikleri (#232) — FR-005, FR-008, FR-009

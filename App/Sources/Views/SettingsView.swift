@@ -7,6 +7,8 @@ struct SettingsView: View {
 
     let model: AppModel
     @Environment(FeatureTour.self) private var tour: FeatureTour?
+    @Environment(\.openURL) private var openURL
+    @State private var showsFeedbackUnavailable = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -184,6 +186,20 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section {
+            Button {
+                showsFeedbackUnavailable = !SessionRecording.openFeedback()
+            } label: {
+                SettingsRow(title: PanelText.string("Geri bildirim gönder"), systemImage: "bubble.left.fill", color: .blue)
+            }
+            .tint(.primary)
+            .accessibilityIdentifier("settings_feedback")
+            .alert(PanelText.string("Geri bildirim şu an açılamıyor"), isPresented: $showsFeedbackUnavailable) {
+                Button(PanelText.string("Destek")) { openURL(AboutView.supportURL) }
+                Button(PanelText.string("Tamam"), role: .cancel) {}
+            } message: {
+                Text(PanelText.string("Destek sayfamızdan bize ulaşabilirsiniz."))
+            }
+
             NavigationLink {
                 AboutView()
             } label: {
