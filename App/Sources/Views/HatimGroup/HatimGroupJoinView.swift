@@ -14,6 +14,7 @@ struct HatimGroupJoinView: View {
     @State private var code: String?
     @State private var preview: HatimGroupPreview?
     @State private var nickname = ""
+    @FocusState private var nicknameIsFocused: Bool
     @State private var isBusy = false
     @State private var error: HatimGroupError?
     @State private var memberKey = HatimGroupInvite.makeMemberKey()
@@ -77,7 +78,7 @@ struct HatimGroupJoinView: View {
             Text(term(preview) + " · " + PanelText.string("\(count) üye", arguments: [.integer(count)]))
                 .font(.subheadline).foregroundStyle(atmosphere.inkSecondary)
                 .padding(.top, 4)
-            HatimGroupNicknameField(nickname: $nickname, atmosphere: atmosphere).padding(.top, 44)
+            HatimGroupNicknameField(nickname: $nickname, isFocused: $nicknameIsFocused, atmosphere: atmosphere).padding(.top, 44)
         }
         .padding(.top, 12)
         .replayMasked()

@@ -102,6 +102,7 @@ struct HatimGroupConsent: View {
 
 struct HatimGroupNicknameField: View {
     @Binding var nickname: String
+    var isFocused: FocusState<Bool>.Binding
     let atmosphere: Atmosphere
 
     var body: some View {
@@ -113,6 +114,7 @@ struct HatimGroupNicknameField: View {
             TextField("", text: $nickname, prompt: Text(PanelText.string("Adınız")).foregroundStyle(atmosphere.inkSecondary))
                 .font(.title3)
                 .foregroundStyle(atmosphere.ink)
+                .focused(isFocused)
                 .textContentType(.givenName)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
