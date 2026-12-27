@@ -42,10 +42,13 @@ final class HatimGrubuUITests: XCTestCase {
         let app = try launch()
         tap("worship.groups.add", in: app)
         app.buttons["Grup kur"].tap()
-        type("Aile hatmi", into: "hatimGroup.name", in: app)
+        type("Aile hatmi\n", into: "hatimGroup.name", in: app)
         let create = app.buttons["hatimGroup.create"]
         XCTAssertFalse(create.isEnabled)
-        type("Ayşe\n", into: "hatimGroup.nickname", in: app)
+        // "Sonraki" ad alanına geçer ve onu klavyenin üstüne getirir.
+        let nickname = app.textFields["hatimGroup.nickname"]
+        XCTAssertTrue(nickname.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        nickname.typeText("Ayşe\n")
         XCTAssertTrue(app.staticTexts["hatimGroup.consent"].isHittable)
         XCTAssertTrue(create.isEnabled)
         create.tap()

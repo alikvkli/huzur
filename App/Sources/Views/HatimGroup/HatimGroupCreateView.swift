@@ -12,6 +12,7 @@ struct HatimGroupCreateView: View {
     @State private var nickname = ""
     @State private var choice: HatimGroupTermPicker.Choice?
     @State private var customEnd: DayKey?
+    @FocusState private var nicknameIsFocused: Bool
     @State private var isBusy = false
     @State private var error: HatimGroupError?
     @State private var createdID: String?
@@ -42,9 +43,11 @@ struct HatimGroupCreateView: View {
                         Text(PanelText.string("Grubun adı")).font(.subheadline).foregroundStyle(atmosphere.inkSecondary).accessibilityHidden(true)
                         TextField("", text: $name, prompt: Text(PanelText.string("Aile hatmi")).foregroundStyle(atmosphere.inkSecondary.opacity(0.6)), axis: .vertical)
                             .font(.largeTitle.weight(.semibold))
-                            .submitLabel(.done)
+                            .submitLabel(.next)
                             .onChange(of: name) { _, value in
                                 let line = value.replacing("\n", with: "")
+                                // Çok satırlı alanda "Sonraki" satır sonu yazar; klavyenin altındaki ad alanına geçilir.
+                                if line != value { nicknameIsFocused = true }
                                 if line != value || line.count > HatimGroupText.nameLimit { name = String(line.prefix(HatimGroupText.nameLimit)) }
                             }
                             .accessibilityLabel(PanelText.string("Grubun adı"))
@@ -53,7 +56,7 @@ struct HatimGroupCreateView: View {
                     .replayMasked()
                     HatimGroupTermPicker(model: model, today: today, atmosphere: atmosphere,
                                          choice: Binding(get: { selected }, set: { choice = $0 }), customEnd: $customEnd)
-                    HatimGroupNicknameField(nickname: $nickname, atmosphere: atmosphere)
+                    HatimGroupNicknameField(nickname: $nickname, isFocused: $nicknameIsFocused, atmosphere: atmosphere)
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
