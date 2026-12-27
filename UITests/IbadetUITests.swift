@@ -15,6 +15,11 @@ final class IbadetUITests: XCTestCase {
         // Hızlı ikinci dokunuş yeni işareti silmez.
         noon.doubleTap()
         XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
+        // Büyük düğme aynı işareti geri alır ve koyar.
+        app.buttons["worship.prayer.undo"].tap()
+        XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılınmadı", timeout: 5))
+        app.buttons["worship.prayer.perform"].doubleTap()
+        XCTAssertTrue(noon.wait(for: \.label, toEqual: "Öğle, kılındı", timeout: 5))
         app.tabBars.buttons["Vakitler"].tap()
         let homeNoon = app.buttons["home.prayerRow.ogle.check"]
         XCTAssertTrue(homeNoon.waitForExistence(timeout: 5))
@@ -50,6 +55,8 @@ final class IbadetUITests: XCTestCase {
         defer { app.terminate() }
         openTab(app)
         XCTAssertFalse(app.buttons["fasting.today.fasted"].isEnabled)
+        // Ramazan'da oruç sorusu namazın üstündedir.
+        XCTAssertLessThan(app.buttons["worship.fasting"].frame.minY, app.buttons["worship.prayer"].frame.minY)
         app.buttons["fasting.today.missed"].tap()
         let alert = app.alerts["Kaza borcuna eklensin mi?"]
         XCTAssertTrue(alert.waitForExistence(timeout: 5))

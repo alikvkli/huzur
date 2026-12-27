@@ -4055,16 +4055,6 @@
         }
       }
     },
-    "Hatim grupları" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khatm groups"
-          }
-        }
-      }
-    },
     "Kodla katıl" : {
       "localizations" : {
         "en" : {
@@ -4081,16 +4071,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a khatm group"
-          }
-        }
-      }
-    },
-    "30 cüzü aileniz ya da arkadaşlarınızla paylaşın." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share the 30 juz with your family or friends."
           }
         }
       }
@@ -4301,6 +4281,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Group members see your name and juz; we store this on our server. By continuing, you agree to this."
+          }
+        }
+      }
+    },
+    "%@ namazı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ prayer"
+          }
+        }
+      }
+    },
+    "Vakit girişi %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Began at %@"
+          }
+        }
+      }
+    },
+    "Kılındı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prayed"
+          }
+        }
+      }
+    },
+    "%@ namazını kıldım" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I prayed %@"
+          }
+        }
+      }
+    },
+    "%@ işaretini geri al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo %@ mark"
+          }
+        }
+      }
+    },
+    "Grup ekle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add group"
+          }
+        }
+      }
+    },
+    "Grupla oku" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read together"
+          }
+        }
+      }
+    },
+    "Kendi hızınızda ya da birlikte bir hatim okuyun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read a khatm at your own pace or together."
+          }
+        }
+      }
+    },
+    "Sıradaki" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
           }
         }
       }

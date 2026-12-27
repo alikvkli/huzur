@@ -2360,20 +2360,12 @@
       "tr": "Okumadığı cüzler boşa çıkar ve davet kodu yenilenir.",
       "group": "Hatim"
     },
-    "Hatim grupları": {
-      "tr": "Hatim grupları",
-      "group": "Hatim"
-    },
     "Kodla katıl": {
       "tr": "Kodla katıl",
       "group": "Hatim"
     },
     "Hatim grubu ekle": {
       "tr": "Hatim grubu ekle",
-      "group": "Hatim"
-    },
-    "30 cüzü aileniz ya da arkadaşlarınızla paylaşın.": {
-      "tr": "30 cüzü aileniz ya da arkadaşlarınızla paylaşın.",
       "group": "Hatim"
     },
     "Sıradaki cüzünüz %lld": {
@@ -2459,6 +2451,38 @@
     "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.": {
       "tr": "Gruptakiler adınızı ve cüzlerinizi görür; bu bilgiler sunucumuzda saklanır. Devam ederek bunu kabul edersiniz.",
       "group": "Hatim"
+    },
+    "%@ namazı": {
+      "tr": "%@ namazı",
+      "group": "İbadet"
+    },
+    "Vakit girişi %@": {
+      "tr": "Vakit girişi %@",
+      "group": "İbadet"
+    },
+    "Kılındı": {
+      "tr": "Kılındı",
+      "group": "İbadet"
+    },
+    "%@ namazını kıldım": {
+      "tr": "%@ namazını kıldım",
+      "group": "İbadet"
+    },
+    "%@ işaretini geri al": {
+      "tr": "%@ işaretini geri al",
+      "group": "İbadet"
+    },
+    "Grup ekle": {
+      "tr": "Grup ekle",
+      "group": "İbadet"
+    },
+    "Grupla oku": {
+      "tr": "Grupla oku",
+      "group": "İbadet"
+    },
+    "Kendi hızınızda ya da birlikte bir hatim okuyun.": {
+      "tr": "Kendi hızınızda ya da birlikte bir hatim okuyun.",
+      "group": "İbadet"
     }
   }
 }
