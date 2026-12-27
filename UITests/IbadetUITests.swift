@@ -27,23 +27,22 @@ final class IbadetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Oruç takibi"].exists)
         openTab(app)
 
-        // Borç ekle, bir gün düş, geri al.
-        app.buttons["worship.fasting.add"].tap()
+        // Oruç üst çubuktadır; eklenen borç dönünce düğmede yazar.
+        let fasting = app.buttons["worship.fasting"]
+        XCTAssertLessThan(fasting.frame.minY, app.buttons["worship.prayer"].frame.minY)
+        fasting.tap()
+        XCTAssertTrue(app.buttons["fasting.enterDebt"].waitForExistence(timeout: 5))
+        app.buttons["fasting.enterDebt"].tap()
         let field = app.textFields["fasting.debtField"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.typeText("18")
         app.buttons["Kaydet"].tap()
-        let perform = app.buttons["worship.fasting.perform"]
-        XCTAssertTrue(perform.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["18 gün kaza"].exists)
-        // Hızlı ikinci dokunuş, yerine gelen "Geri al"a basmış sayılmaz.
-        perform.doubleTap()
-        XCTAssertTrue(app.staticTexts["17 gün kaza"].waitForExistence(timeout: 5))
-        app.buttons["worship.fasting.undo"].tap()
-        XCTAssertTrue(app.staticTexts["18 gün kaza"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(fasting.waitForExistence(timeout: 5))
+        XCTAssertEqual(fasting.value as? String, "18 gün kaza")
 
-        // Zikirmatik kaydırmadan görünür ve sayacı açar.
-        let dhikr = app.buttons["worship.dhikr.open"]
+        // Zikirmatik düğmesi sayacı açar.
+        let dhikr = app.buttons["worship.dhikr"]
         XCTAssertTrue(dhikr.isHittable)
         dhikr.tap()
         XCTAssertTrue(app.buttons["dhikr.count"].waitForExistence(timeout: 5))

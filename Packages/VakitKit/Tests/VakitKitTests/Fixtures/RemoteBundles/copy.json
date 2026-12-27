@@ -1784,6 +1784,10 @@
       "tr": "Kendi hızınızda bir hatim okuyun",
       "group": "İbadet"
     },
+    "Kişisel hatim başlat": {
+      "tr": "Kişisel hatim başlat",
+      "group": "İbadet"
+    },
     "Okudum": {
       "tr": "Okudum",
       "group": "İbadet"
@@ -2442,10 +2446,6 @@
     },
     "%@ namazı": {
       "tr": "%@ namazı",
-      "group": "İbadet"
-    },
-    "Vakit girişi %@": {
-      "tr": "Vakit girişi %@",
       "group": "İbadet"
     },
     "Kılındı": {

@@ -28,12 +28,16 @@ struct WorshipGroupMenu<Label: View>: View {
 struct WorshipGroupRows: View {
     let model: AppModel
     let today: DayKey
+    /// Üstünde kişisel hatim varsa ilk satırdan önce de çizgi durur.
+    let startsWithDivider: Bool
     let atmosphere: Atmosphere
 
     var body: some View {
         ForEach(model.hatimGroups.groups) { group in
-            Rectangle().fill(atmosphere.separator).frame(height: 0.5).accessibilityHidden(true)
-                .padding(.top, 8)
+            if startsWithDivider || group.id != model.hatimGroups.groups.first?.id {
+                Rectangle().fill(atmosphere.separator).frame(height: 0.5).accessibilityHidden(true)
+                    .padding(.top, 8)
+            }
             row(group)
         }
     }

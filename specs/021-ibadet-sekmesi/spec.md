@@ -8,7 +8,7 @@ Namaz ve oruç takibi Vakitler listesinin altında iki küçük bağlantı olara
 ## Kullanıcı senaryoları
 1. **Ayşe, öğleden sonra.** İbadet sekmesini açıp öğle namazını işaretliyor, bugünün cüzünü okudu sayıyor. Başka ekrana geçmiyor.
 2. **Mehmet, Ramazan akşamı.** Aynı ekranda "Tuttum" diyor.
-3. **Fatma, zikir çekiyor.** Sekmede "Devam et"e basıp kaldığı sayaçtan sürdürüyor. Widget'tan gelince sayaç doğrudan açılıyor.
+3. **Fatma, zikir çekiyor.** Üstteki tesbih düğmesine basıp kaldığı sayaçtan sürdürüyor. Widget'tan gelince sayaç doğrudan açılıyor.
 4. **Can, yalnızca zikirmatik kullanıyor.** Diğer takipleri Ayarlar'dan kapattı; sekmede yalnızca Zikirmatik görüyor.
 
 ## Gereksinimler
@@ -17,24 +17,24 @@ Namaz ve oruç takibi Vakitler listesinin altında iki küçük bağlantı olara
 - **IB-FR-001** Sekme sırası Vakitler, Keşfet, İbadet, Ayarlar'dır (rev. 2026-12-27, #246). Zikirmatik sekmesi kalkar.
 - **IB-FR-002** Sekme, dört bölümden en az biri kullanılabiliyorsa görünür. Hiçbiri yoksa gizlenir; seçiliyken gizlenirse Vakitler açılır (NV-FR-011).
 - **IB-FR-003** Güncellemeden önce seçili kalmış Zikirmatik sekmesi İbadet olarak açılır.
-- **IB-FR-004** Her bölümün kendi zemini vardır. Sıra: Namaz, Hatim, ardından yan yana Oruç ve Zikirmatik. Ramazan'da Oruç en üste geçer, Zikirmatik altta tek başına genişler. Kapatılan ya da bayrağı kapalı bölüm hiç görünmez, yeri boş kalmaz; yan yana bölümlerden biri kapalıysa öteki genişler. Standarttan büyük yazıda hepsi alt alta durur. Onaylı taslak: `docs/design/ibadet-duzen-mockup.html`. Sekme simgesi dua eden iki açık eldir (özel `dua` sembolü).
-- **IB-FR-005** Bölüm başlığı o özelliğin mevcut ekranını açar. Sekme değişip dönülünce açık ekran korunur; seçili sekmeye yeniden dokunmak köke döner.
+- **IB-FR-004** (rev. 2026-12-27, #248) Üstte solda başlık ve gün, sağda Oruç ve Zikirmatik düğmeleri durur; Oruç düğmesinde kaza borcu rozet olarak yazar. Altında kendi zemini olan kartlar: Namaz, Hatim. Ramazan'da Oruç kart olarak en üste geçer ve düğmesi kalkar. Namaz ve Hatim kapalıysa Oruç ve Zikirmatik de karttır; ekran boş kalmaz. Kapatılan ya da bayrağı kapalı bölüm hiç görünmez. Onaylı taslak: `docs/design/ibadet-ust-cubuk-mockup.html`, A seçeneği. Sekme simgesi dua eden iki açık eldir (özel `dua` sembolü).
+- **IB-FR-005** Bölüm başlığı ya da üst çubuktaki düğme o özelliğin mevcut ekranını açar. Sekme değişip dönülünce açık ekran korunur; seçili sekmeye yeniden dokunmak köke döner.
 - **IB-FR-006** Üstte bugünün tarihi, Ramazan'da ayrıca kaçıncı gün olduğu yazar. Gün, seçili konumun saat dilimine göredir ve ekran açıkken gece yarısı yenilenir.
 
 ### Bölümler
-- **IB-FR-010** **Namaz**: Bugünün beş vakti günün akışındaki bir yay üzerinde daire olarak gösterilir; içinde bulunulan vakit belirgindir, altında adı, giriş saati ve "Kıldım" durur, işaretlenince "Kılındı" ve "Geri al" olur. Gece yarısından imsaka kadar dünün yatsısı gösterilir ve dünün kaydına işaretlenir. Güneş doğduktan sonra sabah işaretlenebilir ama vurgulanmaz, altında vakit aralığı yazar. Erişilebilirlik boylarında yay yerine satır listesi vardır; kurallar NT-FR-010 ve 011'dir. İşaret Vakitler'dekiyle aynı kayıttır, iki ekran hep aynıdır. Kaza borcu varsa başlıkta "12 kaza" yazar, yoksa yazmaz.
-- **IB-FR-011** **Oruç, Ramazan dışında**: Borç varsa "18 gün kaza" ve "1 gün tuttum" görünür; düğme KO-FR-011'deki eylemdir ve yerini "Geri al"a bırakır. Hiç kayıt yoksa "Kaza orucunuzu ekleyin" ve borç girişini açan "Ekle" görünür. Borç bittiyse "Kaza orucu borcunuz yok" yazar, düğme görünmez.
+- **IB-FR-010** **Namaz** (rev. 2026-12-27, #248): Bugünün beş vakti yan yana sütunlardır: ad, işaret dairesi, saat. İçinde bulunulan vaktin sütunu belirgindir. Altta tam genişlikte "Öğle namazını kıldım" durur; işaretlenince yerini "Öğle namazı, Kılındı" ve "Geri al" alır. Gece yarısından imsaka kadar düğme dünün yatsısını dünün kaydına işaretler ve üstünde bu yazar. Güneş doğduktan sonra sabah işaretlenebilir ama vurgulanmaz, düğmenin üstünde vakit aralığı yazar. Erişilebilirlik boylarında sütunlar yerine satır listesi vardır; kurallar NT-FR-010 ve 011'dir. İşaret Vakitler'dekiyle aynı kayıttır, iki ekran hep aynıdır. Kaza borcu varsa başlıkta "12 kaza" yazar, yoksa yazmaz.
+- **IB-FR-011** **Oruç, Ramazan dışında**: Üst çubukta düğmedir, eylemler kendi ekranındadır. Kart olarak göründüğünde (IB-FR-004): Borç varsa "18 gün kaza" ve "1 gün tuttum" görünür; düğme KO-FR-011'deki eylemdir ve yerini "Geri al"a bırakır. Hiç kayıt yoksa "Kaza orucunuzu ekleyin" ve borç girişini açan "Ekle" görünür. Borç bittiyse "Kaza orucu borcunuz yok" yazar, düğme görünmez.
 - **IB-FR-012** **Oruç, Ramazan'da**: Bugünün sorusu ve "Tuttum" / "Tutmadım" görünür. Akşam kuralı ve borca ekleme sorusu KO-FR-021…024 ile aynıdır. Borç varsa başlıkta yazar. `flags.ramadanMode` kapalıysa IB-FR-011 geçerlidir.
 - **IB-FR-013** **Hatim**: Süren hatmin bugünkü hedefi, 30 parçalı halkada okunan cüz sayısı ve "Okudum" görünür. Okudum `HatimPlan.primaryJuz` cüzünü işaretler ve "Geri al" sunar. Mukabelede önceki günlerden cüz kaldıysa alt satırda yazar. Hedef yoksa ya da tamamsa düğme görünmez; 30 cüz okunmuşsa "Hatmi bitir" hatim ekranını açar.
-- **IB-FR-014** İki hatim sürüyorsa Ramazan'da mukabele, diğer günlerde kişisel hatim gösterilir; öteki başlığa dokununca açılan ekrandadır. Bölümün adı Ramazan'da mukabele gösterilirken "Mukabele"dir. Süren hatim yoksa tek cümle ve "Başlat" görünür. Hatim grupları aynı bölümde satır satır durur (HG spec 022); grup ekleme başlığın sağındaki "Grup ekle", hiç hatim ve grup yokken "Başlat"ın yanındaki "Grupla oku" menüsündedir.
-- **IB-FR-015** **Zikirmatik**: Seçili zikir, sayısı ve "Devam et" görünür; sayı 0 ise düğme "Başla"dır. İkisi de sayacı açar; bu ekranda sayılmaz. Zikir yoksa "Yeni zikir ekle" görünür ve düğmesi ekleme sayfasını açar.
+- **IB-FR-014** İki hatim sürüyorsa Ramazan'da mukabele, diğer günlerde kişisel hatim gösterilir; öteki başlığa dokununca açılan ekrandadır. Bölümün adı Ramazan'da mukabele gösterilirken "Mukabele"dir. Süren hatim yoksa tek cümle ve "Başlat" görünür. Hatim grupları aynı bölümde satır satır durur (HG spec 022); grup ekleme başlığın sağındaki "Grup ekle", hiç hatim ve grup yokken "Başlat"ın yanındaki "Grupla oku" menüsündedir. Yalnızca grup varsa kişisel hatim önerisi son satırdaki "Kişisel hatim başlat"tır (Ramazan'da "Hatim başlat").
+- **IB-FR-015** **Zikirmatik**: Üst çubuktaki düğme sayacı açar. Kart olarak göründüğünde (IB-FR-004): Seçili zikir, sayısı ve "Devam et" görünür; sayı 0 ise düğme "Başla"dır. İkisi de sayacı açar; bu ekranda sayılmaz. Zikir yoksa "Yeni zikir ekle" görünür ve düğmesi ekleme sayfasını açar.
 - **IB-FR-016** "Geri al" o bölümdeki son eylemi geri alır ve ekrandan ayrılınca kalkar. Hatimde günün hedefi sürüyorsa 6 saniye sonra sıradaki cüze döner (VoiceOver açıkken süre işlemez). Düğme yerinde değiştiği için hızlı ikinci dokunuş işlemi geri almaz; namaz ve oruç işaretini de silmez.
 - **IB-FR-017** Seri, rozet, yüzdelik başarı, toplam puan ya da yargılayan metin yoktur (NT-FR-032, HT-FR-026).
 
 ### Diğer ekranlar
 - **IB-FR-020** Vakitler'deki "Namaz takibi", "Oruç takibi" ve "Hatim" satırları kalkar. Vakit satırlarındaki işaret daireleri kalır.
 - **IB-FR-021** Zikirmatik widget'ı İbadet'i seçip sayacı doğrudan açar; geri dönünce İbadet kökü görünür. Oruç ve hatim bildirimleri İbadet'i seçip kendi ekranını açar. Önde açık sayfa varsa kapanır. Vakit ve dini gün hedefleri değişmez.
-- **IB-FR-022** Özellik turu yeni düzene uyar: İbadet sekmesi tanıtılır, zikir adımı sekme kökündeki Zikirmatik bölümünü gösterir. Turu tamamlamış kullanıcıya yeniden gösterilmez.
+- **IB-FR-022** Özellik turu yeni düzene uyar: İbadet sekmesi tanıtılır, zikir adımı sekme kökündeki Zikirmatik düğmesini gösterir. Turu tamamlamış kullanıcıya yeniden gösterilmez.
 - **IB-FR-023** Ayarlar'daki aç/kapa satırları yerinde kalır.
 
 ### Kalite
@@ -49,7 +49,7 @@ Namaz ve oruç takibi Vakitler listesinin altında iki küçük bağlantı olara
 
 ## Kabul kriterleri
 - **AC-1** Öğle İbadet'te işaretlenince Vakitler'de de işaretlidir; tersi de geçerlidir. Vakti girmemiş namaz iki yerde de pasiftir (IB-FR-010).
-- **AC-2** Borç 18 iken "1 gün tuttum" 17 yapar, "Geri al" 18'e ve eski yıl sayacına döner (IB-FR-011).
+- **AC-2** Oruç ekranında borç 18 iken "1 gün tuttum" 17 yapar, "Geri al" 18'e ve eski yıl sayacına döner (IB-FR-011).
 - **AC-3** Ramazan'da akşamdan önce "Tuttum" pasiftir; "Tutmadım" borca ekleme sorusunu açar (IB-FR-012).
 - **AC-4** Mukabelenin 12. gününde "Okudum" 12. cüzü işaretler, "Geri al" kaldırır (IB-FR-013).
 - **AC-5** Oruç takibi kapatılınca bölüm kaybolur. Dört bölüm de kapalıysa sekme kaybolur ve Vakitler açılır (IB-FR-002, 004).

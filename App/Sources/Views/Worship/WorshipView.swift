@@ -87,16 +87,12 @@ private struct WorshipRootView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        header(dateLine(today: today, ramadanDay: ramadanDay))
-                        ForEach(rows(sections, isRamadan: ramadanDay != nil), id: \.self) { row in
-                            HStack(spacing: 10) {
-                                ForEach(row, id: \.self) { route in
-                                    section(route, isTile: row.count > 1, now: now, today: today, ramadanDay: ramadanDay)
-                                        .tourTarget(tourStep(route, in: sections))
-                                        .id(route)
-                                }
-                            }
-                            .fixedSize(horizontal: false, vertical: true)
+                        let cards = cards(sections, isRamadan: ramadanDay != nil)
+                        header(dateLine(today: today, ramadanDay: ramadanDay), shortcuts: sections.filter { !cards.contains($0) })
+                        ForEach(cards, id: \.self) { route in
+                            section(route, now: now, today: today, ramadanDay: ramadanDay)
+                                .tourTarget(route == .dhikr ? .dhikr : route == cards.first ? .worship : nil)
+                                .id(route)
                         }
                     }
                     .padding(.horizontal, 14)
@@ -163,48 +159,55 @@ private struct WorshipRootView: View {
         .replaySuspended()
     }
 
-    private func header(_ date: String) -> some View {
-        let title = Text(PanelText.string("İbadet"))
-            .font(.largeTitle.bold())
-            .foregroundStyle(atmosphere.ink)
-            .accessibilityAddTraits(.isHeader)
-        let day = Text(verbatim: date)
-            .font(.subheadline)
-            .foregroundStyle(atmosphere.inkSecondary)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                title
-                Spacer(minLength: 0)
-                day
-            }
-            .lineLimit(1)
+    /// Başlık ve gün solda, küçük araçlar sağda durur.
+    private func header(_ date: String, shortcuts: [WorshipRoute]) -> some View {
+        HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 0) {
-                title
-                day
+                Text(PanelText.string("İbadet"))
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(atmosphere.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: date)
+                    .font(.subheadline)
+                    .foregroundStyle(atmosphere.inkSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            ForEach(shortcuts, id: \.self) { shortcut($0) }
         }
-        .padding(.horizontal, 10)
+        .padding(.leading, 10)
+        .padding(.trailing, 4)
         .padding(.top, 12)
+        .padding(.bottom, 4)
     }
 
-    /// Ramazan'da oruç öne geçer. Kalan küçük bölümler yan yana durur; tek kalırsa ya da yazı büyükse genişler (IB-FR-004).
-    private func rows(_ sections: [WorshipRoute], isRamadan: Bool) -> [[WorshipRoute]] {
-        let wide: [WorshipRoute] = isRamadan ? [.fasting, .prayer, .hatim] : [.prayer, .hatim]
-        let small = sections.filter { !wide.contains($0) }
-        let fits = dynamicTypeSize <= .xLarge
-        return wide.filter(sections.contains).map { [$0] } + (fits && small.count > 1 ? [small] : small.map { [$0] })
+    @ViewBuilder
+    private func shortcut(_ route: WorshipRoute) -> some View {
+        if route == .dhikr {
+            WorshipShortcut(route: route, title: PanelText.string("Zikirmatik"), icon: Image("tesbih"), atmosphere: atmosphere)
+                .tourTarget(.dhikr)
+                .id(route)
+        } else {
+            let debt = model.fasting.ledger.remaining
+            WorshipShortcut(
+                route: route, title: PanelText.string("Oruç"), icon: Image(systemName: "moon"), badge: debt,
+                badgeLabel: debt > 0 ? PanelText.string("\(debt) gün kaza", arguments: [.integer(debt)]) : "",
+                atmosphere: atmosphere
+            )
+        }
+    }
+
+    /// Oruç ve Zikirmatik üst çubuktadır; Ramazan'da oruç kart olarak öne geçer.
+    /// Namaz ve hatim kapalıysa ikisi de karttır, ekran boş kalmaz (IB-FR-004).
+    private func cards(_ sections: [WorshipRoute], isRamadan: Bool) -> [WorshipRoute] {
+        let main: [WorshipRoute] = isRamadan ? [.fasting, .prayer, .hatim] : [.prayer, .hatim]
+        let shown = main.filter(sections.contains)
+        return shown.isEmpty ? sections : shown
     }
 
     private func dateLine(today: CivilDate, ramadanDay: Int?) -> String {
         let date = DayKey(today).hatimDate(model.activeTimeZone)
         guard let ramadanDay else { return date }
         return "\(date), " + PanelText.string("Ramazan'ın \(ramadanDay). günü", arguments: [.integer(ramadanDay)])
-    }
-
-    private func tourStep(_ route: WorshipRoute, in sections: [WorshipRoute]) -> FeatureTour.Step? {
-        if route == .dhikr { return .dhikr }
-        return route == sections.first ? .worship : nil
     }
 
     private func guarded(_ action: () -> Void) {
@@ -216,12 +219,12 @@ private struct WorshipRootView: View {
     // MARK: - Bölümler
 
     @ViewBuilder
-    private func section(_ route: WorshipRoute, isTile: Bool, now: Date, today: CivilDate, ramadanDay: Int?) -> some View {
+    private func section(_ route: WorshipRoute, now: Date, today: CivilDate, ramadanDay: Int?) -> some View {
         switch route {
         case .prayer: prayerSection(now: now, today: DayKey(today))
-        case .fasting: fastingSection(isTile: isTile, now: now, today: today, isRamadan: ramadanDay != nil)
+        case .fasting: fastingSection(now: now, today: today, isRamadan: ramadanDay != nil)
         case .hatim: hatimSection(today: DayKey(today), isRamadan: ramadanDay != nil)
-        case .dhikr: dhikrSection(isTile: isTile)
+        case .dhikr: dhikrSection
         case .group: EmptyView()
         }
     }
@@ -230,8 +233,9 @@ private struct WorshipRootView: View {
         let qada = model.tracking.qada.total
         let schedule = model.settings.safeSchedule()
         let marks = ObligatoryPrayer.allCases.map { prayer in
-            WorshipPrayerArc.Mark(
+            WorshipPrayerColumns.Mark(
                 prayer: prayer,
+                time: schedule.map { PrayerTimeFormat.clockString(for: $0.day(now)[prayer.timeKey], timeZone: model.activeTimeZone) } ?? "",
                 isMarked: model.tracking.log.isPerformed(prayer, on: today),
                 canMark: schedule.map { PrayerLog.canMark(prayer, on: today, now: now, schedule: $0) } ?? false
             )
@@ -243,10 +247,10 @@ private struct WorshipRootView: View {
             detail: qada > 0 ? PanelText.string("\(qada) kaza", arguments: [.integer(qada)]) : nil,
             atmosphere: atmosphere
         ) {
-            VStack(alignment: .leading, spacing: 10) {
-                WorshipPrayerArc(marks: marks, current: current, isCurrentOpen: model.currentPrayer?.prayer != .gunes, atmosphere: atmosphere) { model.toggleTrackedPrayer($0, on: today) }
-                    // Dairelerin dış kenarı metin hizasına otursun.
-                    .padding(.horizontal, isLarge ? 0 : -10)
+            VStack(alignment: .leading, spacing: 12) {
+                WorshipPrayerColumns(marks: marks, current: current, isCurrentOpen: model.currentPrayer?.prayer != .gunes, atmosphere: atmosphere) { model.toggleTrackedPrayer($0, on: today) }
+                    // Beş sütun kartın kenarına kadar yayılır.
+                    .padding(.horizontal, isLarge ? 0 : -8)
                 // Büyük yazıda beş satırın her biri zaten geniş bir düğmedir; dünün yatsısı satırlarda yoktur.
                 if let schedule, let focus = focusedPrayer(marks, today: today, now: now, schedule: schedule), !isLarge || focus.day != today {
                     currentPrayer(focus)
@@ -260,21 +264,22 @@ private struct WorshipRootView: View {
         let day: DayKey
         let isMarked: Bool
         let canMark: Bool
-        let caption: String
+        /// Yalnızca sütundaki saatin anlatmadığı durumda yazar: sabahın vakti çıktıysa ya da gün dünse.
+        let caption: String?
     }
 
     /// Büyük düğmenin işaretlediği namaz. Gece yarısından imsaka kadar yatsı vakti sürer; dünün yatsısı gösterilir (IB-FR-010).
-    private func focusedPrayer(_ marks: [WorshipPrayerArc.Mark], today: DayKey, now: Date, schedule: PrayerSchedule) -> FocusedPrayer? {
+    private func focusedPrayer(_ marks: [WorshipPrayerColumns.Mark], today: DayKey, now: Date, schedule: PrayerSchedule) -> FocusedPrayer? {
         func clock(_ date: Date) -> String { PrayerTimeFormat.clockString(for: date, timeZone: model.activeTimeZone) }
         if let mark = marks.last(where: \.canMark) {
             let times = schedule.day(now)
             let start = clock(times[mark.prayer.timeKey])
-            let caption: String
+            let caption: String?
             if mark.prayer == .sabah, now >= times[.gunes] {
                 let end = clock(times[.gunes])
                 caption = PanelText.string("Vakit \(start)–\(end)", arguments: [.text(start), .text(end)])
             } else {
-                caption = PanelText.string("Vakit girişi \(start)", arguments: [.text(start)])
+                caption = nil
             }
             return FocusedPrayer(prayer: mark.prayer, day: today, isMarked: mark.isMarked, canMark: true, caption: caption)
         }
@@ -287,39 +292,53 @@ private struct WorshipRootView: View {
         )
     }
 
+    @ViewBuilder
     private func currentPrayer(_ mark: FocusedPrayer) -> some View {
         let name = mark.prayer.trackingName
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(PanelText.string("\(name) namazı", arguments: [.text(name)]))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(atmosphere.ink)
-                Text(mark.isMarked ? PanelText.string("Kılındı") : mark.caption)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(atmosphere.inkSecondary)
+        if mark.isMarked {
+            WorshipRow(
+                title: PanelText.string("\(name) namazı", arguments: [.text(name)]),
+                caption: PanelText.string("Kılındı"),
+                button: PanelText.string("Geri al"),
+                buttonLabel: PanelText.string("\(name) işaretini geri al", arguments: [.text(name)]),
+                identifier: "worship.prayer.undo",
+                atmosphere: atmosphere,
+                style: .plain
+            ) {
+                guarded { model.toggleTrackedPrayer(mark.prayer, on: mark.day) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .replayMasked()
-            .accessibilityElement(children: .combine)
-            if mark.canMark {
-                WorshipPillButton(
-                    title: mark.isMarked ? PanelText.string("Geri al") : PanelText.string("Kıldım"),
-                    label: mark.isMarked
-                        ? PanelText.string("\(name) işaretini geri al", arguments: [.text(name)])
-                        : PanelText.string("\(name) namazını kıldım", arguments: [.text(name)]),
-                    identifier: mark.isMarked ? "worship.prayer.undo" : "worship.prayer.perform",
-                    atmosphere: atmosphere,
-                    style: mark.isMarked ? .plain : .solid
-                ) {
-                    guarded { model.toggleTrackedPrayer(mark.prayer, on: mark.day) }
+            .frame(minHeight: 50)
+        } else {
+            VStack(spacing: 8) {
+                if let caption = mark.caption {
+                    Text(caption)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .replayMasked()
+                }
+                if mark.canMark {
+                    let title = PanelText.string("\(name) namazını kıldım", arguments: [.text(name)])
+                    Button {
+                        guarded { model.toggleTrackedPrayer(mark.prayer, on: mark.day) }
+                    } label: {
+                        Text(title)
+                            .font(.headline)
+                            .foregroundStyle(atmosphere.onAccent)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(atmosphere.accent, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityInputLabels([title, PanelText.string("Kıldım")])
+                    .accessibilityIdentifier("worship.prayer.perform")
                 }
             }
+            .frame(maxWidth: .infinity)
         }
-        .frame(minHeight: 48)
     }
 
-    private func fastingSection(isTile: Bool, now: Date, today: CivilDate, isRamadan: Bool) -> some View {
+    private func fastingSection(now: Date, today: CivilDate, isRamadan: Bool) -> some View {
         let ledger = model.fasting.ledger
         let debt = PanelText.string("\(ledger.remaining) gün kaza", arguments: [.integer(ledger.remaining)])
         return WorshipSection(
@@ -336,45 +355,27 @@ private struct WorshipRootView: View {
                     FastingTodayView(model: model, today: today, now: now, atmosphere: atmosphere)
                 }
             } else if let completion = lastFast {
-                fastingRow(debt, isTile: isTile, count: ledger.remaining, button: PanelText.string("Geri al"), buttonLabel: PanelText.string("Kaza orucunu geri al"), identifier: "worship.fasting.undo", style: .plain) {
+                WorshipRow(title: debt, button: PanelText.string("Geri al"), buttonLabel: PanelText.string("Kaza orucunu geri al"), identifier: "worship.fasting.undo", atmosphere: atmosphere, style: .plain) {
                     guarded {
                         FastingActions(model: model).undo([completion])
                         lastFast = nil
                     }
                 }
             } else if ledger.remaining > 0 {
-                fastingRow(debt, isTile: isTile, count: ledger.remaining, button: PanelText.string("1 gün tuttum"), buttonLabel: PanelText.string("1 kaza orucu tuttum"), identifier: "worship.fasting.perform") {
+                WorshipRow(title: debt, button: PanelText.string("1 gün tuttum"), buttonLabel: PanelText.string("1 kaza orucu tuttum"), identifier: "worship.fasting.perform", atmosphere: atmosphere) {
                     guarded { lastFast = FastingActions(model: model).performOne() }
                 }
             } else if ledger.performedByYear.values.contains(where: { $0 > 0 }) {
-                if isTile {
-                    WorshipTile(text: PanelText.string("Kaza orucu borcunuz yok."), atmosphere: atmosphere) { EmptyView() }
-                } else {
-                    WorshipRow(title: PanelText.string("Kaza orucu borcunuz yok."), atmosphere: atmosphere)
-                }
+                WorshipRow(title: PanelText.string("Kaza orucu borcunuz yok."), atmosphere: atmosphere)
             } else {
-                fastingRow(
-                    PanelText.string("Kaza orucunuzu ekleyin"),
-                    isTile: isTile,
+                WorshipRow(
+                    title: PanelText.string("Kaza orucunuzu ekleyin"),
                     button: PanelText.string("Ekle"),
                     buttonLabel: PanelText.string("Kaza orucu ekle"),
-                    identifier: "worship.fasting.add"
+                    identifier: "worship.fasting.add",
+                    atmosphere: atmosphere
                 ) { isEnteringDebt = true }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func fastingRow(
-        _ title: String, isTile: Bool, count: Int? = nil, button: String, buttonLabel: String, identifier: String,
-        style: WorshipPill.Style = .soft, perform: @escaping () -> Void
-    ) -> some View {
-        if isTile {
-            WorshipTile(text: title, number: count.map(String.init), atmosphere: atmosphere) {
-                WorshipPillButton(title: button, label: buttonLabel, identifier: identifier, atmosphere: atmosphere, style: style, fills: true, action: perform)
-            }
-        } else {
-            WorshipRow(title: title, button: button, buttonLabel: buttonLabel, identifier: identifier, atmosphere: atmosphere, style: style, perform: perform)
         }
     }
 
@@ -421,16 +422,41 @@ private struct WorshipRootView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                } else {
+                } else if !hasGroups {
                     WorshipRow(title: PanelText.string("Kendi hızınızda bir hatim okuyun"), atmosphere: atmosphere) { startButton }
                 }
-                if hasGroups { WorshipGroupRows(model: model, today: today, atmosphere: atmosphere) }
+                if hasGroups { WorshipGroupRows(model: model, today: today, startsWithDivider: item != nil, atmosphere: atmosphere) }
+                // Grup varken kişisel hatim önerisi geri planda, son satırdır.
+                if hasGroups, item == nil, !isUnused { startRow(isRamadan: isRamadan) }
             }
         }
     }
 
     private var ringLayout: AnyLayout {
         isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+    }
+
+    private func startRow(isRamadan: Bool) -> some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(atmosphere.separator).frame(height: 0.5).accessibilityHidden(true)
+                .padding(.top, 8)
+            Button { isStartingHatim = true } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "plus").font(.title3).foregroundStyle(atmosphere.accent).frame(width: 40)
+                        .accessibilityHidden(true)
+                    // Ramazan'da aynı sayfadan mukabele de başlar.
+                    Text(isRamadan ? PanelText.string("Hatim başlat") : PanelText.string("Kişisel hatim başlat"))
+                        .font(VakitFont.rowName)
+                        .foregroundStyle(atmosphere.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("worship.hatim.start")
+        }
     }
 
     private var startButton: some View {
@@ -510,32 +536,22 @@ private struct WorshipRootView: View {
         }
     }
 
-    private func dhikrSection(isTile: Bool) -> some View {
+    private var dhikrSection: some View {
         WorshipSection(route: .dhikr, title: PanelText.string("Zikirmatik"), atmosphere: atmosphere) {
             if let dhikr = model.dhikr.selected {
-                if isTile {
-                    WorshipTile(text: dhikrCount(dhikr), number: dhikr.count.formatted(), caption: dhikr.name, atmosphere: atmosphere) {
-                        dhikrLink(dhikr, fills: true)
-                    }
-                } else {
-                    WorshipRow(title: dhikr.name, caption: dhikrCount(dhikr), atmosphere: atmosphere) { dhikrLink(dhikr, fills: false) }
-                }
+                WorshipRow(title: dhikr.name, caption: dhikrCount(dhikr), atmosphere: atmosphere) { dhikrLink(dhikr) }
             } else {
                 let title = PanelText.string("Yeni zikir ekle")
-                let button = WorshipPillButton(title: PanelText.string("Ekle"), label: title, identifier: "worship.dhikr.add",
-                                               atmosphere: atmosphere, fills: isTile) { isAddingDhikr = true }
-                if isTile {
-                    WorshipTile(text: title, atmosphere: atmosphere) { button }
-                } else {
-                    WorshipRow(title: title, atmosphere: atmosphere) { button }
+                WorshipRow(title: title, button: PanelText.string("Ekle"), buttonLabel: title, identifier: "worship.dhikr.add", atmosphere: atmosphere) {
+                    isAddingDhikr = true
                 }
             }
         }
     }
 
-    private func dhikrLink(_ dhikr: Dhikr, fills: Bool) -> some View {
+    private func dhikrLink(_ dhikr: Dhikr) -> some View {
         let title = dhikr.count == 0 ? PanelText.string("Başla") : PanelText.string("Devam et")
-        return NavigationLink(value: WorshipRoute.dhikr) { WorshipPill(title: title, atmosphere: atmosphere, fills: fills) }
+        return NavigationLink(value: WorshipRoute.dhikr) { WorshipPill(title: title, atmosphere: atmosphere) }
             .buttonStyle(.plain)
             .accessibilityLabel(PanelText.string("Zikirmatiği aç"))
             .accessibilityInputLabels([title, PanelText.string("Zikirmatiği aç")])
