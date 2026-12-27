@@ -92,7 +92,7 @@ Aileler ve arkadaş grupları hatmi mesajlaşma gruplarında paylaşır. Liste e
 - **İbadet sekmesi**: Hatim bölümünün içinde her grup, küçük halkası ve tek cümlesiyle bir satır ("Sıradaki cüzünüz 14"). "Grup ekle" (hiç hatim yokken "Grupla oku") grup kurma ve kodla katılma seçeneklerini açar.
 - **Grup ekranı**, yukarıdan aşağıya:
   1. Sıradaki cüzünüz, 30 parçalı ilerleme halkası ve "Okudum". Cüz yoksa "Cüzünüzü seçin", hepsi okunduysa "Cüzlerinizi okudunuz".
-  2. Boş cüzler. Dokunarak seçilir; alttaki çubukta "2 cüzü al", kurucuda ayrıca "Bir üyeye ver" çıkar.
+  2. "Cüz seç". Boş cüzler ana ekranda durmaz, ayrı sayfada açılır (rev. 2026-12-27, #245). Dokunarak seçilir; altta "2 cüzü al", kurucuda ayrıca "Bir üyeye ver" çıkar. Okunacak cüz varken bu bölüm tek satırdır.
   3. "Kim ne okuyor": kişi başına bir satır, okunan cüzler onay işaretli. "Cüz sırasıyla" 1–30 listesine geçer.
   4. "Listeyi paylaş".
 - **Kişi sayfası**: Kişinin cüzleri. Kendi sayfasında okudum, işareti kaldır, bırak; kurucuda ayrıca cüz ver, boşa çıkar, kuruculuğu devret, gruptan çıkar.

@@ -3154,16 +3154,6 @@
         }
       }
     },
-    "Boş cüzler" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Available juz"
-          }
-        }
-      }
-    },
     "Cüz almak için bağlantı gerekiyor." : {
       "localizations" : {
         "en" : {
@@ -3730,16 +3720,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last day %1$@, %2$lld days"
-          }
-        }
-      }
-    },
-    "Aile hatmi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Family khatm"
           }
         }
       }
@@ -4500,6 +4480,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Helps us find problems and improve the app. You can read what data is collected in the privacy policy."
+          }
+        }
+      }
+    },
+    "Cüz seç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a juz"
+          }
+        }
+      }
+    },
+    "Bir cüz daha al" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take another juz"
+          }
+        }
+      }
+    },
+    "Gruba bir isim verin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name your group"
           }
         }
       }

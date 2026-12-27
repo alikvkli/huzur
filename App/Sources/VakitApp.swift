@@ -68,6 +68,7 @@ private struct RootContentView: View {
     @State private var pendingInvite: String?
     @State private var invite: HatimGroupInvitation.Code?
     @State private var inviteNotice: String?
+    @State private var refreshedForInvite = false
 
     private var tabsAreReady: Bool {
         model.bootstrap.phase == .ready && !model.needsOnboarding
@@ -110,25 +111,10 @@ private struct RootContentView: View {
         }
         .preferredColorScheme(preferredColorScheme)
         .environment(\.externalOpenCount, externalOpenCount)
-        .onOpenURL { url in
-            if let code = inviteCode(from: url) {
-                externalOpenCount += 1
-                pendingWorshipRoute = nil
-                pendingReligiousDaysOpen = false
-                showingReligiousDays = false
-                pendingInvite = code
-                openPendingInvite()
-                return
-            }
-            guard let link = AppDeepLink(url: url) else { return }
-            invite = nil
-            externalOpenCount += 1
-            if link == .dhikr {
-                openWorship(.dhikr)
-            } else {
-                pendingWorshipRoute = nil
-                selectedTab = .times
-            }
+        .onOpenURL { open($0) }
+        // Kamera, evrensel bağlantıyı URL yerine web etkinliği olarak verebilir.
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { open(url) }
         }
         .onChange(of: notificationOpen, initial: true) { _, event in
             if event != nil {
@@ -177,6 +163,27 @@ private struct RootContentView: View {
         #endif
     }
 
+    private func open(_ url: URL) {
+        if let code = inviteCode(from: url) {
+            externalOpenCount += 1
+            pendingWorshipRoute = nil
+            pendingReligiousDaysOpen = false
+            showingReligiousDays = false
+            pendingInvite = code
+            openPendingInvite()
+            return
+        }
+        guard let link = AppDeepLink(url: url) else { return }
+        invite = nil
+        externalOpenCount += 1
+        if link == .dhikr {
+            openWorship(.dhikr)
+        } else {
+            pendingWorshipRoute = nil
+            selectedTab = .times
+        }
+    }
+
     private func openPendingReligiousDays() {
         guard pendingReligiousDaysOpen, tabsAreReady else { return }
         pendingReligiousDaysOpen = false
@@ -194,8 +201,19 @@ private struct RootContentView: View {
 
     private func openPendingInvite() {
         guard let code = pendingInvite, tabsAreReady else { return }
+        let isClosed = !model.remote.flags.tracking || !model.remote.flags.hatimGroups || !model.hatimGroups.isConfigured
+        // Önbellekteki ayar eski olabilir; kapalı demeden önce bir kez yenilenir. Yenilenirken bayrak açılırsa davet açılır.
+        if isClosed, !refreshedForInvite {
+            refreshedForInvite = true
+            Task {
+                await model.refreshRemoteForInvite()
+                openPendingInvite()
+            }
+            return
+        }
         pendingInvite = nil
-        if !model.remote.flags.tracking || !model.remote.flags.hatimGroups || !model.hatimGroups.isConfigured {
+        refreshedForInvite = false
+        if isClosed {
             inviteNotice = PanelText.string("Hatim grupları şu an kapalı. Daha sonra yeniden deneyin.")
         } else if !model.hatim.enabled {
             inviteNotice = PanelText.string("Gruba katılmak için Ayarlar'dan Hatim takibini açın.")

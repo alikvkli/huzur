@@ -1992,10 +1992,6 @@
       "tr": "Süreyi değiştir",
       "group": "Hatim"
     },
-    "Boş cüzler": {
-      "tr": "Boş cüzler",
-      "group": "Hatim"
-    },
     "Cüz almak için bağlantı gerekiyor.": {
       "tr": "Cüz almak için bağlantı gerekiyor.",
       "group": "Hatim"
@@ -2222,10 +2218,6 @@
     },
     "Son gün %@, %lld gün": {
       "tr": "Son gün %@, %lld gün",
-      "group": "Hatim"
-    },
-    "Aile hatmi": {
-      "tr": "Aile hatmi",
       "group": "Hatim"
     },
     "Kuruluyor": {
@@ -2527,6 +2519,18 @@
     "Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz.": {
       "tr": "Sorunları bulmamıza ve uygulamayı geliştirmemize yardım eder. Hangi verilerin toplandığını gizlilik politikasında okuyabilirsiniz.",
       "group": "Ayarlar"
+    },
+    "Cüz seç": {
+      "tr": "Cüz seç",
+      "group": "Hatim"
+    },
+    "Bir cüz daha al": {
+      "tr": "Bir cüz daha al",
+      "group": "Hatim"
+    },
+    "Gruba bir isim verin": {
+      "tr": "Gruba bir isim verin",
+      "group": "Hatim"
     }
   }
 }

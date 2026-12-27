@@ -42,7 +42,7 @@ struct HatimGroupCreateView: View {
                 VStack(alignment: .leading, spacing: 26) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(PanelText.string("Grubun adı")).font(.subheadline).foregroundStyle(atmosphere.inkSecondary).accessibilityHidden(true)
-                        TextField("", text: $name, prompt: Text(PanelText.string("Aile hatmi")).foregroundStyle(atmosphere.inkSecondary.opacity(0.6)), axis: .vertical)
+                        TextField("", text: $name, prompt: Text(PanelText.string("Gruba bir isim verin")).foregroundStyle(atmosphere.inkSecondary.opacity(0.6)), axis: .vertical)
                             .font(.largeTitle.weight(.semibold))
                             .submitLabel(.next)
                             .onChange(of: name) { _, value in

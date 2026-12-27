@@ -80,18 +80,18 @@ struct MainTabsView: View {
             }
             .accessibilityIdentifier("tab.times")
 
-            if visibleTabs.contains(.worship) {
-                Tab(PanelText.string("İbadet"), image: "dua", value: .worship) {
-                    WorshipView(model: model, path: $worshipPath)
-                }
-                .accessibilityIdentifier("tab.worship")
-            }
-
             if visibleTabs.contains(.greetings) {
                 Tab(PanelText.string("Keşfet"), systemImage: "rectangle.stack", value: .greetings) {
                     GreetingsView(model: model)
                 }
                 .accessibilityIdentifier("tab.greetings")
+            }
+
+            if visibleTabs.contains(.worship) {
+                Tab(PanelText.string("İbadet"), image: "dua", value: .worship) {
+                    WorshipView(model: model, path: $worshipPath)
+                }
+                .accessibilityIdentifier("tab.worship")
             }
 
             Tab(PanelText.string("Ayarlar"), systemImage: "gearshape", value: .settings) {
