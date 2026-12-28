@@ -3,7 +3,7 @@ import Foundation
 public struct Coordinates: Codable, Sendable, Hashable {
     public var latitude: Double
     public var longitude: Double
-    /// Metre; gün doğumu/batımı ufuk açısını düzeltmek için.
+    /// Metre; gün doğumu/batımı ufuk açısını düzeltmek için (`CalculationParameters.usesElevation`).
     public var elevation: Double
 
     public init(latitude: Double, longitude: Double, elevation: Double = 0) {
@@ -125,7 +125,7 @@ public struct PrayerTimeCalculator: Sendable {
     private func solarHours(year: Int, month: Int, day: Int, latitude lat: Double, elevation: Double) -> [Prayer: Double] {
         let jdMidnightUT = SolarPosition.julianDay(year: year, month: month, day: day)
         let jDate = jdMidnightUT - coordinates.longitude / (15 * 24)
-        let riseAngle = 0.833 + 0.0347 * max(0, elevation).squareRoot()
+        let riseAngle = 0.833 + (parameters.usesElevation ? 0.0347 * max(0, elevation).squareRoot() : 0)
         let dailySun = parameters.solarEphemeris == .dailyAtMidnightUT ? SolarPosition(julianDay: jdMidnightUT) : nil
 
         /// `t`: yerel güneş saatine göre gün kesri.

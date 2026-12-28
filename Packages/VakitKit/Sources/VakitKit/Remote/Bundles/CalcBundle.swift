@@ -28,7 +28,8 @@ public struct CalcBundle: RemoteBundle, Hashable {
                 temkin: Dictionary(uniqueKeysWithValues: Prayer.allCases.compactMap { prayer in
                     temkin[prayer.rawValue].flatMap { $0 == 0 ? nil : (prayer, $0) }
                 }),
-                solarEphemeris: id == .diyanet ? .dailyAtMidnightUT : .perPrayer
+                solarEphemeris: id == .diyanet ? .dailyAtMidnightUT : .perPrayer,
+                usesElevation: id != .diyanet
             )
         }
     }
