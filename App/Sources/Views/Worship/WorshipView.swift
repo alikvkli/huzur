@@ -88,12 +88,16 @@ private struct WorshipRootView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
                         let cards = cards(sections, isRamadan: ramadanDay != nil)
-                        header(dateLine(today: today, ramadanDay: ramadanDay), shortcuts: sections.filter { !cards.contains($0) })
+                        let tools = sections.filter { !cards.contains($0) }
+                        header(dateLine(today: today, ramadanDay: ramadanDay))
                         ForEach(cards, id: \.self) { route in
+                            // İkili kart hatmin üstünde, hatim yoksa en sondadır.
+                            if route == .hatim, !tools.isEmpty { tiles(tools) }
                             section(route, now: now, today: today, ramadanDay: ramadanDay)
                                 .tourTarget(route == .dhikr ? .dhikr : route == cards.first ? .worship : nil)
                                 .id(route)
                         }
+                        if !cards.contains(.hatim), !tools.isEmpty { tiles(tools) }
                     }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 24)
@@ -159,45 +163,61 @@ private struct WorshipRootView: View {
         .replaySuspended()
     }
 
-    /// Başlık ve gün solda, küçük araçlar sağda durur.
-    private func header(_ date: String, shortcuts: [WorshipRoute]) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(PanelText.string("İbadet"))
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(atmosphere.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: date)
-                    .font(.subheadline)
-                    .foregroundStyle(atmosphere.inkSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            ForEach(shortcuts, id: \.self) { shortcut($0) }
+    private func header(_ date: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(PanelText.string("İbadet"))
+                .font(.largeTitle.bold())
+                .foregroundStyle(atmosphere.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(verbatim: date)
+                .font(.subheadline)
+                .foregroundStyle(atmosphere.inkSecondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, 10)
         .padding(.trailing, 4)
         .padding(.top, 12)
         .padding(.bottom, 4)
     }
 
+    /// Oruç ve Zikirmatik yan yana durur; tek kalan ya da büyük yazıdaki kart tam genişliktedir (IB-FR-004).
+    private func tiles(_ routes: [WorshipRoute]) -> some View {
+        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            // Sık kullanılan sayaç önce gelir.
+            ForEach(routes.reversed(), id: \.self) { tile($0) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     @ViewBuilder
-    private func shortcut(_ route: WorshipRoute) -> some View {
+    private func tile(_ route: WorshipRoute) -> some View {
         if route == .dhikr {
-            WorshipShortcut(route: route, title: PanelText.string("Zikirmatik"), icon: Image("tesbih"), atmosphere: atmosphere)
-                .tourTarget(.dhikr)
-                .id(route)
+            let dhikr = model.dhikr.selected
+            WorshipTile(
+                route: route, title: PanelText.string("Zikirmatik"), icon: Image("tesbih"),
+                value: dhikr.map(dhikrCount),
+                caption: dhikr?.name ?? PanelText.string("Yeni zikir ekle"),
+                atmosphere: atmosphere
+            )
+            .tourTarget(.dhikr)
+            .id(route)
         } else {
-            let debt = model.fasting.ledger.remaining
-            WorshipShortcut(
-                route: route, title: PanelText.string("Oruç"), icon: Image(systemName: "moon"), badge: debt,
-                badgeLabel: debt > 0 ? PanelText.string("\(debt) gün kaza", arguments: [.integer(debt)]) : "",
+            let ledger = model.fasting.ledger
+            let hasDebt = ledger.remaining > 0
+            WorshipTile(
+                route: route, title: PanelText.string("Oruç"), icon: Image(systemName: "moon"),
+                value: hasDebt ? PanelText.string("\(ledger.remaining) gün kaza", arguments: [.integer(ledger.remaining)]) : nil,
+                caption: hasDebt ? nil : ledger.performedByYear.values.contains(where: { $0 > 0 })
+                    ? PanelText.string("Kaza orucu borcunuz yok.")
+                    : PanelText.string("Kaza orucunuzu ekleyin"),
                 atmosphere: atmosphere
             )
         }
     }
 
-    /// Oruç ve Zikirmatik üst çubuktadır; Ramazan'da oruç kart olarak öne geçer.
-    /// Namaz ve hatim kapalıysa ikisi de karttır, ekran boş kalmaz (IB-FR-004).
+    /// Oruç ve Zikirmatik ikili karttadır; Ramazan'da oruç kart olarak öne geçer.
+    /// Namaz ve hatim kapalıysa ikisi de tam bölümdür, ekran boş kalmaz (IB-FR-004).
     private func cards(_ sections: [WorshipRoute], isRamadan: Bool) -> [WorshipRoute] {
         let main: [WorshipRoute] = isRamadan ? [.fasting, .prayer, .hatim] : [.prayer, .hatim]
         let shown = main.filter(sections.contains)

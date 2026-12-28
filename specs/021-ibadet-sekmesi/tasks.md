@@ -26,3 +26,7 @@
 ## Faz D: Yeni düzen (#233)
 - [x] IB-T50 Bölüm zeminleri, vakit yayı, yan yana bölümler, gruplar Hatim içinde, dua simgesi: IB-FR-004, 010, 013, 014
 - [x] IB-T51 UI testleri ve Opus 5.6 arayüz denetimi (AX boyları, VoiceOver, koyu temalar)
+
+## Faz: İkili kart (#258)
+- [x] IB-T60 Zikirmatik ve Oruç ikili kart, `ibadet` sekme simgesi: IB-FR-004, 011, 015
+- [ ] IB-T61 Mac'te App + Widgets `xcodebuild`, `IbadetUITests`, açık/koyu ve AX5 denetimi
