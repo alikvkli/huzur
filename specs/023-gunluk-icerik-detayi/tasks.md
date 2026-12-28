@@ -6,5 +6,5 @@
 - [x] GD-T30 VakitKit: `detail` çözme ve testleri
 - [x] GD-T31 iOS detay ekranı
 - [ ] GD-T32 Mac'te `swift test`, `xcodebuild`, açık/koyu ve AX5 denetimi
-- [ ] GD-T33 iOS UI testi: hadis detayı açılır, detaysız ayette düğme yoktur
+- [x] GD-T33 iOS UI testi yazıldı (çalıştırma: GD-T32)
 - [x] GD-T40 Android (huzur-android#62)

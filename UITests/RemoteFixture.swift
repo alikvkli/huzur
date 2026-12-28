@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 
 extension XCUIApplication {
-    func useRemoteFixture(flags: [String: Bool] = [:]) throws {
+    func useRemoteFixture(flags: [String: Bool] = [:], replacing replacements: [String: Any] = [:]) throws {
         let directory = try XCTUnwrap(Bundle(for: VakitUITests.self).resourceURL)
             .appendingPathComponent("RemoteBundles", isDirectory: true)
         let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
@@ -15,6 +15,7 @@ extension XCUIApplication {
                 config["flags"] = existingFlags.merging(flags) { _, override in override }
                 json = config
             }
+            if let replacement = replacements[name] { json = replacement }
             let data = try JSONSerialization.data(withJSONObject: json)
             return (name, data)
         })
