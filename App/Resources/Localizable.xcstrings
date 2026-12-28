@@ -101,6 +101,9 @@
         }
       }
     },
+    "Ayeti oku" : {
+
+    },
     "Aylık" : {
       "localizations" : {
         "en" : {
@@ -110,6 +113,12 @@
           }
         }
       }
+    },
+    "Açıklama" : {
+
+    },
+    "Açıklamayı oku" : {
+
     },
     "Başlangıç: %@" : {
       "localizations" : {
@@ -411,6 +420,9 @@
         }
       }
     },
+    "Kaynak: %@" : {
+
+    },
     "Kişisel hatim" : {
       "localizations" : {
         "en" : {
@@ -580,6 +592,9 @@
           }
         }
       }
+    },
+    "Öğrettikleri" : {
+
     },
     "İlk %lld cüzü okundu say" : {
       "localizations" : {

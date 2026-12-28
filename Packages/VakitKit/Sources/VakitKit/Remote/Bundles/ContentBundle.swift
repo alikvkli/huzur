@@ -14,8 +14,10 @@ public struct ContentBundle: RemoteBundle, Hashable {
         public let reviewed: Bool
         public let reviewedAt: Date?
         public let date: CivilDate?
+        /// Geçersiz detay düşer, öğe kalır (sözleşme §12.2).
+        public let detail: DailyDetail?
 
-        private enum CodingKeys: String, CodingKey { case id, kind, text, reference, source, reviewed, reviewedAt, date }
+        private enum CodingKeys: String, CodingKey { case id, kind, text, reference, source, reviewed, reviewedAt, date, detail }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -28,10 +30,11 @@ public struct ContentBundle: RemoteBundle, Hashable {
             // Uygulama kullanmaz; varsa biçimi doğrulanır (RC-FR-073).
             reviewedAt = try c.decodeIfPresent(String.self, forKey: .reviewedAt).map { _ in try c.decodeUTCTimestamp(forKey: .reviewedAt) }
             date = try c.decodeIfPresent(String.self, forKey: .date).map { _ in try c.decodeCalendarDay(forKey: .date) }
+            detail = try? c.decodeIfPresent(DailyDetail.self, forKey: .detail)
         }
 
         public var dailyItem: DailyItem {
-            DailyItem(id: id, kind: kind, text: text, reference: reference, reviewed: reviewed, date: date)
+            DailyItem(id: id, kind: kind, text: text, reference: reference, reviewed: reviewed, date: date, detail: detail)
         }
     }
 

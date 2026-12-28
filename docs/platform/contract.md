@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.5)
+# Huzur Platform Sözleşmesi (v1.6)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -497,3 +497,44 @@ Sunucudaki varsayılanı `false`'tur; yayın günü panelden açılır.
 - **Canlılık**: Sunucu 25 saniyede bir ping gönderir, 70 saniye yanıt alamazsa kapatır.
 - **Ne zaman**: Yalnızca grup ekranı açık ve uygulama öndeyken. Bağlantı yokken istemci 30 saniyede bir, varken 2 dakikada bir `GET` yapar.
 - **Loglanmaz**: Bağlantının açılması, süresi ve kimin açtığı loga ya da metriğe yazılmaz.
+
+## 12. v1.6 — İçerik detayı (2026-12-28, #260)
+Ayrıntı: `specs/023-gunluk-icerik-detayi/spec.md`. Değişiklik eklemelidir: `detail` alanını tanımayan istemci öğeyi bugünkü gibi gösterir.
+
+### 12.1 Paket şeması
+`content` öğesine isteğe bağlı `detail` eklenir:
+```json
+{
+  "grade": "Sahih Hadis",
+  "fullText": "Osman -radıyallahu anh-’dan rivayet edildiğine göre…",
+  "explanation": "…",
+  "lessons": ["…"],
+  "passage": [ { "sura": 94, "ayah": 5, "arabic": "…", "text": "…" } ],
+  "credit": { "name": "HadeethEnc.com", "version": "1.0.1", "url": "https://hadeethenc.com/tr/browse/hadith/5913" }
+}
+```
+
+| Alan | Kural |
+|---|---|
+| `credit.name` | Zorunlu, en fazla 80 karakter. Ekranda "Kaynak" satırında yazar. |
+| `credit.version` | Opsiyonel, en fazla 20 karakter. Kaynak sürüm veriyorsa yazılır. |
+| `credit.url` | Opsiyonel, yalnızca `https`, en fazla 300 karakter. İstemci göstermek ya da açmak zorunda değildir. |
+| `grade` | Opsiyonel, en fazla 60 karakter. |
+| `fullText`, `explanation` | Opsiyonel, en fazla 8000 karakter. |
+| `lessons` | Opsiyonel, en fazla 20 madde; madde en fazla 1000 karakter. |
+| `passage` | Yalnızca `kind: ayet`. 1–15 ayet; `sura` 1–114, `ayah` 1–286, `arabic` ve `text` dolu. |
+
+`fullText`, `explanation`, `lessons` ve `passage` alanlarından en az biri doludur. Boş alan pakete yazılmaz.
+
+### 12.2 İstemci davranışı
+- Biçimi geçersiz `detail` yok sayılır; öğenin kendisi gösterilmeye devam eder.
+- Uygulama kaynağa bağlanmaz. İçerik yalnızca imzalı paketten okunur (Anayasa I).
+
+### 12.3 Admin uçları
+- `POST` ve `PUT /admin/v1/content-items` gövdesi `detail` alır; kural ihlali `422`. Alan gönderilmezse detay silinir.
+- `GET /admin/v1/content-items/draft?source=&ref=&translation=` kaynaktan taslak getirir, **kaydetmez**:
+  - `source=hadeethenc`, `ref=5913`: Türkçe hadis, derece, açıklama, dersler. Kaynak hadis numarası vermediğinden `reference` boş döner; yönetici künyeyi yazmadan kaydedemez (Anayasa III).
+  - `source=quranenc`, `ref=94:5-6`, `translation` (`turkish_shahin` varsayılan, `turkish_rwwad`, `turkish_shaban`): en fazla 15 ayet, meal sürümü `credit.version` alanında.
+  - Yanıt: `{ kind, text, reference, source, detail }`. Bozuk `ref` `400`, kaynakta yoksa `404`, kaynak yanıt vermezse `502`.
+- API yalnızca `hadeethenc.com` ve `quranenc.com` adreslerine istek yapar.
+- Kaynak metinleri değiştirilmez; kaynak ve sürüm yazılır. Bu, iki sitenin yeniden yayın şartıdır.

@@ -12,14 +12,19 @@ public struct DailyItem: Codable, Sendable, Hashable, Identifiable {
     /// İlmi kontrolden geçti mi? `false` ise asla gösterilmez. (FR-033)
     public let reviewed: Bool
     public let date: CivilDate?
+    public let detail: DailyDetail?
 
-    public init(id: String, kind: Kind, text: String, reference: String, reviewed: Bool, date: CivilDate? = nil) {
+    public init(
+        id: String, kind: Kind, text: String, reference: String, reviewed: Bool, date: CivilDate? = nil,
+        detail: DailyDetail? = nil
+    ) {
         self.id = id
         self.kind = kind
         self.text = text
         self.reference = reference
         self.reviewed = reviewed
         self.date = date
+        self.detail = detail
     }
 
     public var title: String {
