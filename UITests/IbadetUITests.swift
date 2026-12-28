@@ -27,9 +27,11 @@ final class IbadetUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Oruç takibi"].exists)
         openTab(app)
 
-        // Oruç üst çubuktadır; eklenen borç dönünce düğmede yazar.
+        // Oruç ve Zikirmatik, namazın altında yan yanadır; eklenen borç dönünce kartta yazar.
         let fasting = app.buttons["worship.fasting"]
-        XCTAssertLessThan(fasting.frame.minY, app.buttons["worship.prayer"].frame.minY)
+        XCTAssertGreaterThan(fasting.frame.minY, app.buttons["worship.prayer"].frame.minY)
+        XCTAssertLessThan(fasting.frame.minY, app.buttons["worship.hatim"].frame.minY)
+        XCTAssertEqual(fasting.frame.minY, app.buttons["worship.dhikr"].frame.minY, accuracy: 1)
         fasting.tap()
         XCTAssertTrue(app.buttons["fasting.enterDebt"].waitForExistence(timeout: 5))
         app.buttons["fasting.enterDebt"].tap()
@@ -41,7 +43,7 @@ final class IbadetUITests: XCTestCase {
         XCTAssertTrue(fasting.waitForExistence(timeout: 5))
         XCTAssertEqual(fasting.value as? String, "18 gün kaza")
 
-        // Zikirmatik düğmesi sayacı açar.
+        // Zikirmatik kartı sayacı açar.
         let dhikr = app.buttons["worship.dhikr"]
         XCTAssertTrue(dhikr.isHittable)
         dhikr.tap()

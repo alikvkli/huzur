@@ -71,43 +71,58 @@ extension WorshipSection where Accessory == EmptyView {
     }
 }
 
-/// Üst çubuktaki yuvarlak bağlantı; rozet yalnızca kaza orucu borcunu sayar.
-struct WorshipShortcut: View {
+/// Özelliğin adını ve durumunu gösteren, bütünü ekranını açan küçük kart.
+struct WorshipTile: View {
     let route: WorshipRoute
     let title: String
     let icon: Image
-    var badge = 0
-    var badgeLabel = ""
+    var value: String?
+    var caption: String?
     let atmosphere: Atmosphere
 
     var body: some View {
         NavigationLink(value: route) {
-            icon
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(atmosphere.ink)
-                .frame(width: 46, height: 46)
-                .background(atmosphere.panel, in: Circle())
-                .overlay(alignment: .topTrailing) {
-                    if badge > 0 {
-                        Text(verbatim: badge > 99 ? "99+" : "\(badge)")
-                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(atmosphere.onAccent)
-                            .padding(.horizontal, 5)
-                            .frame(minWidth: 19, minHeight: 19)
-                            .background(atmosphere.accent, in: Capsule())
-                            .offset(x: 5, y: -4)
-                            .replayMasked()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    icon
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(atmosphere.accent)
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(atmosphere.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(atmosphere.inkSecondary)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if let value {
+                        Text(value)
+                            .font(.title3.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(atmosphere.ink)
+                    }
+                    if let caption {
+                        Text(caption)
+                            .font(.subheadline)
+                            .foregroundStyle(atmosphere.inkSecondary)
+                            .lineLimit(2)
                     }
                 }
-                .contentShape(Circle())
+                .multilineTextAlignment(.leading)
+                .replayMasked()
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(atmosphere.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
-        .accessibilityValue(badgeLabel)
-        .accessibilityShowsLargeContentViewer {
-            icon
-            Text(title)
-        }
+        .accessibilityValue([value, caption].compactMap { $0 }.joined(separator: ", "))
         .accessibilityIdentifier("worship.\(route.name)")
     }
 }
