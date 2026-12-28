@@ -76,7 +76,7 @@ Sonuç: 6 vakit + 6 hatırlatma + 2 içerik = günde 14 → ~4,5 gün garanti. `
   - Güneş doğmuyor/batmıyorsa (kutup günü/gecesi) 65° "en yakın enlem" ile yeniden hesaplanır.
   - İmsak/yatsı açısı tanımsızsa gece süresinin 1/7'si kullanılır.
   - |enlem| ≥ 45° ise `güneş − imsak` ve `yatsı − akşam` gecenin 1/7'si ile sınırlanır (yaz gecelerinde vakitlerin ertesi güne taşmasını ve ani sıçramayı önler). Türkiye (<42°) etkilenmez.
-- Negatif rakım 0 kabul edilir.
+- Diyanet yönteminde rakım düzeltmesi uygulanmaz (`usesElevation: false`): resmi takvim rakımı hesaba katmaz. Diğer yöntemlerde uygulanır, negatif rakım 0 kabul edilir.
 - Temkin + kullanıcı düzeltmesi eklenir, dakikaya yuvarlanır.
 
 ## 6. Widget / Live Activity

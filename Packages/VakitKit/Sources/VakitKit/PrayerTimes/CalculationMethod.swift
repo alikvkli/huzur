@@ -29,19 +29,24 @@ public struct CalculationParameters: Codable, Sendable, Hashable {
     /// Diyanet "temkin" dakikaları / yöntem sabit düzeltmeleri.
     public var temkin: [Prayer: Int]
     public var solarEphemeris: SolarEphemeris
+    /// Gün doğumu/batımı ufkuna rakım düzeltmesi uygulanır mı? Diyanet'te kapalıdır: resmi takvim
+    /// rakımı hesaba katmaz, açılırsa yüksek illerde Güneş ~7 dk erkene, Akşam ~7 dk geçe kayar.
+    public var usesElevation: Bool
 
     public init(
         fajrAngle: Double,
         ishaAngle: Double,
         ishaInterval: Int? = nil,
         temkin: [Prayer: Int] = [:],
-        solarEphemeris: SolarEphemeris = .perPrayer
+        solarEphemeris: SolarEphemeris = .perPrayer,
+        usesElevation: Bool = true
     ) {
         self.fajrAngle = fajrAngle
         self.ishaAngle = ishaAngle
         self.ishaInterval = ishaInterval
         self.temkin = temkin
         self.solarEphemeris = solarEphemeris
+        self.usesElevation = usesElevation
     }
 
     /// Temkinsiz, astronomik değerler (test ve karşılaştırma için).
@@ -66,7 +71,8 @@ public enum CalculationMethod: String, Codable, CaseIterable, Sendable, Identifi
             CalculationParameters(
                 fajrAngle: 18, ishaAngle: 17,
                 temkin: [.gunes: -7, .ogle: 5, .ikindi: 4, .aksam: 7],
-                solarEphemeris: .dailyAtMidnightUT
+                solarEphemeris: .dailyAtMidnightUT,
+                usesElevation: false
             )
         case .muslimWorldLeague:
             CalculationParameters(fajrAngle: 18, ishaAngle: 17, temkin: [.ogle: 1])

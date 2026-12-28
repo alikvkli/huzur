@@ -47,7 +47,7 @@ struct DiyanetRegressionTests {
     }
 
     /// Her il/gün/vakit için sapmayı (Vakit − Diyanet, dk) hesaplar.
-    static func deviations(for fixture: Fixture) throws -> (all: [Deviation], checked: Int) {
+    static func deviations(for fixture: Fixture, elevation: Double = 0) throws -> (all: [Deviation], checked: Int) {
         let tz = try #require(TimeZone(identifier: "Europe/Istanbul"))
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
@@ -62,7 +62,7 @@ struct DiyanetRegressionTests {
         var checked = 0
         for city in fixture.cities {
             let calc = PrayerTimeCalculator(
-                coordinates: Coordinates(latitude: city.latitude, longitude: city.longitude),
+                coordinates: Coordinates(latitude: city.latitude, longitude: city.longitude, elevation: elevation),
                 parameters: CalculationMethod.diyanet.parameters,
                 asrMethod: .standard,
                 timeZone: tz
@@ -124,6 +124,26 @@ struct DiyanetRegressionTests {
         // Günlük 0h UT efemeris ile ~%94 birebir eşleşme; vakit-anı efemerisinde ~%68'di. Gerilemeyi yakala.
         let exactShare = Double(all.filter { $0.minutes == 0 }.count) / Double(checked)
         #expect(exactShare >= 0.9, "Birebir eşleşme oranı düştü: \(String(format: "%.1f", exactShare * 100))%")
+    }
+
+    @Test("Cihaz konumundan gelen rakım Diyanet vakitlerini değiştirmez (#256)")
+    func deviceElevationWithinTolerance() throws {
+        let fixture = try Self.loadFixture(Self.bundledFixtureURL)
+        let (all, checked) = try Self.deviations(for: fixture, elevation: 1_000)
+        for f in Self.report(all, checked: checked, label: "rakım 1000 m") {
+            Issue.record("\(f)")
+        }
+    }
+
+    @Test("Uzak calc paketi de Diyanet'te rakımı yok sayar, diğer yöntemlerde uygular (#256)")
+    func remoteParametersElevation() throws {
+        let url = Self.bundledFixtureURL.deletingLastPathComponent().appendingPathComponent("RemoteBundles/calc.json")
+        let bundle = try CalcBundle.decode(Data(contentsOf: url))
+        for method in CalculationMethod.allCases {
+            let remote = try #require(bundle.parameters(for: method))
+            #expect(remote.usesElevation == (method != .diyanet))
+            #expect(method.parameters.usesElevation == remote.usesElevation)
+        }
     }
 
     @Test(
