@@ -1,12 +1,13 @@
-# Görevler 024 (taslak)
+# Görevler 024
 
-- [ ] CO-T01 Meal yeniden yayın izni yazılı alınır
+- [x] CO-T01 Meal yeniden yayın izni alınır (28.12.2026; izin yazısı proje sahibinde)
 - [ ] CO-T02 Arapça imla, yazı tipi ve cüz sınırları incelemesi (#39)
-- [ ] CO-T10 Sözleşme: `quran` kind'ı ve `flags.quranReader`
-- [ ] CO-T20 API: metni getirme, doğrulama, yayın
-- [ ] CO-T30 Panel: Kur'an metni sayfası
-- [ ] CO-T40 VakitKit: çözme, saklama, okuma yeri ve testleri
-- [ ] CO-T41 iOS okuma ekranı ve hatim girişleri
-- [ ] CO-T50 Android `:core` ve ekran
+- [x] CO-T10 Sözleşme: `quran` kind'ı ve `flags.quranReader`
+- [x] CO-T20 API: metni getirme, doğrulama, yayın
+- [x] CO-T30 Panel: Kur'an metni sayfası
+- [x] CO-T40 VakitKit: çözme, saklama, okuma yeri ve testleri
+- [x] CO-T41 iOS okuma ekranı ve hatim girişleri (kod)
+- [ ] CO-T42 iOS derlemesi ve cihazda deneme (Mac)
+- [x] CO-T50 Android `:core` ve ekran
 
-T10 ve sonrası T01 ile T02 bitmeden başlamaz.
+T02 bitmeden panelde metin onaylanmaz ve `quranReader` açılmaz.

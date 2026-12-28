@@ -10,6 +10,7 @@ struct HatimView: View {
     @State private var selection: UUID?
     @State private var starting = false
     @State private var editing: Edit?
+    @State private var reading: JuzReading?
     /// "Hatmi bitir" dokunuşu bu ekrandayken geri alınabilir.
     @State private var justFinished: UUID?
     /// Yer değiştiren düğmelere düşen ikinci dokunuşu yutar. Bitirince ekran öteki hatme geçtiği için burada durur.
@@ -48,6 +49,7 @@ struct HatimView: View {
                                 lastChange: $lastChange,
                                 chooseEnd: { editing = Edit(item: item, choosesNewEnd: true) },
                                 finish: { finish(item, on: today) },
+                                openReader: { reading = $0 },
                                 reveal: { id in withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) } }
                             )
                             .id(item.id)
@@ -91,7 +93,9 @@ struct HatimView: View {
         .closesOnExternalOpen {
             starting = false
             editing = nil
+            reading = nil
         }
+        .juzReader($reading, edition: model.quranEdition, atmosphere: atmosphere)
         .sheet(isPresented: $starting) {
             NavigationStack { HatimStartView(model: model) { selection = $0; justFinished = nil } }
                 .replaySuspended()
@@ -214,6 +218,32 @@ extension View {
     }
 }
 
+/// Hatim ve grup ekranlarında ana eylemin altındaki "cüzü oku" düğmesi (CO-FR-001).
+@MainActor
+func readerButton(_ juz: Int, _ atmosphere: Atmosphere, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+        Label(PanelText.string("\(juz). cüzü oku", arguments: [.integer(juz)]), systemImage: "book")
+            .font(.body.weight(.medium))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .foregroundStyle(atmosphere.accent)
+    .accessibilityIdentifier("hatim.openReader")
+}
+
+extension View {
+    func juzReader(_ reading: Binding<JuzReading?>, edition: QuranBundle.Edition?, atmosphere: Atmosphere) -> some View {
+        fullScreenCover(item: reading) { item in
+            if let edition { JuzReaderView(edition: edition, reading: item, atmosphere: atmosphere) }
+        }
+        // Bayrak kapanır ya da onay geri alınırsa ekran kapanır.
+        .onChange(of: edition == nil) { _, gone in
+            if gone { reading.wrappedValue = nil }
+        }
+    }
+}
+
 private extension Date {
     var allowsNextTap: Bool { Date.now.timeIntervalSince(self) > 0.5 }
 }
@@ -226,6 +256,7 @@ private struct HatimProgress: View {
     @Binding var lastChange: Date
     let chooseEnd: () -> Void
     let finish: () -> Void
+    let openReader: (JuzReading) -> Void
     let reveal: (String) -> Void
     @State private var bulk = false
     @State private var added: Set<Int> = []
@@ -257,6 +288,15 @@ private struct HatimProgress: View {
                 .disabled(bulk)
                 .opacity(bulk ? 0.5 : 1)
                 .accessibilityIdentifier("hatim.primary")
+                if model.quranEdition != nil {
+                    readerButton(next, atmosphere) {
+                        openReader(JuzReading(juz: next) {
+                            change { $0.markRead(next) }
+                            announceRead(next)
+                        })
+                    }
+                    .disabled(bulk)
+                }
             } else if item.isRamadan, let done = status.finishedTodayJuz {
                 // Düğmenin yeri korunur; ızgara parmağın altına kaymaz.
                 Label(PanelText.string("\(done). cüz okundu", arguments: [.integer(done)]), systemImage: "checkmark")

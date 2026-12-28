@@ -196,6 +196,9 @@ public final class AppModel {
     public var isHatimAvailable: Bool { remote.flags.tracking && hatim.enabled }
 
     /// HG-NFR-010, 011: Bayrak eksikse ya da hatim takibi kapalıysa gruplar görünmez ve istek atılmaz.
+    /// Onaylı Kur'an metni; bayrak kapalıysa ya da onaylı metin yoksa `nil` (sözleşme §13.3).
+    var quranEdition: QuranBundle.Edition? { remote.flags.quranReader ? remote.quran?.edition : nil }
+
     var isHatimGroupAvailable: Bool { isHatimAvailable && remote.flags.hatimGroups && hatimGroups.isConfigured }
 
     public func refreshDerivedState(now: Date = AppClock.now) {
@@ -309,6 +312,7 @@ public final class AppModel {
 
     public func deleteHatimData() {
         hatim = hatimStore.deleteAll()
+        QuranReaderStore().deletePositions()
         scheduleCoalescedReschedule()
     }
 

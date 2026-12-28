@@ -14,6 +14,7 @@ struct HatimGroupView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 52
 
     @State private var sheet: Sheet?
+    @State private var reading: JuzReading?
     @State private var toast: Toast?
     @State private var byJuz = false
     @State private var isBusy = false
@@ -71,6 +72,7 @@ struct HatimGroupView: View {
             if !Task.isCancelled { toast = nil }
         }
         .onDisappear { toast = nil }
+        .juzReader($reading, edition: model.quranEdition, atmosphere: atmosphere)
         .onChange(of: groups.lostJuz[groupID], initial: true) { _, lost in
             guard let lost, !lost.isEmpty else { return }
             let list = lost.hatimList
@@ -194,6 +196,9 @@ struct HatimGroupView: View {
                     .accessibilityLabel(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)]))
                     .accessibilityInputLabels([PanelText.string("Okudum")])
                     .accessibilityIdentifier("hatimGroup.read")
+                if model.quranEdition != nil {
+                    readerButton(next, atmosphere) { reading = JuzReading(juz: next) { read(next) } }
+                }
             }
             if !group.freeJuz.isEmpty { chooseButton(group, hasNext: next != nil) }
             let waiting = groups.entry(groupID)?.pending.count ?? 0

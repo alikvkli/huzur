@@ -2591,6 +2591,22 @@
     "Gruba bir isim verin": {
       "tr": "Gruba bir isim verin",
       "group": "Hatim"
+    },
+    "%lld. cüzü oku": {
+      "tr": "%lld. cüzü oku",
+      "group": "Hatim"
+    },
+    "Meali göster": {
+      "tr": "Meali göster",
+      "group": "Hatim"
+    },
+    "Yazıyı büyüt": {
+      "tr": "Yazıyı büyüt",
+      "group": "Hatim"
+    },
+    "Yazıyı küçült": {
+      "tr": "Yazıyı küçült",
+      "group": "Hatim"
     }
   }
 }

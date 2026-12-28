@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.6)
+# Huzur Platform Sözleşmesi (v1.7)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -28,7 +28,7 @@ Uygulama **API'ye değil**, `PUBLIC_BASE_URL` altındaki statik dosyalara gider.
 {PUBLIC_BASE_URL}/v1/greetings/{sha256}.jpg|.mp4  # değişmez, Cache-Control: immutable (§9)
 ```
 
-`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`, `dhikr`, `calc` (§8.2), `greetings` (§9), `days` (§10).
+`kind` ∈ `config`, `content`, `ramadan`, `copy`, `announcements`, `cities`, `dhikr`, `calc` (§8.2), `greetings` (§9), `days` (§10), `quran` (§13).
 
 ### 3.1 Manifest
 
@@ -538,3 +538,43 @@ Ayrıntı: `specs/023-gunluk-icerik-detayi/spec.md`. Değişiklik eklemelidir: `
   - Yanıt: `{ kind, text, reference, source, detail }`. Bozuk `ref` `400`, kaynakta yoksa `404`, kaynak yanıt vermezse `502`.
 - API yalnızca `hadeethenc.com` ve `quranenc.com` adreslerine istek yapar.
 - Kaynak metinleri değiştirilmez; kaynak ve sürüm yazılır. Bu, iki sitenin yeniden yayın şartıdır.
+
+## 13. v1.7 — Kur'an metni (2026-12-28, #261)
+Ayrıntı: `specs/024-cuz-okuma/spec.md`. Değişiklik eklemelidir: `quran` kind'ını tanımayan istemci onu yok sayar (§8.2).
+
+### 13.1 Paket şeması
+Onaylı metin yoksa paket `{}` olur. Varsa:
+```json
+{
+  "file": { "sha256": "…", "bytes": 2293110 },
+  "credit": { "name": "QuranEnc.com, Dr. Ali Özek ve diğerleri", "version": "1.0.1", "url": "https://quranenc.com/tr/browse/turkish_shahin" },
+  "juz": [ [1, 1], [2, 142], "… 30 öğe" ]
+}
+```
+- `credit` §12.1 kurallarına uyar. `juz`, 30 cüzün ilk ayetidir (`[sure, ayet]`), kesin artar ve `[1, 1]` ile başlar.
+- Dosya `{PUBLIC_BASE_URL}/v1/quran/{sha256}.json` adresindedir, değişmez ve en fazla 4 MB'tır.
+
+Dosya:
+```json
+{ "suras": [ { "name": "Fâtiha", "verses": [ ["Arapça", "Meal"], "…" ] }, "… 114 sure" ] }
+```
+Ayet numarası dizideki sıradır (1'den başlar). Metinler kaynaktakiyle aynıdır.
+
+### 13.2 İstemci davranışı
+- `quran` **isteğe bağlı** pakettir; ilk açılış onu beklemez (§8.3).
+- Dosya yalnızca kullanıcı bir cüzü okumak isteyince indirilir. İstek hangi cüzün okunduğunu içermez.
+- Özet, boyut, 114 sure ve 6.236 ayet denetlenir; tutmayan dosya bütünüyle atılır. Yeni dosya yerleşince eskisi silinir.
+- Okuma yeri yalnızca cihazdadır.
+
+### 13.3 `config` bayrağı
+| Bayrak | `false` ya da eksikken |
+|---|---|
+| `quranReader` | Cüz okuma girişleri gizlenir, dosya indirilmez. |
+
+Sunucudaki varsayılanı `false`'tur; ilmi inceleme (#39) bitince panelden açılır.
+
+### 13.4 Admin uçları
+- `GET /admin/v1/quran-texts`: kayıtlar, yeniden eskiye: `{ id, sha256, bytes, url, credit, juz, reviewed, reviewedBy, reviewedAt, createdAt }`.
+- `POST /admin/v1/quran-texts`: `turkish_shahin` mealini QuranEnc'ten getirir, dosyayı üretip **taslak** kaydeder. Her surenin ayet sayısı tutmazsa ya da boş metin varsa `502`, hiçbir şey kaydedilmez. Aynı içerik mevcut kaydı döndürür.
+- `POST /admin/v1/quran-texts/{id}/approve`, gövde `{ juz }`: metni ve cüz sınırlarını onaylar, önceki onaylı kaydın onayını kaldırır, yayını tetikler. Geçersiz `juz` `400`.
+- `DELETE /admin/v1/quran-texts/{id}/approve`: onayı geri alır; paket `{}` olur.

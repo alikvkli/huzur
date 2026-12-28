@@ -14,6 +14,8 @@ public enum BundleKind: String, Codable, CaseIterable, Sendable, Hashable {
     case greetings
     /// Dini günler (sözleşme §10). İlk açılışta indirilmesi gerekmez.
     case days
+    /// Kur'an metninin adresi (sözleşme §13). İsteğe bağlı.
+    case quran
 }
 
 /// Manifest içindeki tek bir paket girişi (sözleşme §3.1).
