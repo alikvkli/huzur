@@ -26,6 +26,7 @@ struct DailyContentSettingsView: View {
                         ),
                         displayedComponents: .hourAndMinute
                     )
+                    .environment(\.timeZone, model.activeTimeZone)
                     .accessibilityLabel(PanelText.string("Günün ayeti bildirim saati"))
                 }
             } header: {
@@ -52,6 +53,7 @@ struct DailyContentSettingsView: View {
                         ),
                         displayedComponents: .hourAndMinute
                     )
+                    .environment(\.timeZone, model.activeTimeZone)
                     .accessibilityLabel(PanelText.string("Günün hadisi bildirim saati"))
                 }
             } header: {

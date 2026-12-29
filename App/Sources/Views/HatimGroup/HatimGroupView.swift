@@ -14,6 +14,7 @@ struct HatimGroupView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 52
 
     @State private var sheet: Sheet?
+    @State private var reading: JuzReading?
     @State private var toast: Toast?
     @State private var byJuz = false
     @State private var isBusy = false
@@ -71,6 +72,7 @@ struct HatimGroupView: View {
             if !Task.isCancelled { toast = nil }
         }
         .onDisappear { toast = nil }
+        .juzReader($reading, edition: model.quranEdition, atmosphere: atmosphere)
         .onChange(of: groups.lostJuz[groupID], initial: true) { _, lost in
             guard let lost, !lost.isEmpty else { return }
             let list = lost.hatimList
@@ -189,11 +191,19 @@ struct HatimGroupView: View {
             }
             .frame(minHeight: 150)
             if let next {
-                Button { read(next) } label: { Text(PanelText.string("Okudum")).hatimAction(atmosphere) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)]))
-                    .accessibilityInputLabels([PanelText.string("Okudum")])
-                    .accessibilityIdentifier("hatimGroup.read")
+                if let edition = model.quranEdition {
+                    let done = Set(group.juz(of: group.me).filter(\.read).map(\.n))
+                    ReadingCard(edition: edition, juz: next, atmosphere: atmosphere, showsJuz: false, isReading: reading != nil,
+                                readIdentifier: "hatimGroup.read") {
+                        reading = JuzReading(juz: next, completed: done) { read(next) }
+                    } markRead: { read(next) }
+                } else {
+                    Button { read(next) } label: { Text(PanelText.string("Okudum")).hatimAction(atmosphere) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)]))
+                        .accessibilityInputLabels([PanelText.string("Okudum")])
+                        .accessibilityIdentifier("hatimGroup.read")
+                }
             }
             if !group.freeJuz.isEmpty { chooseButton(group, hasNext: next != nil) }
             let waiting = groups.entry(groupID)?.pending.count ?? 0

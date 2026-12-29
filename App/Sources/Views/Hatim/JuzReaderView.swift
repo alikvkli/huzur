@@ -1,0 +1,550 @@
+import SwiftUI
+import UIKit
+import VakitKit
+
+/// Okunacak cüz ve varsa sondaki "okudum" eylemi (CO-FR-001, 003).
+struct JuzReading: Identifiable {
+    let juz: Int
+    let completed: Set<Int>
+    let markRead: () -> Void
+    var id: Int { juz }
+}
+
+/// Bir cüzün Arapçası: mushaf gibi kesintisiz ya da ayet ayet mealiyle (spec 024).
+struct JuzReaderView: View {
+    let edition: QuranBundle.Edition
+    let reading: JuzReading
+    let atmosphere: Atmosphere
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @ScaledMetric(relativeTo: .title) private var arabicSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .body) private var meaningSize: CGFloat = 17
+    @State private var juz: Int
+    @State private var phase = Phase.loading
+    @State private var attempt = 0
+    @State private var state = QuranReaderStore().load()
+    @State private var panel: Panel?
+    @State private var chosen: QuranText.Verse?
+    @State private var atEnd = false
+
+    private enum Phase: Equatable { case loading, ready(QuranText), failed(offline: Bool) }
+    private struct Request: Hashable { let sha256: String; let attempt: Int }
+    private enum Panel: Identifiable {
+        case juz, look
+        var id: Self { self }
+    }
+
+    private static let store = AppRemote.endpoints.configBaseURL.map {
+        QuranStore(downloader: RemoteFileDownloader(baseURL: $0))
+    }
+
+    init(edition: QuranBundle.Edition, reading: JuzReading, atmosphere: Atmosphere) {
+        self.edition = edition
+        self.reading = reading
+        self.atmosphere = atmosphere
+        _juz = State(initialValue: reading.juz)
+    }
+
+    private var first: VerseID { edition.juz[juz - 1] }
+    private var place: VerseID {
+        state.positions[juz].flatMap { edition.contains($0, inJuz: juz) ? $0 : nil } ?? first
+    }
+    private var verseCount: Int { QuranIndex.size(ofJuz: juz, starts: edition.juz) }
+    private var verseNumber: Int { atEnd ? verseCount : QuranIndex.ordinal(place) - QuranIndex.ordinal(first) + 1 }
+    private var scale: CGFloat { 1 + CGFloat(state.textStep) * 0.15 }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            bar
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .foregroundStyle(atmosphere.ink)
+        .atmosphereBackground(atmosphere)
+        .tint(atmosphere.accent)
+        .sheet(item: $panel) { panel in
+            Group {
+                switch panel {
+                case .juz: juzPanel
+                case .look: lookPanel
+                }
+            }
+            .foregroundStyle(atmosphere.ink)
+            .tint(atmosphere.accent)
+            .presentationBackground(atmosphere.top)
+            .presentationDragIndicator(.visible)
+            .replaySuspended()
+        }
+        .task(id: Request(sha256: edition.sha256, attempt: attempt)) { await load() }
+        .onChange(of: state) { _, state in QuranReaderStore().save(state) }
+        .replaySuspended()
+    }
+
+    // MARK: - Üst çubuk
+
+    private var bar: some View {
+        HStack(spacing: 8) {
+            Button { dismiss() } label: { icon("xmark") }
+                .glassIconButton()
+                .accessibilityLabel(PanelText.string("Kapat"))
+                .accessibilityIdentifier("reader.close")
+            Button { panel = .juz } label: {
+                VStack(spacing: 0) {
+                    HStack(spacing: 4) {
+                        Text(juzTitle(juz)).font(.headline)
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+                    }
+                    Text(verbatim: QuranIndex.label(place)).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(juzTitle(juz) + ", " + QuranIndex.label(place))
+            .accessibilityHint(PanelText.string("Cüz seç"))
+            .accessibilityAddTraits([.isButton, .isHeader])
+            .accessibilityIdentifier("reader.juz")
+            Button { panel = .look } label: { icon("textformat.size") }
+                .glassIconButton()
+                .accessibilityLabel(PanelText.string("Görünüm"))
+                .accessibilityIdentifier("reader.options")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.body.weight(.medium))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+    }
+
+    private func juzTitle(_ n: Int) -> String { PanelText.string("\(n). cüz", arguments: [.integer(n)]) }
+
+    // MARK: - Metin
+
+    @ViewBuilder private var content: some View {
+        switch phase {
+        case .loading:
+            ProgressView()
+        case .failed(let offline):
+            VStack(spacing: 16) {
+                Text(offline ? PanelText.string("Bağlantı yok. İnternete bağlanıp yeniden deneyin.")
+                             : PanelText.string("Bir sorun oluştu. Yeniden deneyin."))
+                    .multilineTextAlignment(.center)
+                Button { attempt += 1 } label: { Text(PanelText.string("Tekrar dene")).hatimAction(atmosphere) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("reader.retry")
+            }
+            .padding(24)
+        case .ready(let text):
+            VStack(spacing: 0) {
+                ReadingProgress(fraction: Double(verseNumber) / Double(verseCount), height: 3, atmosphere: atmosphere)
+                scrolling(text.juz(juz, starts: edition.juz))
+                    // Her cüz kendi okuma yerinden açılır.
+                    .id(juz)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+            }
+        }
+    }
+
+    @ViewBuilder private func scrolling(_ sections: [QuranText.Section]) -> some View {
+        // Ekran okuyucu ayet ayet gezer.
+        if state.showsMeaning || voiceOver {
+            JuzVerses(sections: sections, first: first, place: place, atEnd: $atEnd, onVisible: moved) { section in
+                opening(section)
+            } verse: { verse in
+                row(verse)
+            } footer: { source }
+        } else {
+            JuzPages(sections: sections, size: arabicSize * scale, first: first, place: place, atEnd: $atEnd,
+                     onVisible: moved) { section in
+                opening(section)
+            } page: { section, layout in
+                MushafPage(section: section, size: arabicSize * scale, atmosphere: atmosphere,
+                           chosen: chosen?.id, layout: layout) { verse in
+                    chosen = chosen == verse ? nil : verse
+                }
+            } footer: { source }
+        }
+    }
+
+    private func moved(_ verse: VerseID) {
+        // Cüz değişirken öncekinin son yeri yenisine yazılmaz.
+        if edition.contains(verse, inJuz: juz) { state.positions[juz] = verse }
+    }
+
+    private func opening(_ section: QuranText.Section) -> some View {
+        VStack(spacing: 8) {
+            HStack {
+                Text(verbatim: section.name)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(atmosphere.accent)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                let count = QuranIndex.verseCount(section.sura)
+                Text(PanelText.string("\(count) ayet", arguments: [.integer(count)]))
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.inkSecondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(atmosphere.accent.opacity(0.35)) }
+            if let basmala = section.basmala {
+                ArabicTextView(text: ArabicText.forDisplay(basmala), size: arabicSize * scale, isCentered: true)
+            }
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+    }
+
+    private func row(_ verse: QuranText.Verse) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ArabicTextView(text: ArabicText.verse(verse.arabic, ayah: verse.id.ayah), size: arabicSize * scale,
+                           numberColor: atmosphere.accent)
+            if state.showsMeaning {
+                (Text(verbatim: "\(verse.id.ayah)  ").foregroundStyle(atmosphere.accent).fontWeight(.semibold)
+                    + Text(verbatim: verse.meaning).foregroundStyle(atmosphere.inkSecondary))
+                    .font(.system(size: meaningSize * scale))
+                    .lineSpacing(4)
+                    .padding(.bottom, 8)
+                Rectangle().fill(atmosphere.separator).frame(height: 0.5)
+            }
+        }
+    }
+
+    private var source: some View {
+        Text(PanelText.string("Kaynak: \(edition.credit.label)", arguments: [.text(edition.credit.label)]))
+            .font(.footnote)
+            .foregroundStyle(atmosphere.inkSecondary)
+            .padding(.vertical, 24)
+            .accessibilityIdentifier("reader.credit")
+    }
+
+    // MARK: - Alt bölüm
+
+    private var controls: some View {
+        VStack(spacing: 12) {
+            if let chosen {
+                meaning(chosen)
+            } else {
+                if atEnd, juz == reading.juz { readButton }
+                juzBar
+            }
+        }
+        .padding(16)
+    }
+
+    private var readButton: some View {
+        Button {
+            state.positions[juz] = nil
+            QuranReaderStore().save(state)
+            dismiss()
+            reading.markRead()
+        } label: {
+            Text(PanelText.string("\(juz). cüzü okudum", arguments: [.integer(juz)])).hatimAction(atmosphere)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("reader.read")
+    }
+
+    private var juzBar: some View {
+        HStack {
+            step(-1)
+            Spacer()
+            Text(verbatim: "\(verseNumber) / \(verseCount)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(atmosphere.inkSecondary)
+                .accessibilityIdentifier("reader.count")
+            Spacer()
+            step(1)
+        }
+        .padding(.horizontal, 4)
+        .glassCapsule()
+    }
+
+    private func step(_ offset: Int) -> some View {
+        let target = juz + offset
+        return Button { open(target) } label: {
+            HStack(spacing: 4) {
+                if offset < 0 { Image(systemName: "chevron.left") }
+                Text(verbatim: String(target))
+                if offset > 0 { Image(systemName: "chevron.right") }
+            }
+            .font(.headline)
+            .foregroundStyle(atmosphere.accent)
+            .frame(minWidth: 76, minHeight: 50)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .opacity((1...Hatim.juzCount).contains(target) ? 1 : 0)
+        .disabled(!(1...Hatim.juzCount).contains(target))
+        .accessibilityHidden(!(1...Hatim.juzCount).contains(target))
+        .accessibilityLabel(juzTitle(target))
+        .accessibilityIdentifier(offset < 0 ? "reader.previous" : "reader.next")
+    }
+
+    private func open(_ target: Int) {
+        chosen = nil
+        atEnd = false
+        juz = target
+    }
+
+    /// Dokunulan ayetin meali; sayfa arkasında okunur kalır.
+    private func meaning(_ verse: QuranText.Verse) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(verbatim: QuranIndex.label(verse.id) + " · " + PanelText.string("Meal"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(atmosphere.accent)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button { chosen = nil } label: { icon("xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(PanelText.string("Kapat"))
+                    .accessibilityIdentifier("reader.meaning.close")
+            }
+            ViewThatFits(in: .vertical) {
+                meaningText(verse)
+                ScrollView { meaningText(verse) }
+            }
+            .frame(maxHeight: 220)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 8)
+        .padding(.top, 4)
+        .padding(.bottom, 20)
+        .background(atmosphere.top, in: RoundedRectangle(cornerRadius: 28))
+        .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(atmosphere.separator, lineWidth: 0.5) }
+        .shadow(color: .black.opacity(0.14), radius: 14, y: 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("reader.meaning")
+    }
+
+    private func meaningText(_ verse: QuranText.Verse) -> some View {
+        Text(verbatim: verse.meaning)
+            .font(.system(size: meaningSize * scale))
+            .lineSpacing(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.trailing, 12)
+    }
+
+    // MARK: - Paneller
+
+    private var juzPanel: some View {
+        JuzPanel(current: juz, starts: edition.juz, completed: reading.completed, atmosphere: atmosphere) { n in
+            panel = nil
+            if n != juz { open(n) }
+        }
+        .presentationDetents([.fraction(0.75), .large])
+    }
+
+    private var lookPanel: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                panelTitle(PanelText.string("Görünüm"))
+                Picker(PanelText.string("Görünüm"), selection: $state.showsMeaning) {
+                    Text(PanelText.string("Mushaf")).tag(false)
+                    Text(PanelText.string("Ayet ve meal")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("reader.meanings")
+                Slider(
+                    value: Binding(get: { Double(state.textStep) }, set: { state.textStep = Int($0.rounded()) }),
+                    in: Double(QuranReaderState.textSteps.lowerBound)...Double(QuranReaderState.textSteps.upperBound),
+                    step: 1
+                ) {
+                    Text(PanelText.string("Yazı boyutu"))
+                } minimumValueLabel: {
+                    Text(verbatim: "A").font(.system(size: 15)).accessibilityHidden(true)
+                } maximumValueLabel: {
+                    Text(verbatim: "A").font(.system(size: 26)).accessibilityHidden(true)
+                }
+                .accessibilityIdentifier("reader.size")
+                Text(PanelText.string("Kaynak: \(edition.credit.label)", arguments: [.text(edition.credit.label)]))
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.inkSecondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.height(260), .large])
+        // Boyut değişirken arkadaki metin görünür kalır.
+        .presentationBackgroundInteraction(.enabled(upThrough: .height(260)))
+    }
+
+    private func load() async {
+        if case .ready = phase { return }
+        phase = .loading
+        guard let store = Self.store else { return phase = .failed(offline: false) }
+        do {
+            phase = .ready(try await store.text(edition))
+        } catch {
+            guard !Task.isCancelled else { return }
+            phase = .failed(offline: error is URLError)
+        }
+    }
+}
+
+private func panelTitle(_ title: String) -> some View {
+    Text(title)
+        .font(.headline)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+        .accessibilityAddTraits(.isHeader)
+}
+
+/// Ayarlar listesi gibi: aralık, tek başına numaradan daha çok şey söyler.
+private struct JuzPanel: View {
+    let current: Int
+    let starts: [VerseID]
+    let completed: Set<Int>
+    let atmosphere: Atmosphere
+    let select: (Int) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            panelTitle(PanelText.string("Cüz seç"))
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(1...Hatim.juzCount, id: \.self) { n in
+                            row(n)
+                            if n < Hatim.juzCount { Rectangle().fill(atmosphere.separator).frame(height: 0.5) }
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 20)
+                }
+                .onAppear { proxy.scrollTo(current, anchor: .center) }
+            }
+        }
+    }
+
+    private func row(_ n: Int) -> some View {
+        let read = completed.contains(n)
+        let selected = n == current
+        return Button { select(n) } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(PanelText.string("\(n). cüz", arguments: [.integer(n)]))
+                        .font(.headline)
+                        .foregroundStyle(selected ? atmosphere.accent : atmosphere.ink)
+                    Text(verbatim: juzRange(n, starts: starts))
+                        .font(.subheadline)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                }
+                Spacer(minLength: 0)
+                if read { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(atmosphere.accent) }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(selected ? atmosphere.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(read ? PanelText.string("okundu") : PanelText.string("okunmadı"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("reader.juz.\(n)")
+        .id(n)
+    }
+}
+
+/// Ayet ayet okuma. Kaydırma yeri ayete bağlıdır; uzun cüzler tembel çizilir.
+private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
+    let sections: [QuranText.Section]
+    let first: VerseID
+    let place: VerseID
+    @Binding var atEnd: Bool
+    let onVisible: (VerseID) -> Void
+    @ViewBuilder let opening: (QuranText.Section) -> Opening
+    @ViewBuilder let verse: (QuranText.Verse) -> Row
+    @ViewBuilder let footer: Footer
+    @State private var visible: VerseID?
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 12) {
+                ForEach(sections) { section in
+                    opening(section)
+                    ForEach(section.verses) { verse($0).id($0.id) }
+                }
+                footer
+            }
+            .scrollTargetLayout()
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+        }
+        .scrollPosition(id: $visible, anchor: .top)
+        .onAppear { if place != first { visible = place } }
+        .onChange(of: visible) { _, verse in if let verse { onVisible(verse) } }
+        .onScrollGeometryChange(for: Bool.self, of: \.isAtEnd) { _, value in atEnd = value }
+    }
+}
+
+/// Mushaf gibi okuma. Yer, ekranın üstündeki satırdan bulunur.
+private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
+    let sections: [QuranText.Section]
+    let size: CGFloat
+    let first: VerseID
+    let place: VerseID
+    @Binding var atEnd: Bool
+    let onVisible: (VerseID) -> Void
+    @ViewBuilder let opening: (QuranText.Section) -> Opening
+    @ViewBuilder let page: (QuranText.Section, MushafLayout) -> Page
+    @ViewBuilder let footer: Footer
+    @State private var layout = MushafLayout()
+    @State private var position = ScrollPosition()
+    @State private var isPlaced = false
+
+    var body: some View {
+        ScrollView {
+            // Tembel değil: kaydedilen yere gidebilmek için bütün sayfaların yeri bilinmelidir.
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(sections) { section in
+                    opening(section)
+                    page(section, layout)
+                }
+                footer
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+        }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
+            if isPlaced, let verse = layout.verse(at: y) { onVisible(verse) }
+        }
+        .onScrollGeometryChange(for: Bool.self, of: \.isAtEnd) { _, value in if isPlaced { atEnd = value } }
+        // Açılışta ve yazı boyutu değişince okunan ayet ekranda kalır.
+        .task(id: size) {
+            isPlaced = false
+            let target = place
+            if target != first {
+                for _ in 0..<40 {
+                    try? await Task.sleep(for: .milliseconds(25))
+                    if Task.isCancelled { return }
+                    guard let y = layout.y(of: target) else { continue }
+                    position.scrollTo(y: y)
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+                if Task.isCancelled { return }
+            }
+            isPlaced = true
+        }
+    }
+}
+
+private extension ScrollGeometry {
+    var isAtEnd: Bool {
+        contentSize.height > 0 && visibleRect.maxY >= contentSize.height + contentInsets.bottom - 2
+    }
+}

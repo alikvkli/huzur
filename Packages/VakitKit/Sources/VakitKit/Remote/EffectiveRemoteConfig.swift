@@ -20,6 +20,7 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
     /// İsteğe bağlı paket (sözleşme §9.2); `isReady` buna bakmaz.
     public let greetings: GreetingsBundle?
     public let days: DaysBundle?
+    public let quran: QuranBundle?
 
     public init(values: RemoteValues) {
         let config = Self.decode(ConfigBundle.self, values)
@@ -34,6 +35,7 @@ public struct EffectiveRemoteConfig: Sendable, Equatable {
         dhikr = Self.decode(DhikrBundle.self, values)
         greetings = Self.decode(GreetingsBundle.self, values)
         days = Self.decode(DaysBundle.self, values)
+        quran = Self.decode(QuranBundle.self, values)
     }
 
     public static var empty: EffectiveRemoteConfig {
@@ -112,6 +114,7 @@ extension RemoteBundleValidation {
         case .calc: (try? CalcBundle.decode(data)) != nil
         case .dhikr: (try? DhikrBundle.decode(data)) != nil
         case .days: (try? DaysBundle.decode(data)) != nil
+        case .quran: (try? QuranBundle.decode(data)) != nil
         case .greetings: (try? GreetingsBundle.decode(data)) != nil
         case .cities: (try? CitiesBundle.decode(data).items.isEmpty) == false
         }

@@ -1,0 +1,73 @@
+name: ekran-goruntuleri
+# iOS uygulamasını derler ve her ekranın görüntüsünü alır. Gizli bilgi kullanmaz; örnek verilerle çalışır.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/ekran-goruntuleri.yml
+      - UITests/EkranGoruntuleriUITests.swift
+permissions:
+  contents: read
+concurrency:
+  group: ekran-goruntuleri-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        parca:
+          # Boş Mac az olduğu için az sayıda iş: her iş uygulamayı bir kez derler.
+          - testBilesenler testVakitler testGunlukDetay testKesfet testKurulum testRamazan
+          - testZikirmatik testHatim testKaza testIbadet birim
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Araçlar
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Derleme
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro \([0-9A-F-]{36}\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          test -n "$DEVICE"
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -quiet -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > build.log 2>&1 \
+            || { grep -E "error:|While e" build.log | cut -c1-400 | sort -u | head -60 || true; exit 1; }
+      - name: Ekran görüntüleri
+        env:
+          TESTS: ${{ matrix.parca }}
+          TEST_RUNNER_SHOT_DIR: ${{ github.workspace }}/goruntuler
+        run: |
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd $(printf ' -only-testing:VakitUITests/EkranGoruntuleriUITests/%s' ${TESTS% birim}) \
+            > test.log 2>&1 || { grep -E "error:|failed" test.log | cut -c1-400 | head -60 || true; exit 1; }
+      - name: Birim testleri
+        if: ${{ !cancelled() && endsWith(matrix.parca, 'birim') && env.DEVICE != '' }}
+        run: |
+          # Bildirim testleri izin ister; simctl bunu veremez, izni UI testi onaylar.
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd -only-testing:VakitUITests/NotificationPermissionGrantTests > izin.log 2>&1 \
+            || { grep -E "error:|failed" izin.log | cut -c1-400 | head -20 || true; exit 1; }
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd -only-testing:VakitTests > unit.log 2>&1 \
+            || { grep -E "error:|failed" unit.log | cut -c1-400 | head -60 || true; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-${{ strategy.job-index }}
+          path: |
+            goruntuler
+            *.log
+          if-no-files-found: warn
+          retention-days: 7

@@ -28,6 +28,50 @@
       "tr": "%lld. cüz",
       "group": "Hatim"
     },
+    "Okumaya başla": {
+      "tr": "Okumaya başla",
+      "group": "Hatim"
+    },
+    "Okumaya devam et": {
+      "tr": "Okumaya devam et",
+      "group": "Hatim"
+    },
+    "Kaldığınız yer: %@": {
+      "tr": "Kaldığınız yer: %@",
+      "group": "Hatim"
+    },
+    "Mushaf": {
+      "tr": "Mushaf",
+      "group": "Hatim"
+    },
+    "Ayet ve meal": {
+      "tr": "Ayet ve meal",
+      "group": "Hatim"
+    },
+    "Meal": {
+      "tr": "Meal",
+      "group": "Hatim"
+    },
+    "Yazı boyutu": {
+      "tr": "Yazı boyutu",
+      "group": "Hatim"
+    },
+    "%lld ayet": {
+      "tr": "%lld ayet",
+      "group": "Hatim"
+    },
+    "Öncesi ve sonrası": {
+      "tr": "Öncesi ve sonrası",
+      "group": "Ana ekran"
+    },
+    "Rivayetin tamamı": {
+      "tr": "Rivayetin tamamı",
+      "group": "Ana ekran"
+    },
+    "Devamını göster": {
+      "tr": "Devamını göster",
+      "group": "Ana ekran"
+    },
     "%lld. cüzü okudum": {
       "tr": "%lld. cüzü okudum",
       "group": "Hatim"
@@ -40,9 +84,21 @@
       "tr": "Ad (isteğe bağlı)",
       "group": "Hatim"
     },
+    "Ayeti oku": {
+      "tr": "Ayeti oku",
+      "group": "Ana ekran"
+    },
     "Aylık": {
       "tr": "Aylık",
       "group": "Hatim"
+    },
+    "Açıklama": {
+      "tr": "Açıklama",
+      "group": "Ana ekran"
+    },
+    "Açıklamayı oku": {
+      "tr": "Açıklamayı oku",
+      "group": "Ana ekran"
     },
     "Başlangıç: %@": {
       "tr": "Başlangıç: %@",
@@ -164,6 +220,10 @@
       "tr": "Kalan cüzlerinize bakmak ister misiniz?",
       "group": "Hatim"
     },
+    "Kaynak: %@": {
+      "tr": "Kaynak: %@",
+      "group": "Ana ekran"
+    },
     "Kişisel hatim": {
       "tr": "Kişisel hatim",
       "group": "Hatim"
@@ -231,6 +291,10 @@
     "Önceki günlerden %lld cüz kaldı": {
       "tr": "Önceki günlerden %lld cüz kaldı",
       "group": "Hatim"
+    },
+    "Öğrettikleri": {
+      "tr": "Öğrettikleri",
+      "group": "Ana ekran"
     },
     "İlk %lld cüzü okundu say": {
       "tr": "İlk %lld cüzü okundu say",

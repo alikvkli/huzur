@@ -23,7 +23,7 @@ struct HatimSettingsView: View {
             Section {
                 Toggle(PanelText.string("Okuma hatırlatması"), isOn: Binding(
                     get: { model.hatim.reminderEnabled },
-                    set: setReminder
+                    set: { setReminder($0) }
                 ))
                 .disabled(requesting || !model.hatim.enabled)
                 if model.hatim.reminderEnabled {

@@ -12,25 +12,24 @@ struct JuzGrid: View {
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        let columns = size.isAccessibilitySize ? 3 : 5
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 44), spacing: 8), count: columns), spacing: 8) {
+        let columns = size.isAccessibilitySize ? 4 : 6
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 44), spacing: 0), count: columns), spacing: 2) {
             ForEach(1...Hatim.juzCount, id: \.self) { n in
                 let read = completed.contains(n)
                 let current = highlighted.contains(n) && !read
-                let shape = RoundedRectangle(cornerRadius: 15)
                 Button { select(n) } label: {
-                    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 3))
-                    layout {
-                        if read { Image(systemName: "checkmark").font(.caption2.bold()) }
-                        Text(verbatim: String(n)).monospacedDigit()
-                    }
-                    .padding(.horizontal, 4)
-                    .font(.callout.weight(read || current ? .semibold : .regular))
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .foregroundStyle(read ? atmosphere.onAccent : atmosphere.ink)
-                    .background(read ? atmosphere.accent : atmosphere.ink.opacity(0.07), in: shape)
-                    .overlay { if current { shape.strokeBorder(atmosphere.accent, lineWidth: 2) } }
+                    // iOS takviminin günleri gibi: yalnızca okunan dolar.
+                    Text(verbatim: String(n))
+                        .monospacedDigit()
+                        .font(.callout.weight(read || current ? .semibold : .regular))
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .padding(4)
+                        .frame(width: 42, height: 42)
+                        .foregroundStyle(read ? atmosphere.onAccent : current ? atmosphere.accent : atmosphere.ink)
+                        .background(read ? atmosphere.accent : .clear, in: Circle())
+                        .overlay { if current { Circle().strokeBorder(atmosphere.accent, lineWidth: 2) } }
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(PanelText.string("\(n). cüz", arguments: [.integer(n)]))

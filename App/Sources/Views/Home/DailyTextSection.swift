@@ -7,6 +7,7 @@ struct DailyTextSection: View {
     let model: AppModel
     let atmosphere: Atmosphere
     let openFavorites: (() -> Void)?
+    @State private var showingDetail = false
 
     init(
         _ heading: String,
@@ -42,6 +43,18 @@ struct DailyTextSection: View {
 
             DailyQuotation(item: item, ink: atmosphere.ink, secondaryInk: atmosphere.inkSecondary, showsReference: false)
 
+            if item.detail != nil {
+                Button { showingDetail = true } label: {
+                    Text(item.kind == .ayet ? PanelText.string("Ayeti oku") : PanelText.string("Açıklamayı oku"))
+                        .font(.subheadline.weight(.medium))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .foregroundStyle(atmosphere.accent)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("daily.\(item.kind.rawValue).detail")
+            }
+
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     reference.fixedSize(horizontal: true, vertical: false)
@@ -56,6 +69,11 @@ struct DailyTextSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+        .sheet(isPresented: $showingDetail) {
+            if let detail = item.detail {
+                DailyDetailView(item: item, detail: detail, model: model, atmosphere: atmosphere)
+            }
+        }
     }
 
     private var title: some View {
