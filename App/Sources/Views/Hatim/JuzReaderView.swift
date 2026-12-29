@@ -164,11 +164,11 @@ struct JuzReaderView: View {
                 row(verse)
             } footer: { source }
         } else {
-            JuzPages(sections: sections, size: arabicSize * scale, first: first, progress: progress) { section in
+            JuzPages(sections: sections, size: arabicSize * scale, atmosphere: atmosphere, first: first,
+                     progress: progress) { section in
                 opening(section)
-            } page: { section, layout in
-                MushafPage(section: section, size: arabicSize * scale, atmosphere: atmosphere,
-                           chosen: chosen?.id, layout: layout) { verse in
+            } page: { text, layout in
+                MushafPage(text: text, chosen: chosen?.id, highlight: atmosphere.accent, layout: layout) { verse in
                     chosen = chosen == verse ? nil : verse
                 }
             } footer: { source }
@@ -695,46 +695,70 @@ private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
 private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
     let sections: [QuranText.Section]
     let size: CGFloat
+    let atmosphere: Atmosphere
     let first: VerseID
     let progress: JuzProgress
     @ViewBuilder let opening: (QuranText.Section) -> Opening
-    @ViewBuilder let page: (QuranText.Section, MushafLayout) -> Page
+    @ViewBuilder let page: (MushafText, MushafLayout) -> Page
     @ViewBuilder let footer: Footer
     @State private var layout = MushafLayout()
+    @State private var width: CGFloat = 0
+    /// Arka planda dizilen sayfalar; yenisi hazır olana kadar eskisi ekranda kalır.
+    @State private var texts: [MushafText] = []
     @State private var isPlaced = false
 
+    private static var margin: CGFloat { 22 }
+    // `UIColor(Color)` her çağrıda farklı sayılabilir; renkler çevrilmeden karşılaştırılır.
+    private struct Composition: Equatable { let width: CGFloat, size: CGFloat, ink: Color, accent: Color }
+
     var body: some View {
-        ScrollView {
-            // Tembel değil: kaydedilen yere gidebilmek için bütün sayfaların yeri bilinmelidir.
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(sections) { section in
-                    opening(section)
-                    page(section, layout)
-                }
-                footer
+        Group {
+            if texts.isEmpty {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                pages
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 8)
         }
-        .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
-            if isPlaced, let verse = layout.verse(at: y) { progress.moved(to: verse) }
-        }
-        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(progress) } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 - 2 * Self.margin }
         // Açılışta ve yazı boyutu değişince okunan ayet ekranda kalır.
-        .task(id: size) {
+        .task(id: Composition(width: width, size: size, ink: atmosphere.ink, accent: atmosphere.accent)) {
+            guard width > 0 else { return }
+            let look = MushafText.Look(size: size, ink: UIColor(atmosphere.ink), accent: UIColor(atmosphere.accent))
+            let composed = await MushafText.compose(sections, look: look, width: width)
+            if Task.isCancelled { return }
             isPlaced = false
+            texts = composed
             let target = progress.place
             if target != first {
                 for _ in 0..<40 {
                     try? await Task.sleep(for: .milliseconds(25))
                     if Task.isCancelled { return }
-                    if layout.scroll(to: target) { break }
+                    if layout.scroll(to: target, in: composed) { break }
                 }
                 try? await Task.sleep(for: .milliseconds(50))
                 if Task.isCancelled { return }
             }
             isPlaced = true
         }
+    }
+
+    private var pages: some View {
+        ScrollView {
+            // Tembel değil: kaydedilen yere gidebilmek için bütün sayfaların yeri bilinmelidir.
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(texts, id: \.section.sura) { text in
+                    opening(text.section)
+                    page(text, layout)
+                }
+                footer
+            }
+            .padding(.horizontal, Self.margin)
+            .padding(.top, 8)
+        }
+        .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
+            if isPlaced, let verse = layout.verse(at: y) { progress.moved(to: verse) }
+        }
+        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(progress) } }
     }
 }
 

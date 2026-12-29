@@ -11,89 +11,83 @@ struct MushafPageTests {
 
     struct Reader: View {
         let place: Place
-        let section: QuranText.Section
+        let text: MushafText
         let layout: MushafLayout
 
         var body: some View {
             VStack {
                 Text(verbatim: "\(place.step)")
                 ScrollView {
-                    VStack {
-                        MushafPage(section: section, size: 26, atmosphere: Atmosphere(palette: .onboarding),
-                                   chosen: nil, layout: layout) { _ in }
-                    }
-                    .padding(.horizontal, 22)
+                    MushafPage(text: text, chosen: nil, highlight: .green, layout: layout) { _ in }
                 }
             }
         }
     }
 
-    /// Okunan ayet kaydırırken durmadan değişir; her değişiklikte bütün sure yeniden dizilirse ekran donar.
-    @Test func movingPlaceDoesNotLayOutTheTextAgain() async throws {
-        let words = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ مَٰلِكِ يَوْمِ ٱلدِّينِ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ"
-        let section = QuranText.Section(sura: 2, name: "Bakara", basmala: nil, verses: (1...140).map {
-            QuranText.Verse(id: VerseID(sura: 2, ayah: $0), arabic: words, meaning: "")
+    private static let look = MushafText.Look(size: 26, ink: .black, accent: .green)
+
+    private static func section(_ verses: Int, words: (Int) -> Int) -> QuranText.Section {
+        QuranText.Section(sura: 2, name: "Bakara", basmala: nil, verses: (1...verses).map {
+            QuranText.Verse(id: VerseID(sura: 2, ayah: $0),
+                            arabic: Array(repeating: "ٱلرَّحْمَٰنِ", count: words($0)).joined(separator: " "), meaning: "")
         })
+    }
+
+    /// Okunan ayet kaydırırken durmadan değişir; her değişiklikte sure yeniden dizilirse ekran donar.
+    @Test func movingPlaceDoesNotLayOutTheTextAgain() async throws {
+        let section = Self.section(140) { _ in 14 }
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let clock = ContinuousClock()
-        // İlk açılış yazı tipini ve metin sistemini de yükler; karşılaştırma ikinci açılışladır.
-        var openings: [Duration] = []
+        _ = MushafText(section: section, look: Self.look, width: 340)
+        var text: MushafText?
+        let composing = clock.measure { text = MushafText(section: section, look: Self.look, width: 340) }
+        let place = Place()
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(
+            rootView: Reader(place: place, text: try #require(text), layout: MushafLayout())
+        )
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await Task.sleep(for: .milliseconds(200))
         var steps: [Duration] = []
-        for _ in 0..<3 {
-            let place = Place()
-            let layout = MushafLayout()
-            let window = UIWindow(windowScene: scene)
-            window.rootViewController = UIHostingController(rootView: Reader(place: place, section: section, layout: layout))
-            window.isHidden = false
-            defer { window.isHidden = true }
-            openings.append(clock.measure {
+        for _ in 0..<20 {
+            place.step += 1
+            steps.append(clock.measure {
                 window.layoutIfNeeded()
                 CATransaction.flush()
             })
-            try await Task.sleep(for: .milliseconds(200))
-            #expect(layout.pages.first?.view != nil)
-            steps = []
-            for _ in 0..<20 {
-                place.step += 1
-                steps.append(clock.measure {
-                    window.layoutIfNeeded()
-                    CATransaction.flush()
-                })
-                try await Task.sleep(for: .milliseconds(10))
-            }
+            try await Task.sleep(for: .milliseconds(10))
         }
-        print("MUSHAF openings=\(openings) steps=\(steps)")
-        #expect(steps.sorted()[10] < openings[1] / 4)
+        #expect(steps.sorted()[10] < composing / 4)
     }
 
     /// Kaydedilen yere gidince okunan ayet, o satırda başlayan ilk ayettir; satırlar arasında da doğru bulunur.
     @Test func placeIsFoundFromTheScrolledHeight() async throws {
-        let section = QuranText.Section(sura: 2, name: "Bakara", basmala: nil, verses: (1...80).map {
-            QuranText.Verse(id: VerseID(sura: 2, ayah: $0),
-                            arabic: Array(repeating: "ٱلرَّحْمَٰنِ", count: 1 + $0 % 23).joined(separator: " "), meaning: "")
-        })
+        let text = MushafText(section: Self.section(80) { 1 + $0 % 23 }, look: Self.look, width: 340)
+        let tops = text.tops
+        #expect(tops.count == 80)
+        for (index, top) in tops.enumerated() {
+            let firstOnLine = try #require(tops.firstIndex { abs($0 - top) < 0.5 })
+            #expect(text.verse(atHeight: top)?.ayah == firstOnLine + 1)
+            #expect(text.verse(atHeight: top + text.lineHeight / 2)?.ayah == firstOnLine + 1)
+            // Uzun ayetin orta satırında yeni ayet başlamaz; süren ayet okunuyordur.
+            if index + 1 < tops.count, tops[index + 1] - top > text.lineHeight * 1.5 {
+                #expect(text.verse(atHeight: top + text.lineHeight)?.ayah == index + 1)
+            }
+            // Ayetin alanının ortasına dokununca o ayet seçilir.
+            let area = try #require(text.area(of: VerseID(sura: 2, ayah: index + 1)).first)
+            #expect(text.verse(at: CGPoint(x: area.midX, y: area.midY))?.id.ayah == index + 1)
+        }
+
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let layout = MushafLayout()
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: Reader(place: Place(), section: section, layout: layout))
+        window.rootViewController = UIHostingController(rootView: Reader(place: Place(), text: text, layout: layout))
         window.isHidden = false
         defer { window.isHidden = true }
-        window.layoutIfNeeded()
         try await Task.sleep(for: .milliseconds(200))
-        let page = try #require(layout.pages.first)
-        let tops = page.tops()
-        #expect(tops.count == 80)
-        let height = MushafPage.lineHeight(26)
-        for (index, top) in tops.enumerated() {
-            let firstOnLine = try #require(tops.firstIndex { abs($0 - top) < 0.5 })
-            #expect(page.verse(atHeight: top, lineHeight: height)?.ayah == firstOnLine + 1)
-            #expect(page.verse(atHeight: top + height / 2, lineHeight: height)?.ayah == firstOnLine + 1)
-            // Uzun ayetin orta satırında yeni ayet başlamaz; süren ayet okunuyordur.
-            if index + 1 < tops.count, tops[index + 1] - top > height * 1.5 {
-                #expect(page.verse(atHeight: top + height, lineHeight: height)?.ayah == index + 1)
-            }
-        }
-        #expect(layout.scroll(to: VerseID(sura: 2, ayah: 40)))
-        #expect(!layout.scroll(to: VerseID(sura: 3, ayah: 1)))
+        #expect(layout.scroll(to: VerseID(sura: 2, ayah: 40), in: [text]))
+        #expect(!layout.scroll(to: VerseID(sura: 3, ayah: 1), in: [text]))
+        #expect(!layout.scroll(to: VerseID(sura: 2, ayah: 40), in: []))
     }
 }
