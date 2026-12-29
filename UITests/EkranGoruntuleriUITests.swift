@@ -109,7 +109,7 @@ final class EkranGoruntuleriUITests: XCTestCase {
     func testKaza() throws {
         try launch()
         tab("İbadet")
-        if try tap("worship.prayer"), try tap("Kaza") { try shot("QADA") }
+        if try tap("worship.prayer"), try tap("Kaza namazları") { try shot("QADA") }
     }
 
     func testZikirmatik() throws {
@@ -156,6 +156,26 @@ final class EkranGoruntuleriUITests: XCTestCase {
             try shot("\(name)_2")
             back()
         }
+    }
+
+    /// Uyarı, menü, saat seçici ve alttan açılan sayfa: renk, köşe ve gölge ölçüsü için.
+    func testBilesenler() throws {
+        try launch()
+        tab("İbadet")
+        if try tap("worship.groups.add") {
+            try shot("C_MENU")
+            if try tap("Grup kur") { try shot("C_GROUP_CREATE"); try tap("İptal") }
+        }
+        if try tap("worship.dhikr") {
+            if try tap("dhikr.count") { try shot("DHIKR_ONE") }
+            if try tap("Sıfırla") { try shot("C_ALERT"); try tap("Vazgeç") }
+            back()
+        }
+        tab("Ayarlar")
+        if try tap("settings.appearance") { try shot("C_PICKER"); try tap("Koyu") }
+        try shot("DARK_SETTINGS")
+        tab("İbadet")
+        try shot("DARK_WORSHIP")
     }
 
     func testRamazan() throws {
