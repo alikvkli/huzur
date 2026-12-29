@@ -32,11 +32,13 @@ struct LineMarkerView: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14)
-                .fill(atmosphere.accent.opacity(marker.isShown || marker.isDragging ? 0.14 : 0))
+                .fill(atmosphere.accent)
+                .opacity(marker.isShown || marker.isDragging ? 0.14 : 0)
+                // Yalnızca belirişi yumuşar; yeri işaretle birlikte değişir.
+                .animation(.easeOut(duration: 0.4), value: marker.isShown || marker.isDragging)
                 .frame(height: lineHeight * 0.86)
                 .padding(.leading, 12)
                 .offset(y: marker.y - lineHeight * 0.43)
-                .animation(.easeOut(duration: 0.4), value: marker.isShown || marker.isDragging)
                 .allowsHitTesting(false)
             HStack(spacing: 10) {
                 if marker.isDragging {

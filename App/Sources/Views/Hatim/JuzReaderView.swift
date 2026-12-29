@@ -160,8 +160,12 @@ struct JuzReaderView: View {
                 scrolling(sections)
                     // Her cüz kendi okuma yerinden açılır.
                     .id([juz, jump])
-                    .gesture(PagePan(began: pull, moved: { if origin != nil { turner.follow($0) } }, ended: release))
-                    .overlay { PageTurn(turner: turner, atmosphere: atmosphere).ignoresSafeArea(edges: .bottom).allowsHitTesting(false) }
+                    .overlay {
+                        PageTurn(turner: turner, atmosphere: atmosphere, began: pull,
+                                 moved: { if origin != nil { turner.follow($0) } }, ended: release)
+                            .ignoresSafeArea(edges: .bottom)
+                            .allowsHitTesting(false)
+                    }
                     .safeAreaInset(edge: .bottom, spacing: 0) { controls }
             }
         }

@@ -29,6 +29,10 @@ import VakitKit
 struct PageTurn: UIViewRepresentable {
     let turner: PageTurner
     let atmosphere: Atmosphere
+    /// Metin yana çekilince: başlar, ilerler; sonda sayfa ya çevrilir ya yerine döner.
+    let began: (PageTurner.Direction) -> Void
+    let moved: (CGFloat) -> Void
+    let ended: (_ isTurned: Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeUIView(context: Context) -> PageTurnView { PageTurnView() }
@@ -38,10 +42,23 @@ struct PageTurn: UIViewRepresentable {
         view.top = UIColor(atmosphere.top)
         view.bottom = UIColor(atmosphere.bottom)
         view.reduceMotion = reduceMotion
+        view.began = began
+        view.moved = moved
+        view.ended = ended
     }
 }
 
-final class PageTurnView: UIView {
+final class PageTurnView: UIView, UIGestureRecognizerDelegate {
+    var began: (PageTurner.Direction) -> Void = { _ in }
+    var moved: (CGFloat) -> Void = { _ in }
+    var ended: (Bool) -> Void = { _ in }
+    private var direction = PageTurner.Direction.next
+    private lazy var pan = {
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(pull))
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = self
+        return pan
+    }()
     var top = UIColor.white, bottom = UIColor.white
     var reduceMotion = false
 
@@ -56,7 +73,8 @@ final class PageTurnView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        isHidden = true
+        // Görünümün kendisi değil katmanı gizlenir: `isHidden` SwiftUI'ındır.
+        stage.isHidden = true
         clipsToBounds = true
         isUserInteractionEnabled = false
         accessibilityElementsHidden = true
@@ -84,6 +102,47 @@ final class PageTurnView: UIView {
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    /// Çekerken alttaki metin değişir; hareket metnin değil, bütün ekranın görünümüne bağlıdır ki kesilmesin.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        pan.view?.removeGestureRecognizer(pan)
+        guard window != nil else { return }
+        var responder: UIResponder? = self
+        while let current = responder, !(current is UIViewController) { responder = current.next }
+        (responder as? UIViewController)?.view.addGestureRecognizer(pan)
+    }
+
+    /// Dikey kaydırmaya karışmaz; yatay başlamayan hareketi hemen bırakır.
+    override func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+        guard recognizer === pan else { return super.gestureRecognizerShouldBegin(recognizer) }
+        let velocity = pan.velocity(in: self)
+        return bounds.contains(pan.location(in: self)) && abs(velocity.x) > 1.5 * abs(velocity.y)
+    }
+
+    func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        other.view is UIScrollView
+    }
+
+    @objc private func pull() {
+        let velocity = pan.velocity(in: self).x
+        let way: CGFloat = direction == .next ? 1 : -1
+        let share = min(1, max(0, pan.translation(in: self).x * way / max(1, bounds.width)))
+        switch pan.state {
+        case .began:
+            // Mushafta sonraki sayfa soldan sağa çevrilir.
+            direction = velocity >= 0 ? .next : .previous
+            began(direction)
+        case .changed:
+            moved(share)
+        case .ended:
+            ended(velocity * way > 500 || share > 0.25 && velocity * way > -300)
+        case .cancelled, .failed:
+            ended(false)
+        default:
+            break
+        }
+    }
 
     /// Kaydırılan metnin o anki görüntüsünü alıp üstünü örter.
     fileprivate func cover(_ direction: PageTurner.Direction) -> Bool {
@@ -125,7 +184,7 @@ final class PageTurnView: UIView {
             sheen.bounds = CGRect(x: 0, y: 0, width: 90, height: size.height * 2)
         }
         fold(0)
-        isHidden = false
+        stage.isHidden = false
         return true
     }
 
@@ -159,7 +218,7 @@ final class PageTurnView: UIView {
     }
 
     func run(to end: CGFloat) async {
-        guard !isHidden, progress != end else { return }
+        guard !stage.isHidden, progress != end else { return }
         await withCheckedContinuation { done in
             run = Run(from: progress, to: end) { [weak self] value, isLast in
                 self?.fold(value)
@@ -172,7 +231,7 @@ final class PageTurnView: UIView {
     }
 
     fileprivate func clear() {
-        isHidden = true
+        stage.isHidden = true
         front.contents = nil
         lifted.contents = nil
     }
@@ -245,60 +304,6 @@ final class PageTurnView: UIView {
             let eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)
             if t >= 1 { link.invalidate() }
             step(from + (to - from) * eased, t >= 1)
-        }
-    }
-}
-
-/// Metni yana çekme. Dikey kaydırmaya karışmaz; yatay başlamayan hareketi hemen bırakır.
-struct PagePan: UIGestureRecognizerRepresentable {
-    let began: (PageTurner.Direction) -> Void
-    let moved: (CGFloat) -> Void
-    /// Sayfa çevrildi mi, yoksa yerine mi döner?
-    let ended: (Bool) -> Void
-
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        var direction = PageTurner.Direction.next
-
-        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
-            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
-            let velocity = pan.velocity(in: pan.view)
-            return abs(velocity.x) > 1.5 * abs(velocity.y)
-        }
-
-        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-            other.view is UIScrollView
-        }
-    }
-
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
-
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
-        pan.maximumNumberOfTouches = 1
-        pan.delegate = context.coordinator
-        return pan
-    }
-
-    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
-        let x = pan.translation(in: pan.view).x
-        let direction = context.coordinator.direction
-        let way: CGFloat = direction == .next ? 1 : -1
-        let share = min(1, max(0, x * way / max(1, pan.view?.bounds.width ?? 1)))
-        switch pan.state {
-        case .began:
-            let velocity = pan.velocity(in: pan.view).x
-            // Mushafta sonraki sayfa soldan sağa çevrilir.
-            context.coordinator.direction = (velocity == 0 ? x : velocity) >= 0 ? .next : .previous
-            began(context.coordinator.direction)
-        case .changed:
-            moved(share)
-        case .ended:
-            let velocity = pan.velocity(in: pan.view).x * way
-            ended(velocity > 500 || share > 0.25 && velocity > -300)
-        case .cancelled, .failed:
-            ended(false)
-        default:
-            break
         }
     }
 }
