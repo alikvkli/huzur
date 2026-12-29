@@ -40,8 +40,9 @@ struct MushafPage: UIViewRepresentable {
             coordinator.height = nil
             let (text, starts) = Self.text(section, look)
             view.attributedText = text
-            coordinator.page = MushafLayout.Page(view: view, verses: section.verses, starts: starts)
-            layout.pages[section.sura] = coordinator.page
+            let page = MushafLayout.Page(view: view, verses: section.verses, starts: starts)
+            coordinator.page = page
+            layout.set(page, lineHeight: Self.lineHeight(size))
         }
         coordinator.highlight(chosen, color: UIColor(look.accent).withAlphaComponent(0.22))
     }
@@ -66,12 +67,14 @@ struct MushafPage: UIViewRepresentable {
         let accent: Color
     }
 
+    static func lineHeight(_ size: CGFloat) -> CGFloat { size * 2.1 }
+
     private static func text(_ section: QuranText.Section, _ look: Look) -> (NSAttributedString, [Int]) {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .justified
         paragraph.baseWritingDirection = .rightToLeft
-        paragraph.minimumLineHeight = look.size * 2.1
-        paragraph.maximumLineHeight = look.size * 2.1
+        paragraph.minimumLineHeight = lineHeight(look.size)
+        paragraph.maximumLineHeight = lineHeight(look.size)
         let text = NSMutableAttributedString()
         var starts: [Int] = []
         for verse in section.verses {
@@ -123,10 +126,18 @@ struct MushafPage: UIViewRepresentable {
 
 /// Ayetlerin kaydırılan alandaki yeri: okuma yeri bununla kaydedilir ve geri açılır.
 @MainActor final class MushafLayout {
-    @MainActor struct Page {
+    @MainActor final class Page {
         weak var view: UITextView?
         let verses: [QuranText.Verse]
         let starts: [Int]
+        /// Her ayetin başladığı satırın üst kenarı ve ölçüldüğü genişlik; kaydırırken metin sistemine sorulmaz.
+        private var lines: (width: CGFloat, tops: [CGFloat])?
+
+        init(view: UITextView, verses: [QuranText.Verse], starts: [Int]) {
+            self.view = view
+            self.verses = verses
+            self.starts = starts
+        }
 
         func verse(at character: Int) -> QuranText.Verse? {
             starts.lastIndex { $0 <= character }.map { verses[$0] }
@@ -137,42 +148,86 @@ struct MushafPage: UIViewRepresentable {
             let end = index + 1 < starts.count ? starts[index + 1] : view.textStorage.length
             return NSRange(location: starts[index], length: end - starts[index])
         }
-    }
 
-    var pages: [Int: Page] = [:]
-
-    /// Ayetin başladığı satırın içerikteki yüksekliği; sayfa henüz yerleşmediyse `nil`.
-    func y(of verse: VerseID) -> CGFloat? {
-        guard let page = pages[verse.sura], let view = page.view, let range = page.range(verse),
-              let top = top(of: view) else { return nil }
-        let glyph = view.layoutManager.glyphIndexForCharacter(at: range.location)
-        return top + view.layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY
-    }
-
-    /// Bu yükseklikteki satırda başlayan ilk ayet; satırda başlayan yoksa süren ayet.
-    func verse(at y: CGFloat) -> VerseID? {
-        for (_, page) in pages.sorted(by: { $0.key < $1.key }) {
-            guard let view = page.view, let top = top(of: view), y < top + view.bounds.height else { continue }
-            guard y > top, view.layoutManager.numberOfGlyphs > 0 else { return page.verses.first?.id }
+        func tops() -> [CGFloat] {
+            guard let view, view.layoutManager.numberOfGlyphs > 0 else { return [] }
+            if let lines, lines.width == view.bounds.width { return lines.tops }
             let manager = view.layoutManager
-            // Bir noktalık pay, geri açılan satırı korur.
-            let glyph = manager.glyphIndex(for: CGPoint(x: view.bounds.midX, y: y - top + 1), in: view.textContainer)
-            var line = NSRange()
-            _ = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
-            let characters = manager.characterRange(forGlyphRange: line, actualGlyphRange: nil)
-            if let index = page.starts.firstIndex(where: { $0 >= characters.location }),
-               page.starts[index] < NSMaxRange(characters) {
-                return page.verses[index].id
+            let tops = starts.map {
+                manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: $0), effectiveRange: nil).minY
             }
-            return page.verse(at: characters.location)?.id
+            lines = (view.bounds.width, tops)
+            return tops
+        }
+
+        /// Bu yükseklikteki satırda başlayan ilk ayet; satırda başlayan yoksa süren ayet.
+        func verse(atHeight y: CGFloat, lineHeight: CGFloat) -> VerseID? {
+            let tops = tops()
+            guard !tops.isEmpty else { return verses.first?.id }
+            // Satırların boyu eşittir. Bir noktalık pay, geri açılan satırı korur.
+            let line = ((y + 1) / lineHeight).rounded(.down) * lineHeight
+            let index = tops.partitioningIndex { $0 > line - 0.5 }
+            if index < tops.count, tops[index] < line + lineHeight - 0.5 { return verses[index].id }
+            return verses[max(0, index - 1)].id
+        }
+    }
+
+    private(set) var pages: [Page] = []
+    var lineHeight: CGFloat = 1
+
+    func set(_ page: Page, lineHeight: CGFloat) {
+        self.lineHeight = lineHeight
+        pages.removeAll { $0.view == nil || $0.verses.first?.id.sura == page.verses.first?.id.sura }
+        let index = pages.firstIndex { $0.verses[0].id > page.verses[0].id } ?? pages.count
+        pages.insert(page, at: index)
+    }
+
+    /// Ayetin satırını ekranın üstüne getirir; sayfa henüz yerleşmediyse `false`.
+    func scroll(to verse: VerseID) -> Bool {
+        guard let page = pages.first(where: { $0.verses.first?.id.sura == verse.sura }),
+              let index = page.verses.firstIndex(where: { $0.id == verse }),
+              let view = page.view, let scroll = scrollView(of: view), let top = top(of: view, in: scroll) else { return false }
+        let tops = page.tops()
+        guard tops.indices.contains(index), scroll.contentSize.height > 0 else { return false }
+        let inset = scroll.adjustedContentInset
+        let end = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
+        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: min(end, top + tops[index] - inset.top)), animated: false)
+        return true
+    }
+
+    /// İçeriğin bu yüksekliğinde okunan ayet.
+    func verse(at y: CGFloat) -> VerseID? {
+        for page in pages {
+            guard let view = page.view, let scroll = scrollView(of: view), let top = top(of: view, in: scroll),
+                  y < top + view.bounds.height else { continue }
+            return y > top ? page.verse(atHeight: y - top, lineHeight: lineHeight) : page.verses.first?.id
         }
         return nil
     }
 
-    private func top(of view: UITextView) -> CGFloat? {
+    private func top(of view: UITextView, in scroll: UIScrollView) -> CGFloat? {
         guard view.window != nil, view.bounds.height > 0 else { return nil }
+        return view.convert(CGPoint.zero, to: scroll).y
+    }
+
+    private func scrollView(of view: UITextView) -> UIScrollView? {
         var parent = view.superview
-        while let current = parent, !(current is UIScrollView) { parent = current.superview }
-        return parent.map { view.convert(CGPoint.zero, to: $0).y }
+        while let current = parent {
+            if let scroll = current as? UIScrollView { return scroll }
+            parent = current.superview
+        }
+        return nil
+    }
+}
+
+private extension Array {
+    /// `isAfter` koşulunu sağlayan ilk öğe; dizi koşula göre sıralıdır.
+    func partitioningIndex(_ isAfter: (Element) -> Bool) -> Int {
+        var low = 0, high = count
+        while low < high {
+            let middle = (low + high) / 2
+            if isAfter(self[middle]) { high = middle } else { low = middle + 1 }
+        }
+        return low
     }
 }

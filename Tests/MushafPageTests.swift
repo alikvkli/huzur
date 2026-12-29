@@ -51,7 +51,7 @@ struct MushafPageTests {
                 CATransaction.flush()
             })
             try await Task.sleep(for: .milliseconds(200))
-            #expect(layout.pages[2]?.view != nil)
+            #expect(layout.pages.first?.view != nil)
             steps = []
             for _ in 0..<20 {
                 place.step += 1
@@ -64,5 +64,36 @@ struct MushafPageTests {
         }
         print("MUSHAF openings=\(openings) steps=\(steps)")
         #expect(steps.sorted()[10] < openings[1] / 4)
+    }
+
+    /// Kaydedilen yere gidince okunan ayet, o satırda başlayan ilk ayettir; satırlar arasında da doğru bulunur.
+    @Test func placeIsFoundFromTheScrolledHeight() async throws {
+        let section = QuranText.Section(sura: 2, name: "Bakara", basmala: nil, verses: (1...80).map {
+            QuranText.Verse(id: VerseID(sura: 2, ayah: $0),
+                            arabic: Array(repeating: "ٱلرَّحْمَٰنِ", count: 1 + $0 % 23).joined(separator: " "), meaning: "")
+        })
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let layout = MushafLayout()
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Reader(place: Place(), section: section, layout: layout))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .milliseconds(200))
+        let page = try #require(layout.pages.first)
+        let tops = page.tops()
+        #expect(tops.count == 80)
+        let height = MushafPage.lineHeight(26)
+        for (index, top) in tops.enumerated() {
+            let firstOnLine = try #require(tops.firstIndex { abs($0 - top) < 0.5 })
+            #expect(page.verse(atHeight: top, lineHeight: height)?.ayah == firstOnLine + 1)
+            #expect(page.verse(atHeight: top + height / 2, lineHeight: height)?.ayah == firstOnLine + 1)
+            // Uzun ayetin orta satırında yeni ayet başlamaz; süren ayet okunuyordur.
+            if index + 1 < tops.count, tops[index + 1] - top > height * 1.5 {
+                #expect(page.verse(atHeight: top + height, lineHeight: height)?.ayah == index + 1)
+            }
+        }
+        #expect(layout.scroll(to: VerseID(sura: 2, ayah: 40)))
+        #expect(!layout.scroll(to: VerseID(sura: 3, ayah: 1)))
     }
 }

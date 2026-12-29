@@ -1004,6 +1004,17 @@
     "Ayarlar'ı aç" : {
       "extractionState" : "manual"
     },
+    "ayet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verses"
+          }
+        }
+      }
+    },
     "Ayet" : {
       "extractionState" : "manual",
       "localizations" : {
