@@ -585,7 +585,7 @@ Yöneticinin panele eklediği ve sahibinden yayın izni alınmış TikTok ve Ins
 ### 14.1 Kurallar
 - Yalnız panele eklenen hesaplar izlenir. Etiket, arama ya da öneri taranmaz. Hesap eklemek için `permission` (iznin kimden, ne zaman, nasıl alındığı) zorunludur.
 - Eklenen her öğe `reviewed: false` olur. Onay §8.1'deki gibi yalnız yöneticidedir.
-- Açık her hesap 6 saatte bir denetlenir. Son 20 gönderiye bakılır, bir denetimde en çok 5 yeni gönderi işlenir; kalan varsa 10 dakika sonra sürer.
+- Açık her hesap 6 saatte bir denetlenir. Eklenen ya da elle denetlenen hesap hemen işlenir. Son 20 gönderinin yenileri tek denetimde alınır. Platform sunucuyu engellerse gönderilerin deneme sayısı artmaz.
 - Bir gönderi bir kez eklenir. Taslağı silinen ya da elle zaten eklenmiş gönderi yeniden gelmez. Başarısız gönderi en çok 3 kez denenir.
 - Açıklama (`alt`), gönderi metninden etiket, bağlantı ve simgeler ayıklanarak önerilir. Metinde özel gün geçiyorsa aynı anahtarlı kategori (`bayram`, `kandil`, `cuma`, `ramazan`), yoksa hesabın kategorisi seçilir.
 - İzin geri çekilirse hesap, eklediği tebriklerle birlikte silinebilir.
@@ -601,10 +601,10 @@ Yöneticinin panele eklediği ve sahibinden yayın izni alınmış TikTok ve Ins
 ### 14.3 Admin uçları
 | Uç | Açıklama |
 |---|---|
-| `GET /admin/v1/greeting-accounts` | `{ id, platform: tiktok\|instagram, handle, categoryKey, permission, enabled, checkedAt?, lastError?, imported, waiting }`; `imported` hesaptan eklenen, `waiting` onay bekleyen öğe sayısı. |
+| `GET /admin/v1/greeting-accounts` | `{ id, platform: tiktok\|instagram, handle, categoryKey, permission, enabled, checkedAt?, lastError?, imported, waiting, checking }`; `checking` denetim sırada ya da sürerken `true`, `imported` hesaptan eklenen, `waiting` onay bekleyen öğe sayısı. |
 | `POST /admin/v1/greeting-accounts` | `{ platform, handle, categoryKey, permission, enabled? }`. `handle` başındaki `@` atılır, küçük harfe çevrilir. Aynı hesap `409`. |
 | `PUT /admin/v1/greeting-accounts/{id}` | `{ categoryKey, permission, enabled }`. |
-| `POST /admin/v1/greeting-accounts/{id}/check` | Hesabı sıraya alır, `202`. Kapalı hesapta `409`. |
+| `POST /admin/v1/greeting-accounts/{id}/check` | Hesabı hemen denetler, `202`; başarısız gönderilere yeniden hak tanır. Kapalı hesapta `409`. |
 | `DELETE /admin/v1/greeting-accounts/{id}?withGreetings=false` | Hesabı siler; `true` ise eklediği bütün tebrikler de silinir. |
 
 `GET /admin/v1/greetings` ek süzgeçleri: `reviewed` (true/false), `account` (hesap kimliği). Hesaptan gelen öğede `accountId` döner; pakete girmez.
