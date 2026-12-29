@@ -157,11 +157,14 @@ struct DhikrHistoryView: View {
         return Chart {
             ForEach(days.indices, id: \.self) { index in
                 let day = days[index]
-                BarMark(
-                    x: .value(Text("Gün"), Double(index)),
-                    y: .value(Text("Adet"), day.total),
-                    width: .ratio(0.68)
+                // Sayısal eksende oransal sütun genişliği sıfır olur; kenarlar açıkça verilir.
+                RectangleMark(
+                    xStart: .value(Text("Gün"), Double(index) - 0.34),
+                    xEnd: .value(Text("Gün"), Double(index) + 0.34),
+                    yStart: .value(Text("Adet"), 0),
+                    yEnd: .value(Text("Adet"), day.total)
                 )
+                .cornerRadius(2)
                 .foregroundStyle(index == selectedIndex ? Color.accentColor : Color.secondary.opacity(0.45))
                 .accessibilityLabel(Text(day.date, format: .dateTime.weekday(.wide).day().month()))
                 .accessibilityValue(Text(day.total, format: .number))
