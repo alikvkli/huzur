@@ -109,16 +109,25 @@ struct HomeView: View {
 
                 if hasLocation, model.remote.flags.favorites {
                     ToolbarItem(placement: .topBarTrailing) {
-                        toolbarButton("Favoriler", systemImage: "bookmark", id: "home.favorites") {
+                        toolbarButton("Favoriler", id: "home.favorites") {
                             showingFavorites = true
+                        } icon: {
+                            Image(systemName: "bookmark")
                         }
                     }
                 }
 
+                // Sistem yan yana iki düğmeyi tek kapsülde birleştirir; aralık onları ayrı tutar.
+                if #available(iOS 26.0, *) {
+                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                }
+
                 if model.remote.flags.qibla {
                     ToolbarItem(placement: .topBarTrailing) {
-                        toolbarButton("Kıble", systemImage: "safari", id: "home.qibla") {
+                        toolbarButton("Kıble", id: "home.qibla") {
                             showingQibla = true
+                        } icon: {
+                            KaabaIcon()
                         }
                         .tourTarget(.qibla)
                     }
@@ -199,12 +208,12 @@ struct HomeView: View {
 
     private func toolbarButton(
         _ title: LocalizedStringResource,
-        systemImage: String,
         id: String,
-        action: @escaping () -> Void
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> some View
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            icon()
                 .font(.body)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .foregroundStyle(atmosphere.ink)
