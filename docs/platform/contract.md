@@ -329,7 +329,7 @@ Tür, dosya içeriğinden doğrulanır (uzantıya güvenilmez). İstek başına 
 | Instagram (gönderi, reels), TikTok | `yt-dlp` ile en iyi kalite, filigransız; çoklu gönderide her öğe ayrı tebrik olur (en fazla 20). |
 | Diğer HTML sayfası | `og:video`, yoksa `og:image` (ve `twitter:image`) indirilir. Bulunamazsa `422`. |
 
-- **Güvenlik:** yalnız `http`/`https`. Ad çözümlendikten sonra döngü, özel, yerel, link-local ve çok noktaya yayın adresleri reddedilir; her yönlendirmede (en çok 5) yeniden denetlenir. Boyut sınırı akış sırasında uygulanır; zaman aşımı bağlantı için 10 sn, toplam 90 sn. Oturum ya da çerez kullanılmaz.
+- **Güvenlik:** yalnız `http`/`https`. Ad çözümlendikten sonra döngü, özel, yerel, link-local ve çok noktaya yayın adresleri reddedilir; her yönlendirmede (en çok 5) yeniden denetlenir. Boyut sınırı akış sırasında uygulanır; zaman aşımı bağlantı için 10 sn, toplam 90 sn. Oturum açılmaz. Yalnız TikTok’un her ziyaretçiye verdiği geçici çerez, işlem boyunca bellekte ve yalnız `tiktok.com` için kullanılır; robot kontrolü çözülmez.
 - **Hatalar:** `422` ile `rejected[].reason` sade Türkçe, ne olduğunu ve ne yapılacağını söyler (ör. "Bu gönderi gizli ya da silinmiş. Herkese açık bir gönderinin bağlantısını deneyin."). `filename` alanında bağlantı yer alır.
 - `yt-dlp` sürümü imajda sabitlenir ve tek satırla güncellenir.
 
@@ -593,7 +593,7 @@ Yöneticinin panele eklediği ve sahibinden yayın izni alınmış TikTok ve Ins
 ### 14.2 Kaynaklar
 | Platform | Yöntem |
 |---|---|
-| TikTok | `yt-dlp` hesap listesi; gönderi §9.7 yoluyla indirilir. Oturum ya da çerez kullanılmaz. |
+| TikTok | `yt-dlp` hesap listesi; fotoğraflar listeden, videolar §9.7 yoluyla alınır. Oturum açılmaz. |
 | Instagram | Meta Graph API Business Discovery. İzlenen hesap profesyonel olmalıdır. Platformun indirmeye kapattığı videolar (`media_url` yok) atlanır, başka yoldan alınmaz. |
 
 İsteğe bağlı ortam değişkenleri: `INSTAGRAM_USER_ID`, `INSTAGRAM_ACCESS_TOKEN`. Boşsa Instagram hesapları denetlenmez ve hesapta bunu söyleyen bir hata görünür.
