@@ -157,16 +157,17 @@ struct JuzReaderView: View {
         case .ready:
             VStack(spacing: 0) {
                 JuzProgressLine(progress: progress, atmosphere: atmosphere)
-                scrolling(sections)
-                    // Her cüz kendi okuma yerinden açılır.
-                    .id([juz, jump])
-                    .overlay {
-                        PageTurn(turner: turner, atmosphere: atmosphere, began: pull,
-                                 moved: { if origin != nil { turner.follow($0) } }, ended: release)
-                            .ignoresSafeArea(edges: .bottom)
-                            .allowsHitTesting(false)
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) { controls }
+                ZStack {
+                    scrolling(sections)
+                        // Her cüz kendi okuma yerinden açılır.
+                        .id([juz, jump])
+                    // Metinle kardeştir: üstüne `overlay` konsa cüzle birlikte o da baştan kurulurdu.
+                    PageTurn(turner: turner, atmosphere: atmosphere, began: pull,
+                             moved: { if origin != nil { turner.follow($0) } }, ended: release)
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) { controls }
             }
         }
     }
