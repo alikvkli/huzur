@@ -37,6 +37,11 @@ public enum QuranIndex {
                              : VerseID(sura: next.sura - 1, ayah: verseCount(next.sura - 1))
     }
 
+    /// Ayetin içinde olduğu cüz.
+    public static func juz(of verse: VerseID, starts: [VerseID]) -> Int {
+        starts.lastIndex { $0 <= verse }.map { $0 + 1 } ?? 1
+    }
+
     public static func size(ofJuz juz: Int, starts: [VerseID]) -> Int {
         ordinal(lastVerse(ofJuz: juz, starts: starts)) - ordinal(starts[juz - 1]) + 1
     }

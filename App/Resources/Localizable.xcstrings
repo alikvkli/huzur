@@ -41,6 +41,76 @@
         }
       }
     },
+    "Git" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        }
+      }
+    },
+    "Sure ve ayet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surah and verse"
+          }
+        }
+      }
+    },
+    "Cüz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juz"
+          }
+        }
+      }
+    },
+    "Sure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surah"
+          }
+        }
+      }
+    },
+    "Ayet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verse"
+          }
+        }
+      }
+    },
+    "Sure, ayet ya da cüz seç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a surah, verse or juz"
+          }
+        }
+      }
+    },
+    "%@ %lld. ayete git" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to %@ %lld"
+          }
+        }
+      }
+    },
     "Ayet ve meal" : {
       "localizations" : {
         "en" : {

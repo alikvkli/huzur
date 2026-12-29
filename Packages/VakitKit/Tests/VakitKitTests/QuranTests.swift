@@ -65,6 +65,7 @@ struct QuranTests {
         for juz in 1...30 {
             let verses = text.juz(juz, starts: starts).flatMap(\.verses)
             #expect(verses.last?.id == QuranIndex.lastVerse(ofJuz: juz, starts: starts))
+            #expect(verses.allSatisfy { QuranIndex.juz(of: $0.id, starts: starts) == juz })
             #expect(verses.count == QuranIndex.size(ofJuz: juz, starts: starts))
         }
         #expect(QuranIndex.label(QuranIndex.lastVerse(ofJuz: 15, starts: starts)) == "Kehf 74")
