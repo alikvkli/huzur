@@ -13,10 +13,13 @@
 - `QuranReaderStore`: cüz başına son ayet, meal ve yazı boyutu tercihi; yalnızca cihazda. "Hatim verisini sil" okuma yerlerini de siler.
 
 ## App
-- `JuzReaderView` / `JuzReader`: tembel liste, sure başlığı, Arapça, isteğe bağlı meal, yazı boyutu, sonda "Okudum". Oturum kaydı durur.
-- Girişler: `HatimView` ve `HatimGroupView`. Izgarada dokunma okundu işareti koymaya devam eder (HT-FR-010); "Oku" ana düğmenin altındadır.
-- Arapça yazı tipi: önce sistem yazı tipi. İşaretler iki platformda doğru çizilmezse lisansı uygun bir Kur'an yazı tipi eklenir.
+- `JuzReaderView` / `JuzReader`: üstte cüz ve ayet, altta önceki/sonraki cüz ve ilerleme, sonda "Okudum". Cüz ve görünüm alttan açılan panellerdedir. Oturum kaydı durur.
+- Mushaf görünümü iOS'ta `UITextView` (iki yana yaslama), Android'de tek `Text` ile çizilir; okuma yeri ekranın üstündeki satırdan bulunur.
+- `QuranIndex`: sure adları ve ayet sayıları uygulamadadır; metin inmeden aralık ve ilerleme gösterilir. İnen metin bu sayılarla da doğrulanır.
+- Android, iOS'un tasarım dilini izler: yuvarlak cam düğme, alttan panel, bölmeli seçici.
+- Girişler: `HatimView` ve `HatimGroupView`. Izgarada dokunma okundu işareti koymaya devam eder (HT-FR-010); okuma `ReadingCard` kartından açılır.
+- Arapça yazı tipi Amiri Quran 1.003, lisansıyla birlikte uygulamadadır. Tenvin eşlemesi Tanzil Uthmani metniyle karşılaştırıldı: 8.893 tenvinin türü 6.236 ayette aynı.
 
 ## Riskler
 - Yanlış ayet göstermek en ağır hatadır: ayet sayısı ve özet üç yerde (panel, API, uygulama) denetlenir.
-- Android'de sistem Arapça yazı tipi cihaza göre değişir; vakıf işaretleri en az üç cihazda denetlenir.
+- Vakıf işaretleri ve tenvinler iki platformda da gerçek cihazda denetlenir.

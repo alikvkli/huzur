@@ -65,7 +65,8 @@ public actor QuranStore {
 public struct QuranReaderState: Codable, Equatable, Sendable {
     public static let textSteps = -1...3
 
-    public var showsMeaning = true
+    /// Kapalıyken Arapça mushaftaki gibi kesintisiz akar (CO-FR-002).
+    public var showsMeaning = false
     public var textStep = 0 {
         didSet { textStep = min(Self.textSteps.upperBound, max(Self.textSteps.lowerBound, textStep)) }
     }
@@ -75,7 +76,7 @@ public struct QuranReaderState: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        showsMeaning = (try? c.decode(Bool.self, forKey: .showsMeaning)) ?? true
+        showsMeaning = (try? c.decode(Bool.self, forKey: .showsMeaning)) ?? false
         let step = (try? c.decode(Int.self, forKey: .textStep)) ?? 0
         textStep = Self.textSteps.contains(step) ? step : 0
         positions = (try? c.decode([Int: VerseID].self, forKey: .positions)) ?? [:]

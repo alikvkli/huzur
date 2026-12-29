@@ -28,6 +28,50 @@
       "tr": "%lld. cüz",
       "group": "Hatim"
     },
+    "Okumaya başla": {
+      "tr": "Okumaya başla",
+      "group": "Hatim"
+    },
+    "Okumaya devam et": {
+      "tr": "Okumaya devam et",
+      "group": "Hatim"
+    },
+    "Kaldığınız yer: %@": {
+      "tr": "Kaldığınız yer: %@",
+      "group": "Hatim"
+    },
+    "Mushaf": {
+      "tr": "Mushaf",
+      "group": "Hatim"
+    },
+    "Ayet ve meal": {
+      "tr": "Ayet ve meal",
+      "group": "Hatim"
+    },
+    "Meal": {
+      "tr": "Meal",
+      "group": "Hatim"
+    },
+    "Yazı boyutu": {
+      "tr": "Yazı boyutu",
+      "group": "Hatim"
+    },
+    "%lld ayet": {
+      "tr": "%lld ayet",
+      "group": "Hatim"
+    },
+    "Öncesi ve sonrası": {
+      "tr": "Öncesi ve sonrası",
+      "group": "Ana ekran"
+    },
+    "Rivayetin tamamı": {
+      "tr": "Rivayetin tamamı",
+      "group": "Ana ekran"
+    },
+    "Devamını göster": {
+      "tr": "Devamını göster",
+      "group": "Ana ekran"
+    },
     "%lld. cüzü okudum": {
       "tr": "%lld. cüzü okudum",
       "group": "Hatim"
@@ -2550,22 +2594,6 @@
     },
     "Gruba bir isim verin": {
       "tr": "Gruba bir isim verin",
-      "group": "Hatim"
-    },
-    "%lld. cüzü oku": {
-      "tr": "%lld. cüzü oku",
-      "group": "Hatim"
-    },
-    "Meali göster": {
-      "tr": "Meali göster",
-      "group": "Hatim"
-    },
-    "Yazıyı büyüt": {
-      "tr": "Yazıyı büyüt",
-      "group": "Hatim"
-    },
-    "Yazıyı küçült": {
-      "tr": "Yazıyı küçült",
       "group": "Hatim"
     }
   }

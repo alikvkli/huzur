@@ -1,6 +1,116 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
+    "Okumaya başla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start reading"
+          }
+        }
+      }
+    },
+    "Okumaya devam et" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue reading"
+          }
+        }
+      }
+    },
+    "Kaldığınız yer: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left off at: %@"
+          }
+        }
+      }
+    },
+    "Mushaf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mushaf"
+          }
+        }
+      }
+    },
+    "Ayet ve meal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verse and translation"
+          }
+        }
+      }
+    },
+    "Meal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translation"
+          }
+        }
+      }
+    },
+    "Yazı boyutu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size"
+          }
+        }
+      }
+    },
+    "%lld ayet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld verses"
+          }
+        }
+      }
+    },
+    "Öncesi ve sonrası" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before and after"
+          }
+        }
+      }
+    },
+    "Rivayetin tamamı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full narration"
+          }
+        }
+      }
+    },
+    "Devamını göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more"
+          }
+        }
+      }
+    },
     "%@ biter · günde %@ cüz" : {
       "localizations" : {
         "en" : {
@@ -67,46 +177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juz %lld"
-          }
-        }
-      }
-    },
-    "%lld. cüzü oku" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read juz %lld"
-          }
-        }
-      }
-    },
-    "Meali göster" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show translation"
-          }
-        }
-      }
-    },
-    "Yazıyı büyüt" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larger text"
-          }
-        }
-      }
-    },
-    "Yazıyı küçült" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Smaller text"
           }
         }
       }

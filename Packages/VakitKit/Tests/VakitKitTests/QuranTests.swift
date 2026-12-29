@@ -59,6 +59,26 @@ struct QuranTests {
         #expect(edition.contains(VerseID(sura: 114, ayah: 6), inJuz: 30))
     }
 
+    @Test func indexMatchesTheJuzOfTheText() throws {
+        let text = try JSONDecoder().decode(QuranText.self, from: Self.file())
+        let starts = Self.starts.map { VerseID(sura: $0[0], ayah: $0[1]) }
+        for juz in 1...30 {
+            let verses = text.juz(juz, starts: starts).flatMap(\.verses)
+            #expect(verses.last?.id == QuranIndex.lastVerse(ofJuz: juz, starts: starts))
+            #expect(verses.count == QuranIndex.size(ofJuz: juz, starts: starts))
+        }
+        #expect(QuranIndex.label(QuranIndex.lastVerse(ofJuz: 15, starts: starts)) == "Kehf 74")
+        #expect(QuranIndex.size(ofJuz: 15, starts: starts) == 185)
+    }
+
+    @Test func openTanwinUsesTheUnicodeMarksAndTheVerseNumberDoesNotWrapAlone() {
+        let source = "\u{0644}\u{0657}\u{0627} \u{0631}\u{065E} \u{0629}\u{0656}"
+        let shown = "\u{0644}\u{08F0}\u{0627} \u{0631}\u{08F1} \u{0629}\u{08F2}"
+        #expect(Array(ArabicText.forDisplay(source).unicodeScalars) == Array(shown.unicodeScalars))
+        #expect(Array(ArabicText.verse("\u{0639}", ayah: 12).unicodeScalars)
+            == Array("\u{0639}\u{00A0}\u{06DD}\u{0661}\u{0662}".unicodeScalars))
+    }
+
     @Test func basmalaIsShownOnlyWhereTheSuraOpens() throws {
         let text = try JSONDecoder().decode(QuranText.self, from: Self.file())
         let starts = Self.starts.map { VerseID(sura: $0[0], ayah: $0[1]) }
@@ -116,9 +136,9 @@ struct QuranTests {
     }
 
     @Test func readerStateSurvivesDamageAndKeepsPreferencesOnDelete() throws {
-        let damaged = Data(#"{"showsMeaning":false,"textStep":99,"positions":"x"}"#.utf8)
+        let damaged = Data(#"{"showsMeaning":true,"textStep":99,"positions":"x"}"#.utf8)
         let state = try JSONDecoder().decode(QuranReaderState.self, from: damaged)
-        #expect(!state.showsMeaning && state.textStep == 0 && state.positions.isEmpty)
+        #expect(state.showsMeaning && !QuranReaderState().showsMeaning && state.textStep == 0 && state.positions.isEmpty)
 
         let name = "quran.tests." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: name))

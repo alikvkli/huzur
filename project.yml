@@ -66,6 +66,9 @@ targets:
           - CFBundleURLName: com.cloudkit.vakit.app
             CFBundleURLSchemes:
               - vakit
+        # Kur'an metni (spec 024); lisansı App/Resources/Fonts/AmiriQuran-OFL.txt.
+        UIAppFonts:
+          - AmiriQuran-Regular.ttf
         # Yalnızca HTTPS ve imza doğrulaması: muaf şifreleme (App Store Connect sorusunu atlar).
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz yerin namaz vakitlerini ve kıble yönünü cihaz üzerinde hesaplamak için konumunuza ihtiyaç duyulur. Konumunuz hiçbir sunucuya gönderilmez."

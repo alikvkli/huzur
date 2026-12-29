@@ -71,7 +71,7 @@ struct DailyTextSection: View {
         .accessibilityElement(children: .contain)
         .sheet(isPresented: $showingDetail) {
             if let detail = item.detail {
-                DailyDetailView(item: item, detail: detail, atmosphere: atmosphere)
+                DailyDetailView(item: item, detail: detail, model: model, atmosphere: atmosphere)
             }
         }
     }

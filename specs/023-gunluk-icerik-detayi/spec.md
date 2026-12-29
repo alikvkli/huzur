@@ -12,7 +12,7 @@ Kartta kısa bir ayet ya da hadis yazar. Kullanıcı ayetin tamamını ya da had
 
 ## Gereksinimler
 - **GD-FR-001** Detayı olan öğede kartın altında bir düğme görünür: ayette "Ayeti oku", diğerlerinde "Açıklamayı oku". Detayı yoksa kart değişmez.
-- **GD-FR-002** Düğme detay ekranını sayfa olarak açar. Sıra: metin ve künye, ayetler, tam metin, "Açıklama", "Öğrettikleri", "Kaynak".
+- **GD-FR-002** Düğme detay ekranını sayfa olarak açar. Ayette sıra: ayetin Arapçası ve meali, künye, "Öncesi ve sonrası", "Kaynak". Hadiste: metin, künye ve derece, "Açıklama", "Öğrettikleri", "Rivayetin tamamı", "Kaynak". Uzun metin kısaltılmış açılır. Altta "Kaydet" ve "Paylaş" durur.
 - **GD-FR-003** Tam metin karttaki metinle aynıysa yinelenmez. Derece künyenin yanında yazar.
 - **GD-FR-004** Arapça metin sağdan sola dizilir ve ekran okuyucuya Arapça olarak bildirilir.
 - **GD-FR-005** Kaynak satırı adı ve varsa sürümü yazar. Kaynağa bağlantı açılmaz, ağ isteği yapılmaz.

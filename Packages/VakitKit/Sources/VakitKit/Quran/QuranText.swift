@@ -86,7 +86,7 @@ public struct QuranText: Sendable, Equatable, Decodable {
     public init(from decoder: Decoder) throws {
         enum CodingKeys: String, CodingKey { case suras }
         suras = try decoder.container(keyedBy: CodingKeys.self).decode([Sura].self, forKey: .suras)
-        guard suras.count == Self.suraCount, suras.reduce(0, { $0 + $1.verses.count }) == Self.verseCount,
+        guard suras.count == Self.suraCount, suras.enumerated().allSatisfy({ $1.verses.count == QuranIndex.verseCount($0 + 1) }),
               suras.allSatisfy({ sura in
                   !sura.name.isEmpty && !sura.verses.isEmpty
                       && sura.verses.allSatisfy { $0.count == 2 && !$0[0].isEmpty && !$0[1].isEmpty }

@@ -191,13 +191,18 @@ struct HatimGroupView: View {
             }
             .frame(minHeight: 150)
             if let next {
-                Button { read(next) } label: { Text(PanelText.string("Okudum")).hatimAction(atmosphere) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)]))
-                    .accessibilityInputLabels([PanelText.string("Okudum")])
-                    .accessibilityIdentifier("hatimGroup.read")
-                if model.quranEdition != nil {
-                    readerButton(next, atmosphere) { reading = JuzReading(juz: next) { read(next) } }
+                if let edition = model.quranEdition {
+                    let done = Set(group.juz(of: group.me).filter(\.read).map(\.n))
+                    ReadingCard(edition: edition, juz: next, atmosphere: atmosphere, showsJuz: false, isReading: reading != nil,
+                                readIdentifier: "hatimGroup.read") {
+                        reading = JuzReading(juz: next, completed: done) { read(next) }
+                    } markRead: { read(next) }
+                } else {
+                    Button { read(next) } label: { Text(PanelText.string("Okudum")).hatimAction(atmosphere) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)]))
+                        .accessibilityInputLabels([PanelText.string("Okudum")])
+                        .accessibilityIdentifier("hatimGroup.read")
                 }
             }
             if !group.freeJuz.isEmpty { chooseButton(group, hasNext: next != nil) }

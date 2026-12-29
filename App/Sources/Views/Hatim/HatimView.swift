@@ -49,6 +49,7 @@ struct HatimView: View {
                                 lastChange: $lastChange,
                                 chooseEnd: { editing = Edit(item: item, choosesNewEnd: true) },
                                 finish: { finish(item, on: today) },
+                                isReading: reading != nil,
                                 openReader: { reading = $0 },
                                 reveal: { id in withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) } }
                             )
@@ -218,20 +219,6 @@ extension View {
     }
 }
 
-/// Hatim ve grup ekranlarında ana eylemin altındaki "cüzü oku" düğmesi (CO-FR-001).
-@MainActor
-func readerButton(_ juz: Int, _ atmosphere: Atmosphere, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-        Label(PanelText.string("\(juz). cüzü oku", arguments: [.integer(juz)]), systemImage: "book")
-            .font(.body.weight(.medium))
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-    .foregroundStyle(atmosphere.accent)
-    .accessibilityIdentifier("hatim.openReader")
-}
-
 extension View {
     func juzReader(_ reading: Binding<JuzReading?>, edition: QuranBundle.Edition?, atmosphere: Atmosphere) -> some View {
         fullScreenCover(item: reading) { item in
@@ -256,6 +243,7 @@ private struct HatimProgress: View {
     @Binding var lastChange: Date
     let chooseEnd: () -> Void
     let finish: () -> Void
+    let isReading: Bool
     let openReader: (JuzReading) -> Void
     let reveal: (String) -> Void
     @State private var bulk = false
@@ -269,7 +257,19 @@ private struct HatimProgress: View {
         let count = item.completed.count
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 12) {
-            goal(status)
+            layout {
+                goal(status).frame(maxWidth: .infinity, alignment: .leading)
+                ZStack {
+                    JuzRing(juz: (1...Hatim.juzCount).map { HatimGroup.Juz(n: $0, read: item.completed.contains($0)) },
+                            next: next, size: 116, lineWidth: 8, atmosphere: atmosphere) { EmptyView() }
+                        .accessibilityHidden(true)
+                    Text(PanelText.string("\(count) / 30", arguments: [.integer(count)]))
+                        .font(.title3.weight(.semibold).monospacedDigit())
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .accessibilityIdentifier("hatim.count")
+                }
+            }
+            .padding(.bottom, 4)
             if case .ramadan(let year) = item.term, !status.isExpired, calendar.period(hijriYear: year).isEstimated {
                 Text(PanelText.string("Tarihler tahminidir")).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
             }
@@ -277,26 +277,30 @@ private struct HatimProgress: View {
                 Button { guarded(finish) } label: { Text(PanelText.string("Hatmi bitir")).hatimAction(atmosphere) }
                 .accessibilityIdentifier("hatim.primary")
             } else if let next {
-                Button {
+                let markRead = {
                     guarded {
                         change { $0.markRead(next) }
                         announceRead(next)
                     }
-                } label: {
-                    Text(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)])).hatimAction(atmosphere)
+                }
+                Group {
+                    if let edition = model.quranEdition {
+                        ReadingCard(edition: edition, juz: next, atmosphere: atmosphere, showsJuz: true, isReading: isReading,
+                                    readIdentifier: "hatim.primary") {
+                            openReader(JuzReading(juz: next, completed: item.completed) {
+                                change { $0.markRead(next) }
+                                announceRead(next)
+                            })
+                        } markRead: { markRead() }
+                    } else {
+                        Button(action: markRead) {
+                            Text(PanelText.string("\(next). cüzü okudum", arguments: [.integer(next)])).hatimAction(atmosphere)
+                        }
+                        .opacity(bulk ? 0.5 : 1)
+                        .accessibilityIdentifier("hatim.primary")
+                    }
                 }
                 .disabled(bulk)
-                .opacity(bulk ? 0.5 : 1)
-                .accessibilityIdentifier("hatim.primary")
-                if model.quranEdition != nil {
-                    readerButton(next, atmosphere) {
-                        openReader(JuzReading(juz: next) {
-                            change { $0.markRead(next) }
-                            announceRead(next)
-                        })
-                    }
-                    .disabled(bulk)
-                }
             } else if item.isRamadan, let done = status.finishedTodayJuz {
                 // Düğmenin yeri korunur; ızgara parmağın altına kaymaz.
                 Label(PanelText.string("\(done). cüz okundu", arguments: [.integer(done)]), systemImage: "checkmark")
@@ -316,32 +320,37 @@ private struct HatimProgress: View {
                         .accessibilityIdentifier("hatim.makeOpen")
                 }
             }
-            layout {
-                Text(bulk ? PanelText.string("Hangi cüze kadar okudunuz?") : PanelText.string("Okunan cüzler"))
-                    .font(bulk ? .headline : .subheadline.weight(.medium))
-                    .foregroundStyle(bulk ? atmosphere.accent : atmosphere.ink)
-                if !size.isAccessibilitySize { Spacer() }
-                Text(PanelText.string("\(count) / 30", arguments: [.integer(count)]))
-                    .monospacedDigit().accessibilityIdentifier("hatim.count")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 4)
-            .id("hatim.gridTitle")
-            JuzGrid(
-                completed: item.completed, highlighted: highlights(status, next), atmosphere: atmosphere,
-                highlightLabel: item.isRamadan ? PanelText.string("bugünün cüzü") : PanelText.string("sıradaki"),
-                hint: bulk ? PanelText.string("Bu cüze kadar hepsini işaretler") : ""
-            ) { n in
-                guarded {
-                    if bulk {
-                        change { added = $0.markThrough(n) }
-                        let marked = added.count
-                        hatimAnnounce(PanelText.string("\(marked) cüz işaretlendi", arguments: [.integer(marked)]))
-                    } else {
-                        change { $0.toggle(n) }
+            VStack(spacing: 0) {
+                layout {
+                    Text(bulk ? PanelText.string("Hangi cüze kadar okudunuz?") : PanelText.string("Okunan cüzler"))
+                        .font(bulk ? .headline : .subheadline.weight(.medium))
+                        .foregroundStyle(bulk ? atmosphere.accent : atmosphere.ink)
+                    if !size.isAccessibilitySize { Spacer() }
+                    if added.isEmpty, !item.isComplete { bulkButton }
+                }
+                // Düğme gidince satır daralmaz; ızgara parmağın altından kaymaz.
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .padding(.horizontal, 6)
+                .id("hatim.gridTitle")
+                JuzGrid(
+                    completed: item.completed, highlighted: highlights(status, next), atmosphere: atmosphere,
+                    highlightLabel: item.isRamadan ? PanelText.string("bugünün cüzü") : PanelText.string("sıradaki"),
+                    hint: bulk ? PanelText.string("Bu cüze kadar hepsini işaretler") : ""
+                ) { n in
+                    guarded {
+                        if bulk {
+                            change { added = $0.markThrough(n) }
+                            let marked = added.count
+                            hatimAnnounce(PanelText.string("\(marked) cüz işaretlendi", arguments: [.integer(marked)]))
+                        } else {
+                            change { $0.toggle(n) }
+                        }
                     }
                 }
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(atmosphere.panel, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             if !added.isEmpty {
                 layout {
                     let n = added.count
@@ -357,17 +366,6 @@ private struct HatimProgress: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .id("hatim.undoRow")
-            } else if !item.isComplete {
-                Button {
-                    bulk.toggle()
-                    guard bulk else { return }
-                    hatimAnnounce(PanelText.string("Hangi cüze kadar okudunuz?"))
-                    if size.isAccessibilitySize { reveal("hatim.gridTitle") }
-                } label: {
-                    Text(bulk ? PanelText.string("Vazgeç") : PanelText.string("Toplu işaretle")).frame(minHeight: 44)
-                }
-                .foregroundStyle(atmosphere.accent)
-                .accessibilityIdentifier("hatim.bulk")
             }
         }
         .onChange(of: added) { _, marks in
@@ -378,6 +376,19 @@ private struct HatimProgress: View {
                 reveal("hatim.undoRow")
             }
         }
+    }
+
+    private var bulkButton: some View {
+        Button {
+            bulk.toggle()
+            guard bulk else { return }
+            hatimAnnounce(PanelText.string("Hangi cüze kadar okudunuz?"))
+            if size.isAccessibilitySize { reveal("hatim.gridTitle") }
+        } label: {
+            Text(bulk ? PanelText.string("Vazgeç") : PanelText.string("Toplu işaretle")).frame(minHeight: 44)
+        }
+        .foregroundStyle(atmosphere.accent)
+        .accessibilityIdentifier("hatim.bulk")
     }
 
     private var countText: String {

@@ -47,6 +47,10 @@
 	<string>Tebrikleri Fotoğraflar’a kaydetmek için izin gerekiyor.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>AmiriQuran-Regular.ttf</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
