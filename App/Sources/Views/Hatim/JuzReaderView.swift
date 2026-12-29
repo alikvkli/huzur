@@ -17,6 +17,7 @@ struct JuzReaderView: View {
     let atmosphere: Atmosphere
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @ScaledMetric(relativeTo: .title) private var arabicSize: CGFloat = 26
     @ScaledMetric(relativeTo: .body) private var meaningSize: CGFloat = 17
@@ -85,6 +86,8 @@ struct JuzReaderView: View {
         }
         .task(id: juz) { await progress.saveWhileReading { save() } }
         .onDisappear { save() }
+        // Uygulama arka plandayken kapatılırsa okuma yeri kaybolmaz.
+        .onChange(of: scenePhase) { _, phase in if phase != .active { save() } }
         .replaySuspended()
     }
 

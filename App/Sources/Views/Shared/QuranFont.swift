@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import VakitKit
 
 /// Kur'an metninin yazı tipi: Amiri Quran (SIL OFL 1.1). Metin her cihazda aynı görünür.
 enum QuranFont {
