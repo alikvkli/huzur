@@ -17,6 +17,7 @@ Hatim yalnızca cüz işaretler; okumak için başka bir uygulama ya da mushaf g
 - **CO-FR-005** Kaynak ve meal sürümü ekranda yazar.
 - **CO-FR-007** Arapça iki uygulamada da Amiri Quran (SIL OFL 1.1) ile çizilir. İndirilen metin değişmez; yalnızca çizimde QuranEnc'in açık tenvin kodları (U+0657, U+065E, U+0656) aynı işaretlerin Unicode kodlarına (U+08F0, U+08F1, U+08F2) çevrilir. Eşleme #39 incelemesine girer.
 - **CO-FR-006** Oturum kaydı bu ekranda durur (spec 019).
+- **CO-FR-010** Ayraç, ekranın üstündeki ayete ya da dokunulan ayete konur; satırın yanında görünür. "Git" panelinin "Ayraçlar" bölümünde en son konan başta listelenir, oradan açılır ve kaldırılır. Yalnızca cihazdadır; "Hatim verisini sil" ayraçları da siler.
 - **CO-FR-009** Sure adı yalnızca surenin başladığı yerde yazar; ortasından süren sure üst başlıkta görünür. Alt çubukta önceki ve sonraki cüz adıyla, ortada okunan ayet yazar. Kaydırırken yalnızca başlık, sayaç ve ilerleme güncellenir; metin yeniden dizilmez.
 - **CO-FR-008** Üst başlık "Git" panelini açar: sure ve ayet tekerlekleri ya da cüz listesi. Seçilen ayetin cüzü o ayetten açılır; mushaf görünümünde ayet işaretlenir ve meali görünür. Sayfa numarası, Türkiye mushaf düzeninin kaynağı doğrulanınca eklenir.
 

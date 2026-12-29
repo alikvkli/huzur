@@ -61,7 +61,7 @@ public actor QuranStore {
     }
 }
 
-/// Okuma tercihleri ve cüz başına son okunan ayet. Yalnızca cihazdadır.
+/// Okuma tercihleri, cüz başına son okunan ayet ve ayraçlar. Yalnızca cihazdadır.
 public struct QuranReaderState: Codable, Equatable, Sendable {
     public static let textSteps = -1...3
 
@@ -71,8 +71,14 @@ public struct QuranReaderState: Codable, Equatable, Sendable {
         didSet { textStep = min(Self.textSteps.upperBound, max(Self.textSteps.lowerBound, textStep)) }
     }
     public var positions: [Int: VerseID] = [:]
+    /// En son konan başta (CO-FR-010).
+    public private(set) var bookmarks: [VerseID] = []
 
     public init() {}
+
+    public mutating func toggleBookmark(_ verse: VerseID) {
+        if let index = bookmarks.firstIndex(of: verse) { bookmarks.remove(at: index) } else { bookmarks.insert(verse, at: 0) }
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -80,6 +86,9 @@ public struct QuranReaderState: Codable, Equatable, Sendable {
         let step = (try? c.decode(Int.self, forKey: .textStep)) ?? 0
         textStep = Self.textSteps.contains(step) ? step : 0
         positions = (try? c.decode([Int: VerseID].self, forKey: .positions)) ?? [:]
+        bookmarks = ((try? c.decode([VerseID].self, forKey: .bookmarks)) ?? []).filter {
+            (1...QuranText.suraCount).contains($0.sura) && $0.ayah >= 1 && $0.ayah <= QuranIndex.verseCount($0.sura)
+        }
     }
 }
 
@@ -100,10 +109,12 @@ public struct QuranReaderStore {
         if let data = try? JSONEncoder().encode(state) { defaults?.set(data, forKey: Self.key) }
     }
 
-    /// "Hatim verisini sil": okuma yerleri gider, tercihler kalır.
-    public func deletePositions() {
-        var state = load()
-        state.positions = [:]
+    /// "Hatim verisini sil": okuma yerleri ve ayraçlar gider, tercihler kalır.
+    public func deletePlaces() {
+        let old = load()
+        var state = QuranReaderState()
+        state.showsMeaning = old.showsMeaning
+        state.textStep = old.textStep
         save(state)
     }
 }

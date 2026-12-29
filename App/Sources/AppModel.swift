@@ -312,7 +312,7 @@ public final class AppModel {
 
     public func deleteHatimData() {
         hatim = hatimStore.deleteAll()
-        QuranReaderStore().deletePositions()
+        QuranReaderStore().deletePlaces()
         scheduleCoalescedReschedule()
     }
 

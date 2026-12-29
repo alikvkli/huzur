@@ -18,7 +18,7 @@ struct MushafPageTests {
             VStack {
                 Text(verbatim: "\(place.step)")
                 ScrollView {
-                    MushafPage(text: text, chosen: nil, highlight: .green, layout: layout) { _ in }
+                    MushafPage(text: text, chosen: nil, bookmarks: [], highlight: .green, layout: layout) { _ in }
                 }
             }
         }

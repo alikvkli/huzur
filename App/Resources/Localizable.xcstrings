@@ -1054,6 +1054,39 @@
         }
       }
     },
+    "Ayraç koy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add bookmark"
+          }
+        }
+      }
+    },
+    "Ayracı kaldır" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove bookmark"
+          }
+        }
+      }
+    },
+    "Ayraçlar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bookmarks"
+          }
+        }
+      }
+    },
     "Ayrıl" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2902,6 +2935,17 @@
     },
     "Hedefsiz sayım" : {
       "extractionState" : "manual"
+    },
+    "Henüz ayraç yok. Okurken üstteki ayraç simgesine dokunun." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No bookmarks yet. While reading, tap the bookmark icon at the top."
+          }
+        }
+      }
     },
     "Henüz biten hatim yok." : {
       "extractionState" : "manual",

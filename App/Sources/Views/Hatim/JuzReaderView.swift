@@ -102,6 +102,8 @@ struct JuzReaderView: View {
                 .glassIconButton()
                 .accessibilityLabel(PanelText.string("Kapat"))
                 .accessibilityIdentifier("reader.close")
+            // Başlık ortada kalır.
+            Color.clear.frame(width: 44, height: 1)
             Button { panel = .go } label: {
                 ReaderTitle(title: juzTitle(juz), progress: progress, atmosphere: atmosphere)
             }
@@ -109,6 +111,7 @@ struct JuzReaderView: View {
             .accessibilityHint(PanelText.string("Sure, ayet ya da cüz seç"))
             .accessibilityAddTraits([.isButton, .isHeader])
             .accessibilityIdentifier("reader.juz")
+            BookmarkButton(progress: progress, bookmarks: state.bookmarks) { state.toggleBookmark($0) }
             Button { panel = .look } label: { icon("textformat.size") }
                 .glassIconButton()
                 .accessibilityLabel(PanelText.string("Görünüm"))
@@ -168,7 +171,7 @@ struct JuzReaderView: View {
                      progress: progress) { section in
                 opening(section)
             } page: { text, layout in
-                MushafPage(text: text, chosen: chosen?.id, highlight: atmosphere.accent, layout: layout) { verse in
+                MushafPage(text: text, chosen: chosen?.id, bookmarks: state.bookmarks, highlight: atmosphere.accent, layout: layout) { verse in
                     chosen = chosen == verse ? nil : verse
                 }
             } footer: { source }
@@ -204,6 +207,15 @@ struct JuzReaderView: View {
                     .lineSpacing(4)
                     .padding(.bottom, 8)
                 Rectangle().fill(atmosphere.separator).frame(height: 0.5)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if state.bookmarks.contains(verse.id) {
+                Image(systemName: "bookmark.fill")
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.accent)
+                    .offset(x: 17, y: arabicSize * scale)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -277,6 +289,12 @@ struct JuzReaderView: View {
                     .foregroundStyle(atmosphere.accent)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                let isMarked = state.bookmarks.contains(verse.id)
+                Button { state.toggleBookmark(verse.id) } label: { icon(isMarked ? "bookmark.fill" : "bookmark") }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(atmosphere.accent)
+                    .accessibilityLabel(bookmarkLabel(isMarked))
+                    .accessibilityIdentifier("reader.meaning.bookmark")
                 Button { chosen = nil } label: { icon("xmark") }
                     .buttonStyle(.plain)
                     .accessibilityLabel(PanelText.string("Kapat"))
@@ -311,7 +329,8 @@ struct JuzReaderView: View {
     // MARK: - Paneller
 
     private var goPanel: some View {
-        GoPanel(place: progress.place, juz: juz, starts: edition.juz, completed: reading.completed, atmosphere: atmosphere) { verse in
+        GoPanel(place: progress.place, juz: juz, starts: edition.juz, completed: reading.completed,
+                bookmarks: state.bookmarks, atmosphere: atmosphere) { state.toggleBookmark($0) } go: { verse in
             panel = nil
             go(to: verse)
         } openJuz: { n in
@@ -435,6 +454,34 @@ private struct ReaderTitle: View {
     }
 }
 
+/// Ekranın üstündeki ayete ayraç koyar ya da kaldırır.
+private struct BookmarkButton: View {
+    let progress: JuzProgress
+    let bookmarks: [VerseID]
+    let toggle: (VerseID) -> Void
+
+    var body: some View {
+        let place = progress.place
+        let isMarked = bookmarks.contains(place)
+        Button { toggle(place) } label: {
+            Image(systemName: isMarked ? "bookmark.fill" : "bookmark")
+                .font(.body.weight(.medium))
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .glassIconButton()
+        .sensoryFeedback(.selection, trigger: bookmarks)
+        .accessibilityLabel(bookmarkLabel(isMarked))
+        .accessibilityValue(QuranIndex.label(place))
+        .accessibilityIdentifier("reader.bookmark")
+    }
+}
+
+private func bookmarkLabel(_ isMarked: Bool) -> String {
+    isMarked ? PanelText.string("Ayracı kaldır") : PanelText.string("Ayraç koy")
+}
+
 private struct JuzProgressLine: View {
     let progress: JuzProgress
     let atmosphere: Atmosphere
@@ -528,24 +575,29 @@ private func panelTitle(_ title: String) -> some View {
         .accessibilityAddTraits(.isHeader)
 }
 
-/// Okunacak yeri seçer: sure ve ayet tekerlekleri ya da cüz listesi (CO-FR-008).
+/// Okunacak yeri seçer: sure ve ayet tekerlekleri, cüz listesi ya da ayraçlar (CO-FR-008, 010).
 private struct GoPanel: View {
     let juz: Int
     let starts: [VerseID]
     let completed: Set<Int>
+    let bookmarks: [VerseID]
     let atmosphere: Atmosphere
+    let toggleBookmark: (VerseID) -> Void
     let go: (VerseID) -> Void
     let openJuz: (Int) -> Void
-    @State private var byJuz = false
+    private enum Mode { case verse, juz, bookmarks }
+    @State private var mode = Mode.verse
     @State private var sura: Int
     @State private var ayah: Int
 
-    init(place: VerseID, juz: Int, starts: [VerseID], completed: Set<Int>, atmosphere: Atmosphere,
-         go: @escaping (VerseID) -> Void, openJuz: @escaping (Int) -> Void) {
+    init(place: VerseID, juz: Int, starts: [VerseID], completed: Set<Int>, bookmarks: [VerseID], atmosphere: Atmosphere,
+         toggleBookmark: @escaping (VerseID) -> Void, go: @escaping (VerseID) -> Void, openJuz: @escaping (Int) -> Void) {
         self.juz = juz
         self.starts = starts
         self.completed = completed
+        self.bookmarks = bookmarks
         self.atmosphere = atmosphere
+        self.toggleBookmark = toggleBookmark
         self.go = go
         self.openJuz = openJuz
         _sura = State(initialValue: place.sura)
@@ -555,19 +607,76 @@ private struct GoPanel: View {
     var body: some View {
         VStack(spacing: 16) {
             panelTitle(PanelText.string("Git"))
-            Picker(PanelText.string("Git"), selection: $byJuz) {
-                Text(PanelText.string("Sure ve ayet")).tag(false)
-                Text(PanelText.string("Cüz")).tag(true)
+            Picker(PanelText.string("Git"), selection: $mode) {
+                Text(PanelText.string("Sure ve ayet")).tag(Mode.verse)
+                Text(PanelText.string("Cüz")).tag(Mode.juz)
+                Text(PanelText.string("Ayraçlar")).tag(Mode.bookmarks)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 20)
             .accessibilityIdentifier("reader.go.mode")
-            if byJuz {
-                JuzPanel(current: juz, starts: starts, completed: completed, atmosphere: atmosphere, select: openJuz)
-            } else {
-                wheels
+            switch mode {
+            case .verse: wheels
+            case .juz: JuzPanel(current: juz, starts: starts, completed: completed, atmosphere: atmosphere, select: openJuz)
+            case .bookmarks: bookmarkList
             }
         }
+    }
+
+    @ViewBuilder private var bookmarkList: some View {
+        if bookmarks.isEmpty {
+            VStack(spacing: 12) {
+                Image(systemName: "bookmark").font(.title).foregroundStyle(atmosphere.accent).accessibilityHidden(true)
+                Text(PanelText.string("Henüz ayraç yok. Okurken üstteki ayraç simgesine dokunun."))
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(32)
+            .frame(maxHeight: .infinity)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("reader.bookmarks.empty")
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(bookmarks, id: \.self) { verse in
+                        bookmarkRow(verse)
+                        if verse != bookmarks.last { Rectangle().fill(atmosphere.separator).frame(height: 0.5) }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            }
+        }
+    }
+
+    private func bookmarkRow(_ verse: VerseID) -> some View {
+        HStack(spacing: 0) {
+            Button { go(verse) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: QuranIndex.label(verse)).font(.headline)
+                    let n = QuranIndex.juz(of: verse, starts: starts)
+                    Text(PanelText.string("\(n). cüz", arguments: [.integer(n)]))
+                        .font(.subheadline)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 12)
+                .padding(.vertical, 11)
+                .contentShape(Rectangle())
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("reader.bookmark.\(verse.sura).\(verse.ayah)")
+            Button { toggleBookmark(verse) } label: {
+                Image(systemName: "bookmark.fill")
+                    .foregroundStyle(atmosphere.accent)
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(bookmarkLabel(true))
+            .accessibilityValue(QuranIndex.label(verse))
+            .accessibilityIdentifier("reader.bookmark.remove.\(verse.sura).\(verse.ayah)")
+        }
+        .buttonStyle(.plain)
     }
 
     private var wheels: some View {

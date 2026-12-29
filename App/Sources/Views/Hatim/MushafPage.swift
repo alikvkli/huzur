@@ -134,6 +134,7 @@ final class MushafText: @unchecked Sendable, Identifiable {
 struct MushafPage: UIViewRepresentable {
     let text: MushafText
     let chosen: VerseID?
+    let bookmarks: [VerseID]
     let highlight: Color
     let layout: MushafLayout
     let choose: (QuranText.Verse) -> Void
@@ -147,6 +148,7 @@ struct MushafPage: UIViewRepresentable {
             layout.set(view, text)
         }
         view.mark(chosen, color: UIColor(highlight).withAlphaComponent(0.22))
+        view.showRibbons(bookmarks, color: UIColor(highlight))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MushafPageView, context: Context) -> CGSize? {
@@ -159,6 +161,8 @@ final class MushafPageView: UIView {
     private var tiles: MushafTiles?
     private let marker = CAShapeLayer()
     private var marked: VerseID?
+    private let ribbons = CAShapeLayer()
+    private var bookmarks: [VerseID] = []
 
     var text: MushafText? {
         didSet {
@@ -166,6 +170,8 @@ final class MushafPageView: UIView {
             tiles = nil
             marked = nil
             marker.path = nil
+            bookmarks = []
+            ribbons.path = nil
             guard let text else { return }
             accessibilityIdentifier = "reader.page.\(text.section.sura)"
             accessibilityLabel = text.section.name
@@ -180,6 +186,7 @@ final class MushafPageView: UIView {
         backgroundColor = .clear
         isAccessibilityElement = true
         layer.addSublayer(marker)
+        layer.addSublayer(ribbons)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
     }
 
@@ -195,6 +202,30 @@ final class MushafPageView: UIView {
         for rect in verse.flatMap({ text?.area(of: $0) }) ?? [] { path.addRect(rect) }
         marker.path = path
         marker.fillColor = color.cgColor
+        CATransaction.commit()
+    }
+
+    /// Ayraç, ayetin başladığı satırın yanında, sağ kenar boşluğunda durur.
+    func showRibbons(_ verses: [VerseID], color: UIColor) {
+        guard let text else { return }
+        let verses = verses.filter { $0.sura == text.section.sura }
+        guard verses != bookmarks else { return }
+        bookmarks = verses
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let path = CGMutablePath()
+        for verse in verses {
+            guard let index = text.section.verses.firstIndex(where: { $0.id == verse }) else { continue }
+            let box = CGRect(x: text.width + 5, y: text.tops[index] + text.lineHeight / 2 - 5, width: 11, height: 16)
+            path.move(to: box.origin)
+            path.addLine(to: CGPoint(x: box.maxX, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.midX, y: box.maxY - 5))
+            path.addLine(to: CGPoint(x: box.minX, y: box.maxY))
+            path.closeSubpath()
+        }
+        ribbons.path = path
+        ribbons.fillColor = color.cgColor
         CATransaction.commit()
     }
 
