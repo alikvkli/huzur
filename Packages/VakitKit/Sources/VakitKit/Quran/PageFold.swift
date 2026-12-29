@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 /// Kitap sayfasının çevrilirkenki hâli (CO-FR-012). Sayfa sol alt köşesinden kalkar, kat çizgisi sağa ilerler ve
 /// dikleşir. Önceki cüze dönerken aynı hareket aynalanır.

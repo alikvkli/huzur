@@ -938,11 +938,10 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
             let height = line.map { CGFloat($0.height) }
             // Cüzün başı, sure adıyla birlikte olduğu gibi açılır.
             let scrolls = target != first || line != nil
-            func show() -> CGFloat? { layout.show(target, offset: line?.offset ?? 0, at: height, scrolls: scrolls, in: composed) }
             for _ in 0..<40 {
                 try? await Task.sleep(for: .milliseconds(25))
                 if Task.isCancelled { return }
-                if show() != nil { break }
+                if layout.show(target, offset: line?.offset ?? 0, at: height, scrolls: scrolls, in: composed) != nil { break }
             }
             try? await Task.sleep(for: .milliseconds(50))
             if Task.isCancelled { return }
