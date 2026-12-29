@@ -55,6 +55,10 @@ jobs:
       - name: Birim testleri
         if: ${{ !cancelled() && endsWith(matrix.parca, 'birim') && env.DEVICE != '' }}
         run: |
+          # Bildirim testleri izin ister; simctl bunu veremez, izni UI testi onaylar.
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd -only-testing:VakitUITests/NotificationPermissionGrantTests > izin.log 2>&1 \
+            || { grep -E "error:|failed" izin.log | cut -c1-400 | head -20 || true; exit 1; }
           xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
             -derivedDataPath build/dd -only-testing:VakitTests > unit.log 2>&1 \
             || { grep -E "error:|failed" unit.log | cut -c1-400 | head -60 || true; exit 1; }
