@@ -74,8 +74,8 @@ struct MushafPageTests {
             if index + 1 < tops.count, tops[index + 1] - top > text.lineHeight * 1.5 {
                 #expect(text.verse(atHeight: top + text.lineHeight)?.ayah == index + 1)
             }
-            // Her satır, saklanan yerinden yeniden bulunur.
-            for row in stride(from: top, to: index + 1 < tops.count ? tops[index + 1] : text.height, by: text.lineHeight) {
+            // Her satır, saklanan yerinden yeniden bulunur. Sayfa boyu yukarı yuvarlanır; o artık bir satır değildir.
+            for row in stride(from: top, to: index + 1 < tops.count ? tops[index + 1] : text.height - 1, by: text.lineHeight) {
                 let line = try #require(text.line(atHeight: row + 5))
                 #expect(text.middle(of: line.verse, offset: line.offset) == line.middle && abs(line.middle - row - text.lineHeight / 2) < 1)
             }
@@ -96,12 +96,15 @@ struct MushafPageTests {
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(200))
         let verse = VerseID(sura: 2, ayah: 40)
-        #expect(layout.show(verse, offset: 0, at: nil, scrolls: true, in: [text]) == text.lineHeight / 2)
+        // Kaydırma yeri ekranın pikseline yuvarlanır.
+        let first = try #require(layout.show(verse, offset: 0, at: nil, scrolls: true, in: [text]))
+        #expect(abs(first - text.lineHeight / 2) < 0.5)
         #expect(layout.show(VerseID(sura: 3, ayah: 1), offset: 0, at: nil, scrolls: true, in: [text]) == nil)
         #expect(layout.show(verse, offset: 0, at: nil, scrolls: true, in: []) == nil)
         // Kapanıp açılınca aynı satır aynı yükseklikte durur; yazı büyüse de satır o harfi taşır.
         let saved = try #require(text.line(atHeight: text.tops[40] + text.lineHeight))
-        #expect(layout.show(saved.verse, offset: saved.offset, at: 300, scrolls: true, in: [text]) == 300)
+        let shown = try #require(layout.show(saved.verse, offset: saved.offset, at: 300, scrolls: true, in: [text]))
+        #expect(abs(shown - 300) < 0.5)
         let larger = MushafText(section: text.section, look: .init(size: 32, ink: .black, accent: .green), width: 340)
         let middle = try #require(larger.middle(of: saved.verse, offset: saved.offset))
         let line = try #require(larger.line(atHeight: middle))
