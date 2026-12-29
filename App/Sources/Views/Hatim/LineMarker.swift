@@ -53,7 +53,8 @@ struct LineMarkerView: View {
                     .fill(atmosphere.accent)
                     .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
                     .frame(width: Self.size.width, height: Self.size.height)
-                    .frame(width: 44, height: 48, alignment: .trailing)
+                    // Dar: satırın ilk kelimesine dokunulabilir.
+                    .frame(width: 32, height: 48, alignment: .trailing)
                     .contentShape(Rectangle())
                     .gesture(drag)
             }

@@ -1,21 +1,21 @@
-import Foundation
+import CoreGraphics
 
 /// Kitap sayfasının çevrilirkenki hâli (CO-FR-012). Sayfa sol alt köşesinden kalkar, kat çizgisi sağa ilerler ve
 /// dikleşir. Önceki cüze dönerken aynı hareket aynalanır.
-public struct PageFold: Equatable, Sendable {
+struct PageFold: Equatable, Sendable {
     private static let tilt: CGFloat = 0.3
 
     /// Kat çizgisinin ortası ve eğimi.
-    public let center: CGPoint
-    public let angle: CGFloat
+    let center: CGPoint
+    let angle: CGFloat
     /// Sayfanın henüz kalkmamış bölümü.
-    public let front: [CGPoint]
+    let front: [CGPoint]
     /// Kalkan bölümün sayfadaki yeri; ekranda `reflection` ile katın öbür yanına geçer.
-    public let lifted: [CGPoint]
+    let lifted: [CGPoint]
     /// Kat çizgisine göre yansıma.
-    public let reflection: CGAffineTransform
+    let reflection: CGAffineTransform
 
-    public init(size: CGSize, progress: CGFloat) {
+    init(size: CGSize, progress: CGFloat) {
         let p = min(1, max(0, progress))
         let start = -size.height / 2 * tan(Self.tilt)
         angle = -Self.tilt * (1 - p)
