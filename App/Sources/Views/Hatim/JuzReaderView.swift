@@ -514,6 +514,8 @@ private struct JuzBar: View {
             step(1)
         }
         .padding(6)
+        // Arkadaki metin sayıların arasından okunmaz.
+        .background(atmosphere.bottom.opacity(0.9), in: Capsule())
         .glassCapsule()
     }
 

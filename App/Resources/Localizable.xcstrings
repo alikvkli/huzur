@@ -478,17 +478,6 @@
         }
       }
     },
-    "%lld ayet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld verses"
-          }
-        }
-      }
-    },
     "%lld azaldı" : {
       "extractionState" : "manual",
       "localizations" : {
