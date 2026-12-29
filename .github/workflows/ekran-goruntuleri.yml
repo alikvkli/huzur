@@ -1,0 +1,59 @@
+name: ekran-goruntuleri
+# iOS uygulamasını derler ve her ekranın görüntüsünü alır. Gizli bilgi kullanmaz; örnek verilerle çalışır.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - .github/workflows/ekran-goruntuleri.yml
+      - UITests/EkranGoruntuleriUITests.swift
+permissions:
+  contents: read
+concurrency:
+  group: ekran-goruntuleri-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Araçlar
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Derleme
+        run: |
+          set -o pipefail
+          DEVICE=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro \([0-9A-F-]{36}\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          test -n "$DEVICE"
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u | head -60; tail -30 build.log; exit 1; }
+      - name: Ekran görüntüleri
+        env:
+          TEST_RUNNER_SHOT_DIR: ${{ github.workspace }}/goruntuler
+        run: |
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd -only-testing:VakitUITests/EkranGoruntuleriUITests \
+            > test.log 2>&1 || { grep -E "error:|failed" test.log | head -60; exit 1; }
+      - name: Birim testleri
+        run: |
+          xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
+            -derivedDataPath build/dd -only-testing:VakitTests > unit.log 2>&1 \
+            || { grep -E "error:|failed" unit.log | head -60; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-ekranlar
+          path: |
+            goruntuler
+            *.log
+          if-no-files-found: warn
+          retention-days: 7
