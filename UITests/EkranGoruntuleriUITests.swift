@@ -20,6 +20,7 @@ final class EkranGoruntuleriUITests: XCTestCase {
         app = XCUIApplication()
         try app.useRemoteFixture(flags: [
             "greetings": true, "hatimGroups": true, "quranReader": true, "kerahat": true,
+            "religiousDays": true,
         ], replacing: content.map { ["content": ["items": $0]] } ?? [:])
         app.launchArguments = [
             "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
@@ -191,7 +192,9 @@ final class EkranGoruntuleriUITests: XCTestCase {
     func testKurulum() throws {
         try launch(city: nil)
         try shot("ONB1")
-        if try tap("onboarding_continue") { try shot("ONB2") }
         if try tap("onboarding_pick_city") { try shot("ONB3") }
+        // Şehir seçilince vakitlerin hazır olduğu adım gelir.
+        if try tap("Ankara") { try shot("ONB2") }
+        if try tap("onboarding_continue") { try shot("ONB4") }
     }
 }
