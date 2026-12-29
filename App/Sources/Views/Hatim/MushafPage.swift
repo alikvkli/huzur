@@ -126,13 +126,11 @@ final class MushafText: @unchecked Sendable, Identifiable {
                                                       range: NSRange(location: starts[index], length: end - starts[index]))
         guard mark.location != NSNotFound else { return nil }
         return lock.withLock {
-            // Ardındaki boşluk gülün alanına girmez.
-            let glyphs = manager.glyphRange(
-                forCharacterRange: NSRange(location: mark.location, length: end - mark.location - 1), actualCharacterRange: nil
-            )
-            let line = manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
-            return CGPoint(x: manager.boundingRect(forGlyphRange: glyphs, in: container).minX,
-                           y: line.minY + manager.location(forGlyphAt: glyphs.location).y)
+            let glyph = manager.glyphIndexForCharacter(at: mark.location)
+            // `boundingRect` harflerin taşma payını da sayar; çizim noktası harfin kendi konumudur.
+            let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let place = manager.location(forGlyphAt: glyph)
+            return CGPoint(x: line.minX + place.x, y: line.minY + place.y)
         }
     }
 
