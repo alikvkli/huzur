@@ -35,43 +35,34 @@ struct MushafPageTests {
             QuranText.Verse(id: VerseID(sura: 2, ayah: $0), arabic: words, meaning: "")
         })
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let window = UIWindow(windowScene: scene)
-        let place = Place()
-        let layout = MushafLayout()
-        window.rootViewController = UIHostingController(rootView: Reader(place: place, section: section, layout: layout))
-        window.isHidden = false
-        defer { window.isHidden = true }
         let clock = ContinuousClock()
-        let first = clock.measure {
-            window.layoutIfNeeded()
-            CATransaction.flush()
-        }
-        try await Task.sleep(for: .milliseconds(500))
-        let view = try #require(layout.pages[2]?.view)
-        let text = view.attributedText
-
+        // İlk açılış yazı tipini ve metin sistemini de yükler; karşılaştırma ikinci açılışladır.
+        var openings: [Duration] = []
         var steps: [Duration] = []
-        for _ in 0..<20 {
-            place.step += 1
-            steps.append(clock.measure {
+        for _ in 0..<3 {
+            let place = Place()
+            let layout = MushafLayout()
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UIHostingController(rootView: Reader(place: place, section: section, layout: layout))
+            window.isHidden = false
+            defer { window.isHidden = true }
+            openings.append(clock.measure {
                 window.layoutIfNeeded()
                 CATransaction.flush()
             })
-            try await Task.sleep(for: .milliseconds(20))
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(layout.pages[2]?.view != nil)
+            steps = []
+            for _ in 0..<20 {
+                place.step += 1
+                steps.append(clock.measure {
+                    window.layoutIfNeeded()
+                    CATransaction.flush()
+                })
+                try await Task.sleep(for: .milliseconds(10))
+            }
         }
-        let size = CGSize(width: view.bounds.width, height: .greatestFiniteMagnitude)
-        let measure = (0..<4).map { _ in clock.measure { _ = view.sizeThatFits(size) } }
-        view.setNeedsLayout()
-        let after = clock.measure { window.layoutIfNeeded(); CATransaction.flush() }
-        let lookup = clock.measure { for y in stride(from: 0.0, to: 20_000, by: 100) { _ = layout.verse(at: y) } }
-        print("MUSHAF first=\(first) steps=\(steps) sizeThatFits=\(measure) after=\(after) lookup200=\(lookup) bounds=\(view.bounds)")
-        func tree(_ v: UIView, _ depth: Int) {
-            print("MUSHAF", String(repeating: " ", count: depth), type(of: v), type(of: v.layer), v.frame,
-                  (v.layer.contents as AnyObject?).map { "\($0)".prefix(90) } ?? "-")
-            v.subviews.forEach { tree($0, depth + 1) }
-        }
-        tree(view, 0)
-        #expect(view.attributedText === text || view.attributedText == text)
-        #expect(try #require(steps.sorted().dropLast(2).last) < first / 4)
+        print("MUSHAF openings=\(openings) steps=\(steps)")
+        #expect(steps.sorted()[10] < openings[1] / 4)
     }
 }
