@@ -15,9 +15,12 @@ final class MushafText: @unchecked Sendable, Identifiable {
     let width: CGFloat
     let height: CGFloat
     let lineHeight: CGFloat
+    let size: CGFloat
     /// Her ayetin başladığı satırın üst kenarı.
     let tops: [CGFloat]
     private let starts: [Int]
+    /// Her satırın üst kenarı ve ilk harfi; kaydırırken metin sistemine sorulmaz.
+    private let rows: [(top: CGFloat, start: Int)]
     private let storage: NSTextStorage
     private let manager = NSLayoutManager()
     private let container: NSTextContainer
@@ -26,6 +29,7 @@ final class MushafText: @unchecked Sendable, Identifiable {
     init(section: QuranText.Section, look: Look, width: CGFloat) {
         self.section = section
         self.width = width
+        size = look.size
         let lineHeight = look.size * 2.1
         self.lineHeight = lineHeight
         let (text, starts) = Self.text(section, look, lineHeight: lineHeight)
@@ -40,6 +44,11 @@ final class MushafText: @unchecked Sendable, Identifiable {
         manager.ensureLayout(for: container)
         height = manager.usedRect(for: container).maxY.rounded(.up)
         let manager = manager
+        var rows: [(top: CGFloat, start: Int)] = []
+        manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: manager.numberOfGlyphs)) { rect, _, _, glyphs, _ in
+            rows.append((rect.minY, manager.characterIndexForGlyph(at: glyphs.location)))
+        }
+        self.rows = rows
         tops = starts.map {
             manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: $0), effectiveRange: nil).minY
         }
@@ -116,6 +125,37 @@ final class MushafText: @unchecked Sendable, Identifiable {
         return area
     }
 
+    /// Ayetin numara gülünün sol kenarı ve satır tabanı.
+    func mark(of verse: VerseID) -> CGPoint? {
+        guard let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        let end = index + 1 < starts.count ? starts[index + 1] : storage.length
+        let mark = (storage.string as NSString).range(of: "\u{06DD}", options: [.backwards, .literal],
+                                                      range: NSRange(location: starts[index], length: end - starts[index]))
+        guard mark.location != NSNotFound else { return nil }
+        return lock.withLock {
+            let glyph = manager.glyphIndexForCharacter(at: mark.location)
+            // `boundingRect` harflerin taşma payını da sayar; çizim noktası harfin kendi konumudur.
+            let line = manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            let place = manager.location(forGlyphAt: glyph)
+            return CGPoint(x: line.minX + place.x, y: line.minY + place.y)
+        }
+    }
+
+    /// Bu yükseklikteki satır: ayeti, ayetin içindeki yeri ve ortası.
+    func line(atHeight y: CGFloat) -> (verse: VerseID, offset: Int, middle: CGFloat)? {
+        guard let row = rows.last(where: { $0.top <= y + 1 }) ?? rows.first, let verse = verse(atHeight: row.top),
+              let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        return (verse, max(0, row.start - starts[index]), row.top + lineHeight / 2)
+    }
+
+    /// Ayetin, bu harfini taşıyan satırının ortası.
+    func middle(of verse: VerseID, offset: Int) -> CGFloat? {
+        guard let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        let end = index + 1 < starts.count ? starts[index + 1] : storage.length
+        let place = min(starts[index] + max(0, offset), end - 1)
+        return rows.last { $0.start <= place }.map { $0.top + lineHeight / 2 }
+    }
+
     /// Bu yükseklikteki satırda başlayan ilk ayet; satırda başlayan yoksa süren ayet.
     func verse(atHeight y: CGFloat) -> VerseID? {
         // Satırların boyu eşittir. Bir noktalık pay, geri açılan satırı korur.
@@ -135,7 +175,7 @@ struct MushafPage: UIViewRepresentable {
     let text: MushafText
     let chosen: VerseID?
     let bookmarks: [VerseID]
-    let highlight: Color
+    let atmosphere: Atmosphere
     let layout: MushafLayout
     let choose: (QuranText.Verse) -> Void
 
@@ -147,8 +187,8 @@ struct MushafPage: UIViewRepresentable {
             view.text = text
             layout.set(view, text)
         }
-        view.mark(chosen, color: UIColor(highlight).withAlphaComponent(0.22))
-        view.showRibbons(bookmarks, color: UIColor(highlight))
+        view.mark(chosen, color: UIColor(atmosphere.accent).withAlphaComponent(0.22))
+        view.show(bookmarks, fill: atmosphere.accent, ink: atmosphere.onAccent)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MushafPageView, context: Context) -> CGSize? {
@@ -161,8 +201,7 @@ final class MushafPageView: UIView {
     private var tiles: MushafTiles?
     private let marker = CAShapeLayer()
     private var marked: VerseID?
-    private let ribbons = CAShapeLayer()
-    private var bookmarks: [VerseID] = []
+    private var badges: [VerseID: (badge: VerseBadge, layer: CALayer)] = [:]
 
     var text: MushafText? {
         didSet {
@@ -170,8 +209,8 @@ final class MushafPageView: UIView {
             tiles = nil
             marked = nil
             marker.path = nil
-            bookmarks = []
-            ribbons.path = nil
+            badges.values.forEach { $0.layer.removeFromSuperlayer() }
+            badges = [:]
             guard let text else { return }
             accessibilityIdentifier = "reader.page.\(text.section.sura)"
             accessibilityLabel = text.section.name
@@ -186,7 +225,6 @@ final class MushafPageView: UIView {
         backgroundColor = .clear
         isAccessibilityElement = true
         layer.addSublayer(marker)
-        layer.addSublayer(ribbons)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
     }
 
@@ -198,35 +236,43 @@ final class MushafPageView: UIView {
         marked = verse
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let path = CGMutablePath()
-        for rect in verse.flatMap({ text?.area(of: $0) }) ?? [] { path.addRect(rect) }
-        marker.path = path
+        marker.path = Self.path(verse.flatMap { text?.area(of: $0) } ?? [])
         marker.fillColor = color.cgColor
         CATransaction.commit()
     }
 
-    /// Ayraç, ayetin başladığı satırın yanında, sağ kenar boşluğunda durur.
-    func showRibbons(_ verses: [VerseID], color: UIColor) {
+    /// Ayraçlı ayetlerin numara gülü dolu görünür; yazının üstünde ayrı katmandır, yazı yeniden çizilmez.
+    func show(_ bookmarks: [VerseID], fill: Color, ink: Color) {
         guard let text else { return }
-        let verses = verses.filter { $0.sura == text.section.sura }
-        guard verses != bookmarks else { return }
-        bookmarks = verses
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let path = CGMutablePath()
-        for verse in verses {
-            guard let index = text.section.verses.firstIndex(where: { $0.id == verse }) else { continue }
-            let box = CGRect(x: text.width + 5, y: text.tops[index] + text.lineHeight / 2 - 5, width: 11, height: 16)
-            path.move(to: box.origin)
-            path.addLine(to: CGPoint(x: box.maxX, y: box.minY))
-            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
-            path.addLine(to: CGPoint(x: box.midX, y: box.maxY - 5))
-            path.addLine(to: CGPoint(x: box.minX, y: box.maxY))
-            path.closeSubpath()
+        defer { CATransaction.commit() }
+        let verses = bookmarks.filter { $0.sura == text.section.sura }
+        for verse in badges.keys where !verses.contains(verse) {
+            badges.removeValue(forKey: verse)?.layer.removeFromSuperlayer()
         }
-        ribbons.path = path
-        ribbons.fillColor = color.cgColor
-        CATransaction.commit()
+        for verse in verses {
+            let badge = VerseBadge(ayah: verse.ayah, size: text.size, fill: fill, ink: ink)
+            guard badges[verse]?.badge != badge, let mark = text.mark(of: verse) else { continue }
+            badges[verse]?.layer.removeFromSuperlayer()
+            let image = badge.image()
+            let badgeLayer = CALayer()
+            badgeLayer.frame = badge.frame(left: mark.x, baseline: mark.y)
+            badgeLayer.contents = image.cgImage
+            badgeLayer.contentsScale = image.scale
+            layer.addSublayer(badgeLayer)
+            badges[verse] = (badge, badgeLayer)
+        }
+    }
+
+    private static func path(_ area: [CGRect]) -> CGPath {
+        let path = CGMutablePath()
+        for rect in area {
+            let rect = rect.insetBy(dx: 0, dy: 1)
+            let radius = min(10, rect.width / 2, rect.height / 2)
+            path.addRoundedRect(in: rect, cornerWidth: radius, cornerHeight: radius)
+        }
+        return path
     }
 
     @objc private func tap(_ recognizer: UITapGestureRecognizer) {
@@ -281,26 +327,29 @@ private final class MushafTiles: CATiledLayer {
         pages.insert(Page(view: view, text: text), at: index)
     }
 
-    /// Ayetin satırını ekranın üstüne getirir; sayfa henüz yerleşmediyse `false`.
-    func scroll(to verse: VerseID, in texts: [MushafText]) -> Bool {
+    /// Satırı ekranın bu yüksekliğine getirir, yükseklik verilmezse en üste. `scrolls` kapalıysa yalnızca ölçer.
+    /// Satırın vardığı yüksekliği verir; sayfa henüz yerleşmediyse `nil`.
+    func show(_ verse: VerseID, offset: Int, at height: CGFloat?, scrolls: Bool, in texts: [MushafText]) -> CGFloat? {
         guard let page = pages.first(where: { $0.text.section.sura == verse.sura }),
               texts.contains(where: { $0 === page.text }),
-              let index = page.text.section.verses.firstIndex(where: { $0.id == verse }),
+              let middle = page.text.middle(of: verse, offset: offset),
               let view = page.view, view.bounds.height == page.text.height,
-              let scroll = scrollView(of: view), let top = top(of: view, in: scroll) else { return false }
-        let inset = scroll.adjustedContentInset
-        let end = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
-        let y = min(end, top + page.text.tops[index] - inset.top)
-        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: y), animated: false)
-        return true
+              let scroll = scrollView(of: view), let top = top(of: view, in: scroll) else { return nil }
+        if scrolls {
+            let inset = scroll.adjustedContentInset
+            let end = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
+            let y = top + middle - (height ?? page.text.lineHeight / 2) - inset.top
+            scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: min(end, max(-inset.top, y))), animated: false)
+        }
+        return top + middle - scroll.contentOffset.y
     }
 
-    /// İçeriğin bu yüksekliğinde okunan ayet.
-    func verse(at y: CGFloat) -> VerseID? {
+    /// İçeriğin bu yüksekliğindeki satır; `middle` da içeriğe göredir.
+    func line(at y: CGFloat) -> (verse: VerseID, offset: Int, middle: CGFloat)? {
         for page in pages {
             guard let view = page.view, let scroll = scrollView(of: view), let top = top(of: view, in: scroll),
-                  y < top + view.bounds.height else { continue }
-            return y > top ? page.text.verse(atHeight: y - top) : page.text.section.verses.first?.id
+                  y < top + view.bounds.height, let line = page.text.line(atHeight: max(0, y - top)) else { continue }
+            return (line.verse, line.offset, top + line.middle)
         }
         return nil
     }

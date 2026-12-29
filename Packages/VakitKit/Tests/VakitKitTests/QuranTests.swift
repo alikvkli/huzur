@@ -76,6 +76,7 @@ struct QuranTests {
         let source = "\u{0644}\u{0657}\u{0627} \u{0631}\u{065E} \u{0629}\u{0656}"
         let shown = "\u{0644}\u{08F0}\u{0627} \u{0631}\u{08F1} \u{0629}\u{08F2}"
         #expect(Array(ArabicText.forDisplay(source).unicodeScalars) == Array(shown.unicodeScalars))
+        #expect(ArabicText.opening("a b c d e f") == "a b c d e …" && ArabicText.opening("a b") == "a b")
         #expect(Array(ArabicText.verse("\u{0639}", ayah: 12).unicodeScalars)
             == Array("\u{0639}\u{00A0}\u{06DD}\u{0661}\u{0662}".unicodeScalars))
     }
@@ -152,6 +153,7 @@ struct QuranTests {
         var saved = QuranReaderState()
         saved.textStep = 9
         saved.positions[3] = VerseID(sura: 3, ayah: 12)
+        saved.lines[3] = .init(offset: 40, height: 310)
         saved.toggleBookmark(VerseID(sura: 2, ayah: 255))
         saved.toggleBookmark(VerseID(sura: 18, ayah: 75))
         saved.toggleBookmark(VerseID(sura: 36, ayah: 1))
@@ -160,6 +162,6 @@ struct QuranTests {
         store.save(saved)
         #expect(store.load() == saved && store.load().textStep == 3)
         store.deletePlaces()
-        #expect(store.load().positions.isEmpty && store.load().bookmarks.isEmpty && store.load().textStep == 3)
+        #expect(store.load().positions.isEmpty && store.load().lines.isEmpty && store.load().bookmarks.isEmpty && store.load().textStep == 3)
     }
 }
