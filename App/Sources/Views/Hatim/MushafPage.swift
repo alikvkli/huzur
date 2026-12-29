@@ -130,6 +130,12 @@ final class MushafText: @unchecked Sendable, Identifiable {
     }
 }
 
+/// Dolu ayraç her temada kırmızıdır, işaretli ayetin zemini sıcak renktedir (CO-FR-010).
+enum BookmarkStyle {
+    static let ribbon = Color(red: 0.898, green: 0.282, blue: 0.302)
+    static let highlight = Color(red: 0.91, green: 0.62, blue: 0.29).opacity(0.28)
+}
+
 /// Dizilmiş sayfa. Yazı arka planda, parça parça çizilir; kaydırma onu beklemez.
 struct MushafPage: UIViewRepresentable {
     let text: MushafText
@@ -148,7 +154,7 @@ struct MushafPage: UIViewRepresentable {
             layout.set(view, text)
         }
         view.mark(chosen, color: UIColor(highlight).withAlphaComponent(0.22))
-        view.showRibbons(bookmarks, color: UIColor(highlight))
+        view.show(bookmarks)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MushafPageView, context: Context) -> CGSize? {
@@ -161,7 +167,7 @@ final class MushafPageView: UIView {
     private var tiles: MushafTiles?
     private let marker = CAShapeLayer()
     private var marked: VerseID?
-    private let ribbons = CAShapeLayer()
+    private let bookmarkLayer = CAShapeLayer()
     private var bookmarks: [VerseID] = []
 
     var text: MushafText? {
@@ -171,7 +177,7 @@ final class MushafPageView: UIView {
             marked = nil
             marker.path = nil
             bookmarks = []
-            ribbons.path = nil
+            bookmarkLayer.path = nil
             guard let text else { return }
             accessibilityIdentifier = "reader.page.\(text.section.sura)"
             accessibilityLabel = text.section.name
@@ -185,8 +191,8 @@ final class MushafPageView: UIView {
         super.init(frame: frame)
         backgroundColor = .clear
         isAccessibilityElement = true
+        layer.addSublayer(bookmarkLayer)
         layer.addSublayer(marker)
-        layer.addSublayer(ribbons)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
     }
 
@@ -198,35 +204,32 @@ final class MushafPageView: UIView {
         marked = verse
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let path = CGMutablePath()
-        for rect in verse.flatMap({ text?.area(of: $0) }) ?? [] { path.addRect(rect) }
-        marker.path = path
+        marker.path = Self.path(verse.flatMap { text?.area(of: $0) } ?? [])
         marker.fillColor = color.cgColor
         CATransaction.commit()
     }
 
-    /// Ayraç, ayetin başladığı satırın yanında, sağ kenar boşluğunda durur.
-    func showRibbons(_ verses: [VerseID], color: UIColor) {
+    /// Ayraçlı ayetler sıcak bir zeminle görünür.
+    func show(_ verses: [VerseID]) {
         guard let text else { return }
         let verses = verses.filter { $0.sura == text.section.sura }
         guard verses != bookmarks else { return }
         bookmarks = verses
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let path = CGMutablePath()
-        for verse in verses {
-            guard let index = text.section.verses.firstIndex(where: { $0.id == verse }) else { continue }
-            let box = CGRect(x: text.width + 5, y: text.tops[index] + text.lineHeight / 2 - 5, width: 11, height: 16)
-            path.move(to: box.origin)
-            path.addLine(to: CGPoint(x: box.maxX, y: box.minY))
-            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
-            path.addLine(to: CGPoint(x: box.midX, y: box.maxY - 5))
-            path.addLine(to: CGPoint(x: box.minX, y: box.maxY))
-            path.closeSubpath()
-        }
-        ribbons.path = path
-        ribbons.fillColor = color.cgColor
+        bookmarkLayer.path = Self.path(verses.flatMap(text.area))
+        bookmarkLayer.fillColor = UIColor(BookmarkStyle.highlight).cgColor
         CATransaction.commit()
+    }
+
+    private static func path(_ area: [CGRect]) -> CGPath {
+        let path = CGMutablePath()
+        for rect in area {
+            let rect = rect.insetBy(dx: 0, dy: 1)
+            let radius = min(10, rect.width / 2, rect.height / 2)
+            path.addRoundedRect(in: rect, cornerWidth: radius, cornerHeight: radius)
+        }
+        return path
     }
 
     @objc private func tap(_ recognizer: UITapGestureRecognizer) {

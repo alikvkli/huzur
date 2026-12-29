@@ -94,6 +94,12 @@ public struct QuranText: Sendable, Equatable, Decodable {
         else { throw RemoteBundleValidationError("Kur'an metni eksik") }
     }
 
+    public func verse(_ id: VerseID) -> Verse? {
+        guard suras.indices.contains(id.sura - 1), suras[id.sura - 1].verses.indices.contains(id.ayah - 1) else { return nil }
+        let text = suras[id.sura - 1].verses[id.ayah - 1]
+        return Verse(id: id, arabic: text[0], meaning: text[1])
+    }
+
     /// `number`. cüzün ayetleri, surelere bölünmüş. Bir sonraki cüzün ilk ayetinde biter.
     public func juz(_ number: Int, starts: [VerseID]) -> [Section] {
         guard starts.indices.contains(number - 1) else { return [] }
