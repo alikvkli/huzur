@@ -608,3 +608,11 @@ Yöneticinin panele eklediği ve sahibinden yayın izni alınmış TikTok ve Ins
 | `DELETE /admin/v1/greeting-accounts/{id}?withGreetings=false` | Hesabı siler; `true` ise eklediği bütün tebrikler de silinir. |
 
 `GET /admin/v1/greetings` ek süzgeçleri: `reviewed` (true/false), `account` (hesap kimliği). Hesaptan gelen öğede `accountId` döner; pakete girmez.
+
+### 14.4 Eleme (#267)
+- Hesaplardan gelen, hazırlanmış ve onaylanmamış her öğe bir kez Gemini'ye sorulur. Tebriğe benzemeyen öğe `fit: false` olur ve nedeni `fitReason` alanına yazılır. Elle eklenen öğeler sorulmaz.
+- Gemini **onay vermez**: `reviewed` yalnız yöneticinin işlemiyle değişir. Boş `alt` ve kategori için öneri yazılabilir.
+- Gönderilen veri: öğenin en çok 3 karesi, kategori adları ve sabit ölçütler. Kullanıcı verisi, hesap adı ve bağlantı gönderilmez.
+- İsteğe bağlı ortam değişkeni: `GEMINI_API_KEY`. Boşsa ya da servis yanıt vermezse öğe taslaklarda kalır.
+- `GET /admin/v1/greetings`: `fit: false` öğeler yalnız `fit=false` süzgeciyle döner. `PUT /admin/v1/greetings/{id}` ayrılmış öğeyi geri alır (`fit: true`).
+- Onaylanmamış bir öğe başka bir öğeye çok benziyorsa `similar: true` döner. `fit`, `fitReason` ve `similar` pakete girmez.
