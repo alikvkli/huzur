@@ -65,12 +65,26 @@ public actor QuranStore {
 public struct QuranReaderState: Codable, Equatable, Sendable {
     public static let textSteps = -1...3
 
+    /// Okunan satır (CO-FR-011). Yazı boyutu değişse de bulunması için satır, ayetin içindeki yerle saklanır.
+    public struct Line: Codable, Equatable, Sendable {
+        /// Satırın ilk harfinin, ayetin çizilen metnindeki sırası.
+        public let offset: Int
+        /// Satırın ekrandaki yüksekliği.
+        public let height: Double
+
+        public init(offset: Int, height: Double) {
+            self.offset = offset
+            self.height = height
+        }
+    }
+
     /// Kapalıyken Arapça mushaftaki gibi kesintisiz akar (CO-FR-002).
     public var showsMeaning = false
     public var textStep = 0 {
         didSet { textStep = min(Self.textSteps.upperBound, max(Self.textSteps.lowerBound, textStep)) }
     }
     public var positions: [Int: VerseID] = [:]
+    public var lines: [Int: Line] = [:]
     /// En son konan başta (CO-FR-010).
     public private(set) var bookmarks: [VerseID] = []
 
@@ -86,6 +100,7 @@ public struct QuranReaderState: Codable, Equatable, Sendable {
         let step = (try? c.decode(Int.self, forKey: .textStep)) ?? 0
         textStep = Self.textSteps.contains(step) ? step : 0
         positions = (try? c.decode([Int: VerseID].self, forKey: .positions)) ?? [:]
+        lines = (try? c.decode([Int: Line].self, forKey: .lines)) ?? [:]
         bookmarks = ((try? c.decode([VerseID].self, forKey: .bookmarks)) ?? []).filter {
             (1...QuranText.suraCount).contains($0.sura) && $0.ayah >= 1 && $0.ayah <= QuranIndex.verseCount($0.sura)
         }

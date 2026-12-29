@@ -19,6 +19,8 @@ final class MushafText: @unchecked Sendable, Identifiable {
     /// Her ayetin başladığı satırın üst kenarı.
     let tops: [CGFloat]
     private let starts: [Int]
+    /// Her satırın üst kenarı ve ilk harfi; kaydırırken metin sistemine sorulmaz.
+    private let rows: [(top: CGFloat, start: Int)]
     private let storage: NSTextStorage
     private let manager = NSLayoutManager()
     private let container: NSTextContainer
@@ -42,6 +44,11 @@ final class MushafText: @unchecked Sendable, Identifiable {
         manager.ensureLayout(for: container)
         height = manager.usedRect(for: container).maxY.rounded(.up)
         let manager = manager
+        var rows: [(top: CGFloat, start: Int)] = []
+        manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: manager.numberOfGlyphs)) { rect, _, _, glyphs, _ in
+            rows.append((rect.minY, manager.characterIndexForGlyph(at: glyphs.location)))
+        }
+        self.rows = rows
         tops = starts.map {
             manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: $0), effectiveRange: nil).minY
         }
@@ -132,6 +139,21 @@ final class MushafText: @unchecked Sendable, Identifiable {
             let place = manager.location(forGlyphAt: glyph)
             return CGPoint(x: line.minX + place.x, y: line.minY + place.y)
         }
+    }
+
+    /// Bu yükseklikteki satır: ayeti, ayetin içindeki yeri ve ortası.
+    func line(atHeight y: CGFloat) -> (verse: VerseID, offset: Int, middle: CGFloat)? {
+        guard let row = rows.last(where: { $0.top <= y + 1 }) ?? rows.first, let verse = verse(atHeight: row.top),
+              let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        return (verse, max(0, row.start - starts[index]), row.top + lineHeight / 2)
+    }
+
+    /// Ayetin, bu harfini taşıyan satırının ortası.
+    func middle(of verse: VerseID, offset: Int) -> CGFloat? {
+        guard let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        let end = index + 1 < starts.count ? starts[index + 1] : storage.length
+        let place = min(starts[index] + max(0, offset), end - 1)
+        return rows.last { $0.start <= place }.map { $0.top + lineHeight / 2 }
     }
 
     /// Bu yükseklikteki satırda başlayan ilk ayet; satırda başlayan yoksa süren ayet.
@@ -305,26 +327,29 @@ private final class MushafTiles: CATiledLayer {
         pages.insert(Page(view: view, text: text), at: index)
     }
 
-    /// Ayetin satırını ekranın üstüne getirir; sayfa henüz yerleşmediyse `false`.
-    func scroll(to verse: VerseID, in texts: [MushafText]) -> Bool {
+    /// Satırı ekranın bu yüksekliğine getirir, yükseklik verilmezse en üste. `scrolls` kapalıysa yalnızca ölçer.
+    /// Satırın vardığı yüksekliği verir; sayfa henüz yerleşmediyse `nil`.
+    func show(_ verse: VerseID, offset: Int, at height: CGFloat?, scrolls: Bool, in texts: [MushafText]) -> CGFloat? {
         guard let page = pages.first(where: { $0.text.section.sura == verse.sura }),
               texts.contains(where: { $0 === page.text }),
-              let index = page.text.section.verses.firstIndex(where: { $0.id == verse }),
+              let middle = page.text.middle(of: verse, offset: offset),
               let view = page.view, view.bounds.height == page.text.height,
-              let scroll = scrollView(of: view), let top = top(of: view, in: scroll) else { return false }
-        let inset = scroll.adjustedContentInset
-        let end = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
-        let y = min(end, top + page.text.tops[index] - inset.top)
-        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: y), animated: false)
-        return true
+              let scroll = scrollView(of: view), let top = top(of: view, in: scroll) else { return nil }
+        if scrolls {
+            let inset = scroll.adjustedContentInset
+            let end = max(-inset.top, scroll.contentSize.height + inset.bottom - scroll.bounds.height)
+            let y = top + middle - (height ?? page.text.lineHeight / 2) - inset.top
+            scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: min(end, max(-inset.top, y))), animated: false)
+        }
+        return top + middle - scroll.contentOffset.y
     }
 
-    /// İçeriğin bu yüksekliğinde okunan ayet.
-    func verse(at y: CGFloat) -> VerseID? {
+    /// İçeriğin bu yüksekliğindeki satır; `middle` da içeriğe göredir.
+    func line(at y: CGFloat) -> (verse: VerseID, offset: Int, middle: CGFloat)? {
         for page in pages {
             guard let view = page.view, let scroll = scrollView(of: view), let top = top(of: view, in: scroll),
-                  y < top + view.bounds.height else { continue }
-            return y > top ? page.text.verse(atHeight: y - top) : page.text.section.verses.first?.id
+                  y < top + view.bounds.height, let line = page.text.line(atHeight: max(0, y - top)) else { continue }
+            return (line.verse, line.offset, top + line.middle)
         }
         return nil
     }

@@ -11,5 +11,6 @@
 - [x] CO-T43 Yeni tasarım, iki uygulama: mushaf görünümü, hatim kartı, cüz listesi, Amiri Quran (kod)
 - [x] CO-T50 Android `:core` ve ekran
 - [x] CO-T60 "Git" paneli ve koyu tema düzeltmeleri, iki uygulama (#270)
+- [x] CO-T61 Satır işareti ve sayfa çevirme, iki uygulama (#280)
 
 T02 bitmeden panelde metin onaylanmaz ve `quranReader` açılmaz.

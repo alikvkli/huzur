@@ -74,6 +74,11 @@ struct MushafPageTests {
             if index + 1 < tops.count, tops[index + 1] - top > text.lineHeight * 1.5 {
                 #expect(text.verse(atHeight: top + text.lineHeight)?.ayah == index + 1)
             }
+            // Her satır, saklanan yerinden yeniden bulunur.
+            for row in stride(from: top, to: index + 1 < tops.count ? tops[index + 1] : text.height, by: text.lineHeight) {
+                let line = try #require(text.line(atHeight: row + 5))
+                #expect(text.middle(of: line.verse, offset: line.offset) == line.middle && abs(line.middle - row - text.lineHeight / 2) < 1)
+            }
             // Dolu gül, ayetin son satırındaki numaranın üstüne gelir.
             let mark = try #require(text.mark(of: VerseID(sura: 2, ayah: index + 1)))
             let last = try #require(text.area(of: VerseID(sura: 2, ayah: index + 1)).last)
@@ -90,8 +95,16 @@ struct MushafPageTests {
         window.isHidden = false
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(200))
-        #expect(layout.scroll(to: VerseID(sura: 2, ayah: 40), in: [text]))
-        #expect(!layout.scroll(to: VerseID(sura: 3, ayah: 1), in: [text]))
-        #expect(!layout.scroll(to: VerseID(sura: 2, ayah: 40), in: []))
+        let verse = VerseID(sura: 2, ayah: 40)
+        #expect(layout.show(verse, offset: 0, at: nil, scrolls: true, in: [text]) == text.lineHeight / 2)
+        #expect(layout.show(VerseID(sura: 3, ayah: 1), offset: 0, at: nil, scrolls: true, in: [text]) == nil)
+        #expect(layout.show(verse, offset: 0, at: nil, scrolls: true, in: []) == nil)
+        // Kapanıp açılınca aynı satır aynı yükseklikte durur; yazı büyüse de satır o harfi taşır.
+        let saved = try #require(text.line(atHeight: text.tops[40] + text.lineHeight))
+        #expect(layout.show(saved.verse, offset: saved.offset, at: 300, scrolls: true, in: [text]) == 300)
+        let larger = MushafText(section: text.section, look: .init(size: 32, ink: .black, accent: .green), width: 340)
+        let middle = try #require(larger.middle(of: saved.verse, offset: saved.offset))
+        let line = try #require(larger.line(atHeight: middle))
+        #expect(line.middle == middle && (line.verse == saved.verse && line.offset <= saved.offset || line.verse.ayah == saved.verse.ayah + 1))
     }
 }

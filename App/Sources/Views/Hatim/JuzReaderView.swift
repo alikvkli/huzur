@@ -33,6 +33,9 @@ struct JuzReaderView: View {
     @State private var chosen: QuranText.Verse?
     /// "Git" ile her gidişte metin yeni yerinden açılır.
     @State private var jump = 0
+    @State private var turner = PageTurner()
+    /// Yana çekilen sayfanın geldiği cüz; bırakılırsa oraya dönülür.
+    @State private var origin: Int?
 
     private enum Phase { case loading, ready(QuranText), failed(offline: Bool) }
     private struct Request: Hashable { let sha256: String; let attempt: Int }
@@ -52,7 +55,7 @@ struct JuzReaderView: View {
         _juz = State(initialValue: reading.juz)
         let state = QuranReaderStore().load()
         _state = State(initialValue: state)
-        _progress = State(initialValue: JuzProgress(edition: edition, juz: reading.juz, positions: state.positions))
+        _progress = State(initialValue: JuzProgress(edition: edition, juz: reading.juz, positions: state.positions, lines: state.lines))
     }
 
     private var first: VerseID { edition.juz[juz - 1] }
@@ -94,6 +97,7 @@ struct JuzReaderView: View {
     private func save() {
         var saved = state
         saved.positions = progress.positions
+        saved.lines = progress.lines
         QuranReaderStore().save(saved)
     }
 
@@ -156,6 +160,8 @@ struct JuzReaderView: View {
                 scrolling(sections)
                     // Her cüz kendi okuma yerinden açılır.
                     .id([juz, jump])
+                    .gesture(PagePan(began: pull, moved: { if origin != nil { turner.follow($0) } }, ended: release))
+                    .overlay { PageTurn(turner: turner, atmosphere: atmosphere).ignoresSafeArea(edges: .bottom).allowsHitTesting(false) }
                     .safeAreaInset(edge: .bottom, spacing: 0) { controls }
             }
         }
@@ -236,7 +242,7 @@ struct JuzReaderView: View {
                 meaning(chosen)
             } else {
                 if juz == reading.juz { AtJuzEnd(progress: progress) { readButton } }
-                JuzBar(juz: juz, progress: progress, atmosphere: atmosphere, open: open)
+                JuzBar(juz: juz, progress: progress, atmosphere: atmosphere, open: turn)
             }
         }
         .padding(16)
@@ -251,7 +257,7 @@ struct JuzReaderView: View {
 
     private var readButton: some View {
         Button {
-            progress.positions[juz] = nil
+            progress.clear()
             save()
             dismiss()
             reading.markRead()
@@ -260,6 +266,39 @@ struct JuzReaderView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("reader.read")
+    }
+
+    /// Komşu cüze kitap sayfası gibi çevirerek geçer.
+    private func turn(to target: Int) {
+        guard !turner.isTurning else { return }
+        let covers = turner.begin(target > juz ? .next : .previous)
+        open(target)
+        guard covers else { return }
+        Task {
+            await progress.waitUntilPlaced()
+            await turner.run(to: 1)
+            turner.end()
+        }
+    }
+
+    private func pull(_ direction: PageTurner.Direction) {
+        let target = direction == .next ? juz + 1 : juz - 1
+        guard (1...Hatim.juzCount).contains(target), turner.begin(direction) else { return }
+        origin = juz
+        open(target)
+    }
+
+    private func release(_ isTurned: Bool) {
+        guard let from = origin else { return }
+        origin = nil
+        Task {
+            await turner.run(to: isTurned ? 1 : 0)
+            if !isTurned {
+                open(from)
+                await progress.waitUntilPlaced()
+            }
+            turner.end()
+        }
     }
 
     private func open(_ target: Int) {
@@ -272,7 +311,7 @@ struct JuzReaderView: View {
     /// Ayete gider. Mushafta ayet işaretlenip meali açılır; kesintisiz metinde yeri başka türlü bulunmaz.
     private func go(to verse: VerseID) {
         let target = QuranIndex.juz(of: verse, starts: edition.juz)
-        progress.positions[target] = verse
+        progress.go(to: verse, inJuz: target)
         open(target)
         jump += 1
         if !state.showsMeaning, !voiceOver {
@@ -399,37 +438,63 @@ struct JuzReaderView: View {
 @MainActor @Observable final class JuzProgress {
     private let edition: QuranBundle.Edition
     private(set) var juz: Int
-    var positions: [Int: VerseID]
+    private(set) var positions: [Int: VerseID]
+    /// Okunan satır; ekranda gösterilmez, yalnızca saklanır.
+    @ObservationIgnored private(set) var lines: [Int: QuranReaderState.Line]
     var atEnd = false
+    /// Metin okuma yerinden açıldı mı?
+    @ObservationIgnored var isPlaced = false
 
-    init(edition: QuranBundle.Edition, juz: Int, positions: [Int: VerseID]) {
+    init(edition: QuranBundle.Edition, juz: Int, positions: [Int: VerseID], lines: [Int: QuranReaderState.Line]) {
         self.edition = edition
         self.juz = juz
         self.positions = positions
+        self.lines = lines
     }
 
     private var first: VerseID { edition.juz[juz - 1] }
     var place: VerseID { positions[juz].flatMap { edition.contains($0, inJuz: juz) ? $0 : nil } ?? first }
+    var line: QuranReaderState.Line? { positions[juz] == place ? lines[juz] : nil }
     var count: Int { QuranIndex.size(ofJuz: juz, starts: edition.juz) }
     var number: Int { atEnd ? count : QuranIndex.ordinal(place) - QuranIndex.ordinal(first) + 1 }
 
     func open(_ target: Int) {
         atEnd = false
+        isPlaced = false
         juz = target
     }
 
-    func moved(to verse: VerseID) {
+    func go(to verse: VerseID, inJuz target: Int) {
+        positions[target] = verse
+        lines[target] = nil
+    }
+
+    func clear() {
+        positions[juz] = nil
+        lines[juz] = nil
+    }
+
+    func moved(to verse: VerseID, line: QuranReaderState.Line? = nil) {
         // Cüz değişirken öncekinin son yeri yenisine yazılmaz.
-        if positions[juz] != verse, edition.contains(verse, inJuz: juz) { positions[juz] = verse }
+        guard edition.contains(verse, inJuz: juz), line != nil || positions[juz] != verse else { return }
+        lines[juz] = line
+        if positions[juz] != verse { positions[juz] = verse }
+    }
+
+    /// Yeni sayfa yerine oturup çizilene kadar bekler; takılırsa çevirme yine de sürer.
+    func waitUntilPlaced() async {
+        for _ in 0..<75 where !isPlaced { try? await Task.sleep(for: .milliseconds(16)) }
+        try? await Task.sleep(for: .milliseconds(80))
     }
 
     /// Kaydırırken her ayette değil, ara ara diske yazar.
     func saveWhileReading(_ save: () -> Void) async {
-        var saved = positions
+        var saved = positions, savedLines = lines
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled, saved != positions else { continue }
+            guard !Task.isCancelled, saved != positions || savedLines != lines else { continue }
             saved = positions
+            savedLines = lines
             save()
         }
     }
@@ -817,7 +882,10 @@ private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
             .padding(.top, 8)
         }
         .scrollPosition(id: $visible, anchor: .top)
-        .onAppear { if progress.place != first { visible = progress.place } }
+        .onAppear {
+            if progress.place != first { visible = progress.place }
+            progress.isPlaced = true
+        }
         .onChange(of: visible) { _, verse in if let verse { progress.moved(to: verse) } }
         .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in value.update(progress) }
     }
@@ -838,9 +906,14 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
     /// Arka planda dizilen sayfalar; yenisi hazır olana kadar eskisi ekranda kalır.
     @State private var texts: [MushafText] = []
     @State private var isPlaced = false
+    @State private var marker = LineMarker()
+    @State private var offset = Offset()
 
-    private static var margin: CGFloat { 22 }
+    /// Sağ kenarda satır işaretine yer kalır.
+    private static var margin: CGFloat { 24 }
     // `UIColor(Color)` her çağrıda farklı sayılabilir; renkler çevrilmeden karşılaştırılır.
+    /// Her karede değişir; görünümü yeniden kurmaz.
+    private final class Offset { var y: CGFloat = 0 }
     private struct Composition: Equatable { let width: CGFloat, size: CGFloat, ink: Color, accent: Color }
 
     var body: some View {
@@ -858,20 +931,46 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
             let look = MushafText.Look(size: size, ink: UIColor(atmosphere.ink), accent: UIColor(atmosphere.accent))
             let composed = await MushafText.compose(sections, look: look, width: width)
             if Task.isCancelled { return }
+            let isOpening = texts.isEmpty
             isPlaced = false
             texts = composed
-            let target = progress.place
-            if target != first {
-                for _ in 0..<40 {
-                    try? await Task.sleep(for: .milliseconds(25))
-                    if Task.isCancelled { return }
-                    if layout.scroll(to: target, in: composed) { break }
-                }
-                try? await Task.sleep(for: .milliseconds(50))
+            let target = progress.place, line = progress.line
+            let height = line.map { CGFloat($0.height) }
+            // Cüzün başı, sure adıyla birlikte olduğu gibi açılır.
+            let scrolls = target != first || line != nil
+            func show() -> CGFloat? { layout.show(target, offset: line?.offset ?? 0, at: height, scrolls: scrolls, in: composed) }
+            for _ in 0..<40 {
+                try? await Task.sleep(for: .milliseconds(25))
                 if Task.isCancelled { return }
+                if show() != nil { break }
             }
+            try? await Task.sleep(for: .milliseconds(50))
+            if Task.isCancelled { return }
+            if let y = layout.show(target, offset: line?.offset ?? 0, at: height, scrolls: false, in: composed) { marker.put(y) }
             isPlaced = true
+            progress.isPlaced = true
+            if isOpening, line != nil {
+                marker.isShown = true
+                try? await Task.sleep(for: .seconds(1.6))
+                marker.isShown = false
+            }
         }
+    }
+
+    /// İşaretin yanındaki satır okuma yeridir.
+    private func track(_ offset: CGFloat) {
+        guard isPlaced, let line = layout.line(at: offset + marker.rest) else { return }
+        progress.moved(to: line.verse, line: .init(offset: line.offset, height: marker.rest))
+    }
+
+    /// Durunca işaret satırın ortasına oturur.
+    private func settle(_ offset: CGFloat) {
+        guard isPlaced, let line = layout.line(at: offset + marker.rest) else { return }
+        let y = line.middle - offset
+        // Sure adının üstündeyken en yakın satır uzaktadır.
+        guard abs(y - marker.rest) <= size * 1.1 else { return }
+        withAnimation(.easeOut(duration: 0.18)) { marker.y = y }
+        progress.moved(to: line.verse, line: .init(offset: line.offset, height: y))
     }
 
     private var pages: some View {
@@ -888,7 +987,21 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
             .padding(.top, 8)
         }
         .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
-            if isPlaced, let verse = layout.verse(at: y) { progress.moved(to: verse) }
+            offset.y = y
+            track(y)
+        }
+        .onScrollPhaseChange { _, phase in
+            if phase == .idle {
+                settle(offset.y)
+            } else if marker.y != marker.rest {
+                withAnimation(.easeOut(duration: 0.18)) { marker.y = marker.rest }
+            }
+        }
+        .overlay {
+            LineMarkerView(marker: marker, progress: progress, lineHeight: size * 2.1, atmosphere: atmosphere) { ended in
+                if ended { settle(offset.y) } else { track(offset.y) }
+            }
+            .opacity(isPlaced ? 1 : 0)
         }
         .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(progress) } }
     }
