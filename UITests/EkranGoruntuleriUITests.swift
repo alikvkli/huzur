@@ -16,11 +16,11 @@ final class EkranGoruntuleriUITests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    private func launch(now: String = "2026-12-14T14:00:00+03:00", city: String? = "Ankara") throws {
+    private func launch(now: String = "2026-12-14T14:00:00+03:00", city: String? = "Ankara", content: [[String: Any]]? = nil) throws {
         app = XCUIApplication()
         try app.useRemoteFixture(flags: [
             "greetings": true, "hatimGroups": true, "quranReader": true, "kerahat": true,
-        ])
+        ], replacing: content.map { ["content": ["items": $0]] } ?? [:])
         app.launchArguments = [
             "-uiTestReset", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR",
             "-uiTestNow", now, "-uiTestGreetingsFixture", "-uiTestHatimGroup", "founder",
@@ -76,9 +76,16 @@ final class EkranGoruntuleriUITests: XCTestCase {
     }
 
     func testGunlukDetay() throws {
-        try launch()
-        if try tap("daily.ayet.detail") { try shot("DAILY_DETAIL"); try tap("daily.detail.close") }
-        if try tap("home.favorites") { try shot("FAVORITES") }
+        try launch(content: [[
+            "id": "h", "kind": "hadis", "text": "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir.",
+            "reference": "Buhârî, 5027", "source": "Test", "reviewed": true,
+            "detail": [
+                "explanation": "Açıklama metni", "lessons": ["Birinci ders", "İkinci ders"],
+                "credit": ["name": "HadeethEnc.com"],
+            ] as [String: Any],
+        ]])
+        if try tap("home.favorites") { try shot("FAVORITES"); try tap("Kapat") }
+        if try tap("daily.hadis.detail") { try shot("DAILY_DETAIL") }
     }
 
     func testKesfet() throws {
@@ -116,7 +123,7 @@ final class EkranGoruntuleriUITests: XCTestCase {
     func testHatim() throws {
         try launch()
         tab("İbadet")
-        if try tap("worship.hatim.start") { try shot("HATIM_START"); try tap("hatim.start"); try shot("HATIM_ACTIVE") }
+        if try tap("worship.hatim.start") { try shot("HATIM_START"); try tap("hatim.confirm"); try tap("worship.hatim"); try shot("HATIM_ACTIVE") }
         if try tap("hatim.openReader") { try shot("READER") }
     }
 
