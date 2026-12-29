@@ -141,6 +141,10 @@ struct QuranTests {
         let state = try JSONDecoder().decode(QuranReaderState.self, from: damaged)
         #expect(state.showsMeaning && !QuranReaderState().showsMeaning && state.textStep == 0 && state.positions.isEmpty)
 
+        // Olmayan ayete ayraç açılmaz.
+        let stray = Data(#"{"bookmarks":[{"sura":115,"ayah":1},{"sura":1,"ayah":8},{"sura":1,"ayah":7}]}"#.utf8)
+        #expect(try JSONDecoder().decode(QuranReaderState.self, from: stray).bookmarks == [VerseID(sura: 1, ayah: 7)])
+
         let name = "quran.tests." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -148,9 +152,14 @@ struct QuranTests {
         var saved = QuranReaderState()
         saved.textStep = 9
         saved.positions[3] = VerseID(sura: 3, ayah: 12)
+        saved.toggleBookmark(VerseID(sura: 2, ayah: 255))
+        saved.toggleBookmark(VerseID(sura: 18, ayah: 75))
+        saved.toggleBookmark(VerseID(sura: 36, ayah: 1))
+        saved.toggleBookmark(VerseID(sura: 18, ayah: 75))
+        #expect(saved.bookmarks == [VerseID(sura: 36, ayah: 1), VerseID(sura: 2, ayah: 255)])
         store.save(saved)
         #expect(store.load() == saved && store.load().textStep == 3)
-        store.deletePositions()
-        #expect(store.load().positions.isEmpty && store.load().textStep == 3)
+        store.deletePlaces()
+        #expect(store.load().positions.isEmpty && store.load().bookmarks.isEmpty && store.load().textStep == 3)
     }
 }

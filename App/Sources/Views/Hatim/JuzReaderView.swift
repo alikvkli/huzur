@@ -25,10 +25,11 @@ struct JuzReaderView: View {
     /// Açık cüzün metni; okuma yeri her değiştiğinde yeniden kurulmaz.
     @State private var sections: [QuranText.Section] = []
     @State private var attempt = 0
-    @State private var state = QuranReaderStore().load()
+    /// Görünüm ve yazı boyutu. Okuma yerleri `progress` içindedir.
+    @State private var state: QuranReaderState
+    @State private var progress: JuzProgress
     @State private var panel: Panel?
     @State private var chosen: QuranText.Verse?
-    @State private var atEnd = false
     /// "Git" ile her gidişte metin yeni yerinden açılır.
     @State private var jump = 0
 
@@ -48,14 +49,12 @@ struct JuzReaderView: View {
         self.reading = reading
         self.atmosphere = atmosphere
         _juz = State(initialValue: reading.juz)
+        let state = QuranReaderStore().load()
+        _state = State(initialValue: state)
+        _progress = State(initialValue: JuzProgress(edition: edition, juz: reading.juz, positions: state.positions))
     }
 
     private var first: VerseID { edition.juz[juz - 1] }
-    private var place: VerseID {
-        state.positions[juz].flatMap { edition.contains($0, inJuz: juz) ? $0 : nil } ?? first
-    }
-    private var verseCount: Int { QuranIndex.size(ofJuz: juz, starts: edition.juz) }
-    private var verseNumber: Int { atEnd ? verseCount : QuranIndex.ordinal(place) - QuranIndex.ordinal(first) + 1 }
     private var scale: CGFloat { 1 + CGFloat(state.textStep) * 0.15 }
 
     var body: some View {
@@ -80,13 +79,19 @@ struct JuzReaderView: View {
             .replaySuspended()
         }
         .task(id: Request(sha256: edition.sha256, attempt: attempt)) { await load() }
-        // Kaydırırken her ayette diske yazılmaz.
         .task(id: state) {
             try? await Task.sleep(for: .milliseconds(400))
-            if !Task.isCancelled { QuranReaderStore().save(state) }
+            if !Task.isCancelled { save() }
         }
-        .onDisappear { QuranReaderStore().save(state) }
+        .task(id: juz) { await progress.saveWhileReading { save() } }
+        .onDisappear { save() }
         .replaySuspended()
+    }
+
+    private func save() {
+        var saved = state
+        saved.positions = progress.positions
+        QuranReaderStore().save(saved)
     }
 
     // MARK: - Üst çubuk
@@ -97,25 +102,16 @@ struct JuzReaderView: View {
                 .glassIconButton()
                 .accessibilityLabel(PanelText.string("Kapat"))
                 .accessibilityIdentifier("reader.close")
+            // Başlık ortada kalır.
+            Color.clear.frame(width: 44, height: 1)
             Button { panel = .go } label: {
-                VStack(spacing: 0) {
-                    HStack(spacing: 4) {
-                        Text(juzTitle(juz)).font(.headline)
-                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
-                    }
-                    Text(verbatim: QuranIndex.label(place)).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+                ReaderTitle(title: juzTitle(juz), progress: progress, atmosphere: atmosphere)
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(juzTitle(juz) + ", " + QuranIndex.label(place))
             .accessibilityHint(PanelText.string("Sure, ayet ya da cüz seç"))
             .accessibilityAddTraits([.isButton, .isHeader])
             .accessibilityIdentifier("reader.juz")
+            BookmarkButton(progress: progress, bookmarks: state.bookmarks) { state.toggleBookmark($0) }
             Button { panel = .look } label: { icon("textformat.size") }
                 .glassIconButton()
                 .accessibilityLabel(PanelText.string("Görünüm"))
@@ -153,7 +149,7 @@ struct JuzReaderView: View {
             .padding(24)
         case .ready:
             VStack(spacing: 0) {
-                ReadingProgress(fraction: Double(verseNumber) / Double(verseCount), height: 3, atmosphere: atmosphere)
+                JuzProgressLine(progress: progress, atmosphere: atmosphere)
                 scrolling(sections)
                     // Her cüz kendi okuma yerinden açılır.
                     .id([juz, jump])
@@ -165,51 +161,39 @@ struct JuzReaderView: View {
     @ViewBuilder private func scrolling(_ sections: [QuranText.Section]) -> some View {
         // Ekran okuyucu ayet ayet gezer.
         if state.showsMeaning || voiceOver {
-            JuzVerses(sections: sections, first: first, place: place, atEnd: $atEnd, onVisible: moved) { section in
+            JuzVerses(sections: sections, first: first, progress: progress) { section in
                 opening(section)
             } verse: { verse in
                 row(verse)
             } footer: { source }
         } else {
-            JuzPages(sections: sections, size: arabicSize * scale, first: first, place: place, atEnd: $atEnd,
-                     onVisible: moved) { section in
+            JuzPages(sections: sections, size: arabicSize * scale, atmosphere: atmosphere, first: first,
+                     progress: progress) { section in
                 opening(section)
-            } page: { section, layout in
-                MushafPage(section: section, size: arabicSize * scale, atmosphere: atmosphere,
-                           chosen: chosen?.id, layout: layout) { verse in
+            } page: { text, layout in
+                MushafPage(text: text, chosen: chosen?.id, bookmarks: state.bookmarks, highlight: atmosphere.accent, layout: layout) { verse in
                     chosen = chosen == verse ? nil : verse
                 }
             } footer: { source }
         }
     }
 
-    private func moved(_ verse: VerseID) {
-        // Cüz değişirken öncekinin son yeri yenisine yazılmaz.
-        if edition.contains(verse, inJuz: juz) { state.positions[juz] = verse }
-    }
-
-    private func opening(_ section: QuranText.Section) -> some View {
-        VStack(spacing: 8) {
-            HStack {
+    /// Yalnızca surenin başladığı yerde; ortasından süren surenin adı üst başlıkta yazar.
+    @ViewBuilder private func opening(_ section: QuranText.Section) -> some View {
+        if section.verses.first?.id.ayah == 1 {
+            VStack(spacing: 8) {
                 Text(verbatim: section.name)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(atmosphere.accent)
+                    .frame(maxWidth: .infinity)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
-                let count = QuranIndex.verseCount(section.sura)
-                Text(PanelText.string("\(count) ayet", arguments: [.integer(count)]))
-                    .font(.footnote)
-                    .foregroundStyle(atmosphere.inkSecondary)
+                if let basmala = section.basmala {
+                    ArabicTextView(text: ArabicText.forDisplay(basmala), size: arabicSize * scale, isCentered: true)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(atmosphere.accent.opacity(0.35)) }
-            if let basmala = section.basmala {
-                ArabicTextView(text: ArabicText.forDisplay(basmala), size: arabicSize * scale, isCentered: true)
-            }
+            .padding(.top, section.verses.first?.id == first ? 8 : 24)
+            .padding(.bottom, 6)
         }
-        .padding(.top, 10)
-        .padding(.bottom, 6)
     }
 
     private func row(_ verse: QuranText.Verse) -> some View {
@@ -223,6 +207,15 @@ struct JuzReaderView: View {
                     .lineSpacing(4)
                     .padding(.bottom, 8)
                 Rectangle().fill(atmosphere.separator).frame(height: 0.5)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if state.bookmarks.contains(verse.id) {
+                Image(systemName: "bookmark.fill")
+                    .font(.footnote)
+                    .foregroundStyle(atmosphere.accent)
+                    .offset(x: 17, y: arabicSize * scale)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -242,8 +235,8 @@ struct JuzReaderView: View {
             if let chosen {
                 meaning(chosen)
             } else {
-                if atEnd, juz == reading.juz { readButton }
-                juzBar
+                if juz == reading.juz { AtJuzEnd(progress: progress) { readButton } }
+                JuzBar(juz: juz, progress: progress, atmosphere: atmosphere, open: open)
             }
         }
         .padding(16)
@@ -258,8 +251,8 @@ struct JuzReaderView: View {
 
     private var readButton: some View {
         Button {
-            state.positions[juz] = nil
-            QuranReaderStore().save(state)
+            progress.positions[juz] = nil
+            save()
             dismiss()
             reading.markRead()
         } label: {
@@ -269,45 +262,9 @@ struct JuzReaderView: View {
         .accessibilityIdentifier("reader.read")
     }
 
-    private var juzBar: some View {
-        HStack {
-            step(-1)
-            Spacer()
-            Text(verbatim: "\(verseNumber) / \(verseCount)")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(atmosphere.inkSecondary)
-                .accessibilityIdentifier("reader.count")
-            Spacer()
-            step(1)
-        }
-        .padding(.horizontal, 4)
-        .glassCapsule()
-    }
-
-    private func step(_ offset: Int) -> some View {
-        let target = juz + offset
-        return Button { open(target) } label: {
-            HStack(spacing: 4) {
-                if offset < 0 { Image(systemName: "chevron.left") }
-                Text(verbatim: String(target))
-                if offset > 0 { Image(systemName: "chevron.right") }
-            }
-            .font(.headline)
-            .foregroundStyle(atmosphere.accent)
-            .frame(minWidth: 76, minHeight: 50)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .opacity((1...Hatim.juzCount).contains(target) ? 1 : 0)
-        .disabled(!(1...Hatim.juzCount).contains(target))
-        .accessibilityHidden(!(1...Hatim.juzCount).contains(target))
-        .accessibilityLabel(juzTitle(target))
-        .accessibilityIdentifier(offset < 0 ? "reader.previous" : "reader.next")
-    }
-
     private func open(_ target: Int) {
         chosen = nil
-        atEnd = false
+        progress.open(target)
         juz = target
         if case .ready(let text) = phase { sections = text.juz(target, starts: edition.juz) }
     }
@@ -315,7 +272,7 @@ struct JuzReaderView: View {
     /// Ayete gider. Mushafta ayet işaretlenip meali açılır; kesintisiz metinde yeri başka türlü bulunmaz.
     private func go(to verse: VerseID) {
         let target = QuranIndex.juz(of: verse, starts: edition.juz)
-        state.positions[target] = verse
+        progress.positions[target] = verse
         open(target)
         jump += 1
         if !state.showsMeaning, !voiceOver {
@@ -332,6 +289,12 @@ struct JuzReaderView: View {
                     .foregroundStyle(atmosphere.accent)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
+                let isMarked = state.bookmarks.contains(verse.id)
+                Button { state.toggleBookmark(verse.id) } label: { icon(isMarked ? "bookmark.fill" : "bookmark") }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(atmosphere.accent)
+                    .accessibilityLabel(bookmarkLabel(isMarked))
+                    .accessibilityIdentifier("reader.meaning.bookmark")
                 Button { chosen = nil } label: { icon("xmark") }
                     .buttonStyle(.plain)
                     .accessibilityLabel(PanelText.string("Kapat"))
@@ -366,7 +329,8 @@ struct JuzReaderView: View {
     // MARK: - Paneller
 
     private var goPanel: some View {
-        GoPanel(place: place, juz: juz, starts: edition.juz, completed: reading.completed, atmosphere: atmosphere) { verse in
+        GoPanel(place: progress.place, juz: juz, starts: edition.juz, completed: reading.completed,
+                bookmarks: state.bookmarks, atmosphere: atmosphere) { state.toggleBookmark($0) } go: { verse in
             panel = nil
             go(to: verse)
         } openJuz: { n in
@@ -426,6 +390,185 @@ struct JuzReaderView: View {
     }
 }
 
+/// Okuma yeri. Kaydırırken durmadan değişir; `JuzReaderView` gövdesinde okunmaz, yoksa her ayette
+/// bütün ekran yeniden hesaplanır ve kaydırma takılır. Yalnızca aşağıdaki küçük görünümler izler.
+@MainActor @Observable final class JuzProgress {
+    private let edition: QuranBundle.Edition
+    private(set) var juz: Int
+    var positions: [Int: VerseID]
+    var atEnd = false
+
+    init(edition: QuranBundle.Edition, juz: Int, positions: [Int: VerseID]) {
+        self.edition = edition
+        self.juz = juz
+        self.positions = positions
+    }
+
+    private var first: VerseID { edition.juz[juz - 1] }
+    var place: VerseID { positions[juz].flatMap { edition.contains($0, inJuz: juz) ? $0 : nil } ?? first }
+    var count: Int { QuranIndex.size(ofJuz: juz, starts: edition.juz) }
+    var number: Int { atEnd ? count : QuranIndex.ordinal(place) - QuranIndex.ordinal(first) + 1 }
+
+    func open(_ target: Int) {
+        atEnd = false
+        juz = target
+    }
+
+    func moved(to verse: VerseID) {
+        // Cüz değişirken öncekinin son yeri yenisine yazılmaz.
+        if positions[juz] != verse, edition.contains(verse, inJuz: juz) { positions[juz] = verse }
+    }
+
+    /// Kaydırırken her ayette değil, ara ara diske yazar.
+    func saveWhileReading(_ save: () -> Void) async {
+        var saved = positions
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, saved != positions else { continue }
+            saved = positions
+            save()
+        }
+    }
+}
+
+private struct ReaderTitle: View {
+    let title: String
+    let progress: JuzProgress
+    let atmosphere: Atmosphere
+
+    var body: some View {
+        let place = QuranIndex.label(progress.place)
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                Text(title).font(.headline)
+                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            }
+            Text(verbatim: place).font(.footnote).foregroundStyle(atmosphere.inkSecondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title + ", " + place)
+    }
+}
+
+/// Ekranın üstündeki ayete ayraç koyar ya da kaldırır.
+private struct BookmarkButton: View {
+    let progress: JuzProgress
+    let bookmarks: [VerseID]
+    let toggle: (VerseID) -> Void
+
+    var body: some View {
+        let place = progress.place
+        let isMarked = bookmarks.contains(place)
+        Button { toggle(place) } label: {
+            Image(systemName: isMarked ? "bookmark.fill" : "bookmark")
+                .font(.body.weight(.medium))
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .glassIconButton()
+        .sensoryFeedback(.selection, trigger: bookmarks)
+        .accessibilityLabel(bookmarkLabel(isMarked))
+        .accessibilityValue(QuranIndex.label(place))
+        .accessibilityIdentifier("reader.bookmark")
+    }
+}
+
+private func bookmarkLabel(_ isMarked: Bool) -> String {
+    isMarked ? PanelText.string("Ayracı kaldır") : PanelText.string("Ayraç koy")
+}
+
+private struct JuzProgressLine: View {
+    let progress: JuzProgress
+    let atmosphere: Atmosphere
+
+    var body: some View {
+        ReadingProgress(fraction: Double(progress.number) / Double(progress.count), height: 3, atmosphere: atmosphere)
+    }
+}
+
+private struct AtJuzEnd<Content: View>: View {
+    let progress: JuzProgress
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if progress.atEnd { content }
+    }
+}
+
+/// Önceki ve sonraki cüz, ortada okunan ayet.
+private struct JuzBar: View {
+    let juz: Int
+    let progress: JuzProgress
+    let atmosphere: Atmosphere
+    let open: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            step(-1)
+            JuzCount(progress: progress, atmosphere: atmosphere)
+            step(1)
+        }
+        .padding(6)
+        // Arkadaki metin sayıların arasından okunmaz.
+        .background(atmosphere.bottom.opacity(0.9), in: Capsule())
+        .glassCapsule()
+    }
+
+    private func step(_ offset: Int) -> some View {
+        let target = juz + offset
+        let exists = (1...Hatim.juzCount).contains(target)
+        let title = PanelText.string("\(target). cüz", arguments: [.integer(target)])
+        return Button { open(target) } label: {
+            HStack(spacing: 10) {
+                if offset > 0 { Text(title) }
+                Image(systemName: offset < 0 ? "chevron.left" : "chevron.right")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(atmosphere.accent)
+                    .frame(width: 44, height: 44)
+                    .background(atmosphere.accent.opacity(0.12), in: Circle())
+                if offset < 0 { Text(title) }
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(atmosphere.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: offset < 0 ? .leading : .trailing)
+        .opacity(exists ? 1 : 0)
+        .disabled(!exists)
+        .accessibilityHidden(!exists)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(offset < 0 ? "reader.previous" : "reader.next")
+    }
+}
+
+private struct JuzCount: View {
+    let progress: JuzProgress
+    let atmosphere: Atmosphere
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(verbatim: "\(progress.number) / \(progress.count)")
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(atmosphere.ink)
+            Text(PanelText.string("ayet"))
+                .font(.caption2)
+                .foregroundStyle(atmosphere.inkSecondary)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("reader.count")
+    }
+}
+
 private func panelTitle(_ title: String) -> some View {
     Text(title)
         .font(.headline)
@@ -434,24 +577,29 @@ private func panelTitle(_ title: String) -> some View {
         .accessibilityAddTraits(.isHeader)
 }
 
-/// Okunacak yeri seçer: sure ve ayet tekerlekleri ya da cüz listesi (CO-FR-008).
+/// Okunacak yeri seçer: sure ve ayet tekerlekleri, cüz listesi ya da ayraçlar (CO-FR-008, 010).
 private struct GoPanel: View {
     let juz: Int
     let starts: [VerseID]
     let completed: Set<Int>
+    let bookmarks: [VerseID]
     let atmosphere: Atmosphere
+    let toggleBookmark: (VerseID) -> Void
     let go: (VerseID) -> Void
     let openJuz: (Int) -> Void
-    @State private var byJuz = false
+    private enum Mode { case verse, juz, bookmarks }
+    @State private var mode = Mode.verse
     @State private var sura: Int
     @State private var ayah: Int
 
-    init(place: VerseID, juz: Int, starts: [VerseID], completed: Set<Int>, atmosphere: Atmosphere,
-         go: @escaping (VerseID) -> Void, openJuz: @escaping (Int) -> Void) {
+    init(place: VerseID, juz: Int, starts: [VerseID], completed: Set<Int>, bookmarks: [VerseID], atmosphere: Atmosphere,
+         toggleBookmark: @escaping (VerseID) -> Void, go: @escaping (VerseID) -> Void, openJuz: @escaping (Int) -> Void) {
         self.juz = juz
         self.starts = starts
         self.completed = completed
+        self.bookmarks = bookmarks
         self.atmosphere = atmosphere
+        self.toggleBookmark = toggleBookmark
         self.go = go
         self.openJuz = openJuz
         _sura = State(initialValue: place.sura)
@@ -461,19 +609,76 @@ private struct GoPanel: View {
     var body: some View {
         VStack(spacing: 16) {
             panelTitle(PanelText.string("Git"))
-            Picker(PanelText.string("Git"), selection: $byJuz) {
-                Text(PanelText.string("Sure ve ayet")).tag(false)
-                Text(PanelText.string("Cüz")).tag(true)
+            Picker(PanelText.string("Git"), selection: $mode) {
+                Text(PanelText.string("Sure ve ayet")).tag(Mode.verse)
+                Text(PanelText.string("Cüz")).tag(Mode.juz)
+                Text(PanelText.string("Ayraçlar")).tag(Mode.bookmarks)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal, 20)
             .accessibilityIdentifier("reader.go.mode")
-            if byJuz {
-                JuzPanel(current: juz, starts: starts, completed: completed, atmosphere: atmosphere, select: openJuz)
-            } else {
-                wheels
+            switch mode {
+            case .verse: wheels
+            case .juz: JuzPanel(current: juz, starts: starts, completed: completed, atmosphere: atmosphere, select: openJuz)
+            case .bookmarks: bookmarkList
             }
         }
+    }
+
+    @ViewBuilder private var bookmarkList: some View {
+        if bookmarks.isEmpty {
+            VStack(spacing: 12) {
+                Image(systemName: "bookmark").font(.title).foregroundStyle(atmosphere.accent).accessibilityHidden(true)
+                Text(PanelText.string("Henüz ayraç yok. Okurken üstteki ayraç simgesine dokunun."))
+                    .foregroundStyle(atmosphere.inkSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(32)
+            .frame(maxHeight: .infinity)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("reader.bookmarks.empty")
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(bookmarks, id: \.self) { verse in
+                        bookmarkRow(verse)
+                        if verse != bookmarks.last { Rectangle().fill(atmosphere.separator).frame(height: 0.5) }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            }
+        }
+    }
+
+    private func bookmarkRow(_ verse: VerseID) -> some View {
+        HStack(spacing: 0) {
+            Button { go(verse) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: QuranIndex.label(verse)).font(.headline)
+                    let n = QuranIndex.juz(of: verse, starts: starts)
+                    Text(PanelText.string("\(n). cüz", arguments: [.integer(n)]))
+                        .font(.subheadline)
+                        .foregroundStyle(atmosphere.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 12)
+                .padding(.vertical, 11)
+                .contentShape(Rectangle())
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("reader.bookmark.\(verse.sura).\(verse.ayah)")
+            Button { toggleBookmark(verse) } label: {
+                Image(systemName: "bookmark.fill")
+                    .foregroundStyle(atmosphere.accent)
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(bookmarkLabel(true))
+            .accessibilityValue(QuranIndex.label(verse))
+            .accessibilityIdentifier("reader.bookmark.remove.\(verse.sura).\(verse.ayah)")
+        }
+        .buttonStyle(.plain)
     }
 
     private var wheels: some View {
@@ -571,9 +776,7 @@ private struct JuzPanel: View {
 private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
     let sections: [QuranText.Section]
     let first: VerseID
-    let place: VerseID
-    @Binding var atEnd: Bool
-    let onVisible: (VerseID) -> Void
+    let progress: JuzProgress
     @ViewBuilder let opening: (QuranText.Section) -> Opening
     @ViewBuilder let verse: (QuranText.Verse) -> Row
     @ViewBuilder let footer: Footer
@@ -593,9 +796,9 @@ private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
             .padding(.top, 8)
         }
         .scrollPosition(id: $visible, anchor: .top)
-        .onAppear { if place != first { visible = place } }
-        .onChange(of: visible) { _, verse in if let verse { onVisible(verse) } }
-        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in value.update(&atEnd) }
+        .onAppear { if progress.place != first { visible = progress.place } }
+        .onChange(of: visible) { _, verse in if let verse { progress.moved(to: verse) } }
+        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in value.update(progress) }
     }
 }
 
@@ -603,46 +806,45 @@ private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
 private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
     let sections: [QuranText.Section]
     let size: CGFloat
+    let atmosphere: Atmosphere
     let first: VerseID
-    let place: VerseID
-    @Binding var atEnd: Bool
-    let onVisible: (VerseID) -> Void
+    let progress: JuzProgress
     @ViewBuilder let opening: (QuranText.Section) -> Opening
-    @ViewBuilder let page: (QuranText.Section, MushafLayout) -> Page
+    @ViewBuilder let page: (MushafText, MushafLayout) -> Page
     @ViewBuilder let footer: Footer
     @State private var layout = MushafLayout()
-    @State private var position = ScrollPosition()
+    @State private var width: CGFloat = 0
+    /// Arka planda dizilen sayfalar; yenisi hazır olana kadar eskisi ekranda kalır.
+    @State private var texts: [MushafText] = []
     @State private var isPlaced = false
 
+    private static var margin: CGFloat { 22 }
+    // `UIColor(Color)` her çağrıda farklı sayılabilir; renkler çevrilmeden karşılaştırılır.
+    private struct Composition: Equatable { let width: CGFloat, size: CGFloat, ink: Color, accent: Color }
+
     var body: some View {
-        ScrollView {
-            // Tembel değil: kaydedilen yere gidebilmek için bütün sayfaların yeri bilinmelidir.
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(sections) { section in
-                    opening(section)
-                    page(section, layout)
-                }
-                footer
+        Group {
+            if texts.isEmpty {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                pages
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 8)
         }
-        .scrollPosition($position)
-        .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
-            if isPlaced, let verse = layout.verse(at: y) { onVisible(verse) }
-        }
-        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(&atEnd) } }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 - 2 * Self.margin }
         // Açılışta ve yazı boyutu değişince okunan ayet ekranda kalır.
-        .task(id: size) {
+        .task(id: Composition(width: width, size: size, ink: atmosphere.ink, accent: atmosphere.accent)) {
+            guard width > 0 else { return }
+            let look = MushafText.Look(size: size, ink: UIColor(atmosphere.ink), accent: UIColor(atmosphere.accent))
+            let composed = await MushafText.compose(sections, look: look, width: width)
+            if Task.isCancelled { return }
             isPlaced = false
-            let target = place
+            texts = composed
+            let target = progress.place
             if target != first {
                 for _ in 0..<40 {
                     try? await Task.sleep(for: .milliseconds(25))
                     if Task.isCancelled { return }
-                    guard let y = layout.y(of: target) else { continue }
-                    position.scrollTo(y: y)
-                    break
+                    if layout.scroll(to: target, in: composed) { break }
                 }
                 try? await Task.sleep(for: .milliseconds(50))
                 if Task.isCancelled { return }
@@ -650,17 +852,36 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
             isPlaced = true
         }
     }
+
+    private var pages: some View {
+        ScrollView {
+            // Tembel değil: kaydedilen yere gidebilmek için bütün sayfaların yeri bilinmelidir.
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(texts, id: \.section.sura) { text in
+                    opening(text.section)
+                    page(text, layout)
+                }
+                footer
+            }
+            .padding(.horizontal, Self.margin)
+            .padding(.top, 8)
+        }
+        .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
+            if isPlaced, let verse = layout.verse(at: y) { progress.moved(to: verse) }
+        }
+        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(progress) } }
+    }
 }
 
 /// Sona varınca "okudum" düğmesi alt boşluğu büyütür; `near` durumu düğmenin kendini gizleyip açmasını önler.
 private enum EndDistance {
     case end, near, away
 
-    func update(_ atEnd: inout Bool) {
+    @MainActor func update(_ progress: JuzProgress) {
         switch self {
-        case .end: atEnd = true
+        case .end: progress.atEnd = true
         case .near: break
-        case .away: atEnd = false
+        case .away: if progress.atEnd { progress.atEnd = false }
         }
     }
 }

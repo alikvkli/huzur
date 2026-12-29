@@ -2,15 +2,16 @@
   "sourceLanguage" : "tr",
   "strings" : {
     "/ %lld" : {
-
+      "extractionState" : "manual"
     },
     "/%lld" : {
-
+      "extractionState" : "manual"
     },
     "%@, %@" : {
-
+      "extractionState" : "manual"
     },
     "%@, %@, geçti" : {
+      "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -21,6 +22,7 @@
       }
     },
     "%@, %@, sıradaki vakit" : {
+      "extractionState" : "manual",
       "localizations" : {
         "tr" : {
           "stringUnit" : {
@@ -31,40 +33,40 @@
       }
     },
     "%@, sayım %lld" : {
-
+      "extractionState" : "manual"
     },
     "%@, sayım %lld, hedef %lld, tamamlanan tur %lld" : {
-
+      "extractionState" : "manual"
     },
     "%lld / %lld" : {
-
+      "extractionState" : "manual"
     },
     "%lld / %lld · %lld. tur" : {
-
+      "extractionState" : "manual"
     },
     "Akşam" : {
       "extractionState" : "manual"
     },
     "Bugünün vakitleri" : {
-
+      "extractionState" : "manual"
     },
     "Güneş" : {
       "extractionState" : "manual"
     },
     "Günün altı vaktini ve sıradakini gösterir." : {
-
+      "extractionState" : "manual"
     },
     "Günün ayeti" : {
-
+      "extractionState" : "manual"
     },
     "Günün ayeti için Vakit'i açın" : {
-
+      "extractionState" : "manual"
     },
     "Her gün bir ayet, meali ve künyesiyle." : {
-
+      "extractionState" : "manual"
     },
     "İçerik bekleniyor" : {
-
+      "extractionState" : "manual"
     },
     "İftar" : {
       "extractionState" : "manual"
@@ -79,7 +81,7 @@
       "extractionState" : "manual"
     },
     "Okumak için dokunun" : {
-
+      "extractionState" : "manual"
     },
     "Ramazan'ın %lld. günü" : {
       "extractionState" : "manual"
@@ -88,37 +90,37 @@
       "extractionState" : "manual"
     },
     "Say" : {
-
+      "extractionState" : "manual"
     },
     "Seçili zikri gösterir. Saymak için dokunun." : {
-
+      "extractionState" : "manual"
     },
     "Şehir seçin" : {
-
+      "extractionState" : "manual"
     },
     "Şehrinizi seçmek için dokunun" : {
-
+      "extractionState" : "manual"
     },
     "Sıradaki" : {
-
+      "extractionState" : "manual"
     },
     "Sıradaki namaz vaktini ve ne kadar kaldığını gösterir." : {
-
+      "extractionState" : "manual"
     },
     "Sıradaki vakit" : {
-
+      "extractionState" : "manual"
     },
     "Vakit" : {
-
+      "extractionState" : "manual"
     },
     "Vakit · Şehir seçin" : {
-
+      "extractionState" : "manual"
     },
     "Yatsı" : {
       "extractionState" : "manual"
     },
     "Zikirmatik" : {
-
+      "extractionState" : "manual"
     }
   },
   "version" : "1.0"

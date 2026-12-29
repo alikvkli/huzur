@@ -144,7 +144,13 @@ final class EkranGoruntuleriUITests: XCTestCase {
         try launch()
         tab("İbadet")
         if try tap("worship.hatim.start") { try shot("HATIM_START"); try tap("hatim.confirm"); try tap("worship.hatim"); try shot("HATIM_ACTIVE") }
-        if try tap("hatim.openReader") { try shot("READER"); if try tap("reader.juz") { try shot("READER_GO") } }
+        guard try tap("hatim.openReader") else { return }
+        try shot("READER")
+        try tap("reader.bookmark")
+        try shot("READER_BOOKMARK")
+        guard try tap("reader.juz") else { return }
+        try shot("READER_GO")
+        if try tap("Ayraçlar") { try shot("READER_BOOKMARKS") }
     }
 
     func testAyarlar() throws {
