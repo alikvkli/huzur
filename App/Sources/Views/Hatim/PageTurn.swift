@@ -151,6 +151,11 @@ final class PageTurnView: UIView, UIGestureRecognizerDelegate {
         let place = scroll.convert(scroll.bounds, to: self)
         let page = convert(bounds, to: window)
         let format = UIGraphicsImageRendererFormat(for: traitCollection)
+        format.opaque = false
+        // `drawHierarchy` altındaki çizimi siler; metin önce tek başına alınır, sonra zeminin üstüne konur.
+        let text = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+            scroll.drawHierarchy(in: place, afterScreenUpdates: false)
+        }
         format.opaque = true
         let image = UIGraphicsImageRenderer(bounds: bounds, format: format).image { renderer in
             let context = renderer.cgContext
@@ -165,7 +170,7 @@ final class PageTurnView: UIView, UIGestureRecognizerDelegate {
                                            end: CGPoint(x: 0, y: window.bounds.height - page.minY),
                                            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
             }
-            scroll.drawHierarchy(in: place, afterScreenUpdates: false)
+            text.draw(in: bounds)
         }
         let size = bounds.size
         still {
@@ -184,7 +189,7 @@ final class PageTurnView: UIView, UIGestureRecognizerDelegate {
             sheen.bounds = CGRect(x: 0, y: 0, width: 90, height: size.height * 2)
         }
         fold(0)
-        stage.isHidden = false
+        still { stage.isHidden = false }
         return true
     }
 
@@ -231,9 +236,11 @@ final class PageTurnView: UIView, UIGestureRecognizerDelegate {
     }
 
     fileprivate func clear() {
-        stage.isHidden = true
-        front.contents = nil
-        lifted.contents = nil
+        still {
+            stage.isHidden = true
+            front.contents = nil
+            lifted.contents = nil
+        }
     }
 
     private func still(_ change: () -> Void) {
