@@ -15,7 +15,18 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        parca:
+          - testVakitler testGunlukDetay
+          - testKesfet testKurulum testRamazan
+          - testIbadet testKaza
+          - testZikirmatik testHatim
+          - testAyarlar
+          - birim
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,15 +46,18 @@ jobs:
             -derivedDataPath build/dd CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > build.log 2>&1 \
             || { grep -E "error:|While e" build.log | cut -c1-400 | sort -u | head -60 || true; exit 1; }
       - name: Ekran görüntüleri
+        if: matrix.parca != 'birim'
         env:
+          TESTS: ${{ matrix.parca }}
           TEST_RUNNER_SHOT_DIR: ${{ github.workspace }}/goruntuler
         run: |
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
           xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
-            -derivedDataPath build/dd -only-testing:VakitUITests/EkranGoruntuleriUITests \
+            -derivedDataPath build/dd $(printf ' -only-testing:VakitUITests/EkranGoruntuleriUITests/%s' $TESTS) \
             > test.log 2>&1 || { grep -E "error:|failed" test.log | cut -c1-400 | head -60 || true; exit 1; }
       - name: Birim testleri
+        if: matrix.parca == 'birim'
         run: |
           xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
             -derivedDataPath build/dd -only-testing:VakitTests > unit.log 2>&1 \
@@ -51,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-ekranlar
+          name: ios-${{ strategy.job-index }}
           path: |
             goruntuler
             *.log
