@@ -25,6 +25,7 @@ struct VakitApp: App {
     var body: some Scene {
         WindowGroup {
             RootContentView(model: model, notificationOpen: notificationDelegate.notificationOpen)
+                .softTopEdge()
                 .background { SessionRecordingAnchor().accessibilityHidden(true) }
                 .task {
                     await model.handleForeground()

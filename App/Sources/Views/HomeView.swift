@@ -107,6 +107,14 @@ struct HomeView: View {
                 }
                 .standaloneGlassToolbarItem()
 
+                if hasLocation, model.remote.flags.favorites {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        toolbarButton("Favoriler", systemImage: "bookmark", id: "home.favorites") {
+                            showingFavorites = true
+                        }
+                    }
+                }
+
                 if model.remote.flags.qibla {
                     ToolbarItem(placement: .topBarTrailing) {
                         toolbarButton("Kıble", systemImage: "safari", id: "home.qibla") {
@@ -271,8 +279,7 @@ struct HomeView: View {
                 PanelText.string("Günün ayeti"),
                 item: verse,
                 model: model,
-                atmosphere: atmosphere,
-                openFavorites: { showingFavorites = true }
+                atmosphere: atmosphere
             )
             .padding(.top, 40)
         }
@@ -290,8 +297,7 @@ struct HomeView: View {
                 PanelText.string("Günün hadisi"),
                 item: hadith,
                 model: model,
-                atmosphere: atmosphere,
-                openFavorites: model.todayVerse == nil ? { showingFavorites = true } : nil
+                atmosphere: atmosphere
             )
             .padding(.top, model.todayVerse != nil ? 32 : 40)
         }

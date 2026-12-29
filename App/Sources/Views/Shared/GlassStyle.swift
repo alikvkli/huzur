@@ -21,6 +21,16 @@ extension View {
         }
     }
 
+    /// iOS 27 kaydırınca üst çubuğun altına keskin bir sınır çizer; içerik burada iOS 26'daki gibi yumuşakça erir.
+    @ViewBuilder
+    func softTopEdge() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            self
+        }
+    }
+
     @ViewBuilder
     func toolbarGlassIconButton() -> some View {
         if #available(iOS 26, *) {

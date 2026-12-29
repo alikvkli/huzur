@@ -6,21 +6,18 @@ struct DailyTextSection: View {
     let item: DailyItem
     let model: AppModel
     let atmosphere: Atmosphere
-    let openFavorites: (() -> Void)?
     @State private var showingDetail = false
 
     init(
         _ heading: String,
         item: DailyItem,
         model: AppModel,
-        atmosphere: Atmosphere,
-        openFavorites: (() -> Void)? = nil
+        atmosphere: Atmosphere
     ) {
         self.heading = heading
         self.item = item
         self.model = model
         self.atmosphere = atmosphere
-        self.openFavorites = openFavorites
     }
 
     private var isFavorite: Bool {
@@ -29,17 +26,7 @@ struct DailyTextSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    title
-                    Spacer()
-                    favoritesLink
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    title
-                    favoritesLink
-                }
-            }
+            title
 
             DailyQuotation(item: item, ink: atmosphere.ink, secondaryInk: atmosphere.inkSecondary, showsReference: false)
 
@@ -87,21 +74,6 @@ struct DailyTextSection: View {
         Text(item.reference)
             .font(VakitFont.reference)
             .foregroundStyle(atmosphere.inkSecondary)
-    }
-
-    @ViewBuilder
-    private var favoritesLink: some View {
-        if model.remote.flags.favorites, let openFavorites {
-            Button(action: openFavorites) {
-                Text(PanelText.string("Favoriler"))
-                    .font(.subheadline.weight(.medium))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .foregroundStyle(atmosphere.accent)
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.favorites")
-        }
     }
 
     private var actions: some View {

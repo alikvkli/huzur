@@ -77,6 +77,24 @@ final class EkranGoruntuleriUITests: XCTestCase {
         if try tap("home.city") { try shot("CITY") }
     }
 
+    /// İçerik üst çubuğun altına yarım kaydırılır: çubuğun altında çizgi olmamalı (issue #272).
+    func testUstCubuk() throws {
+        try launch()
+        try scrolledShot("BAR_HOME")
+        tab("Ayarlar")
+        try scrolledShot("BAR_SETTINGS")
+        tab("İbadet")
+        if try tap("worship.prayer") { try scrolledShot("BAR_TRACKING"); back() }
+        if try tap("worship.fasting") { try scrolledShot("BAR_FASTING") }
+    }
+
+    private func scrolledShot(_ name: String) throws {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42)),
+                    withVelocity: .slow, thenHoldForDuration: 0.3)
+        try shot(name)
+    }
+
     func testGunlukDetay() throws {
         try launch(content: [[
             "id": "h", "kind": "hadis", "text": "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir.",
@@ -126,7 +144,7 @@ final class EkranGoruntuleriUITests: XCTestCase {
         try launch()
         tab("İbadet")
         if try tap("worship.hatim.start") { try shot("HATIM_START"); try tap("hatim.confirm"); try tap("worship.hatim"); try shot("HATIM_ACTIVE") }
-        if try tap("hatim.openReader") { try shot("READER") }
+        if try tap("hatim.openReader") { try shot("READER"); if try tap("reader.juz") { try shot("READER_GO") } }
     }
 
     func testAyarlar() throws {
