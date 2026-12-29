@@ -115,11 +115,7 @@ struct HomeView: View {
                             Image(systemName: "bookmark")
                         }
                     }
-                }
-
-                // Sistem yan yana iki düğmeyi tek kapsülde birleştirir; aralık onları ayrı tutar.
-                if #available(iOS 26.0, *) {
-                    ToolbarSpacer(.fixed, placement: .topBarTrailing)
+                    .standaloneGlassToolbarItem()
                 }
 
                 if model.remote.flags.qibla {
@@ -131,6 +127,7 @@ struct HomeView: View {
                         }
                         .tourTarget(.qibla)
                     }
+                    .standaloneGlassToolbarItem()
                 }
             }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
@@ -206,6 +203,7 @@ struct HomeView: View {
         }
     }
 
+    /// Camı düğme kendisi çizer: sistem yan yana düğmeleri tek kapsülde birleştiriyor.
     private func toolbarButton(
         _ title: LocalizedStringResource,
         id: String,
@@ -217,10 +215,11 @@ struct HomeView: View {
                 .font(.body)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .foregroundStyle(atmosphere.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .frame(width: 56, height: 44)
+                .contentShape(Capsule())
         }
-        .toolbarGlassIconButton()
+        .buttonStyle(.plain)
+        .glassCapsule()
         .accessibilityLabel(PanelText.string(title))
         .accessibilityIdentifier(id)
     }
