@@ -76,6 +76,7 @@ struct QuranTests {
         let source = "\u{0644}\u{0657}\u{0627} \u{0631}\u{065E} \u{0629}\u{0656}"
         let shown = "\u{0644}\u{08F0}\u{0627} \u{0631}\u{08F1} \u{0629}\u{08F2}"
         #expect(Array(ArabicText.forDisplay(source).unicodeScalars) == Array(shown.unicodeScalars))
+        #expect(ArabicText.opening("a b c d e f") == "a b c d e …" && ArabicText.opening("a b") == "a b")
         #expect(Array(ArabicText.verse("\u{0639}", ayah: 12).unicodeScalars)
             == Array("\u{0639}\u{00A0}\u{06DD}\u{0661}\u{0662}".unicodeScalars))
     }

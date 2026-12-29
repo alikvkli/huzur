@@ -11,6 +11,15 @@ extension View {
     }
 
     @ViewBuilder
+    func glassCard(cornerRadius: CGFloat) -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(.regular.interactive(), in: .rect(cornerRadius: cornerRadius))
+        } else {
+            background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
+        }
+    }
+
+    @ViewBuilder
     func glassIconButton() -> some View {
         if #available(iOS 26, *) {
             buttonStyle(.plain)

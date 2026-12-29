@@ -18,7 +18,7 @@ struct MushafPageTests {
             VStack {
                 Text(verbatim: "\(place.step)")
                 ScrollView {
-                    MushafPage(text: text, chosen: nil, bookmarks: [], highlight: .green, layout: layout) { _ in }
+                    MushafPage(text: text, chosen: nil, bookmarks: [], atmosphere: Atmosphere(palette: .onboarding), layout: layout) { _ in }
                 }
             }
         }
@@ -74,6 +74,10 @@ struct MushafPageTests {
             if index + 1 < tops.count, tops[index + 1] - top > text.lineHeight * 1.5 {
                 #expect(text.verse(atHeight: top + text.lineHeight)?.ayah == index + 1)
             }
+            // Dolu gül, ayetin son satırındaki numaranın üstüne gelir.
+            let mark = try #require(text.mark(of: VerseID(sura: 2, ayah: index + 1)))
+            let last = try #require(text.area(of: VerseID(sura: 2, ayah: index + 1)).last)
+            #expect(abs(mark.x - last.minX) < 2 && last.minY < mark.y && mark.y < last.maxY)
             // Ayetin alanının ortasına dokununca o ayet seçilir.
             let area = try #require(text.area(of: VerseID(sura: 2, ayah: index + 1)).first)
             #expect(text.verse(at: CGPoint(x: area.midX, y: area.midY))?.id.ayah == index + 1)

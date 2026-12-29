@@ -16,9 +16,20 @@ public enum ArabicText {
         return String(result)
     }
 
+    /// Ayetin ilk sözleri. Kelime ortasından kesilmez: kesik kelimenin işaretleri boşlukta kalır.
+    public static func opening(_ text: String, words limit: Int = 5) -> String {
+        let words = forDisplay(text).split(separator: " ")
+        return words.prefix(limit).joined(separator: " ") + (words.count > limit ? " …" : "")
+    }
+
     /// Ayet sonu işareti; bölünmez boşluk, işaretin tek başına alt satıra düşmesini önler.
     public static func verse(_ text: String, ayah: Int) -> String {
-        var result = forDisplay(text) + "\u{00A0}\u{06DD}"
+        forDisplay(text) + "\u{00A0}" + mark(ayah: ayah)
+    }
+
+    /// Numara gülü.
+    public static func mark(ayah: Int) -> String {
+        var result = "\u{06DD}"
         result.unicodeScalars.append(contentsOf: String(ayah).unicodeScalars.compactMap { UnicodeScalar($0.value - 0x30 + 0x0660) })
         return result
     }

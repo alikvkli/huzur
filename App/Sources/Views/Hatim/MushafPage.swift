@@ -15,6 +15,7 @@ final class MushafText: @unchecked Sendable, Identifiable {
     let width: CGFloat
     let height: CGFloat
     let lineHeight: CGFloat
+    let size: CGFloat
     /// Her ayetin başladığı satırın üst kenarı.
     let tops: [CGFloat]
     private let starts: [Int]
@@ -26,6 +27,7 @@ final class MushafText: @unchecked Sendable, Identifiable {
     init(section: QuranText.Section, look: Look, width: CGFloat) {
         self.section = section
         self.width = width
+        size = look.size
         let lineHeight = look.size * 2.1
         self.lineHeight = lineHeight
         let (text, starts) = Self.text(section, look, lineHeight: lineHeight)
@@ -116,6 +118,24 @@ final class MushafText: @unchecked Sendable, Identifiable {
         return area
     }
 
+    /// Ayetin numara gülünün sol kenarı ve satır tabanı.
+    func mark(of verse: VerseID) -> CGPoint? {
+        guard let index = section.verses.firstIndex(where: { $0.id == verse }) else { return nil }
+        let end = index + 1 < starts.count ? starts[index + 1] : storage.length
+        let mark = (storage.string as NSString).range(of: "\u{06DD}", options: [.backwards, .literal],
+                                                      range: NSRange(location: starts[index], length: end - starts[index]))
+        guard mark.location != NSNotFound else { return nil }
+        return lock.withLock {
+            // Ardındaki boşluk gülün alanına girmez.
+            let glyphs = manager.glyphRange(
+                forCharacterRange: NSRange(location: mark.location, length: end - mark.location - 1), actualCharacterRange: nil
+            )
+            let line = manager.lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            return CGPoint(x: manager.boundingRect(forGlyphRange: glyphs, in: container).minX,
+                           y: line.minY + manager.location(forGlyphAt: glyphs.location).y)
+        }
+    }
+
     /// Bu yükseklikteki satırda başlayan ilk ayet; satırda başlayan yoksa süren ayet.
     func verse(atHeight y: CGFloat) -> VerseID? {
         // Satırların boyu eşittir. Bir noktalık pay, geri açılan satırı korur.
@@ -130,18 +150,12 @@ final class MushafText: @unchecked Sendable, Identifiable {
     }
 }
 
-/// Dolu ayraç her temada kırmızıdır, işaretli ayetin zemini sıcak renktedir (CO-FR-010).
-enum BookmarkStyle {
-    static let ribbon = Color(red: 0.898, green: 0.282, blue: 0.302)
-    static let highlight = Color(red: 0.91, green: 0.62, blue: 0.29).opacity(0.28)
-}
-
 /// Dizilmiş sayfa. Yazı arka planda, parça parça çizilir; kaydırma onu beklemez.
 struct MushafPage: UIViewRepresentable {
     let text: MushafText
     let chosen: VerseID?
     let bookmarks: [VerseID]
-    let highlight: Color
+    let atmosphere: Atmosphere
     let layout: MushafLayout
     let choose: (QuranText.Verse) -> Void
 
@@ -153,8 +167,8 @@ struct MushafPage: UIViewRepresentable {
             view.text = text
             layout.set(view, text)
         }
-        view.mark(chosen, color: UIColor(highlight).withAlphaComponent(0.22))
-        view.show(bookmarks)
+        view.mark(chosen, color: UIColor(atmosphere.accent).withAlphaComponent(0.22))
+        view.show(bookmarks, fill: atmosphere.accent, ink: atmosphere.onAccent)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: MushafPageView, context: Context) -> CGSize? {
@@ -167,8 +181,7 @@ final class MushafPageView: UIView {
     private var tiles: MushafTiles?
     private let marker = CAShapeLayer()
     private var marked: VerseID?
-    private let bookmarkLayer = CAShapeLayer()
-    private var bookmarks: [VerseID] = []
+    private var badges: [VerseID: (badge: VerseBadge, layer: CALayer)] = [:]
 
     var text: MushafText? {
         didSet {
@@ -176,8 +189,8 @@ final class MushafPageView: UIView {
             tiles = nil
             marked = nil
             marker.path = nil
-            bookmarks = []
-            bookmarkLayer.path = nil
+            badges.values.forEach { $0.layer.removeFromSuperlayer() }
+            badges = [:]
             guard let text else { return }
             accessibilityIdentifier = "reader.page.\(text.section.sura)"
             accessibilityLabel = text.section.name
@@ -191,7 +204,6 @@ final class MushafPageView: UIView {
         super.init(frame: frame)
         backgroundColor = .clear
         isAccessibilityElement = true
-        layer.addSublayer(bookmarkLayer)
         layer.addSublayer(marker)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
     }
@@ -209,17 +221,28 @@ final class MushafPageView: UIView {
         CATransaction.commit()
     }
 
-    /// Ayraçlı ayetler sıcak bir zeminle görünür.
-    func show(_ verses: [VerseID]) {
+    /// Ayraçlı ayetlerin numara gülü dolu görünür; yazının üstünde ayrı katmandır, yazı yeniden çizilmez.
+    func show(_ bookmarks: [VerseID], fill: Color, ink: Color) {
         guard let text else { return }
-        let verses = verses.filter { $0.sura == text.section.sura }
-        guard verses != bookmarks else { return }
-        bookmarks = verses
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        bookmarkLayer.path = Self.path(verses.flatMap(text.area))
-        bookmarkLayer.fillColor = UIColor(BookmarkStyle.highlight).cgColor
-        CATransaction.commit()
+        defer { CATransaction.commit() }
+        let verses = bookmarks.filter { $0.sura == text.section.sura }
+        for verse in badges.keys where !verses.contains(verse) {
+            badges.removeValue(forKey: verse)?.layer.removeFromSuperlayer()
+        }
+        for verse in verses {
+            let badge = VerseBadge(ayah: verse.ayah, size: text.size, fill: fill, ink: ink)
+            guard badges[verse]?.badge != badge, let mark = text.mark(of: verse) else { continue }
+            badges[verse]?.layer.removeFromSuperlayer()
+            let image = badge.image()
+            let badgeLayer = CALayer()
+            badgeLayer.frame = badge.frame(left: mark.x, baseline: mark.y)
+            badgeLayer.contents = image.cgImage
+            badgeLayer.contentsScale = image.scale
+            layer.addSublayer(badgeLayer)
+            badges[verse] = (badge, badgeLayer)
+        }
     }
 
     private static func path(_ area: [CGRect]) -> CGPath {
