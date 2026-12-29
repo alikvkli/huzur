@@ -32,7 +32,8 @@ final class EkranGoruntuleriUITests: XCTestCase {
 
     private func shot(_ name: String) throws {
         Thread.sleep(forTimeInterval: 0.8)
-        try app.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"))
+        // Uygulama görüntüsü yavaş Mac'te zaman aşımına uğrayabiliyor; ekranın kendisi çekilir.
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: directory.appendingPathComponent("\(name).png"))
     }
 
     private func element(_ id: String) -> XCUIElement {

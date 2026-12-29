@@ -182,6 +182,8 @@ struct DhikrHistoryView: View {
                 if let index = value.as(Double.self).map(Int.init) {
                     AxisValueLabel {
                         Text(days[index].date, format: .dateTime.day().month(.abbreviated))
+                            // Son günün etiketi kenarda "1…" diye kısalmasın.
+                            .fixedSize()
                     }
                 }
             }
