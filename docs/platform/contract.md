@@ -1,4 +1,4 @@
-# Huzur Platform Sözleşmesi (v1.7)
+# Huzur Platform Sözleşmesi (v1.8)
 
 Bu belge iOS uygulaması (`huzur`), admin API (`huzur-admin-api`) ve admin paneli (`huzur-admin-web`) arasındaki tek doğruluk kaynağıdır. Üç repodaki spec'ler buna referans verir; değişiklik önce burada yapılır (issue #51). Anayasa I/II'ye tabidir.
 
@@ -578,3 +578,33 @@ Sunucudaki varsayılanı `false`'tur; ilmi inceleme (#39) bitince panelden açı
 - `POST /admin/v1/quran-texts`: `turkish_shahin` mealini QuranEnc'ten getirir, dosyayı üretip **taslak** kaydeder. Her surenin ayet sayısı tutmazsa ya da boş metin varsa `502`, hiçbir şey kaydedilmez. Aynı içerik mevcut kaydı döndürür.
 - `POST /admin/v1/quran-texts/{id}/approve`, gövde `{ juz }`: metni ve cüz sınırlarını onaylar, önceki onaylı kaydın onayını kaldırır, yayını tetikler. Geçersiz `juz` `400`.
 - `DELETE /admin/v1/quran-texts/{id}/approve`: onayı geri alır; paket `{}` olur.
+
+## 14. v1.8 — İzinli hesaplardan toplama (2026-12-29, #264)
+Yöneticinin panele eklediği ve sahibinden yayın izni alınmış TikTok ve Instagram hesaplarının yeni gönderileri taslak tebrik olur. Paket ve uygulamalar değişmez.
+
+### 14.1 Kurallar
+- Yalnız panele eklenen hesaplar izlenir. Etiket, arama ya da öneri taranmaz. Hesap eklemek için `permission` (iznin kimden, ne zaman, nasıl alındığı) zorunludur.
+- Eklenen her öğe `reviewed: false` olur. Onay §8.1'deki gibi yalnız yöneticidedir.
+- Açık her hesap 6 saatte bir denetlenir. Son 20 gönderiye bakılır, bir denetimde en çok 5 yeni gönderi işlenir; kalan varsa 10 dakika sonra sürer.
+- Bir gönderi bir kez eklenir. Taslağı silinen ya da elle zaten eklenmiş gönderi yeniden gelmez. Başarısız gönderi en çok 3 kez denenir.
+- Açıklama (`alt`), gönderi metninden etiket, bağlantı ve simgeler ayıklanarak önerilir. Metinde özel gün geçiyorsa aynı anahtarlı kategori (`bayram`, `kandil`, `cuma`, `ramazan`), yoksa hesabın kategorisi seçilir.
+- İzin geri çekilirse hesap, eklediği tebriklerle birlikte silinebilir.
+
+### 14.2 Kaynaklar
+| Platform | Yöntem |
+|---|---|
+| TikTok | `yt-dlp` hesap listesi; gönderi §9.7 yoluyla indirilir. Oturum ya da çerez kullanılmaz. |
+| Instagram | Meta Graph API Business Discovery. İzlenen hesap profesyonel olmalıdır. Platformun indirmeye kapattığı videolar (`media_url` yok) atlanır, başka yoldan alınmaz. |
+
+İsteğe bağlı ortam değişkenleri: `INSTAGRAM_USER_ID`, `INSTAGRAM_ACCESS_TOKEN`. Boşsa Instagram hesapları denetlenmez ve hesapta bunu söyleyen bir hata görünür.
+
+### 14.3 Admin uçları
+| Uç | Açıklama |
+|---|---|
+| `GET /admin/v1/greeting-accounts` | `{ id, platform: tiktok\|instagram, handle, categoryKey, permission, enabled, checkedAt?, lastError?, imported, waiting }`; `imported` hesaptan eklenen, `waiting` onay bekleyen öğe sayısı. |
+| `POST /admin/v1/greeting-accounts` | `{ platform, handle, categoryKey, permission, enabled? }`. `handle` başındaki `@` atılır, küçük harfe çevrilir. Aynı hesap `409`. |
+| `PUT /admin/v1/greeting-accounts/{id}` | `{ categoryKey, permission, enabled }`. |
+| `POST /admin/v1/greeting-accounts/{id}/check` | Hesabı sıraya alır, `202`. Kapalı hesapta `409`. |
+| `DELETE /admin/v1/greeting-accounts/{id}?withGreetings=false` | Hesabı siler; `true` ise eklediği bütün tebrikler de silinir. |
+
+`GET /admin/v1/greetings` ek süzgeçleri: `reviewed` (true/false), `account` (hesap kimliği). Hesaptan gelen öğede `accountId` döner; pakete girmez.
