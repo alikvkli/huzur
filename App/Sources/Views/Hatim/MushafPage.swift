@@ -18,6 +18,7 @@ struct MushafPage: UIViewRepresentable {
         view.isEditable = false
         view.isSelectable = false
         view.isScrollEnabled = false
+        view.layoutManager.allowsNonContiguousLayout = false
         view.backgroundColor = .clear
         view.clipsToBounds = false
         view.textContainerInset = .zero
@@ -32,21 +33,27 @@ struct MushafPage: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.choose = choose
         let look = Look(sura: section.sura, first: section.verses.first?.id, size: size,
-                        ink: UIColor(atmosphere.ink), accent: UIColor(atmosphere.accent))
+                        ink: atmosphere.ink, accent: atmosphere.accent)
         if coordinator.look != look {
             coordinator.look = look
             coordinator.highlighted = nil
+            coordinator.height = nil
             let (text, starts) = Self.text(section, look)
             view.attributedText = text
             coordinator.page = MushafLayout.Page(view: view, verses: section.verses, starts: starts)
             layout.pages[section.sura] = coordinator.page
         }
-        coordinator.highlight(chosen, color: look.accent.withAlphaComponent(0.14))
+        coordinator.highlight(chosen, color: UIColor(look.accent).withAlphaComponent(0.14))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width > 0, width.isFinite else { return nil }
+        // Her ölçüm bütün sureyi yeniden dizer; okunan ayet her değiştiğinde yapılırsa kaydırma donar.
+        if let height = context.coordinator.height, height.width == width {
+            return CGSize(width: width, height: height.value)
+        }
         let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        context.coordinator.height = (width, size.height)
         return CGSize(width: width, height: size.height)
     }
 
@@ -54,8 +61,9 @@ struct MushafPage: UIViewRepresentable {
         let sura: Int
         let first: VerseID?
         let size: CGFloat
-        let ink: UIColor
-        let accent: UIColor
+        // `UIColor(Color)` her çağrıda farklı sayılabilir; renkler çevrilmeden karşılaştırılır.
+        let ink: Color
+        let accent: Color
     }
 
     private static func text(_ section: QuranText.Section, _ look: Look) -> (NSAttributedString, [Int]) {
@@ -70,15 +78,16 @@ struct MushafPage: UIViewRepresentable {
             starts.append(text.length)
             text.append(NSAttributedString(string: ArabicText.verse(verse.arabic, ayah: verse.id.ayah) + " "))
         }
-        text.addAttributes([.font: QuranFont.ui(look.size), .foregroundColor: look.ink, .paragraphStyle: paragraph],
+        text.addAttributes([.font: QuranFont.ui(look.size), .foregroundColor: UIColor(look.ink), .paragraphStyle: paragraph],
                            range: NSRange(location: 0, length: text.length))
         let string = text.string as NSString
+        let accent = UIColor(look.accent)
         for index in starts.indices {
             let end = index + 1 < starts.count ? starts[index + 1] : text.length
             let mark = string.range(of: "\u{06DD}", options: [.backwards, .literal],
                                     range: NSRange(location: starts[index], length: end - starts[index]))
             if mark.location != NSNotFound {
-                text.addAttribute(.foregroundColor, value: look.accent,
+                text.addAttribute(.foregroundColor, value: accent,
                                   range: NSRange(location: mark.location, length: end - mark.location))
             }
         }
@@ -89,6 +98,8 @@ struct MushafPage: UIViewRepresentable {
         var look: Look?
         var page: MushafLayout.Page?
         var highlighted: VerseID?
+        /// Son ölçülen genişlik ve yükseklik.
+        var height: (width: CGFloat, value: CGFloat)?
         var choose: (QuranText.Verse) -> Void = { _ in }
 
         @objc func tap(_ recognizer: UITapGestureRecognizer) {

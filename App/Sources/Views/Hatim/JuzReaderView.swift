@@ -22,13 +22,15 @@ struct JuzReaderView: View {
     @ScaledMetric(relativeTo: .body) private var meaningSize: CGFloat = 17
     @State private var juz: Int
     @State private var phase = Phase.loading
+    /// Açık cüzün metni; okuma yeri her değiştiğinde yeniden kurulmaz.
+    @State private var sections: [QuranText.Section] = []
     @State private var attempt = 0
     @State private var state = QuranReaderStore().load()
     @State private var panel: Panel?
     @State private var chosen: QuranText.Verse?
     @State private var atEnd = false
 
-    private enum Phase: Equatable { case loading, ready(QuranText), failed(offline: Bool) }
+    private enum Phase { case loading, ready(QuranText), failed(offline: Bool) }
     private struct Request: Hashable { let sha256: String; let attempt: Int }
     private enum Panel: Identifiable {
         case juz, look
@@ -76,7 +78,12 @@ struct JuzReaderView: View {
             .replaySuspended()
         }
         .task(id: Request(sha256: edition.sha256, attempt: attempt)) { await load() }
-        .onChange(of: state) { _, state in QuranReaderStore().save(state) }
+        // Kaydırırken her ayette diske yazılmaz.
+        .task(id: state) {
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { QuranReaderStore().save(state) }
+        }
+        .onDisappear { QuranReaderStore().save(state) }
         .replaySuspended()
     }
 
@@ -142,10 +149,10 @@ struct JuzReaderView: View {
                     .accessibilityIdentifier("reader.retry")
             }
             .padding(24)
-        case .ready(let text):
+        case .ready:
             VStack(spacing: 0) {
                 ReadingProgress(fraction: Double(verseNumber) / Double(verseCount), height: 3, atmosphere: atmosphere)
-                scrolling(text.juz(juz, starts: edition.juz))
+                scrolling(sections)
                     // Her cüz kendi okuma yerinden açılır.
                     .id(juz)
                     .safeAreaInset(edge: .bottom, spacing: 0) { controls }
@@ -293,6 +300,7 @@ struct JuzReaderView: View {
         chosen = nil
         atEnd = false
         juz = target
+        if case .ready(let text) = phase { sections = text.juz(target, starts: edition.juz) }
     }
 
     /// Dokunulan ayetin meali; sayfa arkasında okunur kalır.
@@ -385,7 +393,9 @@ struct JuzReaderView: View {
         phase = .loading
         guard let store = Self.store else { return phase = .failed(offline: false) }
         do {
-            phase = .ready(try await store.text(edition))
+            let text = try await store.text(edition)
+            sections = text.juz(juz, starts: edition.juz)
+            phase = .ready(text)
         } catch {
             guard !Task.isCancelled else { return }
             phase = .failed(offline: error is URLError)
@@ -486,7 +496,7 @@ private struct JuzVerses<Opening: View, Row: View, Footer: View>: View {
         .scrollPosition(id: $visible, anchor: .top)
         .onAppear { if place != first { visible = place } }
         .onChange(of: visible) { _, verse in if let verse { onVisible(verse) } }
-        .onScrollGeometryChange(for: Bool.self, of: \.isAtEnd) { _, value in atEnd = value }
+        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in value.update(&atEnd) }
     }
 }
 
@@ -522,7 +532,7 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
         .onScrollGeometryChange(for: CGFloat.self, of: \.contentOffset.y) { _, y in
             if isPlaced, let verse = layout.verse(at: y) { onVisible(verse) }
         }
-        .onScrollGeometryChange(for: Bool.self, of: \.isAtEnd) { _, value in if isPlaced { atEnd = value } }
+        .onScrollGeometryChange(for: EndDistance.self, of: \.endDistance) { _, value in if isPlaced { value.update(&atEnd) } }
         // Açılışta ve yazı boyutu değişince okunan ayet ekranda kalır.
         .task(id: size) {
             isPlaced = false
@@ -543,8 +553,22 @@ private struct JuzPages<Opening: View, Page: View, Footer: View>: View {
     }
 }
 
+/// Sona varınca "okudum" düğmesi alt boşluğu büyütür; `near` durumu düğmenin kendini gizleyip açmasını önler.
+private enum EndDistance {
+    case end, near, away
+
+    func update(_ atEnd: inout Bool) {
+        switch self {
+        case .end: atEnd = true
+        case .near: break
+        case .away: atEnd = false
+        }
+    }
+}
+
 private extension ScrollGeometry {
-    var isAtEnd: Bool {
-        contentSize.height > 0 && visibleRect.maxY >= contentSize.height + contentInsets.bottom - 2
+    var endDistance: EndDistance {
+        let left = contentSize.height + contentInsets.bottom - visibleRect.maxY
+        return contentSize.height <= 0 || left > 240 ? .away : left <= 2 ? .end : .near
     }
 }
