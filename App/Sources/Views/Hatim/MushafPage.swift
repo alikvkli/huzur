@@ -43,7 +43,7 @@ struct MushafPage: UIViewRepresentable {
             coordinator.page = MushafLayout.Page(view: view, verses: section.verses, starts: starts)
             layout.pages[section.sura] = coordinator.page
         }
-        coordinator.highlight(chosen, color: UIColor(look.accent).withAlphaComponent(0.14))
+        coordinator.highlight(chosen, color: UIColor(look.accent).withAlphaComponent(0.22))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {

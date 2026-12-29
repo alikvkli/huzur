@@ -10,5 +10,6 @@
 - [ ] CO-T42 iOS derlemesi ve cihazda deneme (Mac)
 - [x] CO-T43 Yeni tasarım, iki uygulama: mushaf görünümü, hatim kartı, cüz listesi, Amiri Quran (kod)
 - [x] CO-T50 Android `:core` ve ekran
+- [x] CO-T60 "Git" paneli ve koyu tema düzeltmeleri, iki uygulama (#270)
 
 T02 bitmeden panelde metin onaylanmaz ve `quranReader` açılmaz.

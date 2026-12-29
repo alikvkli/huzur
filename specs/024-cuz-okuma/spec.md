@@ -17,6 +17,7 @@ Hatim yalnızca cüz işaretler; okumak için başka bir uygulama ya da mushaf g
 - **CO-FR-005** Kaynak ve meal sürümü ekranda yazar.
 - **CO-FR-007** Arapça iki uygulamada da Amiri Quran (SIL OFL 1.1) ile çizilir. İndirilen metin değişmez; yalnızca çizimde QuranEnc'in açık tenvin kodları (U+0657, U+065E, U+0656) aynı işaretlerin Unicode kodlarına (U+08F0, U+08F1, U+08F2) çevrilir. Eşleme #39 incelemesine girer.
 - **CO-FR-006** Oturum kaydı bu ekranda durur (spec 019).
+- **CO-FR-008** Üst başlık "Git" panelini açar: sure ve ayet tekerlekleri ya da cüz listesi. Seçilen ayetin cüzü o ayetten açılır; mushaf görünümünde ayet işaretlenir ve meali görünür. Sayfa numarası, Türkiye mushaf düzeninin kaynağı doğrulanınca eklenir.
 
 ## Dağıtım (sözleşme §13)
 Yeni `quran` kind'ı tek bir Kur'an dosyasının SHA-256 özetini, boyutunu ve kaynağını taşır; dosya ayrı indirilir. İstemci özeti tutmayan dosyayı kullanmaz.

@@ -536,8 +536,13 @@ Ayrıntı: `specs/023-gunluk-icerik-detayi/spec.md`. Değişiklik eklemelidir: `
   - `source=hadeethenc`, `ref=5913`: Türkçe hadis, derece, açıklama, dersler. Kaynak hadis numarası vermediğinden `reference` boş döner; yönetici künyeyi yazmadan kaydedemez (Anayasa III).
   - `source=quranenc`, `ref=94:5-6`, `translation` (`turkish_shahin` varsayılan, `turkish_rwwad`, `turkish_shaban`): en fazla 15 ayet, meal sürümü `credit.version` alanında.
   - Yanıt: `{ kind, text, reference, source, detail }`. Bozuk `ref` `400`, kaynakta yoksa `404`, kaynak yanıt vermezse `502`.
+- `GET /admin/v1/content-items/hadith-topics` → `[{ id, title, count, parentId }]`: HadeethEnc'in Türkçe hadisi olan konuları.
+- `GET /admin/v1/content-items/hadith-topics/{topic}/hadiths?page=&size=` → sayfalı `{ id, title }`. `id`, taslak ucunun `ref` değeridir. İki uç da kaydetmez.
+- **Ayet yenileme (panel):** `detail.passage` alanı olmayan ayet, künyesindeki sure ve ayetle taslak ucundan getirilir; yönetici eski ve yeni meali görüp tek tek onaylar. Künye ve `date` değişmez.
+- Künyesi (kitap ve bölüm ya da numara) bilinmeyen hadis eklenmez; "Buhârî rivayet etmiştir" künye sayılmaz.
 - API yalnızca `hadeethenc.com` ve `quranenc.com` adreslerine istek yapar.
 - Kaynak metinleri değiştirilmez; kaynak ve sürüm yazılır. Bu, iki sitenin yeniden yayın şartıdır.
+- **İzin (2026-12-29):** Kaynağın yayıncısı Türkçe mealler, hadisler ve açıklamaları için uygulamada ücretsiz ve çevrimdışı kullanım izni verdi; yazı proje sahibinde. Şartlar: metin aynen gösterilir, hadis açıklaması kısaltılmaz, kaynak metnin yanında yazar (mealde meal adı ve sürüm), içerik herkese ücretsizdir, her uygulama sürümünden önce kaynağın son sürümü alınır, bulunan hata yayıncıya bildirilir.
 
 ## 13. v1.7 — Kur'an metni (2026-12-28, #261)
 Ayrıntı: `specs/024-cuz-okuma/spec.md`. Değişiklik eklemelidir: `quran` kind'ını tanımayan istemci onu yok sayar (§8.2).

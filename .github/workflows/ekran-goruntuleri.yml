@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ios:
-    runs-on: macos-26
+    # iOS 27 davranışı yalnızca bu Mac'te görülür; sayısı az olduğu için yalnızca üst çubuk orada denenir.
+    runs-on: ${{ startsWith(matrix.parca, 'testUstCubuk') && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -25,6 +26,7 @@ jobs:
           # Boş Mac az olduğu için az sayıda iş: her iş uygulamayı bir kez derler.
           - testBilesenler testVakitler testGunlukDetay testKesfet testKurulum testRamazan
           - testZikirmatik testHatim testKaza testIbadet birim
+          - testUstCubuk
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +39,7 @@ jobs:
       - name: Derleme
         run: |
           set -o pipefail
-          DEVICE=$(xcrun simctl list devices available | grep -oE 'iPhone 1[67] Pro \([0-9A-F-]{36}\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          DEVICE=$(xcrun simctl list devices available | grep -oE 'iPhone 1[678] Pro \([0-9A-F-]{36}\)' | tail -1 | grep -oE '[0-9A-F-]{36}')
           test -n "$DEVICE"
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
           xcodebuild build-for-testing -quiet -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
@@ -51,7 +53,7 @@ jobs:
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE" -b
           xcodebuild test-without-building -project Vakit.xcodeproj -scheme Vakit -destination "id=$DEVICE" \
-            -derivedDataPath build/dd $(printf ' -only-testing:VakitUITests/EkranGoruntuleriUITests/%s' ${TESTS% birim}) \
+            -derivedDataPath build/dd $(printf ' -only-testing:VakitUITests/EkranGoruntuleriUITests/%s' $(echo $TESTS | sed 's/ birim//')) \
             > test.log 2>&1 || { grep -E "error:|failed" test.log | cut -c1-400 | head -60 || true; exit 1; }
       - name: Birim testleri
         if: ${{ !cancelled() && endsWith(matrix.parca, 'birim') && env.DEVICE != '' }}

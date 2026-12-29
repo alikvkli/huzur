@@ -107,13 +107,27 @@ struct HomeView: View {
                 }
                 .standaloneGlassToolbarItem()
 
+                if hasLocation, model.remote.flags.favorites {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        toolbarButton("Favoriler", id: "home.favorites") {
+                            showingFavorites = true
+                        } icon: {
+                            Image(systemName: "bookmark")
+                        }
+                    }
+                    .standaloneGlassToolbarItem()
+                }
+
                 if model.remote.flags.qibla {
                     ToolbarItem(placement: .topBarTrailing) {
-                        toolbarButton("Kıble", systemImage: "safari", id: "home.qibla") {
+                        toolbarButton("Kıble", id: "home.qibla") {
                             showingQibla = true
+                        } icon: {
+                            KaabaIcon()
                         }
                         .tourTarget(.qibla)
                     }
+                    .standaloneGlassToolbarItem()
                 }
             }
             .toolbarColorScheme(effectiveColorScheme, for: .navigationBar)
@@ -189,21 +203,23 @@ struct HomeView: View {
         }
     }
 
+    /// Camı düğme kendisi çizer: sistem yan yana düğmeleri tek kapsülde birleştiriyor.
     private func toolbarButton(
         _ title: LocalizedStringResource,
-        systemImage: String,
         id: String,
-        action: @escaping () -> Void
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> some View
     ) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
+            icon()
                 .font(.body)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .foregroundStyle(atmosphere.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .frame(width: 56, height: 44)
+                .contentShape(Capsule())
         }
-        .toolbarGlassIconButton()
+        .buttonStyle(.plain)
+        .glassCapsule()
         .accessibilityLabel(PanelText.string(title))
         .accessibilityIdentifier(id)
     }
@@ -271,8 +287,7 @@ struct HomeView: View {
                 PanelText.string("Günün ayeti"),
                 item: verse,
                 model: model,
-                atmosphere: atmosphere,
-                openFavorites: { showingFavorites = true }
+                atmosphere: atmosphere
             )
             .padding(.top, 40)
         }
@@ -290,8 +305,7 @@ struct HomeView: View {
                 PanelText.string("Günün hadisi"),
                 item: hadith,
                 model: model,
-                atmosphere: atmosphere,
-                openFavorites: model.todayVerse == nil ? { showingFavorites = true } : nil
+                atmosphere: atmosphere
             )
             .padding(.top, model.todayVerse != nil ? 32 : 40)
         }

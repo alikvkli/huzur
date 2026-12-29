@@ -29,11 +29,13 @@ struct JuzReaderView: View {
     @State private var panel: Panel?
     @State private var chosen: QuranText.Verse?
     @State private var atEnd = false
+    /// "Git" ile her gidişte metin yeni yerinden açılır.
+    @State private var jump = 0
 
     private enum Phase { case loading, ready(QuranText), failed(offline: Bool) }
     private struct Request: Hashable { let sha256: String; let attempt: Int }
     private enum Panel: Identifiable {
-        case juz, look
+        case go, look
         var id: Self { self }
     }
 
@@ -67,7 +69,7 @@ struct JuzReaderView: View {
         .sheet(item: $panel) { panel in
             Group {
                 switch panel {
-                case .juz: juzPanel
+                case .go: goPanel
                 case .look: lookPanel
                 }
             }
@@ -95,7 +97,7 @@ struct JuzReaderView: View {
                 .glassIconButton()
                 .accessibilityLabel(PanelText.string("Kapat"))
                 .accessibilityIdentifier("reader.close")
-            Button { panel = .juz } label: {
+            Button { panel = .go } label: {
                 VStack(spacing: 0) {
                     HStack(spacing: 4) {
                         Text(juzTitle(juz)).font(.headline)
@@ -111,7 +113,7 @@ struct JuzReaderView: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(juzTitle(juz) + ", " + QuranIndex.label(place))
-            .accessibilityHint(PanelText.string("Cüz seç"))
+            .accessibilityHint(PanelText.string("Sure, ayet ya da cüz seç"))
             .accessibilityAddTraits([.isButton, .isHeader])
             .accessibilityIdentifier("reader.juz")
             Button { panel = .look } label: { icon("textformat.size") }
@@ -154,7 +156,7 @@ struct JuzReaderView: View {
                 ReadingProgress(fraction: Double(verseNumber) / Double(verseCount), height: 3, atmosphere: atmosphere)
                 scrolling(sections)
                     // Her cüz kendi okuma yerinden açılır.
-                    .id(juz)
+                    .id([juz, jump])
                     .safeAreaInset(edge: .bottom, spacing: 0) { controls }
             }
         }
@@ -245,6 +247,13 @@ struct JuzReaderView: View {
             }
         }
         .padding(16)
+        // Metin çubuğun arkasında okunmaz; koyu zeminde cam onu gizlemez.
+        .background(alignment: .bottom) {
+            LinearGradient(colors: [atmosphere.bottom.opacity(0), atmosphere.bottom.opacity(0.94)],
+                           startPoint: .top, endPoint: .center)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+        }
     }
 
     private var readButton: some View {
@@ -303,6 +312,17 @@ struct JuzReaderView: View {
         if case .ready(let text) = phase { sections = text.juz(target, starts: edition.juz) }
     }
 
+    /// Ayete gider. Mushafta ayet işaretlenip meali açılır; kesintisiz metinde yeri başka türlü bulunmaz.
+    private func go(to verse: VerseID) {
+        let target = QuranIndex.juz(of: verse, starts: edition.juz)
+        state.positions[target] = verse
+        open(target)
+        jump += 1
+        if !state.showsMeaning, !voiceOver {
+            chosen = sections.first { $0.sura == verse.sura }?.verses.first { $0.id == verse }
+        }
+    }
+
     /// Dokunulan ayetin meali; sayfa arkasında okunur kalır.
     private func meaning(_ verse: QuranText.Verse) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -345,8 +365,11 @@ struct JuzReaderView: View {
 
     // MARK: - Paneller
 
-    private var juzPanel: some View {
-        JuzPanel(current: juz, starts: edition.juz, completed: reading.completed, atmosphere: atmosphere) { n in
+    private var goPanel: some View {
+        GoPanel(place: place, juz: juz, starts: edition.juz, completed: reading.completed, atmosphere: atmosphere) { verse in
+            panel = nil
+            go(to: verse)
+        } openJuz: { n in
             panel = nil
             if n != juz { open(n) }
         }
@@ -411,6 +434,83 @@ private func panelTitle(_ title: String) -> some View {
         .accessibilityAddTraits(.isHeader)
 }
 
+/// Okunacak yeri seçer: sure ve ayet tekerlekleri ya da cüz listesi (CO-FR-008).
+private struct GoPanel: View {
+    let juz: Int
+    let starts: [VerseID]
+    let completed: Set<Int>
+    let atmosphere: Atmosphere
+    let go: (VerseID) -> Void
+    let openJuz: (Int) -> Void
+    @State private var byJuz = false
+    @State private var sura: Int
+    @State private var ayah: Int
+
+    init(place: VerseID, juz: Int, starts: [VerseID], completed: Set<Int>, atmosphere: Atmosphere,
+         go: @escaping (VerseID) -> Void, openJuz: @escaping (Int) -> Void) {
+        self.juz = juz
+        self.starts = starts
+        self.completed = completed
+        self.atmosphere = atmosphere
+        self.go = go
+        self.openJuz = openJuz
+        _sura = State(initialValue: place.sura)
+        _ayah = State(initialValue: place.ayah)
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            panelTitle(PanelText.string("Git"))
+            Picker(PanelText.string("Git"), selection: $byJuz) {
+                Text(PanelText.string("Sure ve ayet")).tag(false)
+                Text(PanelText.string("Cüz")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 20)
+            .accessibilityIdentifier("reader.go.mode")
+            if byJuz {
+                JuzPanel(current: juz, starts: starts, completed: completed, atmosphere: atmosphere, select: openJuz)
+            } else {
+                wheels
+            }
+        }
+    }
+
+    private var wheels: some View {
+        VStack(spacing: 16) {
+            HStack(spacing: 0) {
+                Picker(PanelText.string("Sure"), selection: $sura) {
+                    ForEach(1...QuranText.suraCount, id: \.self) { n in
+                        Text(verbatim: "\(n). \(QuranIndex.name(n))").foregroundStyle(atmosphere.ink).tag(n)
+                    }
+                }
+                .accessibilityIdentifier("reader.go.sura")
+                Picker(PanelText.string("Ayet"), selection: $ayah) {
+                    ForEach(1...QuranIndex.verseCount(sura), id: \.self) { n in
+                        Text(verbatim: String(n)).foregroundStyle(atmosphere.ink).tag(n)
+                    }
+                }
+                // Ayet sayısı sureyle değişir.
+                .id(sura)
+                .accessibilityIdentifier("reader.go.ayah")
+                .containerRelativeFrame(.horizontal) { width, _ in width * 0.32 }
+            }
+            .pickerStyle(.wheel)
+            .onChange(of: sura) { ayah = 1 }
+            let verse = VerseID(sura: sura, ayah: ayah)
+            Button { go(verse) } label: {
+                Text(PanelText.string("\(QuranIndex.name(sura)) \(ayah). ayete git",
+                                      arguments: [.text(QuranIndex.name(sura)), .integer(ayah)]))
+                    .hatimAction(atmosphere)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("reader.go")
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20)
+    }
+}
+
 /// Ayarlar listesi gibi: aralık, tek başına numaradan daha çok şey söyler.
 private struct JuzPanel: View {
     let current: Int
@@ -421,7 +521,6 @@ private struct JuzPanel: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            panelTitle(PanelText.string("Cüz seç"))
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 0) {

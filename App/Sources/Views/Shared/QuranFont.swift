@@ -28,7 +28,8 @@ struct ArabicTextView: View {
     private var value: AttributedString {
         var value = AttributedString(text)
         value.languageIdentifier = "ar"
-        if let numberColor, let mark = value.characters.lastIndex(of: "\u{06DD}") {
+        // İşaret, ardındaki rakamla tek `Character` sayılır; bu yüzden kod noktasında aranır.
+        if let numberColor, let mark = value.unicodeScalars.lastIndex(of: "\u{06DD}") {
             value[mark...].foregroundColor = numberColor
         }
         return value
