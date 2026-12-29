@@ -18,7 +18,8 @@ settings:
     CURRENT_PROJECT_VERSION: "4"
     # Kullanıcıya görünen metinler String Catalog'lardan gelir (NFR-005).
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-    SWIFT_EMIT_LOC_STRINGS: YES
+    # Metinler Localizable.xcstrings dosyasına elle eklenir; açıkken Xcode her derlemede dosyayı yeniden yazar.
+    SWIFT_EMIT_LOC_STRINGS: NO
 packages:
   VakitKit:
     path: Packages/VakitKit
