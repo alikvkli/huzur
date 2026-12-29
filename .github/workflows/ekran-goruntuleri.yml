@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ios:
-    runs-on: xcode-27
+    # iOS 27 davranışı yalnızca bu Mac'te görülür; sayısı az olduğu için yalnızca üst çubuk orada denenir.
+    runs-on: ${{ startsWith(matrix.parca, 'testUstCubuk') && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -23,8 +24,9 @@ jobs:
       matrix:
         parca:
           # Boş Mac az olduğu için az sayıda iş: her iş uygulamayı bir kez derler.
-          - testUstCubuk testBilesenler testVakitler testGunlukDetay testKesfet testKurulum testRamazan
+          - testBilesenler testVakitler testGunlukDetay testKesfet testKurulum testRamazan
           - testZikirmatik testHatim testKaza testIbadet birim
+          - testUstCubuk
           - testUstCubuk eski
     steps:
       - uses: actions/checkout@v4
